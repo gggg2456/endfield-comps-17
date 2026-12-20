@@ -146,6 +146,16 @@ def launch(target):
     return "default-browser"
 
 
+def emit(text):
+    """noconsole 打包后 sys.stdout 是 None，print 会抛异常并弹错误框 —— 统一走这里。"""
+    try:
+        if sys.stdout is not None:
+            print(text, flush=True)
+    except Exception:  # noqa: BLE001
+        pass
+    write_log(text)
+
+
 def log_path():
     return os.path.join(tempfile.gettempdir(), "endfield-launcher.log")
 
@@ -287,6 +297,25 @@ def run_splash(target, opener):
 
 
 def main():
+    # --dry-run 必须在最顶部短路：不建窗口、不碰 tkinter、不启动浏览器，
+    # 结果只落文件（noconsole 下没有 stdout），然后立刻退出。
+    if "--dry-run" in sys.argv[1:]:
+        try:
+            cli = ""
+            argv = sys.argv[1:]
+            if "--url" in argv:
+                i = argv.index("--url")
+                cli = argv[i + 1] if i + 1 < len(argv) else ""
+            site_url = resolve_site(cli)
+            target, why = decide(site_url)
+            browser = find_browser()
+            line = "DRY-RUN site=%r target=%r why=%s browser=%r" % (
+                site_url, target, why, browser or "default")
+        except Exception as exc:  # noqa: BLE001
+            line = "DRY-RUN-ERROR %r" % (exc,)
+        emit(line)
+        os._exit(0)
+
     ap = argparse.ArgumentParser(description=APP_NAME)
     ap.add_argument("--url", default="", help="线上站点地址（覆盖 site.txt / 常量）")
     ap.add_argument("--dry-run", action="store_true", help="只打印决策，不开窗口、不启动浏览器")
@@ -297,12 +326,6 @@ def main():
     target, why = decide(site_url)
     browser = find_browser()
     info = "site=%r target=%r why=%s browser=%r" % (site_url, target, why, browser or "default")
-
-    if args.dry_run:
-        line = "DRY-RUN " + info
-        print(line)
-        write_log(line)
-        return 0
 
     run_splash._cli_url = site_url
     write_log("START " + info)

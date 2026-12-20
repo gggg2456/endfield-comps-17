@@ -12,13 +12,13 @@ targets:
     name: "首屏 DCL 在预算内"
     target: "<500ms"
     method: "navigation timing"
-    measured: "DCL=21ms loadEnd=22ms（预算 <500ms）"
+    measured: "DCL=20ms loadEnd=22ms（预算 <500ms）"
     result: pass
   - id: P1-03
     name: "静态资源总量可控"
     target: "<3MB"
     method: "index+json+24 图标字节求和"
-    measured: "92 个文件共 2.44 MB（含 24 头像 + 64 装备/武器图标 + html2canvas，预算 3MB）"
+    measured: "92 个文件共 2.45 MB（含 24 头像 + 64 装备/武器图标 + html2canvas，预算 3MB）"
     result: pass
   - id: P1-04
     name: "键盘可达且焦点环可见"

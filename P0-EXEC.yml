@@ -1,6 +1,6 @@
 version: 1
-summary: { total: 42, passed: 42, failed: 0 }
-note: "终末地 1.7 配队手册 · 2026-12-20T14:01:01 实测（Edg/149.0.4022.69 · CDP headless，28.4s）；本文件 42 行，全量 52 项 52/52 通过（P1 见 P1-TARGETS.yml）"
+summary: { total: 43, passed: 43, failed: 0 }
+note: "终末地 1.7 配队手册 · 2026-12-20T14:36:51 实测（Edg/149.0.4022.69 · CDP headless，33.2s）；本文件 43 行，全量 53 项 53/53 通过（P1 见 P1-TARGETS.yml）"
 checks:
   - id: P0-01
     assert: "页面骨架与 24 张图标文件都在仓库里"
@@ -138,7 +138,7 @@ checks:
     assert: "file:// 双击直开也能出数据（走内置快照）"
     run: "python tools/smoke_cdp.py --only P0-22"
     expect: "卡片=6、data-ready=1、data-source=snapshot"
-    measured: "PASS — file:// 直开：卡片=6，data-ready=True，data-source=snapshot=True，DOM 142320 B"
+    measured: "PASS — file:// 直开：卡片=6，data-ready=True，data-source=snapshot=True，DOM 144004 B"
     result: pass
   - id: P0-23
     assert: "页面无外部依赖（无 CDN / ES module / http 资源）"
@@ -253,4 +253,10 @@ checks:
     run: "python tools/smoke_cdp.py --only P0-41"
     expect: "套装块内 .gearslot 数 = 0、全页 .gearslot.is-empty = 0"
     measured: "PASS — 套装块 4 个、块内空框 0、空槽 0、标签=套装指令 · 4件套 · 无单件图标"
+    result: pass
+  - id: P0-42
+    assert: "GitHub Pages 子路径部署不踩根路径"
+    run: "python tools/smoke_cdp.py --only P0-42"
+    expect: "以 /endfield-comps-17/ 打开：6 卡、data-source=json、图标全载、0 报错"
+    measured: "PASS — /endfield-comps-17/ 子路径：6 卡、source=json、图标 57/57、error 0"
     result: pass
