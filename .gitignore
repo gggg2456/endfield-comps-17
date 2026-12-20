@@ -31,3 +31,9 @@ build-dir/
 dist-dir/
 build-debug/
 *.spec
+
+# PyInstaller 临时产物（任何 build*/dist* 目录）
+build*/
+dist*/
+ci-artifacts/
+*.spec
