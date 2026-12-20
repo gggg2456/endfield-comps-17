@@ -1514,6 +1514,105 @@ def run_checks(env, only):
         return ok, "375px：%d 列、溢出=%dpx、展开=%s、收起=%s" % (d["cols"], d["over"], d["opened"], d["closed"])
     do("P0-54", "375px 全角色页不溢出、折叠/展开正常", p0_54)
 
+    def p0_55():
+        go_chars()
+        d = cdp.jsjson("""
+          const want = { '卡契尔': ['昔日精品','破碎君王'], '埃特拉': ['J.E.T.'], '阿列什': ['热熔切割器'] };
+          const out = {};
+          for (const name of Object.keys(want)) {
+            const card = [...document.querySelectorAll('#view-chars .charcard')].find(c => c.dataset.name === name);
+            if (!card) { out[name] = { found: false }; continue; }
+            const head = card.querySelector('.char-head');
+            if (head.getAttribute('aria-expanded') !== 'true') head.click();
+            out[name] = { found: true,
+                          weapons: [...card.querySelectorAll('.char-weapons .wname')].map(e => e.textContent.trim()),
+                          wempty: !!card.querySelector('.wempty') };
+          }
+          const da = [...document.querySelectorAll('#view-chars .charcard')].find(c => c.dataset.name === '大潘');
+          const dh = da.querySelector('.char-head');
+          if (dh.getAttribute('aria-expanded') !== 'true') dh.click();
+          const note = da.querySelector('.wicon-note');
+          const none = da.querySelector('.char-weapons .wicon.is-none');
+          return { out, daNote: note ? note.textContent.trim() : '', daNone: none ? none.textContent.trim() : '' };
+        """)
+        with open(os.path.join(ROOT, "comps.json"), encoding="utf-8") as fh:
+            data = json.load(fh)
+        by = {c["name"]: c for c in data["characters"]}
+        ok = True
+        miss = []
+        for name, names in (("卡契尔", ["昔日精品", "破碎君王"]), ("埃特拉", ["J.E.T."]), ("阿列什", ["热熔切割器"])):
+            r = d["out"].get(name) or {}
+            if not (r.get("found") and r.get("weapons") == names and not r.get("wempty")):
+                ok = False; miss.append(name)
+            cw = {w["name"]: w for w in (by.get(name, {}).get("weapons") or [])}
+            for wn in names:
+                w = cw.get(wn)
+                if not w or not isinstance(w.get("farmLocations"), list):
+                    ok = False; miss.append(name + "." + wn)
+        # 有公开数据的三把必须有 stats；破碎君王 无数据保持空，但弹窗会给待确认
+        for name, wn in (("卡契尔", "昔日精品"), ("埃特拉", "J.E.T."), ("阿列什", "热熔切割器")):
+            w = next(x for x in by[name]["weapons"] if x["name"] == wn)
+            if not w.get("stats") or not w.get("farmLocations"):
+                ok = False; miss.append(name + "." + wn + ".stats")
+        ok = ok and d["daNote"] == "图标待补" and d["daNone"] == "榜"
+        return ok, "卡契尔=%s｜埃特拉=%s｜阿列什=%s；大潘 图标首字=%s 标注=%s%s" % (
+            "/".join((d["out"].get("卡契尔") or {}).get("weapons") or []),
+            "/".join((d["out"].get("埃特拉") or {}).get("weapons") or []),
+            "/".join((d["out"].get("阿列什") or {}).get("weapons") or []),
+            d["daNone"], d["daNote"], "" if not miss else "；异常 " + ",".join(miss))
+    do("P0-55", "补齐 3 人武器 + 大潘图标待补标注", p0_55)
+
+    def p0_56():
+        tmp = tempfile.mkdtemp(prefix="ef-cc-")
+        try:
+            shutil.copy(os.path.join(ROOT, "index.html"), tmp)
+            shutil.copytree(os.path.join(ROOT, "images"), os.path.join(tmp, "images"))
+            shutil.copytree(os.path.join(ROOT, "vendor"), os.path.join(tmp, "vendor"))
+            with open(os.path.join(ROOT, "comps.json"), encoding="utf-8") as fh:
+                data = json.load(fh)
+            data["endfieldCC"] = {"active": True, "season": "测试赛季", "tiers": []}
+            with open(os.path.join(tmp, "comps.json"), "w", encoding="utf-8") as fh:
+                json.dump(data, fh, ensure_ascii=False)
+            proc, url, _ = env.start_server(tmp, "cc")
+            try:
+                env.open(url)
+                d = cdp.jsjson("""
+                  return { tags: [...document.querySelectorAll('#cc-block .cc-tag')].map(e => e.textContent),
+                           buttons: document.querySelectorAll('#cc-block button').length,
+                           cards: document.querySelectorAll('#cc-block .cc-card').length };
+                """)
+                ok = (d["tags"] == ["进行中 · 测试赛季", "未开启"] and d["buttons"] == 0 and d["cards"] == 2)
+                return ok, "active=true 时标签=%s、按钮=%d" % (" / ".join(d["tags"]), d["buttons"])
+            finally:
+                proc.terminate()
+                time.sleep(0.3)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+            env.open(home)
+    do("P0-56", "危机合约：active 开关改 JSON 即可激活", p0_56)
+
+    def p0_57():
+        total = 0
+        texts = set()
+        per = []
+        for i in range(6):
+            cdp.js("document.querySelectorAll('#grid .card')[%d].click(); return 1;" % i)
+            cdp.wait_for("!document.getElementById('view-arch').hidden", 8)
+            d = cdp.jsjson("""
+              const btns = [...document.querySelectorAll('#view-arch [data-poster]')];
+              return { n: btns.length, texts: btns.map(b => b.textContent.trim()),
+                       hasModal: !!document.getElementById('poster-modal') };
+            """)
+            total += d["n"]; texts |= set(d["texts"]); per.append(d["n"])
+            if not d["hasModal"]:
+                return False, "缺少 #poster-modal"
+            cdp.js("document.querySelector('#view-arch .back').click(); return 1;")
+            cdp.wait_for("!document.getElementById('view-home').hidden", 8)
+        ok = total == 11 and texts == {"生成一图流"}
+        return ok, "6 个流派里「生成一图流」按钮 %d 个（每套配队 1 个：%s）；#poster-modal 存在" % (
+            total, "+".join(str(x) for x in per))
+    do("P0-57", "海报功能确认：每套配队仍保留生成一图流按钮", p0_57)
+
 
 # ---------------------------------------------------------------- file:// / 静态
 def file_url_check():

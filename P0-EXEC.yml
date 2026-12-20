@@ -1,6 +1,6 @@
 version: 1
-summary: { total: 55, passed: 55, failed: 0 }
-note: "终末地 1.7 配队手册 · 2026-12-20T21:04:02 实测（Edg/149.0.4022.69 · CDP headless，36.3s）；本文件 55 行，全量 65 项 65/65 通过（P1 见 P1-TARGETS.yml）"
+summary: { total: 58, passed: 58, failed: 0 }
+note: "终末地 1.7 配队手册 · 2026-12-20T21:09:08 实测（Edg/149.0.4022.69 · CDP headless，42.5s）；本文件 58 行，全量 68 项 68/68 通过（P1 见 P1-TARGETS.yml）"
 checks:
   - id: P0-01
     assert: "页面骨架与 24 张图标文件都在仓库里"
@@ -138,7 +138,7 @@ checks:
     assert: "file:// 双击直开也能出数据（走内置快照）"
     run: "python tools/smoke_cdp.py --only P0-22"
     expect: "卡片=6、data-ready=1、data-source=snapshot"
-    measured: "PASS — file:// 直开：卡片=6，data-ready=True，data-source=snapshot=True，DOM 217240 B"
+    measured: "PASS — file:// 直开：卡片=6，data-ready=True，data-source=snapshot=True，DOM 218952 B"
     result: pass
   - id: P0-23
     assert: "页面无外部依赖（无 CDN / ES module / http 资源）"
@@ -306,7 +306,7 @@ checks:
     assert: "全角色页不渲染装备/立绘/潜能"
     run: "python tools/smoke_cdp.py --only P0-50"
     expect: "装备类节点=0、装备字样=0、潜能=0、图片数=卡片数"
-    measured: "PASS — 装备类节点=0、装备字样=0、潜能=0；头像 36=36 卡、非头像图 65 全是武器图标"
+    measured: "PASS — 装备类节点=0、装备字样=0、潜能=0；头像 36=36 卡、非头像图 69 全是武器图标"
     result: pass
   - id: P0-51
     assert: "全角色页锚点筛选"
@@ -331,4 +331,22 @@ checks:
     run: "python tools/smoke_cdp.py --only P0-54"
     expect: "1–2 列、溢出 0、折叠/展开正常"
     measured: "PASS — 375px：2 列、溢出=0px、展开=True、收起=True"
+    result: pass
+  - id: P0-55
+    assert: "补齐卡契尔/埃特拉/阿列什武器并标注大潘图标待补"
+    run: "python tools/smoke_cdp.py --only P0-55"
+    expect: "三人武器齐全无「武器待补」、有数据武器带 stats/farmLocations；大潘显示「图标待补」+ 首字回退"
+    measured: "PASS — 卡契尔=昔日精品/破碎君王｜埃特拉=J.E.T.｜阿列什=热熔切割器；大潘 图标首字=榜 标注=图标待补"
+    result: pass
+  - id: P0-56
+    assert: "危机合约 active 开关有效"
+    run: "python tools/smoke_cdp.py --only P0-56"
+    expect: "夹具 active=true 时标签变「进行中 · 测试赛季」、另一张仍「未开启」、仍不可点"
+    measured: "PASS — active=true 时标签=进行中 · 测试赛季 / 未开启、按钮=0"
+    result: pass
+  - id: P0-57
+    assert: "海报功能保留"
+    run: "python tools/smoke_cdp.py --only P0-57"
+    expect: "每套配队仍有 1 个「生成一图流」按钮（共 11 个）、#poster-modal 存在"
+    measured: "PASS — 6 个流派里「生成一图流」按钮 11 个（每套配队 1 个：3+2+1+1+1+3）；#poster-modal 存在"
     result: pass

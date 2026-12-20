@@ -74,6 +74,8 @@ launcher.py                 Windows 便携启动器源码
 - 默认折叠：头像、名字、稀有度、职业、属性色条 + 流派、`1.7 NEW` 标（仅小刻、米米诺）、功能标签。
 - 点开卡片：`lore` 文案、主能力 / 副能力、`coreMechanic`、`skillPriority`、`obtain`、`substitute`、
   `keyMaterial`、关联配队（`[data-goto-arch]` 跳对应流派）、武器列表（点武器弹武器弹窗）。
+- 锚点下方有一行小字：「技能优先级为职业通用建议，具体以角色机制为准。」
+- `keyMaterial` 与无记录的 `substitute` 统一显示「以游戏内为准」（米米诺的材料/平替用给定值）。
 - **不渲染**：装备栏、3D 立绘、关键潜能。
 
 ### 武器弹窗（`#weapon-modal`）
@@ -161,7 +163,7 @@ python tools/fetch_item_icons.py            # 缺的才抓，缓存 verify-out/w
 python tools/download_icons.py --verify     # 头像只校验
 ```
 
-已知：武器「榜样」（大潘）在 wiki 无对应条目，图标走首字回退；「拓荒增量供养拴」实为
+已知：武器「榜样」（大潘）在 wiki 无对应条目，图标走首字回退并在武器条目上标「图标待补」；「拓荒增量供养拴」实为
 「拓荒增量供氧栓」（Frontiers Extra O2 Tube），数据已按条目名更正。装备「显赫声明」与
 「显赫声名」以 wiki cnname **显赫声名** 为准。
 
@@ -185,7 +187,7 @@ python tools/download_icons.py --verify     # 头像只校验
 ```bash
 python tools/verify_data.py        # 数据 / 引用 / characters / 快照一致性 → RESULT PASS
 python tools/inline_data.py --check
-python tools/smoke_cdp.py          # Edge 无头 CDP：65 项
+python tools/smoke_cdp.py          # Edge 无头 CDP：68 项
 python tools/make_report.py        # 回填 P0-EXEC.yml / P1-TARGETS.yml
 ```
 
@@ -197,10 +199,11 @@ python tools/make_report.py        # 回填 P0-EXEC.yml / P1-TARGETS.yml
   伊冯 / 噗切娜 / 萤石 / 别礼 / 祀 / 庄方宜 / 佩丽卡 / 昼雪，来源写在 `equipmentSource`）。
   12 名仅名单角色（余烬、骏卫、黎风、弭弗、赛希、艾维文娜、大潘、卡契尔、弧光、埃特拉、阿列什、
   艾尔黛拉）只进全角色档案，不在配队里。
-- **角色档案**：`skillPriority` 按职业给通用优先级（米米诺用给定值）；`keyMaterial` 除米米诺外为
-  「待补（以游戏内为准）」；`substitute` 没有备选记录时写「暂无记录」；`lore` / `coreMechanic`
+- **角色档案**：`skillPriority` 按职业给通用优先级（米米诺用给定值），页面已注明「技能优先级为职业通用建议」；
+  `keyMaterial` 除米米诺外与无记录的 `substitute` 统一写「以游戏内为准」；`lore` / `coreMechanic`
   据元素、职业、功能标签与配队资料写成，不含未经核实的剧情细节。
-- **武器属性**：已录入矩阵表 26 条 + 指定 15 条 + 「联结点」地点；其余 30+ 把武器 `stats` 为空、
-  地点为空 → 弹窗显示「属性待确认 / 该武器基质刷取地点待确认」。卡契尔 / 埃特拉 / 阿列什 没有武器数据 → 「武器待补」。
+- **武器属性**：已录入矩阵表 26 条 + 指定 15 条 + 「联结点」地点；卡契尔（昔日精品 / 破碎君王）、
+  埃特拉（J.E.T.）、阿列什（热熔切割器）的武器已补齐。其余没有公开数据的武器 `stats` / 地点为空 →
+  弹窗显示「属性待确认 / 该武器基质刷取地点待确认」，不编造。
 - 未加森空岛 19 张汇总图（仓库没有该资源、站点本机不可达）；页面按需求只保留可交互数据。
 - 不做版本切换 / 搜索 / 后端；页面布局数值由 CDP 实测，**观感由用户截图终检**。
