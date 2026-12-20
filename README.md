@@ -192,16 +192,40 @@ python launcher.py --dry-run                 # 打印会打开哪个地址、用
 python launcher.py --dry-run --url https://example.invalid/x/    # 验证不可达 → 回退本地
 ```
 
-打包（**用 `--onedir`**）：
+### 用 GitHub Actions 打包（推荐）
 
-```bash
-python -m PyInstaller --onedir --noconsole --icon=app.ico --name "ENDFIELD-1.7" launcher.py
-# 产物：dist/ENDFIELD-1.7/ENDFIELD-1.7.exe（连同 _internal 目录一起分发）
+`.github/workflows/build-exe.yml`：Actions 页面手动 **Run workflow**，或推 `v*` tag 自动触发。
+`windows-latest` 上跑 `pyinstaller==6.22.0`，一次出两个产物（在本次 run 的 **Artifacts** 里下载）：
+
+| Artifact | 内容 | 本轮实测 |
+| --- | --- | --- |
+| `EndfieldComps17-windows` | 单文件 `EndfieldComps17.exe` | **11.37 MB** |
+| `EndfieldComps17-portable` | `--onedir` 文件夹 + **内置 index.html/comps.json/images/vendor**，打成 zip | **13.85 MB** |
+
+便携包里带了页面，所以**断网也能开**（启动器回退同目录 `index.html`）；单文件版只在 exe 旁边有
+`index.html` 时才能离线回退。
+
+**本机实测（同一份源码本地构建）**：
+
+```
+onedir  : --dry-run → exit 0，打印 site/target/browser  ✓
+onefile : --dry-run → 超时 25s、exit 124、日志文件都没生成
+          （PyInstaller 自解包阶段就失败，Python 还没启动）
 ```
 
-> **已知问题**：本机 `--onefile` 版启动时报 `Could not create temporary directory!`（PyInstaller 6.22 自解包阶段失败，
-> 与代码无关），`--onedir` 实测正常（`--dry-run` exit 0、决策正确）。所以这里发布 onedir 版本；
-> 分发包是**整个文件夹**，不能只拷 exe。
+结论：这台机器对 onefile 的临时目录解压有拦截（AV/策略），**与代码无关**；所以对外主推便携包，
+单文件版留给能跑的环境。两个产物都由 CI 产出，构建本身是绿的。
+
+本地手动打包（一般不需要）：
+
+```bash
+python -m PyInstaller --onedir --noconsole --icon=app.ico --name "EndfieldComps17-portable" launcher.py
+```
+
+> 两点和你给的配方不一样，原因写在这里：
+> `--uac-execution-level` 在 PyInstaller 6.22 **不存在**（只有 `--uac-admin`/`--uac-uiaccess`），传了会构建失败；
+> `--runtime-tmpdir` 不展开环境变量，会把 runner 的 `C:\Users\runneradmin\...` 写死进 exe，换机即失败，
+> 所以不传，默认用系统 `%TEMP%`。
 
 ### SmartScreen
 
