@@ -1,6 +1,6 @@
 version: 1
 summary: { total: 48, passed: 48, failed: 0 }
-note: "终末地 1.7 配队手册 · 2026-12-20T16:42:45 实测（Edg/149.0.4022.69 · CDP headless，34.7s）；本文件 48 行，全量 58 项 58/58 通过（P1 见 P1-TARGETS.yml）"
+note: "终末地 1.7 配队手册 · 2026-12-20T16:44:52 实测（Edg/149.0.4022.69 · CDP headless，34.9s）；本文件 48 行，全量 58 项 58/58 通过（P1 见 P1-TARGETS.yml）"
 checks:
   - id: P0-01
     assert: "页面骨架与 24 张图标文件都在仓库里"
