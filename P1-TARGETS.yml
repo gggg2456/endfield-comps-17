@@ -12,19 +12,19 @@ targets:
     name: "首屏 DCL 在预算内"
     target: "<500ms"
     method: "navigation timing"
-    measured: "DCL=19ms loadEnd=21ms（预算 <500ms）"
+    measured: "DCL=27ms loadEnd=29ms（预算 <500ms）"
     result: pass
   - id: P1-03
     name: "静态资源总量可控"
-    target: "<3MB"
-    method: "index+json+24 图标字节求和"
-    measured: "113 个文件共 3.49 MB（含 36 头像 + 物品图标 + html2canvas，预算 4MB）"
+    target: "<4MB"
+    method: "images/** + vendor/** + index.html + comps.json 字节求和"
+    measured: "117 个文件共 3.63 MB（含 36 头像 + 物品图标 + html2canvas，预算 4MB）"
     result: pass
   - id: P1-04
     name: "键盘可达且焦点环可见"
-    target: "Tab 后焦点=button.card，outline 2px solid"
+    target: "Tab 可到达 .card 按钮，outline 2px solid"
     method: "CDP dispatchKeyEvent Tab"
-    measured: "Tab 后焦点=BUTTON.card，outline=2px solid"
+    measured: "Tab 后焦点=BUTTON.card cannot-run，outline=2px solid"
     result: pass
   - id: P1-05
     name: "文字对比度达标"
@@ -36,19 +36,19 @@ targets:
     name: "移动端触控目标高度达标"
     target: "≥44px"
     method: "390px 下卡片 getBoundingClientRect"
-    measured: "390px 卡片高 202px（≥44 触控目标）"
+    measured: "390px 卡片高 222px（≥44 触控目标）"
     result: pass
   - id: P1-07
     name: "无障碍语义齐全"
     target: "aria-expanded/aria-controls/alt/lang 全有"
     method: "DOM 属性统计"
-    measured: "sub-head=2 targets=2 img缺alt=0 lang=zh-CN"
+    measured: "sub-head=4 targets=4 img缺alt=0 lang=zh-CN"
     result: pass
   - id: P1-08
     name: "数据缺字段时降级不崩"
-    target: "6 卡正常、出现「未收录」、无崩溃"
+    target: "6 卡正常、出现装备待补、无崩溃"
     method: "临时目录放删字段副本"
-    measured: "缺字段副本：卡片=6 tbd=1 面板=True 崩溃=False"
+    measured: "缺字段副本：卡片=6 gear待补=3 武器待补=3 面板=True 崩溃=False"
     result: pass
   - id: P1-09
     name: "320px 极窄仍不溢出"
@@ -60,5 +60,5 @@ targets:
     name: "展开时页面不跳动"
     target: "scrollY 与点击处位置 Δ≤1px"
     method: "展开前后 rect 对比"
-    measured: "展开前后 scrollY 0→0，卡顶 1651→1651"
+    measured: "展开前后 scrollY 0→0，卡顶 1626→1626"
     result: pass

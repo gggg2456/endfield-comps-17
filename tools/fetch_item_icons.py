@@ -60,7 +60,7 @@ def wiki_search(zh):
             return hit["title"], "ok"
     # 标点在搜索摘要里会被吃掉（J.E.T. -> JET），退一步按去标点后的标题匹配
     def norm(x):
-        return re.sub(r"[.\s'\u2019\-" , "", x).lower()
+        return re.sub(r"[.\s'\u2019\-,]", "", x).lower()
     for hit in hits:
         if norm(hit["title"]) == norm(zh):
             return hit["title"], "ok(normalized)"
@@ -120,35 +120,27 @@ def png_ok(path):
 
 
 def collect(data):
-    """返回 [(中文名, kind, 容器 dict)]，kind ∈ {gear, weapon}"""
+    """返回 [(中文名, kind, 容器 dict)]，kind ∈ {gear, weapon}；新 schema：characters + weapons{}"""
     items = []
-
-    def add(name, kind, holder):
-        items.append((name, kind, holder))
-
-    def walk_op(op):
-        if op.get("kind") == "flex":
-            return
-        for piece in (op.get("equipment") or []):
-            if piece.get("name") and piece.get("kind") != "set":
-                add(piece["name"], "gear", piece)
-        for bucket in ("signature", "battlepass", "transition", "other"):
-            for wp in ((op.get("weapons") or {}).get(bucket) or []):
-                if wp.get("name"):
-                    add(wp["name"], "weapon", wp)
-        for alt in (op.get("alternatives") or []):
-            walk_op(alt)
-
-    for arch in data["archetypes"]:
-        for comp in [arch["mainComp"]] + arch.get("subComps", []):
-            for op in comp["ops"]:
-                walk_op(op)
-    # 全角色档案里的武器（仅名单角色，不在配队 ops 里）
+    wm = data.get("weapons") or {}
     for ch in data.get("characters") or []:
-        for wp in ch.get("weapons") or []:
-            if wp.get("name"):
-                add(wp["name"], "weapon", wp)
-    return items
+        for piece in ch.get("equipment") or []:
+            if piece.get("name") and piece.get("kind") != "set":
+                items.append((piece["name"], "gear", piece))
+        for bucket in ("signature", "battlepass", "transition", "other"):
+            for nm in (ch.get("weapons") or {}).get(bucket) or []:
+                w = wm.get(nm)
+                if isinstance(w, dict):
+                    items.append((nm, "weapon", w))
+    # 去重 holder（同一武器定义只处理一次）
+    seen, out = set(), []
+    for name, kind, holder in items:
+        key = (name, kind, id(holder))
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append((name, kind, holder))
+    return out
 
 
 def main():

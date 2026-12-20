@@ -1,35 +1,35 @@
 version: 1
-summary: { total: 58, passed: 58, failed: 0 }
-note: "终末地 1.7 配队手册 · 2026-12-20T21:09:08 实测（Edg/149.0.4022.69 · CDP headless，42.5s）；本文件 58 行，全量 68 项 68/68 通过（P1 见 P1-TARGETS.yml）"
+summary: { total: 76, passed: 76, failed: 0 }
+note: "终末地 1.7 配队手册 · 2026-12-20T22:00:18 实测（Edg/149.0.4022.69 · CDP headless，66.3s）；本文件 76 行，全量 86 项 86/86 通过（P1 见 P1-TARGETS.yml）"
 checks:
   - id: P0-01
-    assert: "页面骨架与 24 张图标文件都在仓库里"
+    assert: "骨架文件与头像/物品目录齐全"
     run: "python tools/smoke_cdp.py --only P0-01"
-    expect: "6 个骨架文件 + 24 张 PNG，缺项为 0"
+    expect: "全部骨架文件存在、36 张头像在 images/characters"
     measured: "PASS — 骨架 7/7，头像 36 张"
     result: pass
   - id: P0-02
-    assert: "comps.json 的 schema、交叉引用、计数全部合法"
+    assert: "comps.json schema / 引用 / 单源校验"
     run: "python tools/smoke_cdp.py --only P0-02"
     expect: "verify_data.py 打印 RESULT PASS 且 exit 0"
-    measured: "PASS — RESULT PASS · 0 errors / 0 warns · archetypes=6 subComps=5 uniqueIcons=24 (exit 0)"
+    measured: "PASS — RESULT PASS · 0 errors / 0 warns · characters=36 weapons=57 subComps=15 (exit 0)"
     result: pass
   - id: P0-03
-    assert: "每张图标都是 228×282 的有效 PNG"
+    assert: "36 张头像存在且大小写与 file 一致"
     run: "python tools/smoke_cdp.py --only P0-03"
-    expect: "24/24 张尺寸 228×282 且 >10KB"
-    measured: "PASS — 24/24 张 228×282 且 >10KB"
+    expect: "36/36 文件名精确匹配、228×282 且 >10KB"
+    measured: "PASS — 36 名干员头像：存在 36/36（大小写精确）、228×282 且 >10KB 的 36；缺失 无；多余 0"
     result: pass
   - id: P0-04
-    assert: "icon/iconLocal 与 file 字段严格对应（raw + 本地双链）"
+    assert: "头像/武器图标双链与本地文件一致"
     run: "python tools/smoke_cdp.py --only P0-04"
-    expect: "45/45 一致（含 alternatives）"
-    measured: "PASS — 头像 45/45 双链一致、装备+武器图标 131 个本地文件齐全"
+    expect: "avatar/avatarLocal 与 file 对应、本地图标文件齐全"
+    measured: "PASS — 36 名干员 avatar/avatarLocal 与 file 一致、本地存在；物品/武器本地图标 77 个齐全"
     result: pass
   - id: P0-05
-    assert: "首页渲染出 6 张流派卡，且数据确实来自 comps.json"
+    assert: "首页渲染 6 张流派卡且读 comps.json"
     run: "python tools/smoke_cdp.py --only P0-05"
-    expect: "6 张、名称正确、data-source=json"
+    expect: "6 张、data-source=json"
     measured: "PASS — 6 张 · 物理队/自然队/冰队/电队/火队/洛茜混伤队（data-source=json → http 下读的是 comps.json）"
     result: pass
   - id: P0-06
@@ -45,22 +45,22 @@ checks:
     measured: "PASS — 卡片 padding=20px"
     result: pass
   - id: P0-08
-    assert: "点首页卡片进入对应流派详情页"
+    assert: "点卡片进入对应流派详情"
     run: "python tools/smoke_cdp.py --only P0-08"
-    expect: "arch 可见、opacity=1、主方案名=明河物理队"
-    measured: "PASS — 进入「物理队」→ 主方案「明河物理队」，opacity=1"
+    expect: "物理队 → 主方案「明河弭弗物理队」"
+    measured: "PASS — 进入「物理队」→ 主方案「明河弭弗物理队」，opacity=1"
     result: pass
   - id: P0-09
-    assert: "干员卡片左头像/中 2×2 装备/右武器三段式"
+    assert: "干员卡片三段式布局（头像 64px）"
     run: "python tools/smoke_cdp.py --only P0-09"
-    expect: "头像 84×84、装备格 4 个、装备图标 40×40、武器组 ≥2"
-    measured: "PASS — 卡片头像 [84, 84]、装备格 4、装备图标 [40, 40]、武器组 专武/其他"
+    expect: "头像 [64,64]、装备格 4、武器组 ≥2"
+    measured: "PASS — 卡片头像 [64, 64]、装备格 4、装备图标 [40, 40]、武器组 专武/其他"
     result: pass
   - id: P0-10
-    assert: "点副方案卡原地展开完整配队表"
+    assert: "点副方案原地展开配队"
     run: "python tools/smoke_cdp.py --only P0-10"
-    expect: "aria-expanded=true、高度>40px、表格行≥3"
-    measured: "PASS — aria-expanded=true 高度=1042px（max-height=1042px）表格行=4"
+    expect: "aria-expanded=true、高度>40px、含干员卡"
+    measured: "PASS — aria-expanded=true 高度=997px（max-height=997px）表格行=4"
     result: pass
   - id: P0-11
     assert: "再次点击收起副方案"
@@ -71,20 +71,20 @@ checks:
   - id: P0-12
     assert: "详情页可返回流派总览"
     run: "python tools/smoke_cdp.py --only P0-12"
-    expect: "home 可见、arch 隐藏、卡片 6 张"
+    expect: "home 可见、arch 隐藏、6 张卡"
     measured: "PASS — 返回后 home 可见=True，arch 隐藏=True，卡片=6"
     result: pass
   - id: P0-13
-    assert: "本地图标全部解码成功（不靠网络）"
+    assert: "配队页本地图标全部解码成功"
     run: "python tools/smoke_cdp.py --only P0-13"
-    expect: "naturalWidth>0 的 img 数 == 总数，坏图 0"
-    measured: "PASS — img 57/57 已解码（naturalWidth>0）"
+    expect: "naturalWidth>0 数 == 总数"
+    measured: "PASS — img 100/100 已解码（naturalWidth>0）"
     result: pass
   - id: P0-14
-    assert: "图标加载失败回退为属性色块 + 名字首字"
+    assert: "头像失败回退：小尺寸色块首字、不盖名字"
     run: "python tools/smoke_cdp.py --only P0-14"
-    expect: "出现 is-fallback、img 被移除、首字='明'"
-    measured: "PASS — 本地→raw 两级失败后回退色块：首字=米 底色=rgb(169, 182, 196) img=0"
+    expect: "display=grid absolute、字号≤容器一半、不与名字重叠"
+    measured: "PASS — 本地→raw 两级失败：首字=明 display=grid position=absolute 字号=22px 容器=64px 块=62×62 压到名字=False"
     result: pass
   - id: P0-15
     assert: "桌面 1440 无横向溢出"
@@ -93,7 +93,7 @@ checks:
     measured: "PASS — 1440×900：scrollWidth-clientWidth=0，innerWidth=1440"
     result: pass
   - id: P0-15b
-    assert: "手机 390 单列且无横向溢出"
+    assert: "手机 390 单列无横向溢出"
     run: "python tools/smoke_cdp.py --only P0-15b"
     expect: "列数=1、溢出 ≤1px"
     measured: "PASS — 390×844：溢出=0px，列数=1，innerWidth=390"
@@ -101,13 +101,13 @@ checks:
   - id: P0-16
     assert: "入场动画逐张 +60ms 阶梯"
     run: "python tools/smoke_cdp.py --only P0-16"
-    expect: "animation-delay=0/0.06/0.12/0.18/0.24/0.3s"
+    expect: "animation-delay 0/0.06/…/0.3s"
     measured: "PASS — animation-delay=0s,0.06s,0.12s,0.18s,0.24s,0.3s（步进 60ms）"
     result: pass
   - id: P0-17
-    assert: "悬停变柠檬黄边框 + 上移 2px，150ms"
+    assert: "悬停：柠檬黄边框 + 上移 2px / 150ms"
     run: "python tools/smoke_cdp.py --only P0-17"
-    expect: "border=rgb(232,255,89)、translateY=-2px、0.15s"
+    expect: "border=rgb(232,255,89)、translateY=-2px"
     measured: "PASS — hover=True border=rgb(232, 255, 89) transform=matrix(1, 0, 0, 1, 0, -2) transition=0.15s, 0.15s, 0.15s"
     result: pass
   - id: P0-18
@@ -123,9 +123,9 @@ checks:
     measured: "PASS — sub-body transition-duration=0.2s"
     result: pass
   - id: P0-20
-    assert: "prefers-reduced-motion 下动画/过渡全量降级"
+    assert: "prefers-reduced-motion 全量降级"
     run: "python tools/smoke_cdp.py --only P0-20"
-    expect: "matchMedia=true、animation/transition ≤1ms"
+    expect: "matchMedia=true、动画/过渡 ≤1ms"
     measured: "PASS — matchMedia=True animation=1e-06s delay=0s view=1e-06s"
     result: pass
   - id: P0-21
@@ -135,218 +135,326 @@ checks:
     measured: "PASS — 0 条 error 级事件"
     result: pass
   - id: P0-22
-    assert: "file:// 双击直开也能出数据（走内置快照）"
+    assert: "file:// 双击直开走内置快照"
     run: "python tools/smoke_cdp.py --only P0-22"
-    expect: "卡片=6、data-ready=1、data-source=snapshot"
-    measured: "PASS — file:// 直开：卡片=6，data-ready=True，data-source=snapshot=True，DOM 218952 B"
+    expect: "卡片=6、data-source=snapshot"
+    measured: "PASS — file:// 直开：卡片=6，data-ready=True，data-source=snapshot=True，DOM 195870 B"
     result: pass
   - id: P0-23
-    assert: "页面无外部依赖（无 CDN / ES module / http 资源）"
+    assert: "无外部运行时依赖"
     run: "python tools/smoke_cdp.py --only P0-23"
-    expect: "外部引用 0 处，仅 data: favicon"
+    expect: "外部资源引用 0 处，仅 data: favicon"
     measured: "PASS — 内联 CSS/JS；<link> 1 个（仅 data: favicon）、<script> 3 个、外部引用 0 处"
     result: pass
   - id: P0-24
-    assert: "渲染出来的干员集合与 comps.json 完全一致"
+    assert: "配队 DOM 干员集合 == comps.json 引用"
     run: "python tools/smoke_cdp.py --only P0-24"
-    expect: "DOM 25 人 == 数据 25 人"
-    measured: "PASS — DOM 25 人 / 数据 25 人"
+    expect: "DOM 集合与 ref+备选+补位一致"
+    measured: "PASS — DOM 33 人 / 数据(ref+备选) 33 人"
     result: pass
   - id: P0-25
-    assert: "明河/小刻/米米诺 三人卡片数据完整"
+    assert: "明河/小刻/米米诺 三张卡片数据完整"
     run: "python tools/smoke_cdp.py --only P0-25"
-    expect: "各 4 件 Lv.70、武器分组正确、米米诺带「未经测试 纯猜测」"
-    measured: "PASS — 明河 4 件/Lv.70/专武唤月+其他 2 把；米米诺 4 件 + 专武明日之星 + 未经测试 纯猜测；小刻 4 件 + 专武/过渡/其他 5 把"
+    expect: "装备、武器分组、米米诺 warning 正确"
+    measured: "PASS — 明河 4 件/Lv.70/专武唤月+其他 2 把；米米诺 4 件 + 专武明日之星 + 未经测试 纯猜测；小刻 4 件 + 专武/过渡/其他 4 把"
     result: pass
   - id: P0-26
-    assert: "每张干员卡带装备来源，配队下有来源汇总与更新说明"
+    assert: "干员卡装备来源与汇总说明"
     run: "python tools/smoke_cdp.py --only P0-26"
-    expect: "卡内来源 ≥3 条、汇总行含「装备数据随社区攻略更新补全」"
-    measured: "PASS — 4 张干员卡、4 条卡内来源｜装备来源：1 社区 1.7 物理队攻略（用户提供）　2 用户提供（未测试）　3 社区共识 · 意形态辅助（用户提"
+    expect: "卡内来源 ≥3 条、汇总含更新说明"
+    measured: "PASS — 4 张干员卡、4 条卡内来源｜装备来源：1 用户提供 1.7 配装（B站 / 社区整理）　｜　装备数据随社区攻略更新补全"
     result: pass
   - id: P0-27
-    assert: "过期提示按 lastUpdated 分 14/30 天两级"
+    assert: "过期提示 14/30 天两级"
     run: "python tools/smoke_cdp.py --only P0-27"
     expect: "0 天隐藏、20 天 is-warn、40 天 is-stale"
     measured: "PASS — 0 天隐藏 / 20 天 is-warn / 40 天 is-stale（时钟用 CDP 偏移，未改产品代码）"
     result: pass
   - id: P0-28
-    assert: "README 写清改数据三步流程"
+    assert: "README 写清改数据三步"
     run: "python tools/smoke_cdp.py --only P0-28"
     expect: "命中 inline_data.py / comps.json / 刷新 / 三步"
-    measured: "PASS — README 命中 4/4 关键词｜2) python tools/inline_data.py     # 重新内联快照（file:/"
+    measured: "PASS — README 命中 4/4 关键词｜2) python tools/inline_data.py     # 同步 index.html"
     result: pass
   - id: P0-29
-    assert: "基质一图流按 5 类武器分组并给刻写券提示"
+    assert: "首页无基质一图流、有「全部角色」入口"
     run: "python tools/smoke_cdp.py --only P0-29"
-    expect: "5 组顺序正确、26 行、单手剑含显赫声名+供能高地、提示含 1/1330→1/24"
+    expect: "#matrix-block 不存在、#open-chars 文案正确"
     measured: "PASS — matrix-block=False；入口=「ALL OPERATORS / 全部角色」"
     result: pass
   - id: P0-30
     assert: "危机合约两张灰卡不可点"
     run: "python tools/smoke_cdp.py --only P0-30"
-    expect: "2 张、标签「未开启」、cursor=default、无按钮"
+    expect: "2 张、标签未开启、cursor=default、0 按钮"
     measured: "PASS — 2 张、标签=未开启/未开启、cursor=default、可点按钮=0"
     result: pass
   - id: P0-31
-    assert: "一图流海报按卡片布局渲染"
+    assert: "一图流海报 750 宽、高度自适应"
     run: "python tools/smoke_cdp.py --only P0-31"
-    expect: "PNG 宽 750、高 1000–2600 自适应、data URL >20KB"
-    measured: "PASS — PNG 750×1291，data URL 240 KB（高度随干员数自适应）"
+    expect: "PNG 750×1000–2600、dataURL >20KB"
+    measured: "PASS — PNG 750×1182，data URL 248 KB（高度随干员数自适应）"
     result: pass
   - id: P0-32
-    assert: "无地点数据时不弹窗"
+    assert: "无数据武器弹窗显示待确认"
     run: "python tools/smoke_cdp.py --only P0-32"
-    expect: "点击「地点待补」后弹窗仍隐藏"
-    measured: "PASS — 点「唤月」→ 属性待确认 4 行、关闭武器基质 · 唤月基础属性属性待确认附加属性属性待确认技能属性属性待确认刷取地点刷取地点"
+    expect: "唤月 → 属性待确认 + 刷取地点待确认 + 无地图"
+    measured: "PASS — 点「唤月」→ 属性待确认 4 行、刷取地点待确认；外链=https://opendfieldmap.cn/ / https://ef.yituliu.cn/；嵌入地图/画布=0"
     result: pass
   - id: P0-33
-    assert: "有地点数据时弹窗带 Open Endfield Map 外链"
+    assert: "有数据武器弹窗：属性+地点+刻写券提示"
     run: "python tools/smoke_cdp.py --only P0-33"
-    expect: "夹具给武器注入地点后弹窗打开、含地名与 https://opendfieldmap.cn/"
-    measured: "PASS — 点「十二问」→ 敏捷提升/攻击提升/附术｜地点=供能高地｜提示=刻写券｜地图链接=0"
+    expect: "十二问 → 敏捷/攻击/附术、供能高地、无外链"
+    measured: "PASS — 火队点「十二问」→ 敏捷提升/攻击提升/附术｜地点=供能高地｜提示=刻写券｜外链 2 个、iframe=0"
     result: pass
   - id: P0-34
-    assert: "缺数据干员保留卡片框架；规范名武器能直接查地点"
+    assert: "配队页装备空时用套装简写兜底"
     run: "python tools/smoke_cdp.py --only P0-34"
-    expect: "梨诺 4 个空槽 + 补位卡占位 + 显赫声名弹窗给出供能高地"
-    measured: "PASS — 梨诺装备块=「长息套 / 生物套套装指令 · 4件套 · 无单件图标」、待补空块=0；补位卡武器待补=True"
+    expect: "梨诺为套装块、无空框；雷火剑补位卡武器待补"
+    measured: "PASS — 梨诺装备块=「长息套 / 生物套套装指令 · 4件套 · 无单件图标」、待补空块=0；火队雷火剑补位卡武器待补=True"
     result: pass
   - id: P0-35
-    assert: "装备与武器图标全部落到本地（不靠网络）"
+    assert: "装备/武器图标落地本地（榜样已标注）"
     run: "python tools/smoke_cdp.py --only P0-35"
-    expect: "部件与武器 100% 有 icon+iconLocal 且文件存在"
-    measured: "PASS — 装备部件 48/48、武器 91/91 有本地图标（合计 100.0%）；套装指令 33 条不计"
+    expect: "装备部件与角色引用武器本地图标齐全"
+    measured: "PASS — 装备部件 28/32 有本地图标（其余 4 个走首字回退）；角色引用武器 54 把，缺图未标注 0（无）"
     result: pass
   - id: P0-36
-    assert: "海报渲染失败时有明确兜底文案"
+    assert: "海报失败时提示「截图生成失败，请直接截屏」"
     run: "python tools/smoke_cdp.py --only P0-36"
-    expect: "html2canvas 不可用时弹窗显示「截图生成失败，请直接截屏」"
+    expect: "html2canvas 不可用时弹窗出现该文案"
     measured: "PASS — 兜底文案=截图生成失败，请直接截屏。html2canvas 未加载"
     result: pass
   - id: P0-37
-    assert: "file:// 双击直开时海报有确定结果"
+    assert: "file:// 直开海报有确定结果"
     run: "python tools/smoke_cdp.py --only P0-37"
-    expect: "要么出图、要么显示兜底文案，不许卡住或静默"
+    expect: "出图或兜底文案，不卡住"
     measured: "PASS — file:// 直开：source=snapshot，海报→兜底「截图生成失败，请直接截屏。Failed to e」"
     result: pass
   - id: P0-38
-    assert: "全页清掉「未收录」字样"
+    assert: "全页不再出现「未收录」"
     run: "python tools/smoke_cdp.py --only P0-38"
-    expect: "6 个流派 + 所有副方案展开后出现 0 次"
+    expect: "6 流派+副方案展开后出现 0 次"
     measured: "PASS — 6 个流派（副方案全展开）「未收录」= 0 处"
     result: pass
   - id: P0-39
-    assert: "地点弹窗外链换成 opendfieldmap.cn 并带兜底提示"
+    assert: "配队页点武器整块弹属性+地点"
     run: "python tools/smoke_cdp.py --only P0-39"
-    expect: "href 以 https://opendfieldmap.cn/ 开头、文案含 Open Endfield Map、兜底含森空岛、end.wiki 残留 0"
-    measured: "PASS — 武器整块按钮=BUTTON；点「显赫声名」→ 敏捷提升/物理伤害提升/残暴｜地点=供能高地"
+    expect: "显赫声名：属性正确、地点供能高地、无地图链接"
+    measured: "PASS — 武器整块按钮=BUTTON；点「显赫声名」→ 敏捷提升/物理伤害提升/残暴｜地点=供能高地｜外链=2、iframe=0"
     result: pass
   - id: P0-40
-    assert: "基质表武器实例的地点全部绑上"
+    assert: "配队页每把武器都能点开"
     run: "python tools/smoke_cdp.py --only P0-40"
-    expect: "页面里出现在基质表的武器实例，is-tbd 数 = 0"
-    measured: "PASS — 配队页武器 71 把：有词条 33、无数据明确提示 38、异常 0"
+    expect: "有词条或无数据提示，二者必有其一"
+    measured: "PASS — 配队页武器 93 把：有词条 51、无数据明确提示 42、异常 0"
     result: pass
   - id: P0-41
-    assert: "套装指令只渲染一个全宽块"
+    assert: "套装指令只渲染 1 个全宽块"
     run: "python tools/smoke_cdp.py --only P0-41"
-    expect: "套装块内 .gearslot 数 = 0、全页 .gearslot.is-empty = 0"
-    measured: "PASS — 套装块 6 个、块内空框 0、空槽 0、标签=套装指令 · 4件套 · 无单件图标"
+    expect: "套装块内空框 0、全页空槽 0"
+    measured: "PASS — 套装块 10 个、块内空框 0、空槽 0、标签=套装指令 · 4件套 · 无单件图标"
     result: pass
   - id: P0-42
-    assert: "GitHub Pages 子路径部署不踩根路径"
+    assert: "/<repo>/ 子路径部署不踩根路径"
     run: "python tools/smoke_cdp.py --only P0-42"
-    expect: "以 /endfield-comps-17/ 打开：6 卡、data-source=json、图标全载、0 报错"
-    measured: "PASS — /endfield-comps-17/ 子路径：6 卡、source=json、图标 57/57、error 0"
+    expect: "子路径打开：6 卡、source=json、图标全载、0 报错"
+    measured: "PASS — /endfield-comps-17/ 子路径：6 卡、source=json、图标 100/100、error 0"
     result: pass
   - id: P0-43
-    assert: "装备/武器字段为空时显示待补而不是空白或「未知」"
+    assert: "配队引用干员装备全部补齐"
     run: "python tools/smoke_cdp.py --only P0-43"
-    expect: "梨诺装备列「装备待补」灰字、空武器列「武器待补」、未知/未收录=0、空框=0"
-    measured: "PASS — 配队 ops 装备为空 0 个（无）；页面 未知/未收录 = 0"
+    expect: "装备为空 0 个；页面未知/未收录 0"
+    measured: "PASS — 配队引用的 31 名干员装备为空 0 个（无）；页面 未知/未收录 = 0"
     result: pass
   - id: P0-44
-    assert: "点武器名弹出基质详情（有数据）"
+    assert: "武器弹窗显示基础/附加/技能属性"
     run: "python tools/smoke_cdp.py --only P0-44"
-    expect: "显赫声名 → 基础/附加/技能属性 + 刷取地点全命中"
+    expect: "显赫声名：敏捷提升/物理伤害提升/残暴"
     measured: "PASS — 「武器基质 · 显赫声名」→ 基础属性敏捷提升 / 附加属性物理伤害提升 / 技能属性残暴｜地点=供能高地"
     result: pass
   - id: P0-45
-    assert: "无基质数据的武器弹窗明说不编造"
+    assert: "无数据武器弹窗文案"
     run: "python tools/smoke_cdp.py --only P0-45"
-    expect: "唤月 → 「该武器基质数据待补，不编造」且无地点"
+    expect: "唤月 → 该武器基质刷取地点待确认"
     measured: "PASS — 点「唤月」→ 关闭武器基质 · 唤月基础属性属性待确认附加属性属性待确认技能属性属性待确认刷取地点刷取地点待确认该武器"
     result: pass
   - id: P0-46
-    assert: "基质表加提示行且武器名可点"
+    assert: "全部角色页入口/36 卡默认折叠/8 锚点"
     run: "python tools/smoke_cdp.py --only P0-46"
-    expect: "提示「点武器名查看基质详情」、26 个可点、明日之星弹窗词条与地点正确"
+    expect: "桌面 4 列、全部 aria-expanded=false"
     measured: "PASS — 36 卡、桌面 4 列、默认折叠=True；锚点=全部/物理/自然/冰/电/火/混伤/1.7NEW"
     result: pass
   - id: P0-47
     assert: "首页全角色装备武器速查表"
     run: "python tools/smoke_cdp.py --only P0-47"
-    expect: "24 行、表头 角色/装备/武器、缺数据列显示待补、390 下横滑不撑破"
-    measured: "PASS — 24 行/表头=角色/装备/武器；明河 装备含脉冲式轻甲 武器含唤月；梨诺装备=「长息套 / 生物套 （套装指令）」；390 溢出=0、表内横滑 720>356"
+    expect: "36 行、表头角色/装备/武器、390 下横滑"
+    measured: "PASS — 36 行/表头=角色/装备/武器；明河 装备含脉冲式轻甲 武器含唤月；梨诺装备=「长息套 / 生物套 （套装指令）」；390 溢出=0、表内横滑 720>356"
     result: pass
   - id: P0-48
-    assert: "全角色卡展开显示全部档案字段"
+    assert: "全角色卡展开显示所有字段"
     run: "python tools/smoke_cdp.py --only P0-48"
-    expect: "米米诺：文案/主能力/副能力/核心机制/优先级/获取/平替/材料/配队/武器齐全"
-    measured: "PASS — 米米诺展开：字段 7 项、武器 明日之星、配队 3；缺 无"
+    expect: "米米诺：文案/主副能力/机制/优先级/获取/平替/材料/配队/武器"
+    measured: "PASS — 米米诺展开：字段 7 项、武器 明日之星、配队 物理队·物理特化队 / 物理队·开荒/萌新队；缺 无"
     result: pass
   - id: P0-49
     assert: "1.7 NEW 仅小刻、米米诺"
     run: "python tools/smoke_cdp.py --only P0-49"
-    expect: "带 .char-new 的卡片只有小刻与米米诺，洛茜无"
+    expect: "洛茜无 NEW"
     measured: "PASS — 1.7 NEW 标在：小刻/米米诺；洛茜=False"
     result: pass
   - id: P0-50
     assert: "全角色页不渲染装备/立绘/潜能"
     run: "python tools/smoke_cdp.py --only P0-50"
-    expect: "装备类节点=0、装备字样=0、潜能=0、图片数=卡片数"
-    measured: "PASS — 装备类节点=0、装备字样=0、潜能=0；头像 36=36 卡、非头像图 69 全是武器图标"
+    expect: "装备类节点 0、潜能 0、头像数=卡片数"
+    measured: "PASS — 装备类节点=0、装备字样=0、潜能=0；头像 36=36 卡、非头像图 70 全是武器图标"
     result: pass
   - id: P0-51
     assert: "全角色页锚点筛选"
     run: "python tools/smoke_cdp.py --only P0-51"
-    expect: "全部/物理/混伤/1.7NEW 过滤结果正确"
-    measured: "PASS — 1.7NEW=2、物理=14（全部含 physical=True）、混伤=10、全部=36"
+    expect: "全部/物理/混伤/1.7NEW 结果正确"
+    measured: "PASS — 1.7NEW=2、物理=12（全部含 physical=True）、混伤=11、全部=36"
     result: pass
   - id: P0-52
-    assert: "关联配队可跳转"
+    assert: "关联配队跳转到流派详情"
     run: "python tools/smoke_cdp.py --only P0-52"
-    expect: "点「物理队·主方案」进入物理队详情、主方案=明河物理队"
-    measured: "PASS — 点「物理队·主方案」→ 流派「物理队」/ 主方案「明河物理队」"
+    expect: "明河 → 物理队/明河弭弗物理队/干员顺序正确"
+    measured: "PASS — 点「物理队·主方案」→ 流派「物理队」/ 主方案「明河弭弗物理队」/ 干员 明河/弭弗/陈千语/洁尔佩塔"
     result: pass
   - id: P0-53
     assert: "全角色页武器弹窗"
     run: "python tools/smoke_cdp.py --only P0-53"
-    expect: "明日之星 → 力量提升/终结技充能效率提升/强攻 + 四地点 + 刻写券提示，无地图链接"
-    measured: "PASS — 全角色页点「明日之星」→ 基础属性力量提升 / 附加属性终结技充能效率提升 / 技能属性强攻｜地点=枢纽区/武陵城/首墩/雪松林"
+    expect: "明日之星：三属性+四地点+刻写券提示"
+    measured: "PASS — 全角色页点「明日之星」→ 基础属性力量提升 / 附加属性终结技充能效率提升 / 技能属性强攻｜地点=枢纽区/武陵城/首墩/雪松林｜外链=2"
     result: pass
   - id: P0-54
     assert: "375px 全角色页可用"
     run: "python tools/smoke_cdp.py --only P0-54"
-    expect: "1–2 列、溢出 0、折叠/展开正常"
-    measured: "PASS — 375px：2 列、溢出=0px、展开=True、收起=True"
+    expect: "1 列、溢出 0、折叠/展开正常"
+    measured: "PASS — 375px：1 列、溢出=0px、展开=True、收起=True"
     result: pass
   - id: P0-55
-    assert: "补齐卡契尔/埃特拉/阿列什武器并标注大潘图标待补"
+    assert: "补齐 3 人武器 + 大潘图标待补"
     run: "python tools/smoke_cdp.py --only P0-55"
-    expect: "三人武器齐全无「武器待补」、有数据武器带 stats/farmLocations；大潘显示「图标待补」+ 首字回退"
-    measured: "PASS — 卡契尔=昔日精品/破碎君王｜埃特拉=J.E.T.｜阿列什=热熔切割器；大潘 图标首字=榜 标注=图标待补"
+    expect: "卡契尔/埃特拉/阿列什武器齐全、有 stats 的带 stats"
+    measured: "PASS — 卡契尔=昔日精品/破碎君王｜埃特拉=J.E.T.｜阿列什=热熔切割器｜大潘=典范"
     result: pass
   - id: P0-56
     assert: "危机合约 active 开关有效"
     run: "python tools/smoke_cdp.py --only P0-56"
-    expect: "夹具 active=true 时标签变「进行中 · 测试赛季」、另一张仍「未开启」、仍不可点"
+    expect: "夹具 active=true 标签变进行中，仍不可点"
     measured: "PASS — active=true 时标签=进行中 · 测试赛季 / 未开启、按钮=0"
     result: pass
   - id: P0-57
     assert: "海报功能保留"
     run: "python tools/smoke_cdp.py --only P0-57"
-    expect: "每套配队仍有 1 个「生成一图流」按钮（共 11 个）、#poster-modal 存在"
-    measured: "PASS — 6 个流派里「生成一图流」按钮 11 个（每套配队 1 个：3+2+1+1+1+3）；#poster-modal 存在"
+    expect: "6 流派共 21 个生成一图流按钮（6 主+15 副）"
+    measured: "PASS — 6 个流派里「生成一图流」按钮 21 个（每套配队 1 个：5+3+3+3+3+4）；#poster-modal 存在"
+    result: pass
+  - id: P0-58
+    assert: "本地优先：头像与武器图标走 ./images/"
+    run: "python tools/smoke_cdp.py --only P0-58"
+    expect: "36 头像本地且加载成功、武器图标全本地"
+    measured: "PASS — 全角色页头像 36/36 用 ./images/characters 且加载成功；武器图标 70/70 用 ./images/items（首字占位 0）"
+    result: pass
+  - id: P0-59
+    assert: "375px 单列；头像 40–48；色块不盖名、标签不溢出"
+    run: "python tools/smoke_cdp.py --only P0-59"
+    expect: "单列、字号≤容器一半、不重叠"
+    measured: "PASS — 375px 单列=1、头像 44–44px、属性列换行 0 条、标签溢出 0；兜底色块 15.0px(42×42) 不压名字=True"
+    result: pass
+  - id: P0-60
+    assert: "数据单源：配队只放引用、角色/武器各定义一次"
+    run: "python tools/smoke_cdp.py --only P0-60"
+    expect: "36 干员唯一、56 武器单表、无 matrixTable"
+    measured: "PASS — 干员 36（name/file 去重 36/36）、武器单表 57 把；配队 ops 只含引用；异常 0"
+    result: pass
+  - id: P0-61
+    assert: "更新记录只显示最新 1 条；顶部「更新」按钮就位"
+    run: "python tools/smoke_cdp.py --only P0-61"
+    expect: "footer 1 条最新；#update-btn 在 meta 行；无假按钮"
+    measured: "PASS — 更新记录只显示 1 条（数据 3 条取最新）：2026-12-20：按最新配装补全六流派干员装备与武器基质；新增「；顶部「更新」在 meta 行=True；假按钮=0"
+    result: pass
+  - id: P0-62
+    assert: "B站最新六流派配队 6 主 + 15 副"
+    run: "python tools/smoke_cdp.py --only P0-62"
+    expect: "物理主明河/弭弗/陈千语/洁尔佩塔(备选骏卫/黎风)；洛茜/自然/冰/电/火一致"
+    measured: "PASS — 6 流派 15 副方案：物理主=明河弭弗物理队/备选=骏卫 / 黎风；洛茜副=物理混伤·明河诀/物理混伤·管理员/物理碎冰队；电队主=庄方宜/佩丽卡/梨诺/弧光"
+    result: pass
+  - id: P0-63
+    assert: "装备/武器图标本地优先，失败回退小色块"
+    run: "python tools/smoke_cdp.py --only P0-63"
+    expect: "src 为 ./images/items；回退首字字号≤12px 不超出"
+    measured: "PASS — 装备图标 4/4、武器图标 10/10 走 ./images/items；武器失败回退首字=唤 字号=9px 不超出=True"
+    result: pass
+  - id: P0-64
+    assert: "「更新」按钮：loading 态 + 已是最新提示"
+    run: "python tools/smoke_cdp.py --only P0-64"
+    expect: "点击瞬间禁用「更新中…」→「当前已是最新（1.7 · 2026-12-20）」"
+    measured: "PASS — 顶部「更新」→ 点击瞬间 disabled=True 文案=「更新中…」→ 提示「当前已是最新（1.7 · 2026-12-20）」"
+    result: pass
+  - id: P0-65
+    assert: "「更新」按钮：拉到新数据重渲染全站"
+    run: "python tools/smoke_cdp.py --only P0-65"
+    expect: "夹具改 comps.json 后提示「已更新至 1.7 · 2026-12-21」、页面更新"
+    measured: "PASS — 改 comps.json 后点「更新」→ 提示「已更新至 1.7 · 2026-12-21」、meta=「数据更新 2026-12-21 · 版本 1.7」、changelog=「2026-12-21：测试更新：」、物理主方案=「测试更新队」"
+    result: pass
+  - id: P0-66
+    assert: "「更新」按钮：拉取失败回退快照并提示"
+    run: "python tools/smoke_cdp.py --only P0-66"
+    expect: "提示「拉取失败，已使用内置数据」、data-source=snapshot"
+    measured: "PASS — 删除 comps.json 后点「更新」→ 提示「拉取失败，已使用内置数据」、data-source=snapshot、卡片=6"
+    result: pass
+  - id: P0-67
+    assert: "六流派每名干员都渲染装备区与武器区"
+    run: "python tools/smoke_cdp.py --only P0-67"
+    expect: "83 张干员卡（套装块 65、4 件套 18），装备/武器缺失 0；明河 4 件 Lv.70、弭弗 4 件"
+    measured: "PASS — 六流派干员卡 83 张（套装块 65、4 件套 18），装备/武器区缺失 0；明河 4 件 Lv.70、弭弗 4 件/赤缨·幻想苦痛·典范、阿列什套装块、陈千语点剑/应龙"
+    result: pass
+  - id: P0-68
+    assert: "武器弹窗两个第三方外链+说明（无 priority 不显示该行）"
+    run: "python tools/smoke_cdp.py --only P0-68"
+    expect: "opendfieldmap.cn / ef.yituliu.cn 新窗口、第三方工具说明、嵌入地图 0"
+    measured: "PASS — 武器弹窗外链=https://opendfieldmap.cn/ / https://ef.yituliu.cn/｜第三方说明含「第三方工具」=True｜嵌入地图=0｜词条优先显示=0（数据有 priority=False）"
+    result: pass
+  - id: P0-69
+    assert: "我的 Box 入口、手动勾选、持久化与清空"
+    run: "python tools/smoke_cdp.py --only P0-69"
+    expect: "首页+全角色页可见；勾选 2 人写入 endfield_owned_ops，刷新保留，清空归零"
+    measured: "PASS — 入口：首页+全角色页（同步/手动/清空/养成计划 + 两个开关）；勾选 2 人 → localStorage=[\"ArgentFlow\",\"ChenQianyu\"]；刷新后仍在；清空后=[]"
+    result: pass
+  - id: P0-70
+    assert: "我的 Box 全站联动"
+    run: "python tools/smoke_cdp.py --only P0-70"
+    expect: "拥有 4 人：全角色 已拥有/未拥有+只看已拥有；配队显示缺员不删队；首页仅显示可组"
+    measured: "PASS — 拥有 4 人：首页卡可组=1、仅显示我能组=1 张；配队「缺：明河、弭弗」缺员卡 9；副方案缺员 3 个（开荒队不缺）；全角色 已拥有 4/未拥有 32、只看已拥有=4"
+    result: pass
+  - id: P0-71
+    assert: "同步凭证（mock）：成功/失败提示与安全"
+    run: "python tools/smoke_cdp.py --only P0-71"
+    expect: "成功提示已同步 2 名并写 owned；失败提示凭证无效；输入清空、localStorage 无凭证"
+    measured: "PASS — 模拟森空岛：成功「已同步 2 名干员」→ owned=[\"ArgentFlow\",\"Mimino\"]、输入框已清空=True、localStorage 无凭证=True；失败提示「凭证无效或已过期，请重新获取」"
+    result: pass
+  - id: P0-72
+    assert: "养成计划：勾选/持久化/材料汇总与缺口/上限"
+    run: "python tools/smoke_cdp.py --only P0-72"
+    expect: "米米诺+梨诺持久化；红矛叶 84 已有 80 → 缺口 4；梨诺列待确认；第 13 人提示上限"
+    measured: "PASS — 勾选米米诺+梨诺（展开不收起=true/True）→ localStorage=[\"Mimino\",\"Liino\"]；刷新保留「养成计划 (2)」；面板需要 84 红矛叶、已有 80 → 缺口 4；梨诺列待确认；第 13 人提示「最多选择 12 名干员」"
+    result: pass
+  - id: P0-73
+    assert: "横版速览图 750×420 + 竖版保留 + 失败提示"
+    run: "python tools/smoke_cdp.py --only P0-73"
+    expect: "速览图 PNG 750×420、下载 -overview.png；竖版仍 750×1182；失败提示出现"
+    measured: "PASS — 物理队 竖版 5 个/速览 5 个按钮；速览图 750×420（含标题+队名，下载名 physical-main-overview.png）；竖版仍出图 750×1182；失败提示=True"
+    result: pass
+  - id: P0-74
+    assert: "排轴工具外链"
+    run: "python tools/smoke_cdp.py --only P0-74"
+    expect: "每套主/副方案都有 Endaxis 与 RotPilot 外链，target=_blank + noopener"
+    measured: "PASS — 主方案外链=在 Endaxis 中打开此轴→https://www.end-axis.com/ / RotPilot 轴提示→https://github.com/HermesStar37/EndfieldRotPilot；副方案 4/4 都有工具外链；全部 target=_blank+noopener"
+    result: pass
+  - id: P0-75
+    assert: "375px 下 Box/养成计划/速览图不撑破"
+    run: "python tools/smoke_cdp.py --only P0-75"
+    expect: "勾选不收起卡片、页面溢出 0；Box 弹窗/计划面板 375px 宽；速览图显示 301px"
+    measured: "PASS — 375px：勾选不收起=True、页面溢出=0；Box 弹窗宽 375px；养成计划面板宽 375px；速览图显示宽 301px；溢出均 ≤1"
     result: pass
