@@ -1,0 +1,79 @@
+name: Build Windows EXE
+
+on:
+  workflow_dispatch:          # Actions 页面手动触发
+  push:
+    tags:
+      - 'v*'                  # 推 v 开头的 tag 自动打包
+
+permissions:
+  contents: write             # 打 tag 时挂 Release 资产需要
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install "pyinstaller==6.22.0"
+
+      # 单文件版：不写死 --runtime-tmpdir。
+      # 原因：该参数不会展开环境变量，写死 runner 的 C:\Users\runneradmin\... 会让别的用户
+      # 机器上解压失败；不传时用系统 %TEMP%，才是跨机器安全的行为。
+      # 也不传 --uac-execution-level：PyInstaller 6.22 没有这个参数（只有 --uac-admin/--uac-uiaccess），
+      # 传了会直接报错退出。
+      - name: Build onefile
+        shell: pwsh
+        run: |
+          python -m PyInstaller --onefile --noconsole --icon=app.ico --name "EndfieldComps17" launcher.py
+
+      # 便携版兜底：onedir 启动时不解压临时文件，兼容性最好
+      - name: Build onedir fallback
+        shell: pwsh
+        run: |
+          python -m PyInstaller --onedir --noconsole --icon=app.ico --name "EndfieldComps17-portable" launcher.py
+          Compress-Archive -Path dist/EndfieldComps17-portable/* -DestinationPath dist/EndfieldComps17-portable.zip -Force
+
+      - name: Smoke check artifacts
+        shell: pwsh
+        run: |
+          $exe = "dist/EndfieldComps17.exe"
+          $zip = "dist/EndfieldComps17-portable.zip"
+          foreach ($p in @($exe, $zip)) {
+            if (-not (Test-Path $p)) { throw "缺少产物: $p" }
+            $f = Get-Item $p
+            Write-Output ("{0}  {1:N0} B" -f $f.Name, $f.Length)
+          }
+          # --dry-run 只做决策、不开窗口，用来确认 exe 能正常启动
+          & $exe --dry-run | Write-Output
+          if ($LASTEXITCODE -ne 0) { throw "onefile --dry-run 退出码 $LASTEXITCODE" }
+
+      - name: Upload onefile
+        uses: actions/upload-artifact@v4
+        with:
+          name: EndfieldComps17-windows
+          path: dist/EndfieldComps17.exe
+
+      - name: Upload portable zip
+        uses: actions/upload-artifact@v4
+        with:
+          name: EndfieldComps17-portable
+          path: dist/EndfieldComps17-portable.zip
+
+      - name: Attach to Release（仅 tag 触发）
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/EndfieldComps17.exe
+            dist/EndfieldComps17-portable.zip
