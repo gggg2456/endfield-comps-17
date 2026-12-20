@@ -41,7 +41,7 @@ PROBE_TIMEOUT = 0.8
 TOTAL_MS = 1800
 
 # Pages 发布后填这里，例如 "https://<owner>.github.io/endfield-comps-17/"
-SITE_URL = ""
+SITE_URL = "https://gggg2456.github.io/endfield-comps-17/"
 
 EDGE_PATHS = [
     r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
