@@ -192,6 +192,16 @@ python launcher.py --dry-run                 # 打印会打开哪个地址、用
 python launcher.py --dry-run --url https://example.invalid/x/    # 验证不可达 → 回退本地
 ```
 
+### 便携版直接下载
+
+**不用自己打包**，直接取已发布的便携包：
+
+- 下载：https://github.com/gggg2456/endfield-comps-17/releases/download/v1.7-portable/EndfieldComps17-portable.zip
+- Release 页：https://github.com/gggg2456/endfield-comps-17/releases/tag/v1.7-portable
+- 体积 `10,948,262 B（10.95 MB）`｜sha256 `9d2feb1cc2b6200dedb87bbb93794cb6732761afd83ba8d0af53afdd3d69bb84`
+- 包内：`EndfieldComps17-portable.exe` + `_internal/` + **离线页面**（`index.html`、`comps.json`、`images/`、`vendor/`）+ `README.txt`
+- 用法：**解压整个文件夹**后双击 `EndfieldComps17-portable.exe`；断网也能开（自动回退同目录 `index.html`）
+
 ### 用 GitHub Actions 打包（推荐）
 
 `.github/workflows/build-exe.yml`：Actions 页面手动 **Run workflow**，或推 `v*` tag 自动触发。
