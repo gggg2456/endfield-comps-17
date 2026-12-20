@@ -178,6 +178,39 @@ python tools/download_icons.py --verify     # 头像只校验
 
 ---
 
+## Windows 启动器（可选）
+
+`launcher.py` + `app.ico`：先播约 1.8 秒无边框开场动画（深色底 + 柠檬黄 `//` + 进度条，点击/按任意键跳过），
+再以 `msedge --app=<url> --window-size=1280,860` 打开站点（去地址栏，像独立桌面程序）；
+线上 800ms 探测不可达就回退本地 `index.html`；找不到 Edge 依次退 Chrome、系统默认浏览器。
+
+站点地址优先级：`--url` 参数 > 环境变量 `ENDFIELD_URL` > 同目录 `site.txt` > `launcher.py` 里的 `SITE_URL`
+（当前已填 Pages 地址）。`--dry-run` 只打印决策、不开窗口，便于排查：
+
+```bash
+python launcher.py --dry-run                 # 打印会打开哪个地址、用哪个浏览器
+python launcher.py --dry-run --url https://example.invalid/x/    # 验证不可达 → 回退本地
+```
+
+打包（**用 `--onedir`**）：
+
+```bash
+python -m PyInstaller --onedir --noconsole --icon=app.ico --name "ENDFIELD-1.7" launcher.py
+# 产物：dist/ENDFIELD-1.7/ENDFIELD-1.7.exe（连同 _internal 目录一起分发）
+```
+
+> **已知问题**：本机 `--onefile` 版启动时报 `Could not create temporary directory!`（PyInstaller 6.22 自解包阶段失败，
+> 与代码无关），`--onedir` 实测正常（`--dry-run` exit 0、决策正确）。所以这里发布 onedir 版本；
+> 分发包是**整个文件夹**，不能只拷 exe。
+
+### SmartScreen
+
+Windows 未签名 exe 首次运行会弹「Windows 已保护你的电脑」。点 **更多信息 → 仍要运行** 即可。
+若想彻底免弹窗，需代码签名证书（本项目没有）。
+
+
+---
+
 ## 验收
 
 ```bash

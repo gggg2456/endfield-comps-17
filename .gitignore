@@ -27,5 +27,7 @@ ef-mutate-*/
 dist/
 build/
 dist-debug/
+build-dir/
+dist-dir/
 build-debug/
 *.spec
