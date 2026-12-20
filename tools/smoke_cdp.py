@@ -1240,6 +1240,139 @@ def run_checks(env, only):
             shutil.rmtree(tmp, ignore_errors=True)
     do("P0-42", "模拟 /<repo>/ 子路径部署不做根路径假设", p0_42)
 
+    def p0_43():
+        cdp.js("document.querySelectorAll('#view-home .card')[1].click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-arch').hidden", 8)
+        d = cdp.jsjson("""
+          const card = [...document.querySelectorAll('#view-arch .opcard')]
+            .find(c => c.dataset.op === '梨诺');
+          const pend = card ? card.querySelector('.gear-pending') : null;
+          const cs = pend ? getComputedStyle(pend) : null;
+          // 找一张武器为空的卡片（备选里没有，直接扫全部）
+          const emptyW = [...document.querySelectorAll('#view-arch .wempty')].map(e => e.textContent.trim());
+          const unknown = [document.body.textContent.match(/未知/g) || [], document.body.textContent.match(/未收录/g) || []];
+          return { text: pend ? pend.textContent.trim() : '', size: cs ? cs.fontSize : '',
+                   color: cs ? cs.color : '', emptyW: emptyW,
+                   unknown: unknown.map(a => a.length),
+                   emptyBoxes: document.querySelectorAll('#view-arch .gearslot.is-empty').length };
+        """)
+        cdp.js("document.querySelector('.back').click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-home').hidden", 8)
+        cdp.js("document.querySelectorAll('#view-home .card')[3].click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-arch').hidden", 8)
+        w = cdp.jsjson("""
+          const c = document.querySelector('#view-arch .opcard.is-flex .wempty');
+          return { text: c ? c.textContent.trim() : '', size: c ? getComputedStyle(c).fontSize : '' };
+        """)
+        cdp.js("document.querySelector('.back').click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-home').hidden", 8)
+        ok = (d["text"] == "装备待补" and d["size"] == "11px"
+              and w["text"] == "武器待补" and w["size"] == "11px"
+              and d["emptyBoxes"] == 0 and d["unknown"] == [0, 0])
+        return ok, "装备空列=「%s」 %s %s；武器空列=「%s」 %s；未知=%d 未收录=%d" % (
+            d["text"], d["size"], d["color"], w["text"], w["size"], d["unknown"][0], d["unknown"][1])
+    do("P0-43", "空字段显示「装备待补 / 武器待补」灰字", p0_43)
+
+    def p0_44():
+        cdp.js("document.querySelectorAll('#view-home .card')[5].click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-arch').hidden", 8)
+        d1 = cdp.jsjson("""
+          const btn = [...document.querySelectorAll('#view-arch .wname')]
+            .find(e => e.textContent.trim() === '显赫声名');
+          if (!btn) return { found: false };
+          btn.click();
+          const m = document.getElementById('matrix-modal');
+          const txt = m.textContent.replace(/\\s+/g, ' ');
+          return { found: true, open: !m.hidden, title: (m.querySelector('h3') || {}).textContent || '',
+                   text: txt, locs: [...m.querySelectorAll('.loc')].map(e => e.textContent) };
+        """)
+        cdp.js("[...document.querySelectorAll('[data-close]')].forEach(b => b.click()); return 1;")
+        ok = (d1.get("found") and d1.get("open")
+              and "基础属性" in d1["text"] and "附加属性" in d1["text"] and "技能属性" in d1["text"]
+              and "敏捷提升" in d1["text"] and "物理伤害提升" in d1["text"] and "残暴" in d1["text"]
+              and "供能高地" in d1["locs"])
+        return ok, "点「显赫声名」→ 弹窗「%s」：%s｜地点=%s" % (
+            d1.get("title"), d1["text"][d1["text"].find("基础属性"):][:40] if d1.get("open") else "未打开",
+            "/".join(d1.get("locs") or []))
+    do("P0-44", "点武器名弹出基质详情（有数据）", p0_44)
+
+    def p0_45():
+        cdp.js("document.querySelectorAll('#view-home .card')[0].click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-arch').hidden", 8)
+        d = cdp.jsjson("""
+          const btn = [...document.querySelectorAll('#view-arch .wname')]
+            .find(e => e.textContent.trim() === '唤月');
+          if (!btn) return { found: false };
+          btn.click();
+          const m = document.getElementById('matrix-modal');
+          return { found: true, open: !m.hidden,
+                   text: m.textContent.replace(/\\s+/g, ' ').trim(),
+                   hasLocs: m.querySelectorAll('.loc').length };
+        """)
+        cdp.js("[...document.querySelectorAll('[data-close]')].forEach(b => b.click()); return 1;")
+        cdp.js("document.querySelector('.back').click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-home').hidden", 8)
+        ok = (d.get("found") and d.get("open") and "该武器基质数据待补，不编造" in d["text"]
+              and d.get("hasLocs") == 0)
+        return ok, "点「唤月」→ 弹窗：%s" % d.get("text", "")[:46]
+    do("P0-45", "点无基质数据的武器 → 明确提示不编造", p0_45)
+
+    def p0_46():
+        d = cdp.jsjson("""
+          const box = document.getElementById('matrix-block');
+          const hint = (box.querySelector('.matrix-hint') || {}).textContent || '';
+          const btns = box.querySelectorAll('button.mname-btn').length;
+          const gun = [...box.querySelectorAll('.matrix-group')].find(g => g.dataset.type === '手铳');
+          const b = gun ? gun.querySelector('button.mname-btn') : null;
+          if (b) b.click();
+          const m = document.getElementById('matrix-modal');
+          return { hint, btns, open: !m.hidden,
+                   text: m.textContent.replace(/\\s+/g, ' ').trim(),
+                   locs: [...m.querySelectorAll('.loc')].map(e => e.textContent) };
+        """)
+        cdp.js("[...document.querySelectorAll('[data-close]')].forEach(b => b.click()); return 1;")
+        ok = ("点武器名查看基质详情" in d["hint"] and d["btns"] == 26 and d["open"]
+              and "力量提升" in d["text"] and "终结技充能效率提升" in d["text"] and "强攻" in d["text"]
+              and "雪松林" in d["locs"] and "明日之星" in d["text"])
+        return ok, "提示=「%s」、可点武器名 %d 个；点明日之星→ %s｜地点=%s" % (
+            d["hint"], d["btns"], d["text"][d["text"].find("基础属性"):][:34], "/".join(d["locs"]))
+    do("P0-46", "基质表：提示行 + 武器名可点开详情", p0_46)
+
+    def p0_47():
+        d = cdp.jsjson("""
+          const box = document.getElementById('roster-block');
+          const rows = [...box.querySelectorAll('tbody tr')];
+          const get = n => {
+            const tr = rows.find(r => r.dataset.roster === n);
+            if (!tr) return null;
+            return { name: tr.children[0].textContent, eq: tr.children[1].textContent.trim(),
+                     wn: tr.children[2].textContent.trim() };
+          };
+          const sc = box.querySelector('.roster-scroll');
+          return { n: rows.length, heads: [...box.querySelectorAll('th')].map(e => e.textContent),
+                   minghe: get('明河'), linuo: get('梨诺'), jie: get('诀'),
+                   sw: sc ? sc.scrollWidth : 0, cw: sc ? sc.clientWidth : 0 };
+        """)
+        # 390 手机上不撑破
+        cdp.send("Emulation.setDeviceMetricsOverride", {"width": 390, "height": 844, "deviceScaleFactor": 3, "mobile": True})
+        time.sleep(0.4)
+        m = cdp.jsjson("""
+          const de = document.documentElement;
+          const box = document.getElementById('roster-block');
+          const sc = box.querySelector('.roster-scroll');
+          return { overflow: de.scrollWidth - de.clientWidth, sw: sc.scrollWidth, cw: sc.clientWidth };
+        """)
+        cdp.send("Emulation.setDeviceMetricsOverride", {"width": 1440, "height": 900, "deviceScaleFactor": 1, "mobile": False})
+        time.sleep(0.3)
+        mh, ln = d["minghe"], d["linuo"]
+        ok = (d["n"] == 24 and d["heads"] == ["角色", "装备", "武器"]
+              and mh and "脉冲式轻甲" in mh["eq"] and "唤月" in mh["wn"]
+              and ln and "待补" in ln["eq"]
+              and m["sw"] > m["cw"] and m["overflow"] <= 1)
+        return ok, "24 行/表头=%s；明河 装备含脉冲式轻甲 武器含唤月；梨诺装备=「%s」；390 溢出=%d、表内横滑 %d>%d" % (
+            "/".join(d["heads"]), ln["eq"] if ln else "?", m["overflow"], m["sw"], m["cw"])
+    do("P0-47", "首页全角色装备武器速查表", p0_47)
+
 
 # ---------------------------------------------------------------- file:// / 静态
 def file_url_check():

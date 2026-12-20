@@ -285,6 +285,33 @@
   .gset-tag{font-family:var(--mono);font-size:9px;color:var(--dim);letter-spacing:.08em}
   .gear-rest{margin-top:7px;font-size:11px;color:var(--dim)}
   .gear-pending{font-size:11px;color:var(--dim);margin:0}
+  button.wname{background:transparent;border:0;padding:0;font:inherit;color:#C9D2DC;cursor:pointer;
+    border-bottom:1px dotted #3A4149;line-height:1.5}
+  button.wname:hover{color:var(--accent);border-bottom-color:var(--accent)}
+  button.wname:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  .mtx .mname-btn{background:transparent;border:0;padding:0;font:inherit;color:var(--text);cursor:pointer;
+    border-bottom:1px dotted #3A4149;text-align:left}
+  .mtx .mname-btn:hover{color:var(--accent);border-bottom-color:var(--accent)}
+  .matrix-hint{font-size:11px;color:var(--dim);margin:0}
+  .mx-grid{display:grid;grid-template-columns:76px 1fr;gap:8px 12px;margin:14px 0}
+  .mx-k{font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--muted);align-self:center}
+  .mx-v{font-size:13px;color:var(--text)}
+  .mx-locs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+  .roster{margin-top:36px}
+  .roster-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .roster-head h2{font-family:var(--mono);font-size:12px;letter-spacing:.18em;color:var(--accent);font-weight:400}
+  .roster-head .rcnt{font-family:var(--mono);font-size:10px;color:var(--dim)}
+  .roster-scroll{overflow-x:auto;overflow-y:hidden;border:1px solid var(--line);background:var(--panel)}
+  .roster-tbl{width:100%;min-width:720px;border-collapse:collapse;font-size:12px}
+  .roster-tbl th{text-align:left;font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--muted);
+    font-weight:400;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+  .roster-tbl td{padding:8px 12px;border-bottom:1px solid #1B1F24;color:#C9D2DC;vertical-align:top;line-height:1.55}
+  .roster-tbl tr:last-child td{border-bottom:0}
+  .roster-tbl .r-name{white-space:nowrap;color:var(--text)}
+  .roster-tbl .r-el{font-family:var(--mono);font-size:9px;color:var(--dim);margin-left:6px;letter-spacing:.08em}
+  .roster-tbl .r-eq,.roster-tbl .r-wn{min-width:220px}
+  .roster-tbl .r-wn .wl{font-family:var(--mono);font-size:9px;color:var(--dim);margin-right:4px}
+  .r-tbd{font-size:11px;color:var(--dim)}
   .modal-fallback{margin-top:8px;font-size:11px;color:var(--dim);line-height:1.6}
   .oc-alt{margin-top:2px;font-size:10px;color:var(--dim)}
   .witem .farm-chip{margin-left:2px;font-size:8px;padding:0 3px;letter-spacing:0}
@@ -402,6 +429,8 @@
 
     <section id="matrix-block" class="matrix" aria-label="基质刷取一图流"></section>
 
+    <section id="roster-block" class="roster" aria-label="全角色装备武器速查"></section>
+
     <section id="cc-block" class="cc" aria-label="危机合约（未开启）"></section>
   </section>
 
@@ -414,6 +443,7 @@
 
 <div class="modal" id="farm-modal" role="dialog" aria-modal="true" aria-labelledby="farm-title" hidden></div>
 <div class="modal" id="poster-modal" role="dialog" aria-modal="true" aria-label="一图流海报" hidden></div>
+<div class="modal" id="matrix-modal" role="dialog" aria-modal="true" aria-labelledby="matrix-title" hidden></div>
 <div id="poster-stage" class="poster-stage" aria-hidden="true"></div>
 
 <footer class="site-foot">
@@ -2907,6 +2937,24 @@
   var state = { data: null, view: "home", arch: null, token: 0 };
   var farmStore = {};   // compId|干员名 -> 地点数组
   var compIndex = {};   // compId -> { comp, archName }
+  var matrixIndex = {}; // 归一化武器名 -> { type, base, sub, skill, locations }
+
+  // 武器名比对：去空格、去标点、忽略大小写（J.E.T. == JET、作品：蚀迹 == 作品蚀迹）
+  function normName(v) {
+    return String(v || "").replace(/[\s·：:\.。\"'“”‘’「」()（）\[\]【】]/g, "").toLowerCase();
+  }
+  function indexMatrix(data) {
+    matrixIndex = {};
+    ((data && data.matrixTable) || []).forEach(function (g) {
+      (g.rows || []).forEach(function (r) {
+        matrixIndex[normName(r.name)] = {
+          type: g.type, name: r.name, base: r.base, sub: r.sub, skill: r.skill,
+          locations: r.locations || []
+        };
+      });
+    });
+  }
+  function matrixLookup(name) { return matrixIndex[normName(name)] || null; }
 
   function $(sel, root) { return (root || document).querySelector(sel); }
   function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
@@ -3013,7 +3061,7 @@
   // 套装指令：只出一个全宽块，不画空框；散件不足 4 件只画有的，底部一行灰字
   function gearBlockHTML(op) {
     var pieces = op.equipment || [];
-    if (!pieces.length) return '<p class="gear-pending">待补</p>';
+    if (!pieces.length) return '<p class="gear-pending">装备待补</p>';
     if (pieces.length === 1 && pieces[0].kind === "set") {
       var s = pieces[0];
       return '<div class="gearset">' +
@@ -3045,8 +3093,9 @@
       if (!list.length) return;
       groups.push('<div class="wgroup" data-w="' + k + '"><span class="wlabel">' + WLABEL[k] + '</span>' +
         '<div class="wlist">' + list.map(function (wp) {
-          return '<span class="witem" title="' + esc(wp.name) + '">' + itemImg(wp, "wicon") +
-            '<span class="wname">' + esc(wp.name) + '</span>' + wFarmChip(wp, op) + '</span>';
+          return '<span class="witem">' + itemImg(wp, "wicon") +
+            '<button class="wname" type="button" data-matrix="' + esc(wp.name) +
+            '" title="查看基质详情">' + esc(wp.name) + '</button>' + wFarmChip(wp, op) + '</span>';
         }).join("") + '</div></div>');
     });
     return groups.length ? groups.join("") : '<p class="wempty">武器待补</p>';
@@ -3071,7 +3120,7 @@
         '<span class="ava-name">' + esc(op.name) + '</span>' +
       '</div>' +
       '<div class="oc-mid">' +
-        '<div class="gear-head"><span>装备 4 件</span></div>' +
+        '<div class="gear-head"><span>装备</span></div>' +
         gearBlockHTML(op) +
         (op.equipmentSource ? '<p class="oc-src">来源：' + esc(op.equipmentSource) + '</p>' : '') +
         (op.warning ? '<p class="oc-warn">⚠ ' + esc(op.warning) + '</p>' : '') +
@@ -3272,6 +3321,7 @@
       '<div class="matrix-head">' +
         '<h2>// 基质刷取一图流</h2>' +
         '<p class="matrix-tip">使用谷地刻写券可定向锁定词条，毕业概率从 1/1330 降至 1/24</p>' +
+        '<p class="matrix-hint">点武器名查看基质详情</p>' +
       '</div>' +
       '<div class="matrix-scroll"><div class="matrix-groups">' +
         groups.map(function (g) {
@@ -3281,7 +3331,8 @@
             (rows.length
               ? '<table class="mtx"><thead><tr><th>武器</th><th>词条（基础/附加/技能）</th><th>刷取地点</th></tr></thead><tbody>' +
                 rows.map(function (r) {
-                  return '<tr><td class="mname">' + esc(r.name) + '</td>' +
+                  return '<tr><td class="mname"><button class="mname-btn" type="button" data-matrix="' +
+                    esc(r.name) + '">' + esc(r.name) + '</button></td>' +
                     '<td>' + esc([r.base, r.sub, r.skill].filter(Boolean).join(" · ") || "—") + '</td>' +
                     '<td class="mloc">' + esc((r.locations || []).join(" / ") || "—") + '</td></tr>';
                 }).join("") + '</tbody></table>'
@@ -3312,6 +3363,96 @@
         '<span class="cc-tag">' + esc(label) + '</span>' +
         '</div>';
     }).join("");
+  }
+
+  /* ---------- 全角色装备武器速查 ---------- */
+  function collectRoster(data) {
+    var order = [], map = {};
+    function visit(op) {
+      if (!op || op.kind === "flex" || !op.name) return;
+      if (!map[op.name]) {
+        map[op.name] = op;
+        order.push(op.name);
+      }
+      (op.alternatives || []).forEach(visit);
+    }
+    (data.archetypes || []).forEach(function (a) {
+      [a.mainComp].concat(a.subComps || []).forEach(function (c) {
+        (c.ops || []).forEach(visit);
+      });
+    });
+    return order.map(function (n) { return map[n]; });
+  }
+
+  function rosterGearText(op) {
+    var pieces = op.equipment || [];
+    if (!pieces.length) return '<span class="r-tbd">待补</span>';
+    if (pieces.length === 1 && pieces[0].kind === "set") {
+      return esc(pieces[0].name) + ' <span class="r-tbd">（套装指令）</span>';
+    }
+    return pieces.map(function (p) {
+      return esc(p.name) + (p.level ? ' <span class="r-tbd">Lv.' + esc(p.level) + '</span>' : "");
+    }).join(" / ");
+  }
+
+  function rosterWeaponText(op) {
+    var buckets = op.weapons || {};
+    var parts = [];
+    ["signature", "battlepass", "transition", "other"].forEach(function (k) {
+      var list = buckets[k] || [];
+      if (!list.length) return;
+      parts.push('<span class="wl">' + WLABEL[k] + '</span>' + list.map(function (w) {
+        return esc(w.name);
+      }).join(" / "));
+    });
+    return parts.length ? parts.join("　·　") : '<span class="r-tbd">待补</span>';
+  }
+
+  function renderRoster(data) {
+    var box = $("#roster-block");
+    var list = collectRoster(data);
+    box.innerHTML =
+      '<div class="roster-head"><h2>// 全角色装备武器速查</h2>' +
+        '<span class="rcnt">' + list.length + ' 名干员 · 左右滑动查看</span></div>' +
+      '<div class="roster-scroll"><table class="roster-tbl">' +
+        '<thead><tr><th>角色</th><th>装备</th><th>武器</th></tr></thead><tbody>' +
+        list.map(function (op) {
+          return '<tr data-roster="' + esc(op.name) + '">' +
+            '<td class="r-name">' + esc(op.name) +
+              '<span class="r-el">' + esc(op.element ? elLabel(op.element) : "") + '</span></td>' +
+            '<td class="r-eq">' + rosterGearText(op) + '</td>' +
+            '<td class="r-wn">' + rosterWeaponText(op) + '</td>' +
+            '</tr>';
+        }).join("") +
+      '</tbody></table></div>';
+  }
+
+  /* ---------- 武器基质弹窗 ---------- */
+  function openMatrixModal(name) {
+    var m = $("#matrix-modal");
+    var rec = matrixLookup(name);
+    var body;
+    if (rec) {
+      body = '<div class="mx-grid">' +
+          '<span class="mx-k">武器类型</span><span class="mx-v">' + esc(rec.type) + '</span>' +
+          '<span class="mx-k">基础属性</span><span class="mx-v">' + esc(rec.base) + '</span>' +
+          '<span class="mx-k">附加属性</span><span class="mx-v">' + esc(rec.sub) + '</span>' +
+          '<span class="mx-k">技能属性</span><span class="mx-v">' + esc(rec.skill) + '</span>' +
+        '</div>' +
+        '<span class="mx-k">刷取地点</span>' +
+        '<div class="mx-locs">' + rec.locations.map(function (l) {
+          return '<span class="loc">' + esc(l) + '</span>';
+        }).join("") + '</div>' +
+        '<p class="modal-note">使用谷地刻写券可定向锁定词条</p>' +
+        '<a class="modal-link" href="https://opendfieldmap.cn/" target="_blank" rel="noopener noreferrer">打开互动地图（Open Endfield Map）查看位置 →</a>' +
+        '<p class="modal-fallback">若无法打开，可访问森空岛官方地图</p>';
+    } else {
+      body = '<p class="modal-note">该武器基质数据待补，不编造。</p>';
+    }
+    m.innerHTML = '<div class="modal-box">' +
+      '<button class="modal-close" type="button" data-close="matrix-modal">关闭</button>' +
+      '<h3 id="matrix-title">武器基质 · ' + esc(name) + '</h3>' + body + '</div>';
+    m.hidden = false;
   }
 
   /* ---------- 弹窗 ---------- */
@@ -3403,6 +3544,8 @@
     if (!t || !t.closest) return;
     var farm = t.closest(".farm-chip[data-farm]");
     if (farm) { openFarmModal(farm.getAttribute("data-farm")); return; }
+    var mx = t.closest("[data-matrix]");
+    if (mx) { openMatrixModal(mx.getAttribute("data-matrix")); return; }
     var post = t.closest("[data-poster]");
     if (post) { generatePoster(post.getAttribute("data-poster")); return; }
     var close = t.closest("[data-close]");
@@ -3411,7 +3554,7 @@
   });
 
   document.addEventListener("keydown", function (ev) {
-    if (ev.key === "Escape") { closeModal("farm-modal"); closeModal("poster-modal"); }
+    if (ev.key === "Escape") { closeModal("farm-modal"); closeModal("poster-modal"); closeModal("matrix-modal"); }
   });
 
   /* ---------- 启动 ---------- */
@@ -3480,8 +3623,10 @@
       : "来源 comps.json";
     renderStale(data);
     document.body.dataset.source = source || "json";
+    indexMatrix(data);
     renderHome();
     renderMatrix(data);
+    renderRoster(data);
     renderCC(data);
     document.body.dataset.ready = "1";
   }
