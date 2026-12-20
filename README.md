@@ -194,13 +194,15 @@ python launcher.py --dry-run --url https://example.invalid/x/    # 验证不可�
 
 ### 便携版直接下载
 
-**不用自己打包**，直接取已发布的便携包：
+**不用自己打包**，Release 里已经是 CI 在 `windows-latest` 上构建的产物：
 
-- 下载：https://github.com/gggg2456/endfield-comps-17/releases/download/v1.7-portable/EndfieldComps17-portable.zip
 - Release 页：https://github.com/gggg2456/endfield-comps-17/releases/tag/v1.7-portable
-- 体积 `10,948,262 B（10.95 MB）`｜sha256 `9d2feb1cc2b6200dedb87bbb93794cb6732761afd83ba8d0af53afdd3d69bb84`
-- 包内：`EndfieldComps17-portable.exe` + `_internal/` + **离线页面**（`index.html`、`comps.json`、`images/`、`vendor/`）+ `README.txt`
-- 用法：**解压整个文件夹**后双击 `EndfieldComps17-portable.exe`；断网也能开（自动回退同目录 `index.html`）
+- `EndfieldComps17-portable.zip` — **14,013,422 B（13.37 MB）**：解压后双击 `EndfieldComps17-portable.exe`；
+  内含 `_internal/` 与**离线页面**（`index.html`、`comps.json`、`images/`、`vendor/`），断网自动回退本地页面
+- `EndfieldComps17.exe` — **11,607,620 B（11.07 MB）**：单文件版，部分机器会被 PyInstaller 自解包拦截，跑不起来就用上面的便携包
+
+> 说明：创建 Release 时新建的 `v1.7-portable` tag 会触发 `Build Windows EXE`，CI 会把这两个资产自动挂到同一个
+> Release 上（所以 Release 里是 CI 构建的版本，不是本地手工包的版本）。重发版就重推一个 `v*` tag。
 
 ### 用 GitHub Actions 打包（推荐）
 
