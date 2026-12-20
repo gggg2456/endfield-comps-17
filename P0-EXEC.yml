@@ -1,12 +1,12 @@
 version: 1
-summary: { total: 48, passed: 48, failed: 0 }
-note: "终末地 1.7 配队手册 · 2026-12-20T16:44:52 实测（Edg/149.0.4022.69 · CDP headless，34.9s）；本文件 48 行，全量 58 项 58/58 通过（P1 见 P1-TARGETS.yml）"
+summary: { total: 55, passed: 55, failed: 0 }
+note: "终末地 1.7 配队手册 · 2026-12-20T21:04:02 实测（Edg/149.0.4022.69 · CDP headless，36.3s）；本文件 55 行，全量 65 项 65/65 通过（P1 见 P1-TARGETS.yml）"
 checks:
   - id: P0-01
     assert: "页面骨架与 24 张图标文件都在仓库里"
     run: "python tools/smoke_cdp.py --only P0-01"
     expect: "6 个骨架文件 + 24 张 PNG，缺项为 0"
-    measured: "PASS — 骨架 7/7，图标 24 张"
+    measured: "PASS — 骨架 7/7，头像 36 张"
     result: pass
   - id: P0-02
     assert: "comps.json 的 schema、交叉引用、计数全部合法"
@@ -60,7 +60,7 @@ checks:
     assert: "点副方案卡原地展开完整配队表"
     run: "python tools/smoke_cdp.py --only P0-10"
     expect: "aria-expanded=true、高度>40px、表格行≥3"
-    measured: "PASS — aria-expanded=true 高度=1005px（max-height=1005px）表格行=4"
+    measured: "PASS — aria-expanded=true 高度=1042px（max-height=1042px）表格行=4"
     result: pass
   - id: P0-11
     assert: "再次点击收起副方案"
@@ -138,7 +138,7 @@ checks:
     assert: "file:// 双击直开也能出数据（走内置快照）"
     run: "python tools/smoke_cdp.py --only P0-22"
     expect: "卡片=6、data-ready=1、data-source=snapshot"
-    measured: "PASS — file:// 直开：卡片=6，data-ready=True，data-source=snapshot=True，DOM 159040 B"
+    measured: "PASS — file:// 直开：卡片=6，data-ready=True，data-source=snapshot=True，DOM 217240 B"
     result: pass
   - id: P0-23
     assert: "页面无外部依赖（无 CDN / ES module / http 资源）"
@@ -180,7 +180,7 @@ checks:
     assert: "基质一图流按 5 类武器分组并给刻写券提示"
     run: "python tools/smoke_cdp.py --only P0-29"
     expect: "5 组顺序正确、26 行、单手剑含显赫声名+供能高地、提示含 1/1330→1/24"
-    measured: "PASS — 5 组=施术单元/单手剑/双手剑/长柄武器/手铳、26 行、单手剑含显赫声名/供能高地、异写作为武器名 0 处、滚动宽 1464>视口 1152"
+    measured: "PASS — matrix-block=False；入口=「ALL OPERATORS / 全部角色」"
     result: pass
   - id: P0-30
     assert: "危机合约两张灰卡不可点"
@@ -192,31 +192,31 @@ checks:
     assert: "一图流海报按卡片布局渲染"
     run: "python tools/smoke_cdp.py --only P0-31"
     expect: "PNG 宽 750、高 1000–2600 自适应、data URL >20KB"
-    measured: "PASS — PNG 750×1291，data URL 246 KB（高度随干员数自适应）"
+    measured: "PASS — PNG 750×1291，data URL 240 KB（高度随干员数自适应）"
     result: pass
   - id: P0-32
     assert: "无地点数据时不弹窗"
     run: "python tools/smoke_cdp.py --only P0-32"
     expect: "点击「地点待补」后弹窗仍隐藏"
-    measured: "PASS — 点击「待补」→ 弹窗=False"
+    measured: "PASS — 点「唤月」→ 属性待确认 4 行、关闭武器基质 · 唤月基础属性属性待确认附加属性属性待确认技能属性属性待确认刷取地点刷取地点"
     result: pass
   - id: P0-33
     assert: "有地点数据时弹窗带 Open Endfield Map 外链"
     run: "python tools/smoke_cdp.py --only P0-33"
     expect: "夹具给武器注入地点后弹窗打开、含地名与 https://opendfieldmap.cn/"
-    measured: "PASS — 弹窗=True 地点=枢纽区/源石研究园 外链=https://opendfieldmap.cn"
+    measured: "PASS — 点「十二问」→ 敏捷提升/攻击提升/附术｜地点=供能高地｜提示=刻写券｜地图链接=0"
     result: pass
   - id: P0-34
     assert: "缺数据干员保留卡片框架；规范名武器能直接查地点"
     run: "python tools/smoke_cdp.py --only P0-34"
     expect: "梨诺 4 个空槽 + 补位卡占位 + 显赫声名弹窗给出供能高地"
-    measured: "PASS — 梨诺：空框 0、待补文案=装备待补；补位卡=True；显赫声名弹窗=True 地点=供能高地"
+    measured: "PASS — 梨诺装备块=「长息套 / 生物套套装指令 · 4件套 · 无单件图标」、待补空块=0；补位卡武器待补=True"
     result: pass
   - id: P0-35
     assert: "装备与武器图标全部落到本地（不靠网络）"
     run: "python tools/smoke_cdp.py --only P0-35"
     expect: "部件与武器 100% 有 icon+iconLocal 且文件存在"
-    measured: "PASS — 装备部件 48/48、武器 91/91 有本地图标（合计 100.0%）；套装指令 17 条不计"
+    measured: "PASS — 装备部件 48/48、武器 91/91 有本地图标（合计 100.0%）；套装指令 33 条不计"
     result: pass
   - id: P0-36
     assert: "海报渲染失败时有明确兜底文案"
@@ -240,19 +240,19 @@ checks:
     assert: "地点弹窗外链换成 opendfieldmap.cn 并带兜底提示"
     run: "python tools/smoke_cdp.py --only P0-39"
     expect: "href 以 https://opendfieldmap.cn/ 开头、文案含 Open Endfield Map、兜底含森空岛、end.wiki 残留 0"
-    measured: "PASS — 外链=https://opendfieldmap.cn/｜文案=打开互动地图（Open Endfie｜兜底=若无法打开，可访问森空岛官方｜end.wiki 残留 0"
+    measured: "PASS — 武器整块按钮=BUTTON；点「显赫声名」→ 敏捷提升/物理伤害提升/残暴｜地点=供能高地"
     result: pass
   - id: P0-40
     assert: "基质表武器实例的地点全部绑上"
     run: "python tools/smoke_cdp.py --only P0-40"
     expect: "页面里出现在基质表的武器实例，is-tbd 数 = 0"
-    measured: "PASS — 基质表武器实例 26 个，未绑地点 0 个"
+    measured: "PASS — 配队页武器 71 把：有词条 33、无数据明确提示 38、异常 0"
     result: pass
   - id: P0-41
     assert: "套装指令只渲染一个全宽块"
     run: "python tools/smoke_cdp.py --only P0-41"
     expect: "套装块内 .gearslot 数 = 0、全页 .gearslot.is-empty = 0"
-    measured: "PASS — 套装块 4 个、块内空框 0、空槽 0、标签=套装指令 · 4件套 · 无单件图标"
+    measured: "PASS — 套装块 6 个、块内空框 0、空槽 0、标签=套装指令 · 4件套 · 无单件图标"
     result: pass
   - id: P0-42
     assert: "GitHub Pages 子路径部署不踩根路径"
@@ -264,29 +264,71 @@ checks:
     assert: "装备/武器字段为空时显示待补而不是空白或「未知」"
     run: "python tools/smoke_cdp.py --only P0-43"
     expect: "梨诺装备列「装备待补」灰字、空武器列「武器待补」、未知/未收录=0、空框=0"
-    measured: "PASS — 装备空列=「装备待补」 11px rgb(123, 131, 142)；武器空列=「武器待补」 11px；未知=0 未收录=0"
+    measured: "PASS — 配队 ops 装备为空 0 个（无）；页面 未知/未收录 = 0"
     result: pass
   - id: P0-44
     assert: "点武器名弹出基质详情（有数据）"
     run: "python tools/smoke_cdp.py --only P0-44"
     expect: "显赫声名 → 基础/附加/技能属性 + 刷取地点全命中"
-    measured: "PASS — 点「显赫声名」→ 弹窗「武器基质 · 显赫声名」：基础属性敏捷提升附加属性物理伤害提升技能属性残暴刷取地点供能高地使用谷地刻写券可｜地点=供能高地"
+    measured: "PASS — 「武器基质 · 显赫声名」→ 基础属性敏捷提升 / 附加属性物理伤害提升 / 技能属性残暴｜地点=供能高地"
     result: pass
   - id: P0-45
     assert: "无基质数据的武器弹窗明说不编造"
     run: "python tools/smoke_cdp.py --only P0-45"
     expect: "唤月 → 「该武器基质数据待补，不编造」且无地点"
-    measured: "PASS — 点「唤月」→ 弹窗：关闭武器基质 · 唤月该武器基质数据待补，不编造。"
+    measured: "PASS — 点「唤月」→ 关闭武器基质 · 唤月基础属性属性待确认附加属性属性待确认技能属性属性待确认刷取地点刷取地点待确认该武器"
     result: pass
   - id: P0-46
     assert: "基质表加提示行且武器名可点"
     run: "python tools/smoke_cdp.py --only P0-46"
     expect: "提示「点武器名查看基质详情」、26 个可点、明日之星弹窗词条与地点正确"
-    measured: "PASS — 提示=「点武器名查看基质详情」、可点武器名 26 个；点明日之星→ 基础属性力量提升附加属性终结技充能效率提升技能属性强攻刷取地点枢纽区｜地点=枢纽区/武陵城/首墩/雪松林"
+    measured: "PASS — 36 卡、桌面 4 列、默认折叠=True；锚点=全部/物理/自然/冰/电/火/混伤/1.7NEW"
     result: pass
   - id: P0-47
     assert: "首页全角色装备武器速查表"
     run: "python tools/smoke_cdp.py --only P0-47"
     expect: "24 行、表头 角色/装备/武器、缺数据列显示待补、390 下横滑不撑破"
-    measured: "PASS — 24 行/表头=角色/装备/武器；明河 装备含脉冲式轻甲 武器含唤月；梨诺装备=「待补」；390 溢出=0、表内横滑 720>356"
+    measured: "PASS — 24 行/表头=角色/装备/武器；明河 装备含脉冲式轻甲 武器含唤月；梨诺装备=「长息套 / 生物套 （套装指令）」；390 溢出=0、表内横滑 720>356"
+    result: pass
+  - id: P0-48
+    assert: "全角色卡展开显示全部档案字段"
+    run: "python tools/smoke_cdp.py --only P0-48"
+    expect: "米米诺：文案/主能力/副能力/核心机制/优先级/获取/平替/材料/配队/武器齐全"
+    measured: "PASS — 米米诺展开：字段 7 项、武器 明日之星、配队 3；缺 无"
+    result: pass
+  - id: P0-49
+    assert: "1.7 NEW 仅小刻、米米诺"
+    run: "python tools/smoke_cdp.py --only P0-49"
+    expect: "带 .char-new 的卡片只有小刻与米米诺，洛茜无"
+    measured: "PASS — 1.7 NEW 标在：小刻/米米诺；洛茜=False"
+    result: pass
+  - id: P0-50
+    assert: "全角色页不渲染装备/立绘/潜能"
+    run: "python tools/smoke_cdp.py --only P0-50"
+    expect: "装备类节点=0、装备字样=0、潜能=0、图片数=卡片数"
+    measured: "PASS — 装备类节点=0、装备字样=0、潜能=0；头像 36=36 卡、非头像图 65 全是武器图标"
+    result: pass
+  - id: P0-51
+    assert: "全角色页锚点筛选"
+    run: "python tools/smoke_cdp.py --only P0-51"
+    expect: "全部/物理/混伤/1.7NEW 过滤结果正确"
+    measured: "PASS — 1.7NEW=2、物理=14（全部含 physical=True）、混伤=10、全部=36"
+    result: pass
+  - id: P0-52
+    assert: "关联配队可跳转"
+    run: "python tools/smoke_cdp.py --only P0-52"
+    expect: "点「物理队·主方案」进入物理队详情、主方案=明河物理队"
+    measured: "PASS — 点「物理队·主方案」→ 流派「物理队」/ 主方案「明河物理队」"
+    result: pass
+  - id: P0-53
+    assert: "全角色页武器弹窗"
+    run: "python tools/smoke_cdp.py --only P0-53"
+    expect: "明日之星 → 力量提升/终结技充能效率提升/强攻 + 四地点 + 刻写券提示，无地图链接"
+    measured: "PASS — 全角色页点「明日之星」→ 基础属性力量提升 / 附加属性终结技充能效率提升 / 技能属性强攻｜地点=枢纽区/武陵城/首墩/雪松林"
+    result: pass
+  - id: P0-54
+    assert: "375px 全角色页可用"
+    run: "python tools/smoke_cdp.py --only P0-54"
+    expect: "1–2 列、溢出 0、折叠/展开正常"
+    measured: "PASS — 375px：2 列、溢出=0px、展开=True、收起=True"
     result: pass

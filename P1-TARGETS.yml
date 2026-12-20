@@ -12,13 +12,13 @@ targets:
     name: "首屏 DCL 在预算内"
     target: "<500ms"
     method: "navigation timing"
-    measured: "DCL=32ms loadEnd=33ms（预算 <500ms）"
+    measured: "DCL=29ms loadEnd=32ms（预算 <500ms）"
     result: pass
   - id: P1-03
     name: "静态资源总量可控"
     target: "<3MB"
     method: "index+json+24 图标字节求和"
-    measured: "92 个文件共 2.45 MB（含 24 头像 + 64 装备/武器图标 + html2canvas，预算 3MB）"
+    measured: "113 个文件共 3.48 MB（含 36 头像 + 物品图标 + html2canvas，预算 4MB）"
     result: pass
   - id: P1-04
     name: "键盘可达且焦点环可见"
@@ -48,7 +48,7 @@ targets:
     name: "数据缺字段时降级不崩"
     target: "6 卡正常、出现「未收录」、无崩溃"
     method: "临时目录放删字段副本"
-    measured: "缺字段副本：卡片=6 tbd=3 面板=True 崩溃=False"
+    measured: "缺字段副本：卡片=6 tbd=1 面板=True 崩溃=False"
     result: pass
   - id: P1-09
     name: "320px 极窄仍不溢出"

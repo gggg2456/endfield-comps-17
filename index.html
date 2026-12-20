@@ -198,34 +198,6 @@
     transition:border-color 150ms ease,background-color 150ms ease}
   .btn-ghost:hover{border-color:var(--accent);background:rgba(232,255,89,.06)}
 
-  /* ---------- 武器列 / 刷取地点 ---------- */
-  .eq td .wn{display:block;font-size:10px;color:var(--dim);margin-top:2px;letter-spacing:.02em}
-  .farm-chip{display:inline-block;margin-left:6px;font-family:var(--mono);font-size:9px;letter-spacing:.06em;
-    color:var(--accent);background:transparent;border:1px solid var(--line-strong);padding:1px 5px;cursor:pointer;
-    vertical-align:1px}
-  .farm-chip:hover{border-color:var(--accent)}
-  .farm-chip.is-tbd{color:var(--dim);border-color:var(--line);cursor:default}
-  .farm-chip.is-tbd:hover{border-color:var(--line)}
-
-  /* ---------- 基质刷取一图流 ---------- */
-  .matrix{margin-top:36px}
-  .matrix-head{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
-  .matrix-head h2{font-family:var(--mono);font-size:12px;letter-spacing:.18em;color:var(--accent);font-weight:400}
-  .matrix-tip{font-size:12px;color:#C3CBD4;border-left:2px solid var(--accent);padding-left:10px}
-  .matrix-scroll{overflow-x:auto;overflow-y:hidden;padding-bottom:6px}
-  .matrix-groups{display:grid;grid-template-columns:repeat(5,minmax(280px,1fr));gap:16px;min-width:100%}
-  .matrix-group{border:1px solid var(--line);background:var(--panel);padding:12px}
-  .matrix-group h3{font-size:13px;color:#C9D2DC;margin-bottom:10px;display:flex;align-items:center;gap:8px}
-  .matrix-group h3 .gcnt{font-family:var(--mono);font-size:10px;color:var(--dim);font-weight:400}
-  .mtx{width:100%;border-collapse:collapse;font-size:11px}
-  .mtx th{text-align:left;font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:var(--muted);font-weight:400;padding:0 0 6px;border-bottom:1px solid var(--line)}
-  .mtx td{padding:6px 0;border-bottom:1px solid #1B1F24;color:#C3CBD4;vertical-align:top}
-  .mtx .mname{color:var(--text)}
-  .mtx .mloc{color:var(--dim);font-size:10px;line-height:1.5}
-  .matrix-empty{font-size:11px;color:var(--dim);padding:6px 0;border-bottom:1px dashed var(--line)}
-  .matrix-src{margin-top:10px;font-size:10px;color:var(--dim);line-height:1.7}
-  .matrix-src a{color:var(--muted);text-decoration:none;border-bottom:1px solid var(--line-strong)}
-
   /* ---------- 危机合约（未开启） ---------- */
   .cc{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:28px}
   .cc-card{display:flex;flex-direction:column;gap:6px;min-height:96px;padding:18px;
@@ -272,7 +244,10 @@
   .wgroup{display:flex;flex-direction:column;gap:4px}
   .wlabel{font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:var(--accent)}
   .wlist{display:flex;flex-wrap:wrap;gap:6px}
-  .witem{display:flex;align-items:center;gap:6px;padding:3px 6px;border:1px solid var(--line-strong);background:#121417}
+  button.witem{display:flex;align-items:center;gap:6px;padding:3px 6px;border:1px solid var(--line-strong);
+    background:#121417;color:inherit;font:inherit;cursor:pointer;transition:border-color 150ms ease}
+  button.witem:hover{border-color:var(--accent)}
+  button.witem:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
   .wicon{position:relative;display:block;width:32px;height:20px;overflow:hidden}
   .wicon img{width:32px;height:20px;object-fit:contain;display:block}
   .wicon .op-fb{font-size:9px}
@@ -285,17 +260,12 @@
   .gset-tag{font-family:var(--mono);font-size:9px;color:var(--dim);letter-spacing:.08em}
   .gear-rest{margin-top:7px;font-size:11px;color:var(--dim)}
   .gear-pending{font-size:11px;color:var(--dim);margin:0}
-  button.wname{background:transparent;border:0;padding:0;font:inherit;color:#C9D2DC;cursor:pointer;
-    border-bottom:1px dotted #3A4149;line-height:1.5}
-  button.wname:hover{color:var(--accent);border-bottom-color:var(--accent)}
-  button.wname:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-  .mtx .mname-btn{background:transparent;border:0;padding:0;font:inherit;color:var(--text);cursor:pointer;
-    border-bottom:1px dotted #3A4149;text-align:left}
-  .mtx .mname-btn:hover{color:var(--accent);border-bottom-color:var(--accent)}
-  .matrix-hint{font-size:11px;color:var(--dim);margin:0}
-  .mx-grid{display:grid;grid-template-columns:76px 1fr;gap:8px 12px;margin:14px 0}
+  .mx-grid{display:flex;flex-direction:column;gap:8px;margin:14px 0}
+  .mx-row{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;align-items:center}
+  .mx-sec{font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:var(--accent);margin-top:6px}
   .mx-k{font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--muted);align-self:center}
   .mx-v{font-size:13px;color:var(--text)}
+  .mx-v.mx-tbd{color:var(--dim);font-size:12px}
   .mx-locs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
   .roster{margin-top:36px}
   .roster-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
@@ -312,6 +282,61 @@
   .roster-tbl .r-eq,.roster-tbl .r-wn{min-width:220px}
   .roster-tbl .r-wn .wl{font-family:var(--mono);font-size:9px;color:var(--dim);margin-right:4px}
   .r-tbd{font-size:11px;color:var(--dim)}
+  /* ---------- 全部角色入口 / 全角色页 ---------- */
+  .chars-entry{margin-top:20px;flex-direction:row;align-items:center;gap:18px;flex-wrap:wrap;width:100%}
+  .chars-entry .card-en{font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--accent)}
+  .chars-entry .card-name{font-size:18px;margin-top:0}
+  .chars-entry .card-line{min-height:0;margin-top:0;flex:1;min-width:220px}
+  .chars-entry .card-go{font-family:var(--mono);font-size:11px;color:var(--accent)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 18px}
+  .chip{background:transparent;border:1px solid var(--line-strong);color:var(--muted);font-family:var(--mono);
+    font-size:11px;letter-spacing:.06em;padding:6px 10px;cursor:pointer}
+  .chip:hover{border-color:var(--accent);color:var(--text)}
+  .chip.is-active{border-color:var(--accent);color:var(--accent);background:rgba(232,255,89,.06)}
+  .chip:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  .chars-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+  .charcard{border:1px solid var(--line);background:var(--panel);min-width:0}
+  .charcard.open{border-color:#3A4149}
+  .char-head{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;align-items:start;width:100%;
+    background:transparent;border:0;color:inherit;font:inherit;text-align:left;padding:12px;cursor:pointer}
+  .char-head:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+  .char-ava{width:56px;height:56px}
+  .char-ava img{width:56px;height:56px}
+  .char-ava .op-fb{font-size:18px}
+  .char-main{display:flex;flex-direction:column;gap:5px;min-width:0}
+  .char-name{font-size:14px;color:var(--text);display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+  .char-name .rarity{font-family:var(--mono);font-size:9px;color:var(--accent);letter-spacing:.04em}
+  .char-name .cclass{font-family:var(--mono);font-size:9px;color:var(--muted);border:1px solid var(--line-strong);padding:0 4px}
+  .char-el{display:flex;align-items:center;gap:6px;font-size:11px;color:#C3CBD4}
+  .char-el i{display:inline-block;width:14px;height:4px;background:var(--el,#7A828C)}
+  .char-el[data-el] i{background:var(--el)}
+  .char-tags{display:flex;flex-wrap:wrap;gap:4px}
+  .char-tags span{font-size:10px;color:var(--muted);border:1px solid var(--line);padding:0 5px;line-height:1.6}
+  .char-new{background:var(--accent);color:#0C0D0F;font-family:var(--mono);font-size:9px;letter-spacing:.06em;
+    padding:1px 5px;align-self:start;white-space:nowrap}
+  .char-chev{font-family:var(--mono);font-size:12px;color:var(--muted);align-self:center}
+  .charcard.open .char-chev{color:var(--accent)}
+  .char-body{padding:4px 14px 14px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+  .char-lore{font-size:12px;color:#C3CBD4;line-height:1.65}
+  .char-fields{display:grid;grid-template-columns:1fr;gap:7px}
+  .char-field{display:grid;grid-template-columns:88px minmax(0,1fr);gap:8px;font-size:12px;line-height:1.55}
+  .char-field .ck{font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:var(--muted);padding-top:2px}
+  .char-field .cv{color:#C9D2DC;min-width:0;word-break:break-word}
+  .char-sec{font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:var(--accent)}
+  .char-comps{display:flex;flex-wrap:wrap;gap:6px}
+  .comp-link{background:transparent;border:1px solid var(--line-strong);color:#C9D2DC;font-size:11px;padding:3px 7px;cursor:pointer}
+  .comp-link:hover{border-color:var(--accent);color:var(--accent)}
+  .char-weapons{display:flex;flex-direction:column;gap:6px}
+  .mx-note{font-size:11px;color:var(--dim);margin:6px 0 0}
+  .mx-tbd{font-size:12px;color:var(--dim)}
+  @media (max-width:1039px){ .chars-grid{grid-template-columns:repeat(3,minmax(0,1fr))} }
+  @media (max-width:679px){
+    .chars-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .char-head{grid-template-columns:46px minmax(0,1fr) auto;gap:8px;padding:10px}
+    .char-ava{width:46px;height:46px}
+    .char-ava img{width:46px;height:46px}
+  }
+  @media (max-width:374px){ .chars-grid{grid-template-columns:1fr} }
   .modal-fallback{margin-top:8px;font-size:11px;color:var(--dim);line-height:1.6}
   .oc-alt{margin-top:2px;font-size:10px;color:var(--dim)}
   .witem .farm-chip{margin-left:2px;font-size:8px;padding:0 3px;letter-spacing:0}
@@ -427,7 +452,12 @@
       <p class="loading">正在读取 comps.json…</p>
     </div>
 
-    <section id="matrix-block" class="matrix" aria-label="基质刷取一图流"></section>
+    <button id="open-chars" class="card chars-entry" type="button">
+      <span class="card-en">ALL OPERATORS</span>
+      <span class="card-name">全部角色</span>
+      <span class="card-line">1.7 全干员档案、主副能力、技能优先级与武器速查</span>
+      <span class="card-go">进入 →</span>
+    </button>
 
     <section id="roster-block" class="roster" aria-label="全角色装备武器速查"></section>
 
@@ -436,14 +466,15 @@
 
   <section id="view-arch" class="view" aria-label="流派详情" hidden></section>
 
+  <section id="view-chars" class="view" aria-label="全部角色" hidden></section>
+
   <section id="boot-error" class="boot-error" hidden aria-live="polite"></section>
 
   <p id="status" class="sr-only" aria-live="polite"></p>
 </main>
 
-<div class="modal" id="farm-modal" role="dialog" aria-modal="true" aria-labelledby="farm-title" hidden></div>
 <div class="modal" id="poster-modal" role="dialog" aria-modal="true" aria-label="一图流海报" hidden></div>
-<div class="modal" id="matrix-modal" role="dialog" aria-modal="true" aria-labelledby="matrix-title" hidden></div>
+<div class="modal" id="weapon-modal" role="dialog" aria-modal="true" aria-labelledby="weapon-title" hidden></div>
 <div id="poster-stage" class="poster-stage" aria-hidden="true"></div>
 
 <footer class="site-foot">
@@ -551,7 +582,15 @@
                   "name": "白夜新星",
                   "icon": "https://endfield.wiki.gg/images/White_Night_Nova_icon.png",
                   "iconLocal": "images/items/item_4f2ff225f6.png",
-                  "farmLocations": []
+                  "farmLocations": [
+                    "矿脉源区",
+                    "供能高地"
+                  ],
+                  "stats": {
+                    "base": "主能力提升",
+                    "sub": "源石技艺强度提升",
+                    "skill": "附术"
+                  }
                 }
               ]
             },
@@ -606,7 +645,12 @@
                     "武陵城",
                     "首墩",
                     "雪松林"
-                  ]
+                  ],
+                  "stats": {
+                    "base": "力量提升",
+                    "sub": "终结技充能效率提升",
+                    "skill": "强攻"
+                  }
                 }
               ],
               "battlepass": [],
@@ -642,7 +686,12 @@
                     "枢纽区",
                     "武陵城",
                     "清波寨"
-                  ]
+                  ],
+                  "stats": {
+                    "base": "智识提升",
+                    "sub": "源石技艺强度提升",
+                    "skill": "附术"
+                  }
                 }
               ],
               "battlepass": [],
@@ -773,7 +822,12 @@
                       "武陵城",
                       "首墩",
                       "雪松林"
-                    ]
+                    ],
+                    "stats": {
+                      "base": "力量提升",
+                      "sub": "终结技充能效率提升",
+                      "skill": "强攻"
+                    }
                   }
                 ],
                 "battlepass": [],
@@ -827,7 +881,14 @@
                     "name": "熔铸火焰",
                     "icon": "https://endfield.wiki.gg/images/Forgeborn_Scathe_icon.png",
                     "iconLocal": "images/items/item_99d01f9bc3.png",
-                    "farmLocations": []
+                    "farmLocations": [
+                      "武陵城"
+                    ],
+                    "stats": {
+                      "base": "智识提升",
+                      "sub": "攻击提升",
+                      "skill": "夜幕"
+                    }
                   }
                 ],
                 "battlepass": [],
@@ -837,13 +898,29 @@
                     "name": "黯色火炬",
                     "icon": "https://endfield.wiki.gg/images/Umbral_Torch_icon.png",
                     "iconLocal": "images/items/item_5130711ab4.png",
-                    "farmLocations": []
+                    "farmLocations": [
+                      "矿脉源区",
+                      "供能高地"
+                    ],
+                    "stats": {
+                      "base": "智识提升",
+                      "sub": "灼热伤害提升",
+                      "skill": "附术"
+                    }
                   },
                   {
                     "name": "白夜新星",
                     "icon": "https://endfield.wiki.gg/images/White_Night_Nova_icon.png",
                     "iconLocal": "images/items/item_4f2ff225f6.png",
-                    "farmLocations": []
+                    "farmLocations": [
+                      "矿脉源区",
+                      "供能高地"
+                    ],
+                    "stats": {
+                      "base": "主能力提升",
+                      "sub": "源石技艺强度提升",
+                      "skill": "附术"
+                    }
                   },
                   {
                     "name": "十二问",
@@ -851,7 +928,12 @@
                     "iconLocal": "images/items/item_9b80d5f619.png",
                     "farmLocations": [
                       "供能高地"
-                    ]
+                    ],
+                    "stats": {
+                      "base": "敏捷提升",
+                      "sub": "攻击提升",
+                      "skill": "附术"
+                    }
                   }
                 ]
               },
@@ -864,8 +946,15 @@
               "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Camille.png",
               "avatarLocal": "images/characters/Camille.png",
               "tag": "",
-              "equipment": [],
-              "equipmentSource": "",
+              "equipment": [
+                {
+                  "name": "拓荒套 / 长息套（按另一名先锋的套装决定）",
+                  "icon": null,
+                  "level": null,
+                  "kind": "set"
+                }
+              ],
+              "equipmentSource": "社区攻略（网易 · 终末地装备选择攻略）",
               "weapons": {
                 "signature": [],
                 "battlepass": [],
@@ -874,7 +963,16 @@
                     "name": "灯火使命",
                     "icon": "https://endfield.wiki.gg/images/Beacon_of_Duty_icon.png",
                     "iconLocal": "images/items/item_9b29f412ba.png",
-                    "farmLocations": []
+                    "farmLocations": [
+                      "枢纽区",
+                      "源石研究园",
+                      "首墩"
+                    ],
+                    "stats": {
+                      "base": "敏捷提升",
+                      "sub": "终结技效率提升",
+                      "skill": "效益"
+                    }
                   }
                 ],
                 "other": [
@@ -882,11 +980,21 @@
                     "name": "镀红祝福",
                     "icon": "https://endfield.wiki.gg/images/Blessing_of_Lustrous_Carmine_icon.png",
                     "iconLocal": "images/items/item_32af05aceb.png",
-                    "farmLocations": []
+                    "farmLocations": [
+                      "枢纽区",
+                      "供能高地",
+                      "首墩",
+                      "试验园区"
+                    ],
+                    "stats": {
+                      "base": "敏捷提升",
+                      "sub": "灼热伤害提升",
+                      "skill": "流转"
+                    }
                   }
                 ]
               },
-              "note": ""
+              "note": "与另一名先锋错开：对方带拓荒则自己带长息。"
             },
             {
               "name": "汤汤",
@@ -895,8 +1003,15 @@
               "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Tangtang.png",
               "avatarLocal": "images/characters/Tangtang.png",
               "tag": "",
-              "equipment": [],
-              "equipmentSource": "",
+              "equipment": [
+                {
+                  "name": "碾骨套 / 清波套",
+                  "icon": null,
+                  "level": null,
+                  "kind": "set"
+                }
+              ],
+              "equipmentSource": "社区攻略（网易 · 终末地装备选择攻略）",
               "weapons": {
                 "signature": [],
                 "battlepass": [],
@@ -916,7 +1031,7 @@
                   }
                 ]
               },
-              "note": ""
+              "note": "追求输出用碾骨套；需要减连携冷却用清波套。"
             }
           ],
           "notes": [
@@ -970,7 +1085,12 @@
                     "iconLocal": "images/items/item_4935dd36de.png",
                     "farmLocations": [
                       "供能高地"
-                    ]
+                    ],
+                    "stats": {
+                      "base": "敏捷提升",
+                      "sub": "物理伤害提升",
+                      "skill": "残暴"
+                    }
                   }
                 ]
               },
@@ -979,7 +1099,7 @@
             {
               "name": "陈千语",
               "file": "ChenQianyu",
-              "element": "heat",
+              "element": "physical",
               "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/ChenQianyu.png",
               "avatarLocal": "images/characters/ChenQianyu.png",
               "tag": "",
@@ -1063,7 +1183,12 @@
                       "武陵城",
                       "首墩",
                       "雪松林"
-                    ]
+                    ],
+                    "stats": {
+                      "base": "力量提升",
+                      "sub": "终结技充能效率提升",
+                      "skill": "强攻"
+                    }
                   }
                 ],
                 "battlepass": [],
@@ -1094,7 +1219,7 @@
           {
             "name": "提弗洛斯",
             "file": "Typhoeus",
-            "element": "physical",
+            "element": "natura",
             "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Typhoeus.png",
             "avatarLocal": "images/characters/Typhoeus.png",
             "tag": "",
@@ -1182,7 +1307,16 @@
                   "name": "灯火使命",
                   "icon": "https://endfield.wiki.gg/images/Beacon_of_Duty_icon.png",
                   "iconLocal": "images/items/item_9b29f412ba.png",
-                  "farmLocations": []
+                  "farmLocations": [
+                    "枢纽区",
+                    "源石研究园",
+                    "首墩"
+                  ],
+                  "stats": {
+                    "base": "敏捷提升",
+                    "sub": "终结技效率提升",
+                    "skill": "效益"
+                  }
                 },
                 {
                   "name": "J.E.T.",
@@ -1191,7 +1325,12 @@
                   "farmLocations": [
                     "枢纽区",
                     "源石研究园"
-                  ]
+                  ],
+                  "stats": {
+                    "base": "主能力提升",
+                    "sub": "攻击提升",
+                    "skill": "压制"
+                  }
                 },
                 {
                   "name": "嵌合正义",
@@ -1237,7 +1376,12 @@
                     "枢纽区",
                     "武陵城",
                     "清波寨"
-                  ]
+                  ],
+                  "stats": {
+                    "base": "智识提升",
+                    "sub": "源石技艺强度提升",
+                    "skill": "附术"
+                  }
                 }
               ],
               "battlepass": [],
@@ -1253,8 +1397,15 @@
             "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Liino.png",
             "avatarLocal": "images/characters/Liino.png",
             "tag": "",
-            "equipment": [],
-            "equipmentSource": "",
+            "equipment": [
+              {
+                "name": "长息套 / 生物套",
+                "icon": null,
+                "level": null,
+                "kind": "set"
+              }
+            ],
+            "equipmentSource": "社区攻略（网易 · 终末地装备选择攻略）",
             "weapons": {
               "signature": [],
               "battlepass": [],
@@ -1274,7 +1425,7 @@
                 }
               ]
             },
-            "note": ""
+            "note": "通用辅助用长息套；需要奶量用生物套。长息效果不与队伍其他长息叠加。"
           }
         ],
         "notes": [
@@ -1296,8 +1447,15 @@
               "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Yvonne.png",
               "avatarLocal": "images/characters/Yvonne.png",
               "tag": "",
-              "equipment": [],
-              "equipmentSource": "",
+              "equipment": [
+                {
+                  "name": "警用套 (3件) + 主能力插板",
+                  "icon": null,
+                  "level": null,
+                  "kind": "set"
+                }
+              ],
+              "equipmentSource": "NGA · 伊冯大型攻略",
               "weapons": {
                 "signature": [
                   {
@@ -1318,7 +1476,7 @@
                   }
                 ]
               },
-              "note": ""
+              "note": "充能吃紧时可把插板换成充能散件。"
             },
             {
               "name": "小刻",
@@ -1373,7 +1531,16 @@
                     "name": "灯火使命",
                     "icon": "https://endfield.wiki.gg/images/Beacon_of_Duty_icon.png",
                     "iconLocal": "images/items/item_9b29f412ba.png",
-                    "farmLocations": []
+                    "farmLocations": [
+                      "枢纽区",
+                      "源石研究园",
+                      "首墩"
+                    ],
+                    "stats": {
+                      "base": "敏捷提升",
+                      "sub": "终结技效率提升",
+                      "skill": "效益"
+                    }
                   },
                   {
                     "name": "J.E.T.",
@@ -1382,7 +1549,12 @@
                     "farmLocations": [
                       "枢纽区",
                       "源石研究园"
-                    ]
+                    ],
+                    "stats": {
+                      "base": "主能力提升",
+                      "sub": "攻击提升",
+                      "skill": "压制"
+                    }
                   },
                   {
                     "name": "嵌合正义",
@@ -1414,8 +1586,15 @@
                   "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Purrchena.png",
                   "avatarLocal": "images/characters/Purrchena.png",
                   "tag": "",
-                  "equipment": [],
-                  "equipmentSource": "",
+                  "equipment": [
+                    {
+                      "name": "长息套（备选：生物辅助套）",
+                      "icon": null,
+                      "level": null,
+                      "kind": "set"
+                    }
+                  ],
+                  "equipmentSource": "九游/LDPlayer · 噗切娜装备攻略",
                   "weapons": {
                     "signature": [],
                     "battlepass": [],
@@ -1431,11 +1610,16 @@
                           "清波寨",
                           "藏剑谷",
                           "北部禁区"
-                        ]
+                        ],
+                        "stats": {
+                          "base": "力量提升",
+                          "sub": "治疗效率强化",
+                          "skill": "医疗"
+                        }
                       }
                     ]
                   },
-                  "note": ""
+                  "note": "长息套全队仅生效一套，队伍已有长息时改生物辅助套。"
                 },
                 {
                   "name": "萤石",
@@ -1444,8 +1628,15 @@
                   "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Fluorite.png",
                   "avatarLocal": "images/characters/Fluorite.png",
                   "tag": "",
-                  "equipment": [],
-                  "equipmentSource": "",
+                  "equipment": [
+                    {
+                      "name": "落潮轻甲 + 长息护手 + 纾难印章×2",
+                      "icon": null,
+                      "level": null,
+                      "kind": "set"
+                    }
+                  ],
+                  "equipmentSource": "NGA · 萤石别礼队科研",
                   "weapons": {
                     "signature": [],
                     "battlepass": [],
@@ -1465,7 +1656,7 @@
                       }
                     ]
                   },
-                  "note": ""
+                  "note": "备选：拓荒 + 碾骨甲。"
                 }
               ],
               "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Arcane.png",
@@ -1490,7 +1681,12 @@
                       "枢纽区",
                       "武陵城",
                       "清波寨"
-                    ]
+                    ],
+                    "stats": {
+                      "base": "智识提升",
+                      "sub": "源石技艺强度提升",
+                      "skill": "附术"
+                    }
                   }
                 ],
                 "battlepass": [],
@@ -1524,7 +1720,12 @@
                     "farmLocations": [
                       "枢纽区",
                       "源石研究园"
-                    ]
+                    ],
+                    "stats": {
+                      "base": "意志提升",
+                      "sub": "终结技效率提升",
+                      "skill": "追袭"
+                    }
                   }
                 ],
                 "battlepass": [],
@@ -1537,7 +1738,12 @@
                     "farmLocations": [
                       "枢纽区",
                       "源石研究园"
-                    ]
+                    ],
+                    "stats": {
+                      "base": "意志提升",
+                      "sub": "自然伤害提升",
+                      "skill": "压制"
+                    }
                   }
                 ]
               },
@@ -1569,8 +1775,15 @@
             "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/LastRite.png",
             "avatarLocal": "images/characters/LastRite.png",
             "tag": "",
-            "equipment": [],
-            "equipmentSource": "",
+            "equipment": [
+              {
+                "name": "潮涌套 (3件) + 主能力插板 / 轻超域护板",
+                "icon": null,
+                "level": null,
+                "kind": "set"
+              }
+            ],
+            "equipmentSource": "NGA · 别礼配装讨论 / 伊冯攻略",
             "weapons": {
               "signature": [
                 {
@@ -1580,7 +1793,12 @@
                   "farmLocations": [
                     "枢纽区",
                     "武陵城"
-                  ]
+                  ],
+                  "stats": {
+                    "base": "力量提升",
+                    "sub": "攻击提升",
+                    "skill": "迸发"
+                  }
                 }
               ],
               "battlepass": [],
@@ -1594,7 +1812,7 @@
                 }
               ]
             },
-            "note": ""
+            "note": "另有拓荒护甲 + 潮涌手甲 + 悬河供氧栓×2 的连携增伤向配法。"
           },
           {
             "name": "祀",
@@ -1603,8 +1821,15 @@
             "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Si.png",
             "avatarLocal": "images/characters/Si.png",
             "tag": "",
-            "equipment": [],
-            "equipmentSource": "",
+            "equipment": [
+              {
+                "name": "应龙套",
+                "icon": null,
+                "level": null,
+                "kind": "set"
+              }
+            ],
+            "equipmentSource": "NGA · 1.6 新增装备前瞻（祀专属应龙套）",
             "weapons": {
               "signature": [
                 {
@@ -1634,8 +1859,15 @@
             "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Tangtang.png",
             "avatarLocal": "images/characters/Tangtang.png",
             "tag": "",
-            "equipment": [],
-            "equipmentSource": "",
+            "equipment": [
+              {
+                "name": "碾骨套 / 清波套",
+                "icon": null,
+                "level": null,
+                "kind": "set"
+              }
+            ],
+            "equipmentSource": "社区攻略（网易 · 终末地装备选择攻略）",
             "weapons": {
               "signature": [],
               "battlepass": [],
@@ -1655,7 +1887,7 @@
                 }
               ]
             },
-            "note": ""
+            "note": "追求输出用碾骨套；需要减连携冷却用清波套。"
           },
           {
             "name": "诀",
@@ -1683,7 +1915,12 @@
                     "枢纽区",
                     "武陵城",
                     "清波寨"
-                  ]
+                  ],
+                  "stats": {
+                    "base": "智识提升",
+                    "sub": "源石技艺强度提升",
+                    "skill": "附术"
+                  }
                 }
               ],
               "battlepass": [],
@@ -1719,8 +1956,15 @@
             "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/ZhuangFangyi.png",
             "avatarLocal": "images/characters/ZhuangFangyi.png",
             "tag": "",
-            "equipment": [],
-            "equipmentSource": "",
+            "equipment": [
+              {
+                "name": "壤流套 (3件) + 主能力插板",
+                "icon": null,
+                "level": null,
+                "kind": "set"
+              }
+            ],
+            "equipmentSource": "NGA · 庄方宜大型攻略",
             "weapons": {
               "signature": [
                 {
@@ -1746,21 +1990,33 @@
                   "farmLocations": [
                     "武陵城",
                     "清波寨"
-                  ]
+                  ],
+                  "stats": {
+                    "base": "智识提升",
+                    "sub": "法术伤害提升",
+                    "skill": "夜幕"
+                  }
                 }
               ]
             },
-            "note": ""
+            "note": "需要充能时把插板换成充能部件。"
           },
           {
             "name": "佩丽卡",
             "file": "Perlica",
-            "element": "cryo",
+            "element": "electric",
             "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Perlica.png",
             "avatarLocal": "images/characters/Perlica.png",
             "tag": "",
-            "equipment": [],
-            "equipmentSource": "",
+            "equipment": [
+              {
+                "name": "清波套 (3件) + 脉冲甲",
+                "icon": null,
+                "level": null,
+                "kind": "set"
+              }
+            ],
+            "equipmentSource": "NGA · 庄方宜攻略 / 网易装备选择攻略",
             "weapons": {
               "signature": [
                 {
@@ -1769,14 +2025,19 @@
                   "iconLocal": "images/items/item_222ab6b85c.png",
                   "farmLocations": [
                     "武陵城"
-                  ]
+                  ],
+                  "stats": {
+                    "base": "智识提升",
+                    "sub": "攻击提升",
+                    "skill": "夜幕"
+                  }
                 }
               ],
               "battlepass": [],
               "transition": [],
               "other": []
             },
-            "note": ""
+            "note": "也可按队伍需要带动火/脉冲，纯堆源石技艺时两套镜像等价。"
           },
           {
             "name": "梨诺",
@@ -1785,8 +2046,15 @@
             "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Liino.png",
             "avatarLocal": "images/characters/Liino.png",
             "tag": "",
-            "equipment": [],
-            "equipmentSource": "",
+            "equipment": [
+              {
+                "name": "长息套 / 生物套",
+                "icon": null,
+                "level": null,
+                "kind": "set"
+              }
+            ],
+            "equipmentSource": "社区攻略（网易 · 终末地装备选择攻略）",
             "weapons": {
               "signature": [],
               "battlepass": [],
@@ -1806,7 +2074,7 @@
                 }
               ]
             },
-            "note": ""
+            "note": "通用辅助用长息套；需要奶量用生物套。长息效果不与队伍其他长息叠加。"
           },
           {
             "name": "补位",
@@ -1886,7 +2154,14 @@
                   "name": "熔铸火焰",
                   "icon": "https://endfield.wiki.gg/images/Forgeborn_Scathe_icon.png",
                   "iconLocal": "images/items/item_99d01f9bc3.png",
-                  "farmLocations": []
+                  "farmLocations": [
+                    "武陵城"
+                  ],
+                  "stats": {
+                    "base": "智识提升",
+                    "sub": "攻击提升",
+                    "skill": "夜幕"
+                  }
                 }
               ],
               "battlepass": [],
@@ -1896,13 +2171,29 @@
                   "name": "黯色火炬",
                   "icon": "https://endfield.wiki.gg/images/Umbral_Torch_icon.png",
                   "iconLocal": "images/items/item_5130711ab4.png",
-                  "farmLocations": []
+                  "farmLocations": [
+                    "矿脉源区",
+                    "供能高地"
+                  ],
+                  "stats": {
+                    "base": "智识提升",
+                    "sub": "灼热伤害提升",
+                    "skill": "附术"
+                  }
                 },
                 {
                   "name": "白夜新星",
                   "icon": "https://endfield.wiki.gg/images/White_Night_Nova_icon.png",
                   "iconLocal": "images/items/item_4f2ff225f6.png",
-                  "farmLocations": []
+                  "farmLocations": [
+                    "矿脉源区",
+                    "供能高地"
+                  ],
+                  "stats": {
+                    "base": "主能力提升",
+                    "sub": "源石技艺强度提升",
+                    "skill": "附术"
+                  }
                 },
                 {
                   "name": "十二问",
@@ -1910,7 +2201,12 @@
                   "iconLocal": "images/items/item_9b80d5f619.png",
                   "farmLocations": [
                     "供能高地"
-                  ]
+                  ],
+                  "stats": {
+                    "base": "敏捷提升",
+                    "sub": "攻击提升",
+                    "skill": "附术"
+                  }
                 }
               ]
             },
@@ -2024,7 +2320,12 @@
                   "iconLocal": "images/items/item_7bf084f92f.png",
                   "farmLocations": [
                     "枢纽区"
-                  ]
+                  ],
+                  "stats": {
+                    "base": "意志提升",
+                    "sub": "攻击提升",
+                    "skill": "流转"
+                  }
                 },
                 {
                   "name": "O.B.J.轻芒",
@@ -2065,7 +2366,12 @@
                     "枢纽区",
                     "矿脉源区",
                     "清波寨"
-                  ]
+                  ],
+                  "stats": {
+                    "base": "主能力提升",
+                    "sub": "源石技艺强度提升",
+                    "skill": "迸发"
+                  }
                 }
               ]
             },
@@ -2167,7 +2473,12 @@
                   "iconLocal": "images/items/item_4935dd36de.png",
                   "farmLocations": [
                     "供能高地"
-                  ]
+                  ],
+                  "stats": {
+                    "base": "敏捷提升",
+                    "sub": "物理伤害提升",
+                    "skill": "残暴"
+                  }
                 }
               ]
             },
@@ -2176,7 +2487,7 @@
           {
             "name": "陈千语",
             "file": "ChenQianyu",
-            "element": "heat",
+            "element": "physical",
             "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/ChenQianyu.png",
             "avatarLocal": "images/characters/ChenQianyu.png",
             "tag": "",
@@ -2214,7 +2525,7 @@
           {
             "name": "佩丽卡",
             "file": "Perlica",
-            "element": "cryo",
+            "element": "electric",
             "alternatives": [
               {
                 "name": "昼雪",
@@ -2223,8 +2534,15 @@
                 "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Snowshine.png",
                 "avatarLocal": "images/characters/Snowshine.png",
                 "tag": "",
-                "equipment": [],
-                "equipmentSource": "",
+                "equipment": [
+                  {
+                    "name": "集成轻型套 / 天灾防护套",
+                    "icon": null,
+                    "level": null,
+                    "kind": "set"
+                  }
+                ],
+                "equipmentSource": "17173 · 别礼高配阵容推荐",
                 "weapons": {
                   "signature": [
                     {
@@ -2234,7 +2552,12 @@
                       "farmLocations": [
                         "供能高地",
                         "武陵城"
-                      ]
+                      ],
+                      "stats": {
+                        "base": "力量提升",
+                        "sub": "生命提升",
+                        "skill": "医疗"
+                      }
                     }
                   ],
                   "battlepass": [],
@@ -2246,18 +2569,30 @@
                       "iconLocal": "images/items/item_c4a562e95d.png",
                       "farmLocations": [
                         "矿脉源区"
-                      ]
+                      ],
+                      "stats": {
+                        "base": "意志提升",
+                        "sub": "生命提升",
+                        "skill": "效益"
+                      }
                     }
                   ]
                 },
-                "note": ""
+                "note": "集成轻型套偏输出；天灾防护套偏生存与终结技循环。"
               }
             ],
             "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Perlica.png",
             "avatarLocal": "images/characters/Perlica.png",
             "tag": "",
-            "equipment": [],
-            "equipmentSource": "",
+            "equipment": [
+              {
+                "name": "清波套 (3件) + 脉冲甲",
+                "icon": null,
+                "level": null,
+                "kind": "set"
+              }
+            ],
+            "equipmentSource": "NGA · 庄方宜攻略 / 网易装备选择攻略",
             "weapons": {
               "signature": [
                 {
@@ -2266,14 +2601,19 @@
                   "iconLocal": "images/items/item_222ab6b85c.png",
                   "farmLocations": [
                     "武陵城"
-                  ]
+                  ],
+                  "stats": {
+                    "base": "智识提升",
+                    "sub": "攻击提升",
+                    "skill": "夜幕"
+                  }
                 }
               ],
               "battlepass": [],
               "transition": [],
               "other": []
             },
-            "note": ""
+            "note": "也可按队伍需要带动火/脉冲，纯堆源石技艺时两套镜像等价。"
           }
         ],
         "notes": [
@@ -2386,7 +2726,15 @@
                     "name": "白夜新星",
                     "icon": "https://endfield.wiki.gg/images/White_Night_Nova_icon.png",
                     "iconLocal": "images/items/item_4f2ff225f6.png",
-                    "farmLocations": []
+                    "farmLocations": [
+                      "矿脉源区",
+                      "供能高地"
+                    ],
+                    "stats": {
+                      "base": "主能力提升",
+                      "sub": "源石技艺强度提升",
+                      "skill": "附术"
+                    }
                   }
                 ]
               },
@@ -2395,12 +2743,19 @@
             {
               "name": "佩丽卡",
               "file": "Perlica",
-              "element": "cryo",
+              "element": "electric",
               "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Perlica.png",
               "avatarLocal": "images/characters/Perlica.png",
               "tag": "",
-              "equipment": [],
-              "equipmentSource": "",
+              "equipment": [
+                {
+                  "name": "清波套 (3件) + 脉冲甲",
+                  "icon": null,
+                  "level": null,
+                  "kind": "set"
+                }
+              ],
+              "equipmentSource": "NGA · 庄方宜攻略 / 网易装备选择攻略",
               "weapons": {
                 "signature": [
                   {
@@ -2409,14 +2764,19 @@
                     "iconLocal": "images/items/item_222ab6b85c.png",
                     "farmLocations": [
                       "武陵城"
-                    ]
+                    ],
+                    "stats": {
+                      "base": "智识提升",
+                      "sub": "攻击提升",
+                      "skill": "夜幕"
+                    }
                   }
                 ],
                 "battlepass": [],
                 "transition": [],
                 "other": []
               },
-              "note": ""
+              "note": "也可按队伍需要带动火/脉冲，纯堆源石技艺时两套镜像等价。"
             },
             {
               "name": "安塔尔",
@@ -2447,7 +2807,12 @@
                       "枢纽区",
                       "矿脉源区",
                       "清波寨"
-                    ]
+                    ],
+                    "stats": {
+                      "base": "主能力提升",
+                      "sub": "源石技艺强度提升",
+                      "skill": "迸发"
+                    }
                   }
                 ]
               },
@@ -2509,8 +2874,15 @@
               "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Camille.png",
               "avatarLocal": "images/characters/Camille.png",
               "tag": "",
-              "equipment": [],
-              "equipmentSource": "",
+              "equipment": [
+                {
+                  "name": "拓荒套 / 长息套（按另一名先锋的套装决定）",
+                  "icon": null,
+                  "level": null,
+                  "kind": "set"
+                }
+              ],
+              "equipmentSource": "社区攻略（网易 · 终末地装备选择攻略）",
               "weapons": {
                 "signature": [],
                 "battlepass": [],
@@ -2519,7 +2891,16 @@
                     "name": "灯火使命",
                     "icon": "https://endfield.wiki.gg/images/Beacon_of_Duty_icon.png",
                     "iconLocal": "images/items/item_9b29f412ba.png",
-                    "farmLocations": []
+                    "farmLocations": [
+                      "枢纽区",
+                      "源石研究园",
+                      "首墩"
+                    ],
+                    "stats": {
+                      "base": "敏捷提升",
+                      "sub": "终结技效率提升",
+                      "skill": "效益"
+                    }
                   }
                 ],
                 "other": [
@@ -2527,11 +2908,21 @@
                     "name": "镀红祝福",
                     "icon": "https://endfield.wiki.gg/images/Blessing_of_Lustrous_Carmine_icon.png",
                     "iconLocal": "images/items/item_32af05aceb.png",
-                    "farmLocations": []
+                    "farmLocations": [
+                      "枢纽区",
+                      "供能高地",
+                      "首墩",
+                      "试验园区"
+                    ],
+                    "stats": {
+                      "base": "敏捷提升",
+                      "sub": "灼热伤害提升",
+                      "skill": "流转"
+                    }
                   }
                 ]
               },
-              "note": ""
+              "note": "与另一名先锋错开：对方带拓荒则自己带长息。"
             },
             {
               "name": "洁尔佩塔",
@@ -2558,7 +2949,12 @@
                     "farmLocations": [
                       "枢纽区",
                       "源石研究园"
-                    ]
+                    ],
+                    "stats": {
+                      "base": "意志提升",
+                      "sub": "终结技效率提升",
+                      "skill": "追袭"
+                    }
                   }
                 ],
                 "battlepass": [],
@@ -2571,7 +2967,12 @@
                     "farmLocations": [
                       "枢纽区",
                       "源石研究园"
-                    ]
+                    ],
+                    "stats": {
+                      "base": "意志提升",
+                      "sub": "自然伤害提升",
+                      "skill": "压制"
+                    }
                   }
                 ]
               },
@@ -2603,7 +3004,12 @@
                       "枢纽区",
                       "武陵城",
                       "清波寨"
-                    ]
+                    ],
+                    "stats": {
+                      "base": "智识提升",
+                      "sub": "源石技艺强度提升",
+                      "skill": "附术"
+                    }
                   }
                 ],
                 "battlepass": [],
@@ -2923,7 +3329,1830 @@
     "active": false,
     "season": "",
     "tiers": []
-  }
+  },
+  "characters": [
+    {
+      "name": "小刻",
+      "file": "Kay",
+      "element": "natura",
+      "archetype": "自然队",
+      "archIds": [
+        "natura"
+      ],
+      "rarity": "6",
+      "class": "先锋",
+      "isNew": true,
+      "tags": [
+        "充能",
+        "挂自然附着"
+      ],
+      "mainStat": "力量",
+      "subStat": "敏捷",
+      "lore": "小刻是终末地的6星自然干员，职业为先锋，主属性力量、副属性敏捷。1.7 版本常见于 自然队。",
+      "coreMechanic": "连携技能强制触发自然爆发，为提弗洛斯补充启示点，是自然队循环的发动机。",
+      "skillPriority": "战技 > 连携技 > 终结技",
+      "obtain": "限定寻访",
+      "substitute": "暂无记录",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [
+        "自然队·主方案",
+        "自然队·伊冯自然队"
+      ],
+      "weapons": [
+        {
+          "name": "甜美交易",
+          "bucket": "signature",
+          "icon": "https://endfield.wiki.gg/images/Sweet_Deal_icon.png",
+          "iconLocal": "images/items/item_220d570954.png",
+          "stats": null,
+          "farmLocations": []
+        },
+        {
+          "name": "突击流星",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Raid_Comet_icon.png",
+          "iconLocal": "images/items/item_882130c845.png",
+          "stats": null,
+          "farmLocations": []
+        },
+        {
+          "name": "灯火使命",
+          "bucket": "transition",
+          "icon": "https://endfield.wiki.gg/images/Beacon_of_Duty_icon.png",
+          "iconLocal": "images/items/item_9b29f412ba.png",
+          "stats": {
+            "base": "敏捷提升",
+            "sub": "终结技效率提升",
+            "skill": "效益"
+          },
+          "farmLocations": [
+            "枢纽区",
+            "源石研究园",
+            "首墩"
+          ]
+        },
+        {
+          "name": "J.E.T.",
+          "bucket": "transition",
+          "icon": "https://endfield.wiki.gg/images/JET_icon.png",
+          "iconLocal": "images/items/item_ef60670018.png",
+          "stats": {
+            "base": "主能力提升",
+            "sub": "攻击提升",
+            "skill": "压制"
+          },
+          "farmLocations": [
+            "枢纽区",
+            "源石研究园"
+          ]
+        },
+        {
+          "name": "嵌合正义",
+          "bucket": "transition",
+          "icon": "https://endfield.wiki.gg/images/Chimeric_Justice_icon.png",
+          "iconLocal": "images/items/item_8c6fbabcdd.png",
+          "stats": null,
+          "farmLocations": []
+        }
+      ]
+    },
+    {
+      "name": "米米诺",
+      "file": "Mimino",
+      "element": "physical",
+      "archetype": "物理队",
+      "archIds": [
+        "physical"
+      ],
+      "rarity": "5",
+      "class": "辅助",
+      "isNew": true,
+      "tags": [
+        "物理增伤",
+        "庇护",
+        "破防",
+        "脆弱"
+      ],
+      "mainStat": "力量",
+      "subStat": "意志",
+      "lore": "来自四号谷地，行军者最年轻的精英之一，物理队低成本强力支援。",
+      "coreMechanic": "战技装置留给队友接控制触发连携，终结技物理脆弱随意志提升。",
+      "skillPriority": "战技 > 终结技 > 连携技",
+      "obtain": "活动赠送（满潜）",
+      "substitute": "无米米诺可用黎风/骏卫过渡",
+      "keyMaterial": "红矛叶×84",
+      "comps": [
+        "物理队·主方案",
+        "物理队·米米诺泛用队",
+        "物理队·开荒三人队"
+      ],
+      "weapons": [
+        {
+          "name": "明日之星",
+          "bucket": "signature",
+          "icon": "https://endfield.wiki.gg/images/Star_of_Tomorrow_icon.png",
+          "iconLocal": "images/items/item_37d89d5942.png",
+          "stats": {
+            "base": "力量提升",
+            "sub": "终结技充能效率提升",
+            "skill": "强攻"
+          },
+          "farmLocations": [
+            "枢纽区",
+            "武陵城",
+            "首墩",
+            "雪松林"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "洛茜",
+      "file": "Rossi",
+      "element": "physical",
+      "archetype": "洛茜混伤队",
+      "archIds": [
+        "rossi-mix"
+      ],
+      "rarity": "6",
+      "class": "近卫",
+      "isNew": false,
+      "tags": [
+        "浮空",
+        "暴击",
+        "主C"
+      ],
+      "mainStat": "敏捷",
+      "subStat": "智识",
+      "lore": "洛茜是终末地的6星物理干员，职业为近卫，主属性敏捷、副属性智识。1.7 版本常见于 洛茜混伤队。",
+      "coreMechanic": "物理混伤主C，主打低成本的混编循环。",
+      "skillPriority": "战技 > 连携技 > 终结技",
+      "obtain": "限定寻访",
+      "substitute": "暂无记录",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [
+        "洛茜混伤队·主方案",
+        "洛茜混伤队·回坑常规循环",
+        "洛茜混伤队·法术爆发"
+      ],
+      "weapons": [
+        {
+          "name": "狼之绯",
+          "bucket": "signature",
+          "icon": "https://endfield.wiki.gg/images/Lupine_Scarlet_icon.png",
+          "iconLocal": "images/items/item_fa6bf0ade6.png",
+          "stats": null,
+          "farmLocations": []
+        },
+        {
+          "name": "光荣记忆",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Glorious_Memory_icon.png",
+          "iconLocal": "images/items/item_f6020fac10.png",
+          "stats": null,
+          "farmLocations": []
+        }
+      ]
+    },
+    {
+      "name": "洁尔佩塔",
+      "file": "Gilberta",
+      "element": "natura",
+      "archetype": "自然队",
+      "archIds": [
+        "natura",
+        "rossi-mix"
+      ],
+      "rarity": "6",
+      "class": "辅助",
+      "isNew": false,
+      "tags": [
+        "法术易伤",
+        "挂自然附着",
+        "浮空"
+      ],
+      "mainStat": "意志",
+      "subStat": "智识",
+      "lore": "洁尔佩塔是终末地的6星自然干员，职业为辅助，主属性意志、副属性智识。1.7 版本常见于 自然队、洛茜混伤队。",
+      "coreMechanic": "提供法术易伤、自然附着与聚怪，是自然队与洛茜队的辅助核心。",
+      "skillPriority": "战技 > 连携技 > 终结技",
+      "obtain": "限定寻访",
+      "substitute": "暂无记录",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [
+        "自然队·伊冯自然队",
+        "洛茜混伤队·法术爆发"
+      ],
+      "weapons": [
+        {
+          "name": "使命必达",
+          "bucket": "signature",
+          "icon": "https://endfield.wiki.gg/images/Delivery_Guaranteed_icon.png",
+          "iconLocal": "images/items/item_1829082d6d.png",
+          "stats": {
+            "base": "意志提升",
+            "sub": "终结技效率提升",
+            "skill": "追袭"
+          },
+          "farmLocations": [
+            "枢纽区",
+            "源石研究园"
+          ]
+        },
+        {
+          "name": "作品：蚀迹",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Opus_Etch_Figure_icon.png",
+          "iconLocal": "images/items/item_dda6c4f691.png",
+          "stats": {
+            "base": "意志提升",
+            "sub": "自然伤害提升",
+            "skill": "压制"
+          },
+          "farmLocations": [
+            "枢纽区",
+            "源石研究园"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "管理员",
+      "file": "EndministratorFemale",
+      "element": "physical",
+      "archetype": "物理队",
+      "archIds": [
+        "physical",
+        "rossi-mix"
+      ],
+      "rarity": "6",
+      "class": "近卫",
+      "isNew": false,
+      "tags": [
+        "破防",
+        "控制"
+      ],
+      "mainStat": "敏捷",
+      "subStat": "力量",
+      "lore": "管理员是终末地的6星物理干员，职业为近卫，主属性敏捷、副属性力量。1.7 版本常见于 物理队、洛茜混伤队。",
+      "coreMechanic": "物理近卫，点剑/旧锋体系，物理队与洛茜混伤队的稳定前排输出。",
+      "skillPriority": "战技 > 连携技 > 终结技",
+      "obtain": "寻访获取",
+      "substitute": "暂无记录",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [
+        "物理队·开荒三人队",
+        "洛茜混伤队·主方案"
+      ],
+      "weapons": [
+        {
+          "name": "宏愿",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Grand_Vision_icon.png",
+          "iconLocal": "images/items/item_e0a3975a9f.png",
+          "stats": null,
+          "farmLocations": []
+        },
+        {
+          "name": "遥望",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Farsight_icon.png",
+          "iconLocal": "images/items/item_84b107a4f0.png",
+          "stats": null,
+          "farmLocations": []
+        },
+        {
+          "name": "显赫声名",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Eminent_Repute_icon.png",
+          "iconLocal": "images/items/item_4935dd36de.png",
+          "stats": {
+            "base": "敏捷提升",
+            "sub": "物理伤害提升",
+            "skill": "残暴"
+          },
+          "farmLocations": [
+            "供能高地"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "陈千语",
+      "file": "ChenQianyu",
+      "element": "physical",
+      "archetype": "物理队",
+      "archIds": [
+        "physical",
+        "rossi-mix"
+      ],
+      "rarity": "5",
+      "class": "近卫",
+      "isNew": false,
+      "tags": [
+        "浮空",
+        "失衡"
+      ],
+      "mainStat": "敏捷",
+      "subStat": "力量",
+      "lore": "陈千语是终末地的5星物理干员，职业为近卫，主属性敏捷、副属性力量。1.7 版本常见于 物理队、洛茜混伤队。",
+      "coreMechanic": "物理近卫，点剑/应龙体系，物理队与洛茜混伤队的副C。",
+      "skillPriority": "战技 > 连携技 > 终结技",
+      "obtain": "常驻寻访",
+      "substitute": "暂无记录",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [
+        "物理队·开荒三人队",
+        "洛茜混伤队·主方案"
+      ],
+      "weapons": [
+        {
+          "name": "扶摇",
+          "bucket": "signature",
+          "icon": "https://endfield.wiki.gg/images/Rapid_Ascent_icon.png",
+          "iconLocal": "images/items/item_6c0f790053.png",
+          "stats": null,
+          "farmLocations": []
+        },
+        {
+          "name": "光荣记忆",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Glorious_Memory_icon.png",
+          "iconLocal": "images/items/item_f6020fac10.png",
+          "stats": null,
+          "farmLocations": []
+        }
+      ]
+    },
+    {
+      "name": "明河",
+      "file": "ArgentFlow",
+      "element": "electric",
+      "archetype": "物理队",
+      "archIds": [
+        "physical",
+        "rossi-mix"
+      ],
+      "rarity": "6",
+      "class": "近卫",
+      "isNew": false,
+      "tags": [
+        "导电",
+        "破防"
+      ],
+      "mainStat": "意志",
+      "subStat": "力量",
+      "lore": "明河是终末地的6星电干员，职业为近卫，主属性意志、副属性力量。1.7 版本常见于 物理队、洛茜混伤队。",
+      "coreMechanic": "电系近卫，物理队与洛茜队的高频输出位。",
+      "skillPriority": "战技 > 连携技 > 终结技",
+      "obtain": "限定寻访",
+      "substitute": "暂无记录",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [
+        "物理队·主方案",
+        "洛茜混伤队·回坑常规循环"
+      ],
+      "weapons": [
+        {
+          "name": "唤月",
+          "bucket": "signature",
+          "icon": "https://endfield.wiki.gg/images/Lunar_Calling_icon.png",
+          "iconLocal": "images/items/item_f9bff85d47.png",
+          "stats": null,
+          "farmLocations": []
+        },
+        {
+          "name": "聚合工业",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Complexed_Industry_icon.png",
+          "iconLocal": "images/items/item_aef341c7b4.png",
+          "stats": null,
+          "farmLocations": []
+        },
+        {
+          "name": "白夜新星",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/White_Night_Nova_icon.png",
+          "iconLocal": "images/items/item_4f2ff225f6.png",
+          "stats": {
+            "base": "主能力提升",
+            "sub": "源石技艺强度提升",
+            "skill": "附术"
+          },
+          "farmLocations": [
+            "矿脉源区",
+            "供能高地"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "诀",
+      "file": "Arcane",
+      "element": "natura",
+      "archetype": "物理队",
+      "archIds": [
+        "physical",
+        "natura",
+        "cryo",
+        "rossi-mix"
+      ],
+      "rarity": "6",
+      "class": "术师",
+      "isNew": false,
+      "tags": [
+        "挂自然附着",
+        "腐蚀",
+        "控制"
+      ],
+      "mainStat": "智识",
+      "subStat": "意志",
+      "lore": "诀是终末地的6星自然干员，职业为术师，主属性智识、副属性意志。1.7 版本常见于 物理队、自然队、冰队、洛茜混伤队。",
+      "coreMechanic": "双形态干员：智形态偏自然输出；意形态提供聚怪、减速与法术易伤，是冰队辅助核心。",
+      "skillPriority": "战技 > 连携技 > 终结技",
+      "obtain": "限定寻访",
+      "substitute": "备选：噗切娜 / 萤石",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [
+        "物理队·主方案",
+        "自然队·主方案",
+        "自然队·伊冯自然队",
+        "冰队·主方案",
+        "洛茜混伤队·法术爆发"
+      ],
+      "weapons": [
+        {
+          "name": "四二式·肃阵",
+          "bucket": "signature",
+          "icon": "https://endfield.wiki.gg/images/Type_42_Solemn_Phalanx_icon.png",
+          "iconLocal": "images/items/item_bc93b2997c.png",
+          "stats": {
+            "base": "智识提升",
+            "sub": "源石技艺强度提升",
+            "skill": "附术"
+          },
+          "farmLocations": [
+            "枢纽区",
+            "武陵城",
+            "清波寨"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "狼卫",
+      "file": "Wulfgard",
+      "element": "heat",
+      "archetype": "物理队",
+      "archIds": [
+        "physical",
+        "heat"
+      ],
+      "rarity": "5",
+      "class": "术师",
+      "isNew": false,
+      "tags": [
+        "挂灼热",
+        "燃烧"
+      ],
+      "mainStat": "力量",
+      "subStat": "敏捷",
+      "lore": "狼卫是终末地的5星火干员，职业为术师，主属性力量、副属性敏捷。1.7 版本常见于 物理队、火队。",
+      "coreMechanic": "火系术师，负责灼热附着与燃烧，发挥燃烧辅助能力。",
+      "skillPriority": "战技 > 连携技 > 终结技",
+      "obtain": "常驻寻访",
+      "substitute": "暂无记录",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [
+        "物理队·主方案",
+        "火队·主方案"
+      ],
+      "weapons": [
+        {
+          "name": "同类相食",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Clannibal_icon.png",
+          "iconLocal": "images/items/item_10d8852784.png",
+          "stats": null,
+          "farmLocations": []
+        },
+        {
+          "name": "楔子",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Wedge_icon.png",
+          "iconLocal": "images/items/item_a0fb9ce955.png",
+          "stats": null,
+          "farmLocations": []
+        }
+      ]
+    },
+    {
+      "name": "提弗洛斯",
+      "file": "Typhoeus",
+      "element": "natura",
+      "archetype": "自然队",
+      "archIds": [
+        "natura"
+      ],
+      "rarity": "5",
+      "class": "突击",
+      "isNew": false,
+      "tags": [
+        "主C",
+        "法术爆发"
+      ],
+      "mainStat": "敏捷",
+      "subStat": "意志",
+      "lore": "提弗洛斯是终末地的5星自然干员，职业为突击，主属性敏捷、副属性意志。1.7 版本常见于 自然队。",
+      "coreMechanic": "自然队主C，靠小刻连携触发的自然爆发补充启示点。",
+      "skillPriority": "战技 > 终结技 > 连携技",
+      "obtain": "限定寻访",
+      "substitute": "暂无记录",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [
+        "自然队·主方案"
+      ],
+      "weapons": [
+        {
+          "name": "寒夜幽影",
+          "bucket": "signature",
+          "icon": "https://endfield.wiki.gg/images/Umbra_of_Frigid_Eventide_icon.png",
+          "iconLocal": "images/items/item_b9e92995ca.png",
+          "stats": null,
+          "farmLocations": []
+        },
+        {
+          "name": "苦难的尽头",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Suffering%27s_End_icon.png",
+          "iconLocal": "images/items/item_f2690ddc98.png",
+          "stats": null,
+          "farmLocations": []
+        }
+      ]
+    },
+    {
+      "name": "莱万汀",
+      "file": "Laevatain",
+      "element": "heat",
+      "archetype": "物理队",
+      "archIds": [
+        "physical",
+        "heat"
+      ],
+      "rarity": "6",
+      "class": "突击",
+      "isNew": false,
+      "tags": [
+        "主C",
+        "燃烧"
+      ],
+      "mainStat": "智识",
+      "subStat": "力量",
+      "lore": "莱万汀是终末地的6星火干员，职业为突击，主属性智识、副属性力量。1.7 版本常见于 物理队、火队。",
+      "coreMechanic": "火队核心主C，回收灼热附着叠加熔火，释放强化战技爆发。",
+      "skillPriority": "战技 > 终结技 > 连携技",
+      "obtain": "限定寻访",
+      "substitute": "暂无记录",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [
+        "物理队·米米诺泛用队",
+        "火队·主方案"
+      ],
+      "weapons": [
+        {
+          "name": "熔铸火焰",
+          "bucket": "signature",
+          "icon": "https://endfield.wiki.gg/images/Forgeborn_Scathe_icon.png",
+          "iconLocal": "images/items/item_99d01f9bc3.png",
+          "stats": {
+            "base": "智识提升",
+            "sub": "攻击提升",
+            "skill": "夜幕"
+          },
+          "farmLocations": [
+            "武陵城"
+          ]
+        },
+        {
+          "name": "黯色火炬",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Umbral_Torch_icon.png",
+          "iconLocal": "images/items/item_5130711ab4.png",
+          "stats": {
+            "base": "智识提升",
+            "sub": "灼热伤害提升",
+            "skill": "附术"
+          },
+          "farmLocations": [
+            "矿脉源区",
+            "供能高地"
+          ]
+        },
+        {
+          "name": "白夜新星",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/White_Night_Nova_icon.png",
+          "iconLocal": "images/items/item_4f2ff225f6.png",
+          "stats": {
+            "base": "主能力提升",
+            "sub": "源石技艺强度提升",
+            "skill": "附术"
+          },
+          "farmLocations": [
+            "矿脉源区",
+            "供能高地"
+          ]
+        },
+        {
+          "name": "十二问",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Twelve_Questions_icon.png",
+          "iconLocal": "images/items/item_9b80d5f619.png",
+          "stats": {
+            "base": "敏捷提升",
+            "sub": "攻击提升",
+            "skill": "附术"
+          },
+          "farmLocations": [
+            "供能高地"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "卡缪",
+      "file": "Camille",
+      "element": "heat",
+      "archetype": "物理队",
+      "archIds": [
+        "physical",
+        "rossi-mix"
+      ],
+      "rarity": "6",
+      "class": "先锋",
+      "isNew": false,
+      "tags": [
+        "充能",
+        "挂灼热",
+        "连携"
+      ],
+      "mainStat": "敏捷",
+      "subStat": "智识",
+      "lore": "卡缪是终末地的6星火干员，职业为先锋，主属性敏捷、副属性智识。1.7 版本常见于 物理队、洛茜混伤队。",
+      "coreMechanic": "先锋，提供充能与灼热附着，并衔接连携。",
+      "skillPriority": "战技 > 连携技 > 终结技",
+      "obtain": "限定寻访",
+      "substitute": "暂无记录",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [
+        "物理队·米米诺泛用队",
+        "洛茜混伤队·法术爆发"
+      ],
+      "weapons": [
+        {
+          "name": "镀红祝福",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Blessing_of_Lustrous_Carmine_icon.png",
+          "iconLocal": "images/items/item_32af05aceb.png",
+          "stats": {
+            "base": "敏捷提升",
+            "sub": "灼热伤害提升",
+            "skill": "流转"
+          },
+          "farmLocations": [
+            "枢纽区",
+            "供能高地",
+            "首墩",
+            "试验园区"
+          ]
+        },
+        {
+          "name": "灯火使命",
+          "bucket": "transition",
+          "icon": "https://endfield.wiki.gg/images/Beacon_of_Duty_icon.png",
+          "iconLocal": "images/items/item_9b29f412ba.png",
+          "stats": {
+            "base": "敏捷提升",
+            "sub": "终结技效率提升",
+            "skill": "效益"
+          },
+          "farmLocations": [
+            "枢纽区",
+            "源石研究园",
+            "首墩"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "汤汤",
+      "file": "Tangtang",
+      "element": "cryo",
+      "archetype": "物理队",
+      "archIds": [
+        "physical",
+        "cryo"
+      ],
+      "rarity": "6",
+      "class": "术师",
+      "isNew": false,
+      "tags": [
+        "挂寒附着",
+        "法术易伤"
+      ],
+      "mainStat": "敏捷",
+      "subStat": "力量",
+      "lore": "汤汤是终末地的6星冰干员，职业为术师，主属性敏捷、副属性力量。1.7 版本常见于 物理队、冰队。",
+      "coreMechanic": "冰系术师，为全队挂寒冷附着并强化法术易伤，大招强控可当连携触发器。",
+      "skillPriority": "战技 > 连携技 > 终结技",
+      "obtain": "限定寻访",
+      "substitute": "暂无记录",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [
+        "物理队·米米诺泛用队",
+        "冰队·主方案"
+      ],
+      "weapons": [
+        {
+          "name": "落草",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Brigand%27s_Calling_icon.png",
+          "iconLocal": "images/items/item_28f1ba2710.png",
+          "stats": null,
+          "farmLocations": []
+        },
+        {
+          "name": "望乡",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Home_Longing_icon.png",
+          "iconLocal": "images/items/item_b8e66d93ca.png",
+          "stats": null,
+          "farmLocations": []
+        }
+      ]
+    },
+    {
+      "name": "梨诺",
+      "file": "Liino",
+      "element": "electric",
+      "archetype": "自然队",
+      "archIds": [
+        "natura",
+        "electric"
+      ],
+      "rarity": "6",
+      "class": "辅助",
+      "isNew": false,
+      "tags": [
+        "治疗",
+        "增幅"
+      ],
+      "mainStat": "意志",
+      "subStat": "敏捷",
+      "lore": "梨诺是终末地的6星电干员，职业为辅助，主属性意志、副属性敏捷。1.7 版本常见于 自然队、电队。",
+      "coreMechanic": "电系辅助，负责治疗与增幅，是自然队循环的起手位。",
+      "skillPriority": "战技 > 连携技 > 终结技",
+      "obtain": "限定寻访",
+      "substitute": "暂无记录",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [
+        "自然队·主方案",
+        "电队·主方案"
+      ],
+      "weapons": [
+        {
+          "name": "曜夜的首演",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Bedazzling_Night_Debut_icon.png",
+          "iconLocal": "images/items/item_b0d00daa3e.png",
+          "stats": null,
+          "farmLocations": []
+        },
+        {
+          "name": "黄金时代",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Golden_Age_icon.png",
+          "iconLocal": "images/items/item_45d0736beb.png",
+          "stats": null,
+          "farmLocations": []
+        }
+      ]
+    },
+    {
+      "name": "伊冯",
+      "file": "Yvonne",
+      "element": "cryo",
+      "archetype": "自然队",
+      "archIds": [
+        "natura"
+      ],
+      "rarity": "6",
+      "class": "突击",
+      "isNew": false,
+      "tags": [
+        "主C",
+        "冻结",
+        "暴击"
+      ],
+      "mainStat": "智识",
+      "subStat": "敏捷",
+      "lore": "伊冯是终末地的6星冰干员，职业为突击，主属性智识、副属性敏捷。1.7 版本常见于 自然队。",
+      "coreMechanic": "冰系主C，能消耗自然附着，是没有提弗洛斯时最搭的主C。",
+      "skillPriority": "战技 > 终结技 > 连携技",
+      "obtain": "限定寻访",
+      "substitute": "暂无记录",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [
+        "自然队·伊冯自然队"
+      ],
+      "weapons": [
+        {
+          "name": "艺术暴君",
+          "bucket": "signature",
+          "icon": "https://endfield.wiki.gg/images/Artzy_Tyrannical_icon.png",
+          "iconLocal": "images/items/item_428156a4e7.png",
+          "stats": null,
+          "farmLocations": []
+        },
+        {
+          "name": "楔子",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Wedge_icon.png",
+          "iconLocal": "images/items/item_a0fb9ce955.png",
+          "stats": null,
+          "farmLocations": []
+        }
+      ]
+    },
+    {
+      "name": "噗切娜",
+      "file": "Purrchena",
+      "element": "physical",
+      "archetype": "自然队",
+      "archIds": [
+        "natura"
+      ],
+      "rarity": "5",
+      "class": "重装",
+      "isNew": false,
+      "tags": [
+        "庇护",
+        "挂自然附着",
+        "治疗"
+      ],
+      "mainStat": "力量",
+      "subStat": "意志",
+      "lore": "噗切娜是终末地的5星物理干员，职业为重装，主属性力量、副属性意志。1.7 版本常见于 自然队。",
+      "coreMechanic": "物理重装，提供庇护、治疗与自然附着，可作自然队四号位备选。",
+      "skillPriority": "战技 > 终结技 > 连携技",
+      "obtain": "活动赠送",
+      "substitute": "可替代：诀",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [
+        "自然队·伊冯自然队"
+      ],
+      "weapons": [
+        {
+          "name": "点心时刻",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Dessert_Moment_icon.png",
+          "iconLocal": "images/items/item_3186f32dc4.png",
+          "stats": {
+            "base": "力量提升",
+            "sub": "治疗效率强化",
+            "skill": "医疗"
+          },
+          "farmLocations": [
+            "供能高地",
+            "武陵城",
+            "清波寨",
+            "藏剑谷",
+            "北部禁区"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "萤石",
+      "file": "Fluorite",
+      "element": "natura",
+      "archetype": "自然队",
+      "archIds": [
+        "natura"
+      ],
+      "rarity": "4",
+      "class": "术师",
+      "isNew": false,
+      "tags": [
+        "挂自然附着",
+        "挂寒附着"
+      ],
+      "mainStat": "敏捷",
+      "subStat": "智识",
+      "lore": "萤石是终末地的4星自然干员，职业为术师，主属性敏捷、副属性智识。1.7 版本常见于 自然队。",
+      "coreMechanic": "自然术师，挂自然/寒冷附着，可作自然队四号位备选。",
+      "skillPriority": "战技 > 连携技 > 终结技",
+      "obtain": "常驻寻访",
+      "substitute": "可替代：诀",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [
+        "自然队·伊冯自然队"
+      ],
+      "weapons": [
+        {
+          "name": "楔子",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Wedge_icon.png",
+          "iconLocal": "images/items/item_a0fb9ce955.png",
+          "stats": null,
+          "farmLocations": []
+        },
+        {
+          "name": "领航者",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Navigator_icon.png",
+          "iconLocal": "images/items/item_0f961d051a.png",
+          "stats": null,
+          "farmLocations": []
+        }
+      ]
+    },
+    {
+      "name": "别礼",
+      "file": "LastRite",
+      "element": "cryo",
+      "archetype": "冰队",
+      "archIds": [
+        "cryo"
+      ],
+      "rarity": "6",
+      "class": "突击",
+      "isNew": false,
+      "tags": [
+        "主C",
+        "挂寒附着"
+      ],
+      "mainStat": "力量",
+      "subStat": "意志",
+      "lore": "别礼是终末地的6星冰干员，职业为突击，主属性力量、副属性意志。1.7 版本常见于 冰队。",
+      "coreMechanic": "冰队主C，依靠寒冷附着与连携爆发。",
+      "skillPriority": "战技 > 终结技 > 连携技",
+      "obtain": "常驻寻访",
+      "substitute": "暂无记录",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [
+        "冰队·主方案"
+      ],
+      "weapons": [
+        {
+          "name": "赫拉芬格",
+          "bucket": "signature",
+          "icon": "https://endfield.wiki.gg/images/Khravengger_icon.png",
+          "iconLocal": "images/items/item_8bb4b7e8a2.png",
+          "stats": {
+            "base": "力量提升",
+            "sub": "攻击提升",
+            "skill": "迸发"
+          },
+          "farmLocations": [
+            "枢纽区",
+            "武陵城"
+          ]
+        },
+        {
+          "name": "破碎君王",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Sundered_Prince_icon.png",
+          "iconLocal": "images/items/item_657be6ed5c.png",
+          "stats": null,
+          "farmLocations": []
+        }
+      ]
+    },
+    {
+      "name": "祀",
+      "file": "Si",
+      "element": "cryo",
+      "archetype": "冰队",
+      "archIds": [
+        "cryo"
+      ],
+      "rarity": "6",
+      "class": "辅助",
+      "isNew": false,
+      "tags": [
+        "增幅",
+        "主C",
+        "挂寒附着"
+      ],
+      "mainStat": "智识",
+      "subStat": "力量",
+      "lore": "祀是终末地的6星冰干员，职业为辅助，主属性智识、副属性力量。1.7 版本常见于 冰队。",
+      "coreMechanic": "冰系辅助，提供增幅与寒冷附着；冰队里避免用她的 Inksoul 循环。",
+      "skillPriority": "战技 > 连携技 > 终结技",
+      "obtain": "限定寻访",
+      "substitute": "暂无记录",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [
+        "冰队·主方案"
+      ],
+      "weapons": [
+        {
+          "name": "玉中身",
+          "bucket": "signature",
+          "icon": "https://endfield.wiki.gg/images/Jade_Vessel_icon.png",
+          "iconLocal": "images/items/item_0053f93678.png",
+          "stats": null,
+          "farmLocations": []
+        },
+        {
+          "name": "悠久传承",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Long_Heritage_icon.png",
+          "iconLocal": "images/items/item_bea1c3a34d.png",
+          "stats": null,
+          "farmLocations": []
+        }
+      ]
+    },
+    {
+      "name": "庄方宜",
+      "file": "ZhuangFangyi",
+      "element": "electric",
+      "archetype": "电队",
+      "archIds": [
+        "electric"
+      ],
+      "rarity": "6",
+      "class": "突击",
+      "isNew": false,
+      "tags": [
+        "主C",
+        "导电"
+      ],
+      "mainStat": "意志",
+      "subStat": "智识",
+      "lore": "庄方宜是终末地的6星电干员，职业为突击，主属性意志、副属性智识。1.7 版本常见于 电队。",
+      "coreMechanic": "电队核心主C，高难单体攻坚首选。",
+      "skillPriority": "战技 > 终结技 > 连携技",
+      "obtain": "限定寻访",
+      "substitute": "暂无记录",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [
+        "电队·主方案"
+      ],
+      "weapons": [
+        {
+          "name": "孤舟",
+          "bucket": "signature",
+          "icon": "https://endfield.wiki.gg/images/Lone_Barge_icon.png",
+          "iconLocal": "images/items/item_6098d2a6dc.png",
+          "stats": null,
+          "farmLocations": []
+        },
+        {
+          "name": "雾中微光",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Flickers_in_the_Mist_icon.png",
+          "iconLocal": "images/items/item_581948ce47.png",
+          "stats": null,
+          "farmLocations": []
+        },
+        {
+          "name": "遗忘",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Oblivion_icon.png",
+          "iconLocal": "images/items/item_6b81695233.png",
+          "stats": {
+            "base": "智识提升",
+            "sub": "法术伤害提升",
+            "skill": "夜幕"
+          },
+          "farmLocations": [
+            "武陵城",
+            "清波寨"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "佩丽卡",
+      "file": "Perlica",
+      "element": "electric",
+      "archetype": "电队",
+      "archIds": [
+        "electric",
+        "rossi-mix"
+      ],
+      "rarity": "5",
+      "class": "术师",
+      "isNew": false,
+      "tags": [
+        "挂电附着",
+        "导电"
+      ],
+      "mainStat": "智识",
+      "subStat": "意志",
+      "lore": "佩丽卡是终末地的5星电干员，职业为术师，主属性智识、副属性意志。1.7 版本常见于 电队、洛茜混伤队。",
+      "coreMechanic": "电系术师，挂电磁附着并提供连携循环。",
+      "skillPriority": "战技 > 连携技 > 终结技",
+      "obtain": "常驻寻访",
+      "substitute": "备选：昼雪",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [
+        "电队·主方案",
+        "洛茜混伤队·主方案",
+        "洛茜混伤队·回坑常规循环"
+      ],
+      "weapons": [
+        {
+          "name": "悼亡诗",
+          "bucket": "signature",
+          "icon": "https://endfield.wiki.gg/images/Stanza_of_Memorials_icon.png",
+          "iconLocal": "images/items/item_222ab6b85c.png",
+          "stats": {
+            "base": "智识提升",
+            "sub": "攻击提升",
+            "skill": "夜幕"
+          },
+          "farmLocations": [
+            "武陵城"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "秋栗",
+      "file": "Akekuri",
+      "element": "heat",
+      "archetype": "火队",
+      "archIds": [
+        "heat"
+      ],
+      "rarity": "4",
+      "class": "先锋",
+      "isNew": false,
+      "tags": [
+        "充能",
+        "挂灼热",
+        "连携"
+      ],
+      "mainStat": "敏捷",
+      "subStat": "智识",
+      "lore": "秋栗是终末地的4星火干员，职业为先锋，主属性敏捷、副属性智识。1.7 版本常见于 火队。",
+      "coreMechanic": "火系先锋，回复技力并提供灼热附着与连携。",
+      "skillPriority": "战技 > 连携技 > 终结技",
+      "obtain": "常驻寻访",
+      "substitute": "暂无记录",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [
+        "火队·主方案"
+      ],
+      "weapons": [
+        {
+          "name": "热熔切割器",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Thermite_Cutter_icon.png",
+          "iconLocal": "images/items/item_7bf084f92f.png",
+          "stats": {
+            "base": "意志提升",
+            "sub": "攻击提升",
+            "skill": "流转"
+          },
+          "farmLocations": [
+            "枢纽区"
+          ]
+        },
+        {
+          "name": "O.B.J.轻芒",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/OBJ_Edge_of_Lightness_icon.png",
+          "iconLocal": "images/items/item_097a8f2a8c.png",
+          "stats": null,
+          "farmLocations": []
+        }
+      ]
+    },
+    {
+      "name": "安塔尔",
+      "file": "Antal",
+      "element": "electric",
+      "archetype": "火队",
+      "archIds": [
+        "heat",
+        "rossi-mix"
+      ],
+      "rarity": "4",
+      "class": "辅助",
+      "isNew": false,
+      "tags": [
+        "法术易伤",
+        "增幅"
+      ],
+      "mainStat": "智识",
+      "subStat": "力量",
+      "lore": "安塔尔是终末地的4星电干员，职业为辅助，主属性智识、副属性力量。1.7 版本常见于 火队、洛茜混伤队。",
+      "coreMechanic": "辅助，提供法术易伤与增幅，是火队与洛茜队的辅助位。",
+      "skillPriority": "战技 > 连携技 > 终结技",
+      "obtain": "常驻寻访",
+      "substitute": "暂无记录",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [
+        "火队·主方案",
+        "洛茜混伤队·回坑常规循环"
+      ],
+      "weapons": [
+        {
+          "name": "爆破单元",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Detonation_Unit_Fragment.png",
+          "iconLocal": "images/items/item_aa1c00a33d.png",
+          "stats": {
+            "base": "主能力提升",
+            "sub": "源石技艺强度提升",
+            "skill": "迸发"
+          },
+          "farmLocations": [
+            "枢纽区",
+            "矿脉源区",
+            "清波寨"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "昼雪",
+      "file": "Snowshine",
+      "element": "cryo",
+      "archetype": "洛茜混伤队",
+      "archIds": [
+        "rossi-mix"
+      ],
+      "rarity": "5",
+      "class": "重装",
+      "isNew": false,
+      "tags": [
+        "庇护",
+        "治疗",
+        "挂寒附着"
+      ],
+      "mainStat": "力量",
+      "subStat": "意志",
+      "lore": "昼雪是终末地的5星冰干员，职业为重装，主属性力量、副属性意志。1.7 版本常见于 洛茜混伤队。",
+      "coreMechanic": "冰系重装，提供庇护、治疗与寒冷附着。",
+      "skillPriority": "战技 > 终结技 > 连携技",
+      "obtain": "常驻寻访",
+      "substitute": "可替代：佩丽卡",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [
+        "洛茜混伤队·主方案"
+      ],
+      "weapons": [
+        {
+          "name": "大雷斑",
+          "bucket": "signature",
+          "icon": "https://endfield.wiki.gg/images/Thunderberge_icon.png",
+          "iconLocal": "images/items/item_edecefd45d.png",
+          "stats": {
+            "base": "力量提升",
+            "sub": "生命提升",
+            "skill": "医疗"
+          },
+          "farmLocations": [
+            "供能高地",
+            "武陵城"
+          ]
+        },
+        {
+          "name": "昔日精品",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Former_Finery_icon.png",
+          "iconLocal": "images/items/item_c4a562e95d.png",
+          "stats": {
+            "base": "意志提升",
+            "sub": "生命提升",
+            "skill": "效益"
+          },
+          "farmLocations": [
+            "矿脉源区"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "余烬",
+      "file": "Ember",
+      "element": "heat",
+      "archetype": "火队",
+      "archIds": [
+        "heat"
+      ],
+      "rarity": "6",
+      "class": "重装",
+      "isNew": false,
+      "tags": [
+        "击倒",
+        "治疗",
+        "护盾"
+      ],
+      "mainStat": "力量",
+      "subStat": "意志",
+      "lore": "余烬是终末地的6星火干员，职业为重装，主属性力量、副属性意志。",
+      "coreMechanic": "火系重装，提供击倒、治疗与护盾，可作大雷斑的另一位适配者。",
+      "skillPriority": "战技 > 终结技 > 连携技",
+      "obtain": "常驻寻访",
+      "substitute": "暂无记录",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [],
+      "weapons": [
+        {
+          "name": "大雷斑",
+          "bucket": "signature",
+          "icon": "https://endfield.wiki.gg/images/Thunderberge_icon.png",
+          "iconLocal": "images/items/item_edecefd45d.png",
+          "stats": {
+            "base": "力量提升",
+            "sub": "生命提升",
+            "skill": "医疗"
+          },
+          "farmLocations": [
+            "供能高地",
+            "武陵城"
+          ]
+        },
+        {
+          "name": "昔日精品",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Former_Finery_icon.png",
+          "iconLocal": "images/items/item_c4a562e95d.png",
+          "stats": {
+            "base": "意志提升",
+            "sub": "生命提升",
+            "skill": "效益"
+          },
+          "farmLocations": [
+            "矿脉源区"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "骏卫",
+      "file": "Pogranichnik",
+      "element": "physical",
+      "archetype": "物理队",
+      "archIds": [
+        "physical"
+      ],
+      "rarity": "6",
+      "class": "先锋",
+      "isNew": false,
+      "tags": [
+        "充能",
+        "破韧"
+      ],
+      "mainStat": "意志",
+      "subStat": "敏捷",
+      "lore": "骏卫是终末地的6星物理干员，职业为先锋，主属性意志、副属性敏捷。",
+      "coreMechanic": "物理先锋，负责回能与破韧，1.7 获得适配的拓荒套。",
+      "skillPriority": "战技 > 连携技 > 终结技",
+      "obtain": "常驻寻访",
+      "substitute": "暂无记录",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [],
+      "weapons": [
+        {
+          "name": "不知归",
+          "bucket": "signature",
+          "icon": "https://endfield.wiki.gg/images/Never_Rest_icon.png",
+          "iconLocal": "images/items/item_c66d679d7b.png",
+          "stats": {
+            "base": "意志提升",
+            "sub": "攻击提升",
+            "skill": "流转"
+          },
+          "farmLocations": [
+            "枢纽区",
+            "供能高地"
+          ]
+        },
+        {
+          "name": "坚城铸造者",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Fortmaker_icon.png",
+          "iconLocal": "images/items/item_1a97059825.png",
+          "stats": null,
+          "farmLocations": []
+        }
+      ]
+    },
+    {
+      "name": "黎风",
+      "file": "Lifeng",
+      "element": "physical",
+      "archetype": "物理队",
+      "archIds": [
+        "physical"
+      ],
+      "rarity": "6",
+      "class": "近卫",
+      "isNew": false,
+      "tags": [
+        "击倒",
+        "物理脆弱",
+        "连携"
+      ],
+      "mainStat": "敏捷",
+      "subStat": "力量",
+      "lore": "黎风是终末地的6星物理干员，职业为近卫，主属性敏捷、副属性力量。",
+      "coreMechanic": "物理近卫，负责击倒、物理脆弱与连携。",
+      "skillPriority": "战技 > 连携技 > 终结技",
+      "obtain": "常驻寻访",
+      "substitute": "暂无记录",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [],
+      "weapons": [
+        {
+          "name": "负山",
+          "bucket": "signature",
+          "icon": "https://endfield.wiki.gg/images/Mountain_Bearer_icon.png",
+          "iconLocal": "images/items/item_dce6c6f953.png",
+          "stats": null,
+          "farmLocations": []
+        },
+        {
+          "name": "骁勇",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Valiant_icon.png",
+          "iconLocal": "images/items/item_140bdf0c23.png",
+          "stats": null,
+          "farmLocations": []
+        }
+      ]
+    },
+    {
+      "name": "弭弗",
+      "file": "MiFu",
+      "element": "physical",
+      "archetype": "物理队",
+      "archIds": [
+        "physical"
+      ],
+      "rarity": "6",
+      "class": "近卫",
+      "isNew": false,
+      "tags": [
+        "破防",
+        "物理脆弱"
+      ],
+      "mainStat": "力量",
+      "subStat": "意志",
+      "lore": "弭弗是终末地的6星物理干员，职业为近卫，主属性力量、副属性意志。",
+      "coreMechanic": "物理近卫，以破防与物理脆弱为核心。",
+      "skillPriority": "战技 > 连携技 > 终结技",
+      "obtain": "限定寻访",
+      "substitute": "暂无记录",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [],
+      "weapons": [
+        {
+          "name": "赤缨",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Amaranthine_Tassel_icon.png",
+          "iconLocal": "images/items/item_ac03ccece5.png",
+          "stats": null,
+          "farmLocations": []
+        },
+        {
+          "name": "幻想苦痛",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Phantom_Pain_icon.png",
+          "iconLocal": "images/items/item_a441d20175.png",
+          "stats": null,
+          "farmLocations": []
+        },
+        {
+          "name": "典范",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Exemplar_icon.png",
+          "iconLocal": "images/items/item_6c845be7f4.png",
+          "stats": {
+            "base": "主能力提升",
+            "sub": "攻击提升",
+            "skill": "压制"
+          },
+          "farmLocations": [
+            "枢纽区",
+            "源石研究园",
+            "武陵城"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "赛希",
+      "file": "Xaihi",
+      "element": "cryo",
+      "archetype": "冰队",
+      "archIds": [
+        "cryo"
+      ],
+      "rarity": "5",
+      "class": "辅助",
+      "isNew": false,
+      "tags": [
+        "治疗",
+        "挂寒附着",
+        "增幅"
+      ],
+      "mainStat": "意志",
+      "subStat": "智识",
+      "lore": "赛希是终末地的5星冰干员，职业为辅助，主属性意志、副属性智识。",
+      "coreMechanic": "冰系辅助，提供治疗、寒冷附着与增幅。",
+      "skillPriority": "战技 > 连携技 > 终结技",
+      "obtain": "常驻寻访",
+      "substitute": "暂无记录",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [],
+      "weapons": [
+        {
+          "name": "爆破单元",
+          "bucket": "signature",
+          "icon": "https://endfield.wiki.gg/images/Detonation_Unit_Fragment.png",
+          "iconLocal": "images/items/item_aa1c00a33d.png",
+          "stats": {
+            "base": "主能力提升",
+            "sub": "源石技艺强度提升",
+            "skill": "迸发"
+          },
+          "farmLocations": [
+            "枢纽区",
+            "矿脉源区",
+            "清波寨"
+          ]
+        },
+        {
+          "name": "骑士精神",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Chivalric_Virtues_icon.png",
+          "iconLocal": "images/items/item_3e2144cbf3.png",
+          "stats": {
+            "base": "意志提升",
+            "sub": "生命提升",
+            "skill": "医疗"
+          },
+          "farmLocations": [
+            "供能高地",
+            "武陵城",
+            "清波寨"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "艾维文娜",
+      "file": "Avywenna",
+      "element": "electric",
+      "archetype": "电队",
+      "archIds": [
+        "electric"
+      ],
+      "rarity": "5",
+      "class": "突击",
+      "isNew": false,
+      "tags": [
+        "主C",
+        "法术易伤"
+      ],
+      "mainStat": "意志",
+      "subStat": "敏捷",
+      "lore": "艾维文娜是终末地的5星电干员，职业为突击，主属性意志、副属性敏捷。",
+      "coreMechanic": "电系突击，主打输出与法术易伤。",
+      "skillPriority": "战技 > 终结技 > 连携技",
+      "obtain": "常驻寻访",
+      "substitute": "暂无记录",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [],
+      "weapons": [
+        {
+          "name": "J.E.T.",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/JET_icon.png",
+          "iconLocal": "images/items/item_ef60670018.png",
+          "stats": {
+            "base": "主能力提升",
+            "sub": "攻击提升",
+            "skill": "压制"
+          },
+          "farmLocations": [
+            "枢纽区",
+            "源石研究园"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "大潘",
+      "file": "DaPan",
+      "element": "physical",
+      "archetype": "物理队",
+      "archIds": [
+        "physical"
+      ],
+      "rarity": "5",
+      "class": "突击",
+      "isNew": false,
+      "tags": [
+        "主C",
+        "浮空",
+        "破防"
+      ],
+      "mainStat": "力量",
+      "subStat": "意志",
+      "lore": "大潘是终末地的5星物理干员，职业为突击，主属性力量、副属性意志。",
+      "coreMechanic": "物理突击，主打输出、浮空与破防。",
+      "skillPriority": "战技 > 终结技 > 连携技",
+      "obtain": "常驻寻访",
+      "substitute": "暂无记录",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [],
+      "weapons": [
+        {
+          "name": "榜样",
+          "bucket": "signature",
+          "icon": null,
+          "iconLocal": null,
+          "stats": null,
+          "farmLocations": []
+        }
+      ]
+    },
+    {
+      "name": "卡契尔",
+      "file": "Catcher",
+      "element": "physical",
+      "archetype": "物理队",
+      "archIds": [
+        "physical"
+      ],
+      "rarity": "4",
+      "class": "重装",
+      "isNew": false,
+      "tags": [
+        "庇护",
+        "护盾",
+        "弱点"
+      ],
+      "mainStat": "力量",
+      "subStat": "意志",
+      "lore": "卡契尔是终末地的4星物理干员，职业为重装，主属性力量、副属性意志。",
+      "coreMechanic": "物理重装，提供庇护、护盾与弱点。",
+      "skillPriority": "战技 > 终结技 > 连携技",
+      "obtain": "常驻寻访",
+      "substitute": "暂无记录",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [],
+      "weapons": []
+    },
+    {
+      "name": "弧光",
+      "file": "Arclight",
+      "element": "electric",
+      "archetype": "电队",
+      "archIds": [
+        "electric"
+      ],
+      "rarity": "5",
+      "class": "先锋",
+      "isNew": false,
+      "tags": [
+        "充能",
+        "挂电附着"
+      ],
+      "mainStat": "敏捷",
+      "subStat": "智识",
+      "lore": "弧光是终末地的5星电干员，职业为先锋，主属性敏捷、副属性智识。",
+      "coreMechanic": "电系先锋，回能并挂电附着，常与庄方宜电队搭配。",
+      "skillPriority": "战技 > 连携技 > 终结技",
+      "obtain": "常驻寻访",
+      "substitute": "暂无记录",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [],
+      "weapons": [
+        {
+          "name": "热熔切割器",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Thermite_Cutter_icon.png",
+          "iconLocal": "images/items/item_7bf084f92f.png",
+          "stats": {
+            "base": "意志提升",
+            "sub": "攻击提升",
+            "skill": "流转"
+          },
+          "farmLocations": [
+            "枢纽区"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "埃特拉",
+      "file": "Estella",
+      "element": "cryo",
+      "archetype": "冰队",
+      "archIds": [
+        "cryo"
+      ],
+      "rarity": "4",
+      "class": "近卫",
+      "isNew": false,
+      "tags": [
+        "挂寒附着",
+        "浮空",
+        "物理脆弱"
+      ],
+      "mainStat": "意志",
+      "subStat": "力量",
+      "lore": "埃特拉是终末地的4星冰干员，职业为近卫，主属性意志、副属性力量。",
+      "coreMechanic": "冰系近卫，挂寒冷附着、浮空并施加物理脆弱。",
+      "skillPriority": "战技 > 连携技 > 终结技",
+      "obtain": "常驻寻访",
+      "substitute": "暂无记录",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [],
+      "weapons": []
+    },
+    {
+      "name": "阿列什",
+      "file": "Alesh",
+      "element": "cryo",
+      "archetype": "冰队",
+      "archIds": [
+        "cryo"
+      ],
+      "rarity": "5",
+      "class": "先锋",
+      "isNew": false,
+      "tags": [
+        "充能",
+        "冻结"
+      ],
+      "mainStat": "力量",
+      "subStat": "智识",
+      "lore": "阿列什是终末地的5星冰干员，职业为先锋，主属性力量、副属性智识。",
+      "coreMechanic": "冰系先锋，回能并施加冻结。",
+      "skillPriority": "战技 > 连携技 > 终结技",
+      "obtain": "常驻寻访",
+      "substitute": "暂无记录",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [],
+      "weapons": []
+    },
+    {
+      "name": "艾尔黛拉",
+      "file": "Ardelia",
+      "element": "natura",
+      "archetype": "自然队",
+      "archIds": [
+        "natura"
+      ],
+      "rarity": "6",
+      "class": "辅助",
+      "isNew": false,
+      "tags": [
+        "治疗",
+        "腐蚀",
+        "易伤"
+      ],
+      "mainStat": "智识",
+      "subStat": "意志",
+      "lore": "艾尔黛拉是终末地的6星自然干员，职业为辅助，主属性智识、副属性意志。",
+      "coreMechanic": "自然系辅助，提供治疗、腐蚀与易伤；过渡可用天灾防护套。",
+      "skillPriority": "战技 > 连携技 > 终结技",
+      "obtain": "常驻寻访",
+      "substitute": "暂无记录",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [],
+      "weapons": [
+        {
+          "name": "沧溟星梦",
+          "bucket": "signature",
+          "icon": "https://endfield.wiki.gg/images/Dreams_of_the_Starry_Beach_icon.png",
+          "iconLocal": "images/items/item_16e1394d23.png",
+          "stats": {
+            "base": "智识提升",
+            "sub": "治疗效率提升",
+            "skill": "附术"
+          },
+          "farmLocations": [
+            "矿脉源区",
+            "供能高地"
+          ]
+        }
+      ]
+    }
+  ]
 }</script>
 
 <script src="vendor/html2canvas.min.js" defer></script>
@@ -2935,26 +5164,54 @@
   var TITLE = "终末地 1.7 · 主流配队手册";
   var reduceMQ = window.matchMedia("(prefers-reduced-motion: reduce)");
   var state = { data: null, view: "home", arch: null, token: 0 };
-  var farmStore = {};   // compId|干员名 -> 地点数组
   var compIndex = {};   // compId -> { comp, archName }
-  var matrixIndex = {}; // 归一化武器名 -> { type, base, sub, skill, locations }
+  var weaponIndex = {}; // 归一化武器名 -> { name, stats:{base,sub,skill}|null, locations:[] }
+  var charFilter = "all";
 
   // 武器名比对：去空格、去标点、忽略大小写（J.E.T. == JET、作品：蚀迹 == 作品蚀迹）
   function normName(v) {
     return String(v || "").replace(/[\s·：:\.。\"'“”‘’「」()（）\[\]【】]/g, "").toLowerCase();
   }
-  function indexMatrix(data) {
-    matrixIndex = {};
+
+  // 武器数据来源：武器对象上的 stats / farmLocations 优先，其次 matrixTable（旧数据兜底）
+  function indexWeapons(data) {
+    weaponIndex = {};
+    function put(name, stats, locs) {
+      if (!name) return;
+      var k = normName(name);
+      var cur = weaponIndex[k] || { name: name, stats: null, locations: [] };
+      if (stats && (stats.base || stats.sub || stats.skill)) cur.stats = stats;
+      if (locs && locs.length) cur.locations = locs;
+      weaponIndex[k] = cur;
+    }
     ((data && data.matrixTable) || []).forEach(function (g) {
       (g.rows || []).forEach(function (r) {
-        matrixIndex[normName(r.name)] = {
-          type: g.type, name: r.name, base: r.base, sub: r.sub, skill: r.skill,
-          locations: r.locations || []
-        };
+        put(r.name, { base: r.base, sub: r.sub, skill: r.skill }, r.locations || []);
+      });
+    });
+    function scan(ops) {
+      (ops || []).forEach(function (op) {
+        ["signature", "battlepass", "transition", "other"].forEach(function (b) {
+          ((op.weapons || {})[b] || []).forEach(function (w) {
+            put(w.name, w.stats || null, w.farmLocations || []);
+          });
+        });
+        scan(op.alternatives || []);
+      });
+    }
+    ((data && data.archetypes) || []).forEach(function (a) {
+      scan((a.mainComp || {}).ops);
+      (a.subComps || []).forEach(function (c) { scan(c.ops); });
+    });
+    ((data && data.characters) || []).forEach(function (ch) {
+      (ch.weapons || []).forEach(function (w) {
+        put(w.name, w.stats || null, w.farmLocations || []);
       });
     });
   }
-  function matrixLookup(name) { return matrixIndex[normName(name)] || null; }
+  function weaponLookup(name) {
+    return weaponIndex[normName(name)] || { name: name, stats: null, locations: [] };
+  }
 
   function $(sel, root) { return (root || document).querySelector(sel); }
   function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
@@ -3075,14 +5332,11 @@
     return '<div class="geargrid">' + pieces.map(gearSlotHTML).join("") + '</div>' + rest;
   }
 
-  function wFarmChip(wp, op) {
-    var locs = wp.farmLocations || [];
-    if (!locs.length) {
-      return '<span class="farm-chip is-tbd" title="刷取地点待补">待补</span>';
-    }
-    var key = op.name + "|" + wp.name;
-    farmStore[key] = locs;
-    return '<button class="farm-chip" type="button" data-farm="' + esc(key) + '">地点</button>';
+  // 武器整块是一个按钮：点任意位置都弹「武器基质」弹窗（属性 + 地点）
+  function weaponButtonHTML(wp) {
+    return '<button class="witem" type="button" data-weapon="' + esc(wp.name) +
+      '" title="查看武器基质与刷取地点">' + itemImg(wp, "wicon") +
+      '<span class="wname">' + esc(wp.name) + '</span></button>';
   }
 
   function weaponsHTML(op) {
@@ -3092,11 +5346,7 @@
       var list = buckets[k] || [];
       if (!list.length) return;
       groups.push('<div class="wgroup" data-w="' + k + '"><span class="wlabel">' + WLABEL[k] + '</span>' +
-        '<div class="wlist">' + list.map(function (wp) {
-          return '<span class="witem">' + itemImg(wp, "wicon") +
-            '<button class="wname" type="button" data-matrix="' + esc(wp.name) +
-            '" title="查看基质详情">' + esc(wp.name) + '</button>' + wFarmChip(wp, op) + '</span>';
-        }).join("") + '</div></div>');
+        '<div class="wlist">' + list.map(weaponButtonHTML).join("") + '</div></div>');
     });
     return groups.length ? groups.join("") : '<p class="wempty">武器待补</p>';
   }
@@ -3309,44 +5559,6 @@
     $("#status").textContent = next === "home" ? "已返回流派总览" : "已进入流派详情";
   }
 
-  /* ---------- 基质刷取一图流 ---------- */
-  function renderMatrix(data) {
-    var box = $("#matrix-block");
-    var groups = data.matrixTable || [];
-    var meta = data.matrixMeta || {};
-    if (!groups.length) { box.innerHTML = ""; return; }
-    var rowsTotal = groups.reduce(function (n, g) { return n + (g.rows || []).length; }, 0);
-
-    box.innerHTML =
-      '<div class="matrix-head">' +
-        '<h2>// 基质刷取一图流</h2>' +
-        '<p class="matrix-tip">使用谷地刻写券可定向锁定词条，毕业概率从 1/1330 降至 1/24</p>' +
-        '<p class="matrix-hint">点武器名查看基质详情</p>' +
-      '</div>' +
-      '<div class="matrix-scroll"><div class="matrix-groups">' +
-        groups.map(function (g) {
-          var rows = g.rows || [];
-          return '<div class="matrix-group" data-type="' + esc(g.type) + '">' +
-            '<h3>' + esc(g.type) + '<span class="gcnt">' + rows.length + ' 项</span></h3>' +
-            (rows.length
-              ? '<table class="mtx"><thead><tr><th>武器</th><th>词条（基础/附加/技能）</th><th>刷取地点</th></tr></thead><tbody>' +
-                rows.map(function (r) {
-                  return '<tr><td class="mname"><button class="mname-btn" type="button" data-matrix="' +
-                    esc(r.name) + '">' + esc(r.name) + '</button></td>' +
-                    '<td>' + esc([r.base, r.sub, r.skill].filter(Boolean).join(" · ") || "—") + '</td>' +
-                    '<td class="mloc">' + esc((r.locations || []).join(" / ") || "—") + '</td></tr>';
-                }).join("") + '</tbody></table>'
-              : '<p class="matrix-empty">数据待补</p>') +
-            '</div>';
-        }).join("") +
-      '</div></div>' +
-      '<p class="matrix-src">已录入 ' + rowsTotal + ' 条。' + esc(meta.note || "") +
-        (meta.source ? ' 来源：' + esc(meta.source) : "") +
-        (meta.url ? ' <a href="' + esc(meta.url) + '" target="_blank" rel="noopener noreferrer">原文</a>' : "") +
-        (meta.pending ? "｜" + esc(meta.pending) : "") +
-      '</p>';
-  }
-
   /* ---------- 危机合约（未开启，不可点） ---------- */
   function renderCC(data) {
     var box = $("#cc-block");
@@ -3427,31 +5639,156 @@
       '</tbody></table></div>';
   }
 
-  /* ---------- 武器基质弹窗 ---------- */
-  function openMatrixModal(name) {
-    var m = $("#matrix-modal");
-    var rec = matrixLookup(name);
-    var body;
-    if (rec) {
-      body = '<div class="mx-grid">' +
-          '<span class="mx-k">武器类型</span><span class="mx-v">' + esc(rec.type) + '</span>' +
-          '<span class="mx-k">基础属性</span><span class="mx-v">' + esc(rec.base) + '</span>' +
-          '<span class="mx-k">附加属性</span><span class="mx-v">' + esc(rec.sub) + '</span>' +
-          '<span class="mx-k">技能属性</span><span class="mx-v">' + esc(rec.skill) + '</span>' +
+  /* ---------- 全部角色页 ---------- */
+  var FILTERS = [
+    ["all", "全部"], ["physical", "物理"], ["natura", "自然"], ["cryo", "冰"],
+    ["electric", "电"], ["heat", "火"], ["rossi-mix", "混伤"], ["new", "1.7NEW"]
+  ];
+  var CHAR_WLABEL = { signature: "专武", other: "最优平替", transition: "过渡", battlepass: "通行证" };
+
+  function charField(k, v) {
+    return '<div class="char-field"><span class="ck">' + esc(k) + '</span>' +
+      '<span class="cv">' + (v ? esc(v) : '<span class="r-tbd">待补</span>') + '</span></div>';
+  }
+
+  function charCardHTML(ch) {
+    var el = ch.element || "physical";
+    var tags = (ch.tags || []).map(function (t) { return '<span>' + esc(t) + '</span>'; }).join("");
+    var archLabel = (state.data.elements && state.data.elements[el] ? elLabel(el) : el) + " · " + (ch.archetype || "");
+    var wgroups = [];
+    ["signature", "other", "transition", "battlepass"].forEach(function (b) {
+      var list = (ch.weapons || []).filter(function (w) { return (w.bucket || "other") === b; });
+      if (!list.length) return;
+      wgroups.push('<div class="wgroup" data-w="' + b + '"><span class="wlabel">' + CHAR_WLABEL[b] + '</span>' +
+        '<div class="wlist">' + list.map(function (w) {
+          return '<button class="witem" type="button" data-weapon="' + esc(w.name) +
+            '" title="查看武器基质与刷取地点">' + itemImg(w, "wicon") +
+            '<span class="wname">' + esc(w.name) + '</span></button>';
+        }).join("") + '</div></div>');
+    });
+    var compBtns = (ch.comps || []).map(function (label) {
+      var archName = label.split("·")[0];
+      var arch = (state.data.archetypes || []).filter(function (a) { return a.name === archName; })[0];
+      if (!arch) return '<span class="r-tbd">' + esc(label) + '</span>';
+      return '<button class="comp-link" type="button" data-goto-arch="' + esc(arch.id) + '">' + esc(label) + '</button>';
+    }).join("") || '<span class="r-tbd">暂无关联配队</span>';
+
+    return '<article class="charcard" data-name="' + esc(ch.name) + '" data-new="' + (ch.isNew ? "1" : "0") +
+      '" data-archs="' + esc((ch.archIds || []).join(",")) + '" data-filters="' +
+      esc((ch.archIds || []).concat(ch.isNew ? ["new"] : []).join(",")) + '">' +
+      '<button class="char-head" type="button" aria-expanded="false">' +
+        '<span class="ava char-ava" data-el="' + esc(el) + '">' +
+          '<img src="' + esc(ch.avatarLocal || ("images/characters/" + (ch.file || "") + ".png")) + '" alt="' + esc(ch.name) +
+          '" width="56" height="56" data-raw="" data-stage="0">' +
+          '<span class="op-fb" aria-hidden="true">' + esc(firstChar(ch.name)) + '</span>' +
+        '</span>' +
+        '<span class="char-main">' +
+          '<span class="char-name">' + esc(ch.name) +
+            '<span class="rarity">' + esc(ch.rarity || "—") + '星</span>' +
+            '<span class="cclass">' + esc(ch.class || "—") + '</span></span>' +
+          '<span class="char-el" data-el="' + esc(el) + '"><i></i>' + esc(archLabel) + '</span>' +
+          '<span class="char-tags">' + tags + '</span>' +
+        '</span>' +
+        (ch.isNew ? '<span class="char-new">1.7 NEW</span>' : '<span class="char-chev" aria-hidden="true">＋</span>') +
+      '</button>' +
+      '<div class="char-body" hidden>' +
+        '<p class="char-lore">' + esc(ch.lore || "") + '</p>' +
+        '<div class="char-fields">' +
+          charField("主能力", ch.mainStat) +
+          charField("副能力", ch.subStat) +
+          charField("核心机制", ch.coreMechanic) +
+          charField("技能专精优先级", ch.skillPriority) +
+          charField("获取方式", ch.obtain) +
+          charField("平替提示", ch.substitute) +
+          charField("精英化关键材料", ch.keyMaterial) +
         '</div>' +
-        '<span class="mx-k">刷取地点</span>' +
-        '<div class="mx-locs">' + rec.locations.map(function (l) {
-          return '<span class="loc">' + esc(l) + '</span>';
-        }).join("") + '</div>' +
-        '<p class="modal-note">使用谷地刻写券可定向锁定词条</p>' +
-        '<a class="modal-link" href="https://opendfieldmap.cn/" target="_blank" rel="noopener noreferrer">打开互动地图（Open Endfield Map）查看位置 →</a>' +
-        '<p class="modal-fallback">若无法打开，可访问森空岛官方地图</p>';
-    } else {
-      body = '<p class="modal-note">该武器基质数据待补，不编造。</p>';
+        '<div><div class="char-sec">关联配队</div><div class="char-comps">' + compBtns + '</div></div>' +
+        '<div><div class="char-sec">武器</div><div class="char-weapons">' +
+          (wgroups.length ? wgroups.join("") : '<p class="wempty">武器待补</p>') +
+        '</div></div>' +
+      '</div>' +
+      '</article>';
+  }
+
+  function applyCharFilter(f) {
+    charFilter = f;
+    $$("#view-chars .chip[data-filter]").forEach(function (b) {
+      var on = b.getAttribute("data-filter") === f;
+      b.classList.toggle("is-active", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    $$("#view-chars .charcard").forEach(function (c) {
+      var list = (c.getAttribute("data-filters") || "").split(",");
+      c.hidden = !(f === "all" || list.indexOf(f) >= 0);
+    });
+  }
+
+  function openChars() {
+    var view = $("#view-chars");
+    var chars = (state.data && state.data.characters) || [];
+    view.innerHTML =
+      '<div class="arch-head">' +
+        '<button class="back" type="button">← 流派总览</button>' +
+        '<div class="arch-title"><h2>全部角色</h2><span class="arch-en">ALL OPERATORS</span></div>' +
+        '<p class="arch-sub">1.7 全干员档案：主副能力、核心机制、技能专精优先级、获取方式、平替与武器速查。点卡片展开。</p>' +
+      '</div>' +
+      '<nav class="chips" aria-label="角色筛选">' +
+        FILTERS.map(function (f) {
+          return '<button class="chip" type="button" data-filter="' + f[0] + '" aria-pressed="false">' + f[1] + '</button>';
+        }).join("") +
+      '</nav>' +
+      '<div class="chars-grid" id="chars-grid">' + chars.map(charCardHTML).join("") + '</div>';
+
+    wireIcons(view);
+    var back = $(".back", view);
+    if (back) back.addEventListener("click", goHome);
+    $$(".char-head", view).forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var card = btn.closest(".charcard");
+        var body = card ? card.querySelector(".char-body") : null;
+        if (!body) return;
+        var open = btn.getAttribute("aria-expanded") === "true";
+        btn.setAttribute("aria-expanded", open ? "false" : "true");
+        body.hidden = open;
+        if (card) card.classList.toggle("open", !open);
+      });
+    });
+    $$(".chip[data-filter]", view).forEach(function (b) {
+      b.addEventListener("click", function () { applyCharFilter(b.getAttribute("data-filter")); });
+    });
+    applyCharFilter("all");
+    switchView("chars");
+    document.title = "全部角色 · 终末地 1.7 配队";
+  }
+
+  /* ---------- 武器基质弹窗（属性 + 地点，不弹地图） ---------- */
+  function openWeaponModal(name) {
+    var m = $("#weapon-modal");
+    var rec = weaponLookup(name);
+    var st = rec.stats || null;
+    var locs = rec.locations || [];
+    var hasAny = !!(st || locs.length);
+    function statRow(k, v) {
+      return '<div class="mx-row"><span class="mx-k">' + k + '</span>' +
+        '<span class="mx-v' + (v ? '' : ' mx-tbd') + '">' + (v ? esc(v) : '属性待确认') + '</span></div>';
     }
+    var body =
+      '<div class="mx-grid">' +
+        statRow("基础属性", st && st.base) +
+        statRow("附加属性", st && st.sub) +
+        statRow("技能属性", st && st.skill) +
+      '</div>' +
+      '<div class="mx-sec">刷取地点</div>' +
+      (locs.length
+        ? '<div class="mx-locs">' + locs.map(function (l) {
+            return '<span class="loc">' + esc(l) + '</span>';
+          }).join("") + '</div>'
+        : '<p class="mx-tbd">刷取地点待确认</p>') +
+      (hasAny ? '' : '<p class="modal-note">该武器基质刷取地点待确认</p>') +
+      '<p class="mx-note">使用谷地刻写券可定向锁定词条</p>';
     m.innerHTML = '<div class="modal-box">' +
-      '<button class="modal-close" type="button" data-close="matrix-modal">关闭</button>' +
-      '<h3 id="matrix-title">武器基质 · ' + esc(name) + '</h3>' + body + '</div>';
+      '<button class="modal-close" type="button" data-close="weapon-modal">关闭</button>' +
+      '<h3 id="weapon-title">武器基质 · ' + esc(name) + '</h3>' + body + '</div>';
     m.hidden = false;
   }
 
@@ -3461,24 +5798,6 @@
     if (!m) return;
     m.hidden = true;
     m.innerHTML = "";
-  }
-
-  function openFarmModal(key) {
-    var locs = farmStore[key] || [];
-    if (!locs.length) return;             // 没数据就不弹，保持「地点待补」
-    var name = key.split("|")[1] || "";
-    var m = $("#farm-modal");
-    m.innerHTML = '<div class="modal-box">' +
-      '<button class="modal-close" type="button" data-close="farm-modal">关闭</button>' +
-      '<h3 id="farm-title">刷取地点 · ' + esc(name) + '</h3>' +
-      '<div class="loc-list">' + locs.map(function (l) {
-        return '<span class="loc">' + esc(l) + '</span>';
-      }).join("") + '</div>' +
-      '<p class="modal-note">使用谷地刻写券可定向锁定词条</p>' +
-      '<a class="modal-link" href="https://opendfieldmap.cn/" target="_blank" rel="noopener noreferrer">打开互动地图（Open Endfield Map）查看位置 →</a>' +
-      '<p class="modal-fallback">若无法打开，可访问森空岛官方地图</p>' +
-      '</div>';
-    m.hidden = false;
   }
 
   /* ---------- 一图流海报 ---------- */
@@ -3542,10 +5861,10 @@
   document.addEventListener("click", function (ev) {
     var t = ev.target;
     if (!t || !t.closest) return;
-    var farm = t.closest(".farm-chip[data-farm]");
-    if (farm) { openFarmModal(farm.getAttribute("data-farm")); return; }
-    var mx = t.closest("[data-matrix]");
-    if (mx) { openMatrixModal(mx.getAttribute("data-matrix")); return; }
+    var wp = t.closest("[data-weapon]");
+    if (wp) { openWeaponModal(wp.getAttribute("data-weapon")); return; }
+    var arch = t.closest("[data-goto-arch]");
+    if (arch) { openArch(arch.getAttribute("data-goto-arch")); return; }
     var post = t.closest("[data-poster]");
     if (post) { generatePoster(post.getAttribute("data-poster")); return; }
     var close = t.closest("[data-close]");
@@ -3554,7 +5873,7 @@
   });
 
   document.addEventListener("keydown", function (ev) {
-    if (ev.key === "Escape") { closeModal("farm-modal"); closeModal("poster-modal"); closeModal("matrix-modal"); }
+    if (ev.key === "Escape") { closeModal("poster-modal"); closeModal("weapon-modal"); }
   });
 
   /* ---------- 启动 ---------- */
@@ -3623,11 +5942,12 @@
       : "来源 comps.json";
     renderStale(data);
     document.body.dataset.source = source || "json";
-    indexMatrix(data);
+    indexWeapons(data);
     renderHome();
-    renderMatrix(data);
     renderRoster(data);
     renderCC(data);
+    var oc = $("#open-chars");
+    if (oc) oc.addEventListener("click", openChars);
     document.body.dataset.ready = "1";
   }
 

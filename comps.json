@@ -96,7 +96,15 @@
                   "name": "白夜新星",
                   "icon": "https://endfield.wiki.gg/images/White_Night_Nova_icon.png",
                   "iconLocal": "images/items/item_4f2ff225f6.png",
-                  "farmLocations": []
+                  "farmLocations": [
+                    "矿脉源区",
+                    "供能高地"
+                  ],
+                  "stats": {
+                    "base": "主能力提升",
+                    "sub": "源石技艺强度提升",
+                    "skill": "附术"
+                  }
                 }
               ]
             },
@@ -151,7 +159,12 @@
                     "武陵城",
                     "首墩",
                     "雪松林"
-                  ]
+                  ],
+                  "stats": {
+                    "base": "力量提升",
+                    "sub": "终结技充能效率提升",
+                    "skill": "强攻"
+                  }
                 }
               ],
               "battlepass": [],
@@ -187,7 +200,12 @@
                     "枢纽区",
                     "武陵城",
                     "清波寨"
-                  ]
+                  ],
+                  "stats": {
+                    "base": "智识提升",
+                    "sub": "源石技艺强度提升",
+                    "skill": "附术"
+                  }
                 }
               ],
               "battlepass": [],
@@ -318,7 +336,12 @@
                       "武陵城",
                       "首墩",
                       "雪松林"
-                    ]
+                    ],
+                    "stats": {
+                      "base": "力量提升",
+                      "sub": "终结技充能效率提升",
+                      "skill": "强攻"
+                    }
                   }
                 ],
                 "battlepass": [],
@@ -372,7 +395,14 @@
                     "name": "熔铸火焰",
                     "icon": "https://endfield.wiki.gg/images/Forgeborn_Scathe_icon.png",
                     "iconLocal": "images/items/item_99d01f9bc3.png",
-                    "farmLocations": []
+                    "farmLocations": [
+                      "武陵城"
+                    ],
+                    "stats": {
+                      "base": "智识提升",
+                      "sub": "攻击提升",
+                      "skill": "夜幕"
+                    }
                   }
                 ],
                 "battlepass": [],
@@ -382,13 +412,29 @@
                     "name": "黯色火炬",
                     "icon": "https://endfield.wiki.gg/images/Umbral_Torch_icon.png",
                     "iconLocal": "images/items/item_5130711ab4.png",
-                    "farmLocations": []
+                    "farmLocations": [
+                      "矿脉源区",
+                      "供能高地"
+                    ],
+                    "stats": {
+                      "base": "智识提升",
+                      "sub": "灼热伤害提升",
+                      "skill": "附术"
+                    }
                   },
                   {
                     "name": "白夜新星",
                     "icon": "https://endfield.wiki.gg/images/White_Night_Nova_icon.png",
                     "iconLocal": "images/items/item_4f2ff225f6.png",
-                    "farmLocations": []
+                    "farmLocations": [
+                      "矿脉源区",
+                      "供能高地"
+                    ],
+                    "stats": {
+                      "base": "主能力提升",
+                      "sub": "源石技艺强度提升",
+                      "skill": "附术"
+                    }
                   },
                   {
                     "name": "十二问",
@@ -396,7 +442,12 @@
                     "iconLocal": "images/items/item_9b80d5f619.png",
                     "farmLocations": [
                       "供能高地"
-                    ]
+                    ],
+                    "stats": {
+                      "base": "敏捷提升",
+                      "sub": "攻击提升",
+                      "skill": "附术"
+                    }
                   }
                 ]
               },
@@ -409,8 +460,15 @@
               "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Camille.png",
               "avatarLocal": "images/characters/Camille.png",
               "tag": "",
-              "equipment": [],
-              "equipmentSource": "",
+              "equipment": [
+                {
+                  "name": "拓荒套 / 长息套（按另一名先锋的套装决定）",
+                  "icon": null,
+                  "level": null,
+                  "kind": "set"
+                }
+              ],
+              "equipmentSource": "社区攻略（网易 · 终末地装备选择攻略）",
               "weapons": {
                 "signature": [],
                 "battlepass": [],
@@ -419,7 +477,16 @@
                     "name": "灯火使命",
                     "icon": "https://endfield.wiki.gg/images/Beacon_of_Duty_icon.png",
                     "iconLocal": "images/items/item_9b29f412ba.png",
-                    "farmLocations": []
+                    "farmLocations": [
+                      "枢纽区",
+                      "源石研究园",
+                      "首墩"
+                    ],
+                    "stats": {
+                      "base": "敏捷提升",
+                      "sub": "终结技效率提升",
+                      "skill": "效益"
+                    }
                   }
                 ],
                 "other": [
@@ -427,11 +494,21 @@
                     "name": "镀红祝福",
                     "icon": "https://endfield.wiki.gg/images/Blessing_of_Lustrous_Carmine_icon.png",
                     "iconLocal": "images/items/item_32af05aceb.png",
-                    "farmLocations": []
+                    "farmLocations": [
+                      "枢纽区",
+                      "供能高地",
+                      "首墩",
+                      "试验园区"
+                    ],
+                    "stats": {
+                      "base": "敏捷提升",
+                      "sub": "灼热伤害提升",
+                      "skill": "流转"
+                    }
                   }
                 ]
               },
-              "note": ""
+              "note": "与另一名先锋错开：对方带拓荒则自己带长息。"
             },
             {
               "name": "汤汤",
@@ -440,8 +517,15 @@
               "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Tangtang.png",
               "avatarLocal": "images/characters/Tangtang.png",
               "tag": "",
-              "equipment": [],
-              "equipmentSource": "",
+              "equipment": [
+                {
+                  "name": "碾骨套 / 清波套",
+                  "icon": null,
+                  "level": null,
+                  "kind": "set"
+                }
+              ],
+              "equipmentSource": "社区攻略（网易 · 终末地装备选择攻略）",
               "weapons": {
                 "signature": [],
                 "battlepass": [],
@@ -461,7 +545,7 @@
                   }
                 ]
               },
-              "note": ""
+              "note": "追求输出用碾骨套；需要减连携冷却用清波套。"
             }
           ],
           "notes": [
@@ -515,7 +599,12 @@
                     "iconLocal": "images/items/item_4935dd36de.png",
                     "farmLocations": [
                       "供能高地"
-                    ]
+                    ],
+                    "stats": {
+                      "base": "敏捷提升",
+                      "sub": "物理伤害提升",
+                      "skill": "残暴"
+                    }
                   }
                 ]
               },
@@ -524,7 +613,7 @@
             {
               "name": "陈千语",
               "file": "ChenQianyu",
-              "element": "heat",
+              "element": "physical",
               "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/ChenQianyu.png",
               "avatarLocal": "images/characters/ChenQianyu.png",
               "tag": "",
@@ -608,7 +697,12 @@
                       "武陵城",
                       "首墩",
                       "雪松林"
-                    ]
+                    ],
+                    "stats": {
+                      "base": "力量提升",
+                      "sub": "终结技充能效率提升",
+                      "skill": "强攻"
+                    }
                   }
                 ],
                 "battlepass": [],
@@ -639,7 +733,7 @@
           {
             "name": "提弗洛斯",
             "file": "Typhoeus",
-            "element": "physical",
+            "element": "natura",
             "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Typhoeus.png",
             "avatarLocal": "images/characters/Typhoeus.png",
             "tag": "",
@@ -727,7 +821,16 @@
                   "name": "灯火使命",
                   "icon": "https://endfield.wiki.gg/images/Beacon_of_Duty_icon.png",
                   "iconLocal": "images/items/item_9b29f412ba.png",
-                  "farmLocations": []
+                  "farmLocations": [
+                    "枢纽区",
+                    "源石研究园",
+                    "首墩"
+                  ],
+                  "stats": {
+                    "base": "敏捷提升",
+                    "sub": "终结技效率提升",
+                    "skill": "效益"
+                  }
                 },
                 {
                   "name": "J.E.T.",
@@ -736,7 +839,12 @@
                   "farmLocations": [
                     "枢纽区",
                     "源石研究园"
-                  ]
+                  ],
+                  "stats": {
+                    "base": "主能力提升",
+                    "sub": "攻击提升",
+                    "skill": "压制"
+                  }
                 },
                 {
                   "name": "嵌合正义",
@@ -782,7 +890,12 @@
                     "枢纽区",
                     "武陵城",
                     "清波寨"
-                  ]
+                  ],
+                  "stats": {
+                    "base": "智识提升",
+                    "sub": "源石技艺强度提升",
+                    "skill": "附术"
+                  }
                 }
               ],
               "battlepass": [],
@@ -798,8 +911,15 @@
             "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Liino.png",
             "avatarLocal": "images/characters/Liino.png",
             "tag": "",
-            "equipment": [],
-            "equipmentSource": "",
+            "equipment": [
+              {
+                "name": "长息套 / 生物套",
+                "icon": null,
+                "level": null,
+                "kind": "set"
+              }
+            ],
+            "equipmentSource": "社区攻略（网易 · 终末地装备选择攻略）",
             "weapons": {
               "signature": [],
               "battlepass": [],
@@ -819,7 +939,7 @@
                 }
               ]
             },
-            "note": ""
+            "note": "通用辅助用长息套；需要奶量用生物套。长息效果不与队伍其他长息叠加。"
           }
         ],
         "notes": [
@@ -841,8 +961,15 @@
               "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Yvonne.png",
               "avatarLocal": "images/characters/Yvonne.png",
               "tag": "",
-              "equipment": [],
-              "equipmentSource": "",
+              "equipment": [
+                {
+                  "name": "警用套 (3件) + 主能力插板",
+                  "icon": null,
+                  "level": null,
+                  "kind": "set"
+                }
+              ],
+              "equipmentSource": "NGA · 伊冯大型攻略",
               "weapons": {
                 "signature": [
                   {
@@ -863,7 +990,7 @@
                   }
                 ]
               },
-              "note": ""
+              "note": "充能吃紧时可把插板换成充能散件。"
             },
             {
               "name": "小刻",
@@ -918,7 +1045,16 @@
                     "name": "灯火使命",
                     "icon": "https://endfield.wiki.gg/images/Beacon_of_Duty_icon.png",
                     "iconLocal": "images/items/item_9b29f412ba.png",
-                    "farmLocations": []
+                    "farmLocations": [
+                      "枢纽区",
+                      "源石研究园",
+                      "首墩"
+                    ],
+                    "stats": {
+                      "base": "敏捷提升",
+                      "sub": "终结技效率提升",
+                      "skill": "效益"
+                    }
                   },
                   {
                     "name": "J.E.T.",
@@ -927,7 +1063,12 @@
                     "farmLocations": [
                       "枢纽区",
                       "源石研究园"
-                    ]
+                    ],
+                    "stats": {
+                      "base": "主能力提升",
+                      "sub": "攻击提升",
+                      "skill": "压制"
+                    }
                   },
                   {
                     "name": "嵌合正义",
@@ -959,8 +1100,15 @@
                   "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Purrchena.png",
                   "avatarLocal": "images/characters/Purrchena.png",
                   "tag": "",
-                  "equipment": [],
-                  "equipmentSource": "",
+                  "equipment": [
+                    {
+                      "name": "长息套（备选：生物辅助套）",
+                      "icon": null,
+                      "level": null,
+                      "kind": "set"
+                    }
+                  ],
+                  "equipmentSource": "九游/LDPlayer · 噗切娜装备攻略",
                   "weapons": {
                     "signature": [],
                     "battlepass": [],
@@ -976,11 +1124,16 @@
                           "清波寨",
                           "藏剑谷",
                           "北部禁区"
-                        ]
+                        ],
+                        "stats": {
+                          "base": "力量提升",
+                          "sub": "治疗效率强化",
+                          "skill": "医疗"
+                        }
                       }
                     ]
                   },
-                  "note": ""
+                  "note": "长息套全队仅生效一套，队伍已有长息时改生物辅助套。"
                 },
                 {
                   "name": "萤石",
@@ -989,8 +1142,15 @@
                   "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Fluorite.png",
                   "avatarLocal": "images/characters/Fluorite.png",
                   "tag": "",
-                  "equipment": [],
-                  "equipmentSource": "",
+                  "equipment": [
+                    {
+                      "name": "落潮轻甲 + 长息护手 + 纾难印章×2",
+                      "icon": null,
+                      "level": null,
+                      "kind": "set"
+                    }
+                  ],
+                  "equipmentSource": "NGA · 萤石别礼队科研",
                   "weapons": {
                     "signature": [],
                     "battlepass": [],
@@ -1010,7 +1170,7 @@
                       }
                     ]
                   },
-                  "note": ""
+                  "note": "备选：拓荒 + 碾骨甲。"
                 }
               ],
               "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Arcane.png",
@@ -1035,7 +1195,12 @@
                       "枢纽区",
                       "武陵城",
                       "清波寨"
-                    ]
+                    ],
+                    "stats": {
+                      "base": "智识提升",
+                      "sub": "源石技艺强度提升",
+                      "skill": "附术"
+                    }
                   }
                 ],
                 "battlepass": [],
@@ -1069,7 +1234,12 @@
                     "farmLocations": [
                       "枢纽区",
                       "源石研究园"
-                    ]
+                    ],
+                    "stats": {
+                      "base": "意志提升",
+                      "sub": "终结技效率提升",
+                      "skill": "追袭"
+                    }
                   }
                 ],
                 "battlepass": [],
@@ -1082,7 +1252,12 @@
                     "farmLocations": [
                       "枢纽区",
                       "源石研究园"
-                    ]
+                    ],
+                    "stats": {
+                      "base": "意志提升",
+                      "sub": "自然伤害提升",
+                      "skill": "压制"
+                    }
                   }
                 ]
               },
@@ -1114,8 +1289,15 @@
             "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/LastRite.png",
             "avatarLocal": "images/characters/LastRite.png",
             "tag": "",
-            "equipment": [],
-            "equipmentSource": "",
+            "equipment": [
+              {
+                "name": "潮涌套 (3件) + 主能力插板 / 轻超域护板",
+                "icon": null,
+                "level": null,
+                "kind": "set"
+              }
+            ],
+            "equipmentSource": "NGA · 别礼配装讨论 / 伊冯攻略",
             "weapons": {
               "signature": [
                 {
@@ -1125,7 +1307,12 @@
                   "farmLocations": [
                     "枢纽区",
                     "武陵城"
-                  ]
+                  ],
+                  "stats": {
+                    "base": "力量提升",
+                    "sub": "攻击提升",
+                    "skill": "迸发"
+                  }
                 }
               ],
               "battlepass": [],
@@ -1139,7 +1326,7 @@
                 }
               ]
             },
-            "note": ""
+            "note": "另有拓荒护甲 + 潮涌手甲 + 悬河供氧栓×2 的连携增伤向配法。"
           },
           {
             "name": "祀",
@@ -1148,8 +1335,15 @@
             "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Si.png",
             "avatarLocal": "images/characters/Si.png",
             "tag": "",
-            "equipment": [],
-            "equipmentSource": "",
+            "equipment": [
+              {
+                "name": "应龙套",
+                "icon": null,
+                "level": null,
+                "kind": "set"
+              }
+            ],
+            "equipmentSource": "NGA · 1.6 新增装备前瞻（祀专属应龙套）",
             "weapons": {
               "signature": [
                 {
@@ -1179,8 +1373,15 @@
             "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Tangtang.png",
             "avatarLocal": "images/characters/Tangtang.png",
             "tag": "",
-            "equipment": [],
-            "equipmentSource": "",
+            "equipment": [
+              {
+                "name": "碾骨套 / 清波套",
+                "icon": null,
+                "level": null,
+                "kind": "set"
+              }
+            ],
+            "equipmentSource": "社区攻略（网易 · 终末地装备选择攻略）",
             "weapons": {
               "signature": [],
               "battlepass": [],
@@ -1200,7 +1401,7 @@
                 }
               ]
             },
-            "note": ""
+            "note": "追求输出用碾骨套；需要减连携冷却用清波套。"
           },
           {
             "name": "诀",
@@ -1228,7 +1429,12 @@
                     "枢纽区",
                     "武陵城",
                     "清波寨"
-                  ]
+                  ],
+                  "stats": {
+                    "base": "智识提升",
+                    "sub": "源石技艺强度提升",
+                    "skill": "附术"
+                  }
                 }
               ],
               "battlepass": [],
@@ -1264,8 +1470,15 @@
             "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/ZhuangFangyi.png",
             "avatarLocal": "images/characters/ZhuangFangyi.png",
             "tag": "",
-            "equipment": [],
-            "equipmentSource": "",
+            "equipment": [
+              {
+                "name": "壤流套 (3件) + 主能力插板",
+                "icon": null,
+                "level": null,
+                "kind": "set"
+              }
+            ],
+            "equipmentSource": "NGA · 庄方宜大型攻略",
             "weapons": {
               "signature": [
                 {
@@ -1291,21 +1504,33 @@
                   "farmLocations": [
                     "武陵城",
                     "清波寨"
-                  ]
+                  ],
+                  "stats": {
+                    "base": "智识提升",
+                    "sub": "法术伤害提升",
+                    "skill": "夜幕"
+                  }
                 }
               ]
             },
-            "note": ""
+            "note": "需要充能时把插板换成充能部件。"
           },
           {
             "name": "佩丽卡",
             "file": "Perlica",
-            "element": "cryo",
+            "element": "electric",
             "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Perlica.png",
             "avatarLocal": "images/characters/Perlica.png",
             "tag": "",
-            "equipment": [],
-            "equipmentSource": "",
+            "equipment": [
+              {
+                "name": "清波套 (3件) + 脉冲甲",
+                "icon": null,
+                "level": null,
+                "kind": "set"
+              }
+            ],
+            "equipmentSource": "NGA · 庄方宜攻略 / 网易装备选择攻略",
             "weapons": {
               "signature": [
                 {
@@ -1314,14 +1539,19 @@
                   "iconLocal": "images/items/item_222ab6b85c.png",
                   "farmLocations": [
                     "武陵城"
-                  ]
+                  ],
+                  "stats": {
+                    "base": "智识提升",
+                    "sub": "攻击提升",
+                    "skill": "夜幕"
+                  }
                 }
               ],
               "battlepass": [],
               "transition": [],
               "other": []
             },
-            "note": ""
+            "note": "也可按队伍需要带动火/脉冲，纯堆源石技艺时两套镜像等价。"
           },
           {
             "name": "梨诺",
@@ -1330,8 +1560,15 @@
             "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Liino.png",
             "avatarLocal": "images/characters/Liino.png",
             "tag": "",
-            "equipment": [],
-            "equipmentSource": "",
+            "equipment": [
+              {
+                "name": "长息套 / 生物套",
+                "icon": null,
+                "level": null,
+                "kind": "set"
+              }
+            ],
+            "equipmentSource": "社区攻略（网易 · 终末地装备选择攻略）",
             "weapons": {
               "signature": [],
               "battlepass": [],
@@ -1351,7 +1588,7 @@
                 }
               ]
             },
-            "note": ""
+            "note": "通用辅助用长息套；需要奶量用生物套。长息效果不与队伍其他长息叠加。"
           },
           {
             "name": "补位",
@@ -1431,7 +1668,14 @@
                   "name": "熔铸火焰",
                   "icon": "https://endfield.wiki.gg/images/Forgeborn_Scathe_icon.png",
                   "iconLocal": "images/items/item_99d01f9bc3.png",
-                  "farmLocations": []
+                  "farmLocations": [
+                    "武陵城"
+                  ],
+                  "stats": {
+                    "base": "智识提升",
+                    "sub": "攻击提升",
+                    "skill": "夜幕"
+                  }
                 }
               ],
               "battlepass": [],
@@ -1441,13 +1685,29 @@
                   "name": "黯色火炬",
                   "icon": "https://endfield.wiki.gg/images/Umbral_Torch_icon.png",
                   "iconLocal": "images/items/item_5130711ab4.png",
-                  "farmLocations": []
+                  "farmLocations": [
+                    "矿脉源区",
+                    "供能高地"
+                  ],
+                  "stats": {
+                    "base": "智识提升",
+                    "sub": "灼热伤害提升",
+                    "skill": "附术"
+                  }
                 },
                 {
                   "name": "白夜新星",
                   "icon": "https://endfield.wiki.gg/images/White_Night_Nova_icon.png",
                   "iconLocal": "images/items/item_4f2ff225f6.png",
-                  "farmLocations": []
+                  "farmLocations": [
+                    "矿脉源区",
+                    "供能高地"
+                  ],
+                  "stats": {
+                    "base": "主能力提升",
+                    "sub": "源石技艺强度提升",
+                    "skill": "附术"
+                  }
                 },
                 {
                   "name": "十二问",
@@ -1455,7 +1715,12 @@
                   "iconLocal": "images/items/item_9b80d5f619.png",
                   "farmLocations": [
                     "供能高地"
-                  ]
+                  ],
+                  "stats": {
+                    "base": "敏捷提升",
+                    "sub": "攻击提升",
+                    "skill": "附术"
+                  }
                 }
               ]
             },
@@ -1569,7 +1834,12 @@
                   "iconLocal": "images/items/item_7bf084f92f.png",
                   "farmLocations": [
                     "枢纽区"
-                  ]
+                  ],
+                  "stats": {
+                    "base": "意志提升",
+                    "sub": "攻击提升",
+                    "skill": "流转"
+                  }
                 },
                 {
                   "name": "O.B.J.轻芒",
@@ -1610,7 +1880,12 @@
                     "枢纽区",
                     "矿脉源区",
                     "清波寨"
-                  ]
+                  ],
+                  "stats": {
+                    "base": "主能力提升",
+                    "sub": "源石技艺强度提升",
+                    "skill": "迸发"
+                  }
                 }
               ]
             },
@@ -1712,7 +1987,12 @@
                   "iconLocal": "images/items/item_4935dd36de.png",
                   "farmLocations": [
                     "供能高地"
-                  ]
+                  ],
+                  "stats": {
+                    "base": "敏捷提升",
+                    "sub": "物理伤害提升",
+                    "skill": "残暴"
+                  }
                 }
               ]
             },
@@ -1721,7 +2001,7 @@
           {
             "name": "陈千语",
             "file": "ChenQianyu",
-            "element": "heat",
+            "element": "physical",
             "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/ChenQianyu.png",
             "avatarLocal": "images/characters/ChenQianyu.png",
             "tag": "",
@@ -1759,7 +2039,7 @@
           {
             "name": "佩丽卡",
             "file": "Perlica",
-            "element": "cryo",
+            "element": "electric",
             "alternatives": [
               {
                 "name": "昼雪",
@@ -1768,8 +2048,15 @@
                 "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Snowshine.png",
                 "avatarLocal": "images/characters/Snowshine.png",
                 "tag": "",
-                "equipment": [],
-                "equipmentSource": "",
+                "equipment": [
+                  {
+                    "name": "集成轻型套 / 天灾防护套",
+                    "icon": null,
+                    "level": null,
+                    "kind": "set"
+                  }
+                ],
+                "equipmentSource": "17173 · 别礼高配阵容推荐",
                 "weapons": {
                   "signature": [
                     {
@@ -1779,7 +2066,12 @@
                       "farmLocations": [
                         "供能高地",
                         "武陵城"
-                      ]
+                      ],
+                      "stats": {
+                        "base": "力量提升",
+                        "sub": "生命提升",
+                        "skill": "医疗"
+                      }
                     }
                   ],
                   "battlepass": [],
@@ -1791,18 +2083,30 @@
                       "iconLocal": "images/items/item_c4a562e95d.png",
                       "farmLocations": [
                         "矿脉源区"
-                      ]
+                      ],
+                      "stats": {
+                        "base": "意志提升",
+                        "sub": "生命提升",
+                        "skill": "效益"
+                      }
                     }
                   ]
                 },
-                "note": ""
+                "note": "集成轻型套偏输出；天灾防护套偏生存与终结技循环。"
               }
             ],
             "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Perlica.png",
             "avatarLocal": "images/characters/Perlica.png",
             "tag": "",
-            "equipment": [],
-            "equipmentSource": "",
+            "equipment": [
+              {
+                "name": "清波套 (3件) + 脉冲甲",
+                "icon": null,
+                "level": null,
+                "kind": "set"
+              }
+            ],
+            "equipmentSource": "NGA · 庄方宜攻略 / 网易装备选择攻略",
             "weapons": {
               "signature": [
                 {
@@ -1811,14 +2115,19 @@
                   "iconLocal": "images/items/item_222ab6b85c.png",
                   "farmLocations": [
                     "武陵城"
-                  ]
+                  ],
+                  "stats": {
+                    "base": "智识提升",
+                    "sub": "攻击提升",
+                    "skill": "夜幕"
+                  }
                 }
               ],
               "battlepass": [],
               "transition": [],
               "other": []
             },
-            "note": ""
+            "note": "也可按队伍需要带动火/脉冲，纯堆源石技艺时两套镜像等价。"
           }
         ],
         "notes": [
@@ -1931,7 +2240,15 @@
                     "name": "白夜新星",
                     "icon": "https://endfield.wiki.gg/images/White_Night_Nova_icon.png",
                     "iconLocal": "images/items/item_4f2ff225f6.png",
-                    "farmLocations": []
+                    "farmLocations": [
+                      "矿脉源区",
+                      "供能高地"
+                    ],
+                    "stats": {
+                      "base": "主能力提升",
+                      "sub": "源石技艺强度提升",
+                      "skill": "附术"
+                    }
                   }
                 ]
               },
@@ -1940,12 +2257,19 @@
             {
               "name": "佩丽卡",
               "file": "Perlica",
-              "element": "cryo",
+              "element": "electric",
               "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Perlica.png",
               "avatarLocal": "images/characters/Perlica.png",
               "tag": "",
-              "equipment": [],
-              "equipmentSource": "",
+              "equipment": [
+                {
+                  "name": "清波套 (3件) + 脉冲甲",
+                  "icon": null,
+                  "level": null,
+                  "kind": "set"
+                }
+              ],
+              "equipmentSource": "NGA · 庄方宜攻略 / 网易装备选择攻略",
               "weapons": {
                 "signature": [
                   {
@@ -1954,14 +2278,19 @@
                     "iconLocal": "images/items/item_222ab6b85c.png",
                     "farmLocations": [
                       "武陵城"
-                    ]
+                    ],
+                    "stats": {
+                      "base": "智识提升",
+                      "sub": "攻击提升",
+                      "skill": "夜幕"
+                    }
                   }
                 ],
                 "battlepass": [],
                 "transition": [],
                 "other": []
               },
-              "note": ""
+              "note": "也可按队伍需要带动火/脉冲，纯堆源石技艺时两套镜像等价。"
             },
             {
               "name": "安塔尔",
@@ -1992,7 +2321,12 @@
                       "枢纽区",
                       "矿脉源区",
                       "清波寨"
-                    ]
+                    ],
+                    "stats": {
+                      "base": "主能力提升",
+                      "sub": "源石技艺强度提升",
+                      "skill": "迸发"
+                    }
                   }
                 ]
               },
@@ -2054,8 +2388,15 @@
               "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Camille.png",
               "avatarLocal": "images/characters/Camille.png",
               "tag": "",
-              "equipment": [],
-              "equipmentSource": "",
+              "equipment": [
+                {
+                  "name": "拓荒套 / 长息套（按另一名先锋的套装决定）",
+                  "icon": null,
+                  "level": null,
+                  "kind": "set"
+                }
+              ],
+              "equipmentSource": "社区攻略（网易 · 终末地装备选择攻略）",
               "weapons": {
                 "signature": [],
                 "battlepass": [],
@@ -2064,7 +2405,16 @@
                     "name": "灯火使命",
                     "icon": "https://endfield.wiki.gg/images/Beacon_of_Duty_icon.png",
                     "iconLocal": "images/items/item_9b29f412ba.png",
-                    "farmLocations": []
+                    "farmLocations": [
+                      "枢纽区",
+                      "源石研究园",
+                      "首墩"
+                    ],
+                    "stats": {
+                      "base": "敏捷提升",
+                      "sub": "终结技效率提升",
+                      "skill": "效益"
+                    }
                   }
                 ],
                 "other": [
@@ -2072,11 +2422,21 @@
                     "name": "镀红祝福",
                     "icon": "https://endfield.wiki.gg/images/Blessing_of_Lustrous_Carmine_icon.png",
                     "iconLocal": "images/items/item_32af05aceb.png",
-                    "farmLocations": []
+                    "farmLocations": [
+                      "枢纽区",
+                      "供能高地",
+                      "首墩",
+                      "试验园区"
+                    ],
+                    "stats": {
+                      "base": "敏捷提升",
+                      "sub": "灼热伤害提升",
+                      "skill": "流转"
+                    }
                   }
                 ]
               },
-              "note": ""
+              "note": "与另一名先锋错开：对方带拓荒则自己带长息。"
             },
             {
               "name": "洁尔佩塔",
@@ -2103,7 +2463,12 @@
                     "farmLocations": [
                       "枢纽区",
                       "源石研究园"
-                    ]
+                    ],
+                    "stats": {
+                      "base": "意志提升",
+                      "sub": "终结技效率提升",
+                      "skill": "追袭"
+                    }
                   }
                 ],
                 "battlepass": [],
@@ -2116,7 +2481,12 @@
                     "farmLocations": [
                       "枢纽区",
                       "源石研究园"
-                    ]
+                    ],
+                    "stats": {
+                      "base": "意志提升",
+                      "sub": "自然伤害提升",
+                      "skill": "压制"
+                    }
                   }
                 ]
               },
@@ -2148,7 +2518,12 @@
                       "枢纽区",
                       "武陵城",
                       "清波寨"
-                    ]
+                    ],
+                    "stats": {
+                      "base": "智识提升",
+                      "sub": "源石技艺强度提升",
+                      "skill": "附术"
+                    }
                   }
                 ],
                 "battlepass": [],
@@ -2468,5 +2843,1828 @@
     "active": false,
     "season": "",
     "tiers": []
-  }
+  },
+  "characters": [
+    {
+      "name": "小刻",
+      "file": "Kay",
+      "element": "natura",
+      "archetype": "自然队",
+      "archIds": [
+        "natura"
+      ],
+      "rarity": "6",
+      "class": "先锋",
+      "isNew": true,
+      "tags": [
+        "充能",
+        "挂自然附着"
+      ],
+      "mainStat": "力量",
+      "subStat": "敏捷",
+      "lore": "小刻是终末地的6星自然干员，职业为先锋，主属性力量、副属性敏捷。1.7 版本常见于 自然队。",
+      "coreMechanic": "连携技能强制触发自然爆发，为提弗洛斯补充启示点，是自然队循环的发动机。",
+      "skillPriority": "战技 > 连携技 > 终结技",
+      "obtain": "限定寻访",
+      "substitute": "暂无记录",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [
+        "自然队·主方案",
+        "自然队·伊冯自然队"
+      ],
+      "weapons": [
+        {
+          "name": "甜美交易",
+          "bucket": "signature",
+          "icon": "https://endfield.wiki.gg/images/Sweet_Deal_icon.png",
+          "iconLocal": "images/items/item_220d570954.png",
+          "stats": null,
+          "farmLocations": []
+        },
+        {
+          "name": "突击流星",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Raid_Comet_icon.png",
+          "iconLocal": "images/items/item_882130c845.png",
+          "stats": null,
+          "farmLocations": []
+        },
+        {
+          "name": "灯火使命",
+          "bucket": "transition",
+          "icon": "https://endfield.wiki.gg/images/Beacon_of_Duty_icon.png",
+          "iconLocal": "images/items/item_9b29f412ba.png",
+          "stats": {
+            "base": "敏捷提升",
+            "sub": "终结技效率提升",
+            "skill": "效益"
+          },
+          "farmLocations": [
+            "枢纽区",
+            "源石研究园",
+            "首墩"
+          ]
+        },
+        {
+          "name": "J.E.T.",
+          "bucket": "transition",
+          "icon": "https://endfield.wiki.gg/images/JET_icon.png",
+          "iconLocal": "images/items/item_ef60670018.png",
+          "stats": {
+            "base": "主能力提升",
+            "sub": "攻击提升",
+            "skill": "压制"
+          },
+          "farmLocations": [
+            "枢纽区",
+            "源石研究园"
+          ]
+        },
+        {
+          "name": "嵌合正义",
+          "bucket": "transition",
+          "icon": "https://endfield.wiki.gg/images/Chimeric_Justice_icon.png",
+          "iconLocal": "images/items/item_8c6fbabcdd.png",
+          "stats": null,
+          "farmLocations": []
+        }
+      ]
+    },
+    {
+      "name": "米米诺",
+      "file": "Mimino",
+      "element": "physical",
+      "archetype": "物理队",
+      "archIds": [
+        "physical"
+      ],
+      "rarity": "5",
+      "class": "辅助",
+      "isNew": true,
+      "tags": [
+        "物理增伤",
+        "庇护",
+        "破防",
+        "脆弱"
+      ],
+      "mainStat": "力量",
+      "subStat": "意志",
+      "lore": "来自四号谷地，行军者最年轻的精英之一，物理队低成本强力支援。",
+      "coreMechanic": "战技装置留给队友接控制触发连携，终结技物理脆弱随意志提升。",
+      "skillPriority": "战技 > 终结技 > 连携技",
+      "obtain": "活动赠送（满潜）",
+      "substitute": "无米米诺可用黎风/骏卫过渡",
+      "keyMaterial": "红矛叶×84",
+      "comps": [
+        "物理队·主方案",
+        "物理队·米米诺泛用队",
+        "物理队·开荒三人队"
+      ],
+      "weapons": [
+        {
+          "name": "明日之星",
+          "bucket": "signature",
+          "icon": "https://endfield.wiki.gg/images/Star_of_Tomorrow_icon.png",
+          "iconLocal": "images/items/item_37d89d5942.png",
+          "stats": {
+            "base": "力量提升",
+            "sub": "终结技充能效率提升",
+            "skill": "强攻"
+          },
+          "farmLocations": [
+            "枢纽区",
+            "武陵城",
+            "首墩",
+            "雪松林"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "洛茜",
+      "file": "Rossi",
+      "element": "physical",
+      "archetype": "洛茜混伤队",
+      "archIds": [
+        "rossi-mix"
+      ],
+      "rarity": "6",
+      "class": "近卫",
+      "isNew": false,
+      "tags": [
+        "浮空",
+        "暴击",
+        "主C"
+      ],
+      "mainStat": "敏捷",
+      "subStat": "智识",
+      "lore": "洛茜是终末地的6星物理干员，职业为近卫，主属性敏捷、副属性智识。1.7 版本常见于 洛茜混伤队。",
+      "coreMechanic": "物理混伤主C，主打低成本的混编循环。",
+      "skillPriority": "战技 > 连携技 > 终结技",
+      "obtain": "限定寻访",
+      "substitute": "暂无记录",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [
+        "洛茜混伤队·主方案",
+        "洛茜混伤队·回坑常规循环",
+        "洛茜混伤队·法术爆发"
+      ],
+      "weapons": [
+        {
+          "name": "狼之绯",
+          "bucket": "signature",
+          "icon": "https://endfield.wiki.gg/images/Lupine_Scarlet_icon.png",
+          "iconLocal": "images/items/item_fa6bf0ade6.png",
+          "stats": null,
+          "farmLocations": []
+        },
+        {
+          "name": "光荣记忆",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Glorious_Memory_icon.png",
+          "iconLocal": "images/items/item_f6020fac10.png",
+          "stats": null,
+          "farmLocations": []
+        }
+      ]
+    },
+    {
+      "name": "洁尔佩塔",
+      "file": "Gilberta",
+      "element": "natura",
+      "archetype": "自然队",
+      "archIds": [
+        "natura",
+        "rossi-mix"
+      ],
+      "rarity": "6",
+      "class": "辅助",
+      "isNew": false,
+      "tags": [
+        "法术易伤",
+        "挂自然附着",
+        "浮空"
+      ],
+      "mainStat": "意志",
+      "subStat": "智识",
+      "lore": "洁尔佩塔是终末地的6星自然干员，职业为辅助，主属性意志、副属性智识。1.7 版本常见于 自然队、洛茜混伤队。",
+      "coreMechanic": "提供法术易伤、自然附着与聚怪，是自然队与洛茜队的辅助核心。",
+      "skillPriority": "战技 > 连携技 > 终结技",
+      "obtain": "限定寻访",
+      "substitute": "暂无记录",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [
+        "自然队·伊冯自然队",
+        "洛茜混伤队·法术爆发"
+      ],
+      "weapons": [
+        {
+          "name": "使命必达",
+          "bucket": "signature",
+          "icon": "https://endfield.wiki.gg/images/Delivery_Guaranteed_icon.png",
+          "iconLocal": "images/items/item_1829082d6d.png",
+          "stats": {
+            "base": "意志提升",
+            "sub": "终结技效率提升",
+            "skill": "追袭"
+          },
+          "farmLocations": [
+            "枢纽区",
+            "源石研究园"
+          ]
+        },
+        {
+          "name": "作品：蚀迹",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Opus_Etch_Figure_icon.png",
+          "iconLocal": "images/items/item_dda6c4f691.png",
+          "stats": {
+            "base": "意志提升",
+            "sub": "自然伤害提升",
+            "skill": "压制"
+          },
+          "farmLocations": [
+            "枢纽区",
+            "源石研究园"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "管理员",
+      "file": "EndministratorFemale",
+      "element": "physical",
+      "archetype": "物理队",
+      "archIds": [
+        "physical",
+        "rossi-mix"
+      ],
+      "rarity": "6",
+      "class": "近卫",
+      "isNew": false,
+      "tags": [
+        "破防",
+        "控制"
+      ],
+      "mainStat": "敏捷",
+      "subStat": "力量",
+      "lore": "管理员是终末地的6星物理干员，职业为近卫，主属性敏捷、副属性力量。1.7 版本常见于 物理队、洛茜混伤队。",
+      "coreMechanic": "物理近卫，点剑/旧锋体系，物理队与洛茜混伤队的稳定前排输出。",
+      "skillPriority": "战技 > 连携技 > 终结技",
+      "obtain": "寻访获取",
+      "substitute": "暂无记录",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [
+        "物理队·开荒三人队",
+        "洛茜混伤队·主方案"
+      ],
+      "weapons": [
+        {
+          "name": "宏愿",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Grand_Vision_icon.png",
+          "iconLocal": "images/items/item_e0a3975a9f.png",
+          "stats": null,
+          "farmLocations": []
+        },
+        {
+          "name": "遥望",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Farsight_icon.png",
+          "iconLocal": "images/items/item_84b107a4f0.png",
+          "stats": null,
+          "farmLocations": []
+        },
+        {
+          "name": "显赫声名",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Eminent_Repute_icon.png",
+          "iconLocal": "images/items/item_4935dd36de.png",
+          "stats": {
+            "base": "敏捷提升",
+            "sub": "物理伤害提升",
+            "skill": "残暴"
+          },
+          "farmLocations": [
+            "供能高地"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "陈千语",
+      "file": "ChenQianyu",
+      "element": "physical",
+      "archetype": "物理队",
+      "archIds": [
+        "physical",
+        "rossi-mix"
+      ],
+      "rarity": "5",
+      "class": "近卫",
+      "isNew": false,
+      "tags": [
+        "浮空",
+        "失衡"
+      ],
+      "mainStat": "敏捷",
+      "subStat": "力量",
+      "lore": "陈千语是终末地的5星物理干员，职业为近卫，主属性敏捷、副属性力量。1.7 版本常见于 物理队、洛茜混伤队。",
+      "coreMechanic": "物理近卫，点剑/应龙体系，物理队与洛茜混伤队的副C。",
+      "skillPriority": "战技 > 连携技 > 终结技",
+      "obtain": "常驻寻访",
+      "substitute": "暂无记录",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [
+        "物理队·开荒三人队",
+        "洛茜混伤队·主方案"
+      ],
+      "weapons": [
+        {
+          "name": "扶摇",
+          "bucket": "signature",
+          "icon": "https://endfield.wiki.gg/images/Rapid_Ascent_icon.png",
+          "iconLocal": "images/items/item_6c0f790053.png",
+          "stats": null,
+          "farmLocations": []
+        },
+        {
+          "name": "光荣记忆",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Glorious_Memory_icon.png",
+          "iconLocal": "images/items/item_f6020fac10.png",
+          "stats": null,
+          "farmLocations": []
+        }
+      ]
+    },
+    {
+      "name": "明河",
+      "file": "ArgentFlow",
+      "element": "electric",
+      "archetype": "物理队",
+      "archIds": [
+        "physical",
+        "rossi-mix"
+      ],
+      "rarity": "6",
+      "class": "近卫",
+      "isNew": false,
+      "tags": [
+        "导电",
+        "破防"
+      ],
+      "mainStat": "意志",
+      "subStat": "力量",
+      "lore": "明河是终末地的6星电干员，职业为近卫，主属性意志、副属性力量。1.7 版本常见于 物理队、洛茜混伤队。",
+      "coreMechanic": "电系近卫，物理队与洛茜队的高频输出位。",
+      "skillPriority": "战技 > 连携技 > 终结技",
+      "obtain": "限定寻访",
+      "substitute": "暂无记录",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [
+        "物理队·主方案",
+        "洛茜混伤队·回坑常规循环"
+      ],
+      "weapons": [
+        {
+          "name": "唤月",
+          "bucket": "signature",
+          "icon": "https://endfield.wiki.gg/images/Lunar_Calling_icon.png",
+          "iconLocal": "images/items/item_f9bff85d47.png",
+          "stats": null,
+          "farmLocations": []
+        },
+        {
+          "name": "聚合工业",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Complexed_Industry_icon.png",
+          "iconLocal": "images/items/item_aef341c7b4.png",
+          "stats": null,
+          "farmLocations": []
+        },
+        {
+          "name": "白夜新星",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/White_Night_Nova_icon.png",
+          "iconLocal": "images/items/item_4f2ff225f6.png",
+          "stats": {
+            "base": "主能力提升",
+            "sub": "源石技艺强度提升",
+            "skill": "附术"
+          },
+          "farmLocations": [
+            "矿脉源区",
+            "供能高地"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "诀",
+      "file": "Arcane",
+      "element": "natura",
+      "archetype": "物理队",
+      "archIds": [
+        "physical",
+        "natura",
+        "cryo",
+        "rossi-mix"
+      ],
+      "rarity": "6",
+      "class": "术师",
+      "isNew": false,
+      "tags": [
+        "挂自然附着",
+        "腐蚀",
+        "控制"
+      ],
+      "mainStat": "智识",
+      "subStat": "意志",
+      "lore": "诀是终末地的6星自然干员，职业为术师，主属性智识、副属性意志。1.7 版本常见于 物理队、自然队、冰队、洛茜混伤队。",
+      "coreMechanic": "双形态干员：智形态偏自然输出；意形态提供聚怪、减速与法术易伤，是冰队辅助核心。",
+      "skillPriority": "战技 > 连携技 > 终结技",
+      "obtain": "限定寻访",
+      "substitute": "备选：噗切娜 / 萤石",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [
+        "物理队·主方案",
+        "自然队·主方案",
+        "自然队·伊冯自然队",
+        "冰队·主方案",
+        "洛茜混伤队·法术爆发"
+      ],
+      "weapons": [
+        {
+          "name": "四二式·肃阵",
+          "bucket": "signature",
+          "icon": "https://endfield.wiki.gg/images/Type_42_Solemn_Phalanx_icon.png",
+          "iconLocal": "images/items/item_bc93b2997c.png",
+          "stats": {
+            "base": "智识提升",
+            "sub": "源石技艺强度提升",
+            "skill": "附术"
+          },
+          "farmLocations": [
+            "枢纽区",
+            "武陵城",
+            "清波寨"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "狼卫",
+      "file": "Wulfgard",
+      "element": "heat",
+      "archetype": "物理队",
+      "archIds": [
+        "physical",
+        "heat"
+      ],
+      "rarity": "5",
+      "class": "术师",
+      "isNew": false,
+      "tags": [
+        "挂灼热",
+        "燃烧"
+      ],
+      "mainStat": "力量",
+      "subStat": "敏捷",
+      "lore": "狼卫是终末地的5星火干员，职业为术师，主属性力量、副属性敏捷。1.7 版本常见于 物理队、火队。",
+      "coreMechanic": "火系术师，负责灼热附着与燃烧，发挥燃烧辅助能力。",
+      "skillPriority": "战技 > 连携技 > 终结技",
+      "obtain": "常驻寻访",
+      "substitute": "暂无记录",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [
+        "物理队·主方案",
+        "火队·主方案"
+      ],
+      "weapons": [
+        {
+          "name": "同类相食",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Clannibal_icon.png",
+          "iconLocal": "images/items/item_10d8852784.png",
+          "stats": null,
+          "farmLocations": []
+        },
+        {
+          "name": "楔子",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Wedge_icon.png",
+          "iconLocal": "images/items/item_a0fb9ce955.png",
+          "stats": null,
+          "farmLocations": []
+        }
+      ]
+    },
+    {
+      "name": "提弗洛斯",
+      "file": "Typhoeus",
+      "element": "natura",
+      "archetype": "自然队",
+      "archIds": [
+        "natura"
+      ],
+      "rarity": "5",
+      "class": "突击",
+      "isNew": false,
+      "tags": [
+        "主C",
+        "法术爆发"
+      ],
+      "mainStat": "敏捷",
+      "subStat": "意志",
+      "lore": "提弗洛斯是终末地的5星自然干员，职业为突击，主属性敏捷、副属性意志。1.7 版本常见于 自然队。",
+      "coreMechanic": "自然队主C，靠小刻连携触发的自然爆发补充启示点。",
+      "skillPriority": "战技 > 终结技 > 连携技",
+      "obtain": "限定寻访",
+      "substitute": "暂无记录",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [
+        "自然队·主方案"
+      ],
+      "weapons": [
+        {
+          "name": "寒夜幽影",
+          "bucket": "signature",
+          "icon": "https://endfield.wiki.gg/images/Umbra_of_Frigid_Eventide_icon.png",
+          "iconLocal": "images/items/item_b9e92995ca.png",
+          "stats": null,
+          "farmLocations": []
+        },
+        {
+          "name": "苦难的尽头",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Suffering%27s_End_icon.png",
+          "iconLocal": "images/items/item_f2690ddc98.png",
+          "stats": null,
+          "farmLocations": []
+        }
+      ]
+    },
+    {
+      "name": "莱万汀",
+      "file": "Laevatain",
+      "element": "heat",
+      "archetype": "物理队",
+      "archIds": [
+        "physical",
+        "heat"
+      ],
+      "rarity": "6",
+      "class": "突击",
+      "isNew": false,
+      "tags": [
+        "主C",
+        "燃烧"
+      ],
+      "mainStat": "智识",
+      "subStat": "力量",
+      "lore": "莱万汀是终末地的6星火干员，职业为突击，主属性智识、副属性力量。1.7 版本常见于 物理队、火队。",
+      "coreMechanic": "火队核心主C，回收灼热附着叠加熔火，释放强化战技爆发。",
+      "skillPriority": "战技 > 终结技 > 连携技",
+      "obtain": "限定寻访",
+      "substitute": "暂无记录",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [
+        "物理队·米米诺泛用队",
+        "火队·主方案"
+      ],
+      "weapons": [
+        {
+          "name": "熔铸火焰",
+          "bucket": "signature",
+          "icon": "https://endfield.wiki.gg/images/Forgeborn_Scathe_icon.png",
+          "iconLocal": "images/items/item_99d01f9bc3.png",
+          "stats": {
+            "base": "智识提升",
+            "sub": "攻击提升",
+            "skill": "夜幕"
+          },
+          "farmLocations": [
+            "武陵城"
+          ]
+        },
+        {
+          "name": "黯色火炬",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Umbral_Torch_icon.png",
+          "iconLocal": "images/items/item_5130711ab4.png",
+          "stats": {
+            "base": "智识提升",
+            "sub": "灼热伤害提升",
+            "skill": "附术"
+          },
+          "farmLocations": [
+            "矿脉源区",
+            "供能高地"
+          ]
+        },
+        {
+          "name": "白夜新星",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/White_Night_Nova_icon.png",
+          "iconLocal": "images/items/item_4f2ff225f6.png",
+          "stats": {
+            "base": "主能力提升",
+            "sub": "源石技艺强度提升",
+            "skill": "附术"
+          },
+          "farmLocations": [
+            "矿脉源区",
+            "供能高地"
+          ]
+        },
+        {
+          "name": "十二问",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Twelve_Questions_icon.png",
+          "iconLocal": "images/items/item_9b80d5f619.png",
+          "stats": {
+            "base": "敏捷提升",
+            "sub": "攻击提升",
+            "skill": "附术"
+          },
+          "farmLocations": [
+            "供能高地"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "卡缪",
+      "file": "Camille",
+      "element": "heat",
+      "archetype": "物理队",
+      "archIds": [
+        "physical",
+        "rossi-mix"
+      ],
+      "rarity": "6",
+      "class": "先锋",
+      "isNew": false,
+      "tags": [
+        "充能",
+        "挂灼热",
+        "连携"
+      ],
+      "mainStat": "敏捷",
+      "subStat": "智识",
+      "lore": "卡缪是终末地的6星火干员，职业为先锋，主属性敏捷、副属性智识。1.7 版本常见于 物理队、洛茜混伤队。",
+      "coreMechanic": "先锋，提供充能与灼热附着，并衔接连携。",
+      "skillPriority": "战技 > 连携技 > 终结技",
+      "obtain": "限定寻访",
+      "substitute": "暂无记录",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [
+        "物理队·米米诺泛用队",
+        "洛茜混伤队·法术爆发"
+      ],
+      "weapons": [
+        {
+          "name": "镀红祝福",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Blessing_of_Lustrous_Carmine_icon.png",
+          "iconLocal": "images/items/item_32af05aceb.png",
+          "stats": {
+            "base": "敏捷提升",
+            "sub": "灼热伤害提升",
+            "skill": "流转"
+          },
+          "farmLocations": [
+            "枢纽区",
+            "供能高地",
+            "首墩",
+            "试验园区"
+          ]
+        },
+        {
+          "name": "灯火使命",
+          "bucket": "transition",
+          "icon": "https://endfield.wiki.gg/images/Beacon_of_Duty_icon.png",
+          "iconLocal": "images/items/item_9b29f412ba.png",
+          "stats": {
+            "base": "敏捷提升",
+            "sub": "终结技效率提升",
+            "skill": "效益"
+          },
+          "farmLocations": [
+            "枢纽区",
+            "源石研究园",
+            "首墩"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "汤汤",
+      "file": "Tangtang",
+      "element": "cryo",
+      "archetype": "物理队",
+      "archIds": [
+        "physical",
+        "cryo"
+      ],
+      "rarity": "6",
+      "class": "术师",
+      "isNew": false,
+      "tags": [
+        "挂寒附着",
+        "法术易伤"
+      ],
+      "mainStat": "敏捷",
+      "subStat": "力量",
+      "lore": "汤汤是终末地的6星冰干员，职业为术师，主属性敏捷、副属性力量。1.7 版本常见于 物理队、冰队。",
+      "coreMechanic": "冰系术师，为全队挂寒冷附着并强化法术易伤，大招强控可当连携触发器。",
+      "skillPriority": "战技 > 连携技 > 终结技",
+      "obtain": "限定寻访",
+      "substitute": "暂无记录",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [
+        "物理队·米米诺泛用队",
+        "冰队·主方案"
+      ],
+      "weapons": [
+        {
+          "name": "落草",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Brigand%27s_Calling_icon.png",
+          "iconLocal": "images/items/item_28f1ba2710.png",
+          "stats": null,
+          "farmLocations": []
+        },
+        {
+          "name": "望乡",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Home_Longing_icon.png",
+          "iconLocal": "images/items/item_b8e66d93ca.png",
+          "stats": null,
+          "farmLocations": []
+        }
+      ]
+    },
+    {
+      "name": "梨诺",
+      "file": "Liino",
+      "element": "electric",
+      "archetype": "自然队",
+      "archIds": [
+        "natura",
+        "electric"
+      ],
+      "rarity": "6",
+      "class": "辅助",
+      "isNew": false,
+      "tags": [
+        "治疗",
+        "增幅"
+      ],
+      "mainStat": "意志",
+      "subStat": "敏捷",
+      "lore": "梨诺是终末地的6星电干员，职业为辅助，主属性意志、副属性敏捷。1.7 版本常见于 自然队、电队。",
+      "coreMechanic": "电系辅助，负责治疗与增幅，是自然队循环的起手位。",
+      "skillPriority": "战技 > 连携技 > 终结技",
+      "obtain": "限定寻访",
+      "substitute": "暂无记录",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [
+        "自然队·主方案",
+        "电队·主方案"
+      ],
+      "weapons": [
+        {
+          "name": "曜夜的首演",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Bedazzling_Night_Debut_icon.png",
+          "iconLocal": "images/items/item_b0d00daa3e.png",
+          "stats": null,
+          "farmLocations": []
+        },
+        {
+          "name": "黄金时代",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Golden_Age_icon.png",
+          "iconLocal": "images/items/item_45d0736beb.png",
+          "stats": null,
+          "farmLocations": []
+        }
+      ]
+    },
+    {
+      "name": "伊冯",
+      "file": "Yvonne",
+      "element": "cryo",
+      "archetype": "自然队",
+      "archIds": [
+        "natura"
+      ],
+      "rarity": "6",
+      "class": "突击",
+      "isNew": false,
+      "tags": [
+        "主C",
+        "冻结",
+        "暴击"
+      ],
+      "mainStat": "智识",
+      "subStat": "敏捷",
+      "lore": "伊冯是终末地的6星冰干员，职业为突击，主属性智识、副属性敏捷。1.7 版本常见于 自然队。",
+      "coreMechanic": "冰系主C，能消耗自然附着，是没有提弗洛斯时最搭的主C。",
+      "skillPriority": "战技 > 终结技 > 连携技",
+      "obtain": "限定寻访",
+      "substitute": "暂无记录",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [
+        "自然队·伊冯自然队"
+      ],
+      "weapons": [
+        {
+          "name": "艺术暴君",
+          "bucket": "signature",
+          "icon": "https://endfield.wiki.gg/images/Artzy_Tyrannical_icon.png",
+          "iconLocal": "images/items/item_428156a4e7.png",
+          "stats": null,
+          "farmLocations": []
+        },
+        {
+          "name": "楔子",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Wedge_icon.png",
+          "iconLocal": "images/items/item_a0fb9ce955.png",
+          "stats": null,
+          "farmLocations": []
+        }
+      ]
+    },
+    {
+      "name": "噗切娜",
+      "file": "Purrchena",
+      "element": "physical",
+      "archetype": "自然队",
+      "archIds": [
+        "natura"
+      ],
+      "rarity": "5",
+      "class": "重装",
+      "isNew": false,
+      "tags": [
+        "庇护",
+        "挂自然附着",
+        "治疗"
+      ],
+      "mainStat": "力量",
+      "subStat": "意志",
+      "lore": "噗切娜是终末地的5星物理干员，职业为重装，主属性力量、副属性意志。1.7 版本常见于 自然队。",
+      "coreMechanic": "物理重装，提供庇护、治疗与自然附着，可作自然队四号位备选。",
+      "skillPriority": "战技 > 终结技 > 连携技",
+      "obtain": "活动赠送",
+      "substitute": "可替代：诀",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [
+        "自然队·伊冯自然队"
+      ],
+      "weapons": [
+        {
+          "name": "点心时刻",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Dessert_Moment_icon.png",
+          "iconLocal": "images/items/item_3186f32dc4.png",
+          "stats": {
+            "base": "力量提升",
+            "sub": "治疗效率强化",
+            "skill": "医疗"
+          },
+          "farmLocations": [
+            "供能高地",
+            "武陵城",
+            "清波寨",
+            "藏剑谷",
+            "北部禁区"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "萤石",
+      "file": "Fluorite",
+      "element": "natura",
+      "archetype": "自然队",
+      "archIds": [
+        "natura"
+      ],
+      "rarity": "4",
+      "class": "术师",
+      "isNew": false,
+      "tags": [
+        "挂自然附着",
+        "挂寒附着"
+      ],
+      "mainStat": "敏捷",
+      "subStat": "智识",
+      "lore": "萤石是终末地的4星自然干员，职业为术师，主属性敏捷、副属性智识。1.7 版本常见于 自然队。",
+      "coreMechanic": "自然术师，挂自然/寒冷附着，可作自然队四号位备选。",
+      "skillPriority": "战技 > 连携技 > 终结技",
+      "obtain": "常驻寻访",
+      "substitute": "可替代：诀",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [
+        "自然队·伊冯自然队"
+      ],
+      "weapons": [
+        {
+          "name": "楔子",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Wedge_icon.png",
+          "iconLocal": "images/items/item_a0fb9ce955.png",
+          "stats": null,
+          "farmLocations": []
+        },
+        {
+          "name": "领航者",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Navigator_icon.png",
+          "iconLocal": "images/items/item_0f961d051a.png",
+          "stats": null,
+          "farmLocations": []
+        }
+      ]
+    },
+    {
+      "name": "别礼",
+      "file": "LastRite",
+      "element": "cryo",
+      "archetype": "冰队",
+      "archIds": [
+        "cryo"
+      ],
+      "rarity": "6",
+      "class": "突击",
+      "isNew": false,
+      "tags": [
+        "主C",
+        "挂寒附着"
+      ],
+      "mainStat": "力量",
+      "subStat": "意志",
+      "lore": "别礼是终末地的6星冰干员，职业为突击，主属性力量、副属性意志。1.7 版本常见于 冰队。",
+      "coreMechanic": "冰队主C，依靠寒冷附着与连携爆发。",
+      "skillPriority": "战技 > 终结技 > 连携技",
+      "obtain": "常驻寻访",
+      "substitute": "暂无记录",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [
+        "冰队·主方案"
+      ],
+      "weapons": [
+        {
+          "name": "赫拉芬格",
+          "bucket": "signature",
+          "icon": "https://endfield.wiki.gg/images/Khravengger_icon.png",
+          "iconLocal": "images/items/item_8bb4b7e8a2.png",
+          "stats": {
+            "base": "力量提升",
+            "sub": "攻击提升",
+            "skill": "迸发"
+          },
+          "farmLocations": [
+            "枢纽区",
+            "武陵城"
+          ]
+        },
+        {
+          "name": "破碎君王",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Sundered_Prince_icon.png",
+          "iconLocal": "images/items/item_657be6ed5c.png",
+          "stats": null,
+          "farmLocations": []
+        }
+      ]
+    },
+    {
+      "name": "祀",
+      "file": "Si",
+      "element": "cryo",
+      "archetype": "冰队",
+      "archIds": [
+        "cryo"
+      ],
+      "rarity": "6",
+      "class": "辅助",
+      "isNew": false,
+      "tags": [
+        "增幅",
+        "主C",
+        "挂寒附着"
+      ],
+      "mainStat": "智识",
+      "subStat": "力量",
+      "lore": "祀是终末地的6星冰干员，职业为辅助，主属性智识、副属性力量。1.7 版本常见于 冰队。",
+      "coreMechanic": "冰系辅助，提供增幅与寒冷附着；冰队里避免用她的 Inksoul 循环。",
+      "skillPriority": "战技 > 连携技 > 终结技",
+      "obtain": "限定寻访",
+      "substitute": "暂无记录",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [
+        "冰队·主方案"
+      ],
+      "weapons": [
+        {
+          "name": "玉中身",
+          "bucket": "signature",
+          "icon": "https://endfield.wiki.gg/images/Jade_Vessel_icon.png",
+          "iconLocal": "images/items/item_0053f93678.png",
+          "stats": null,
+          "farmLocations": []
+        },
+        {
+          "name": "悠久传承",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Long_Heritage_icon.png",
+          "iconLocal": "images/items/item_bea1c3a34d.png",
+          "stats": null,
+          "farmLocations": []
+        }
+      ]
+    },
+    {
+      "name": "庄方宜",
+      "file": "ZhuangFangyi",
+      "element": "electric",
+      "archetype": "电队",
+      "archIds": [
+        "electric"
+      ],
+      "rarity": "6",
+      "class": "突击",
+      "isNew": false,
+      "tags": [
+        "主C",
+        "导电"
+      ],
+      "mainStat": "意志",
+      "subStat": "智识",
+      "lore": "庄方宜是终末地的6星电干员，职业为突击，主属性意志、副属性智识。1.7 版本常见于 电队。",
+      "coreMechanic": "电队核心主C，高难单体攻坚首选。",
+      "skillPriority": "战技 > 终结技 > 连携技",
+      "obtain": "限定寻访",
+      "substitute": "暂无记录",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [
+        "电队·主方案"
+      ],
+      "weapons": [
+        {
+          "name": "孤舟",
+          "bucket": "signature",
+          "icon": "https://endfield.wiki.gg/images/Lone_Barge_icon.png",
+          "iconLocal": "images/items/item_6098d2a6dc.png",
+          "stats": null,
+          "farmLocations": []
+        },
+        {
+          "name": "雾中微光",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Flickers_in_the_Mist_icon.png",
+          "iconLocal": "images/items/item_581948ce47.png",
+          "stats": null,
+          "farmLocations": []
+        },
+        {
+          "name": "遗忘",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Oblivion_icon.png",
+          "iconLocal": "images/items/item_6b81695233.png",
+          "stats": {
+            "base": "智识提升",
+            "sub": "法术伤害提升",
+            "skill": "夜幕"
+          },
+          "farmLocations": [
+            "武陵城",
+            "清波寨"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "佩丽卡",
+      "file": "Perlica",
+      "element": "electric",
+      "archetype": "电队",
+      "archIds": [
+        "electric",
+        "rossi-mix"
+      ],
+      "rarity": "5",
+      "class": "术师",
+      "isNew": false,
+      "tags": [
+        "挂电附着",
+        "导电"
+      ],
+      "mainStat": "智识",
+      "subStat": "意志",
+      "lore": "佩丽卡是终末地的5星电干员，职业为术师，主属性智识、副属性意志。1.7 版本常见于 电队、洛茜混伤队。",
+      "coreMechanic": "电系术师，挂电磁附着并提供连携循环。",
+      "skillPriority": "战技 > 连携技 > 终结技",
+      "obtain": "常驻寻访",
+      "substitute": "备选：昼雪",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [
+        "电队·主方案",
+        "洛茜混伤队·主方案",
+        "洛茜混伤队·回坑常规循环"
+      ],
+      "weapons": [
+        {
+          "name": "悼亡诗",
+          "bucket": "signature",
+          "icon": "https://endfield.wiki.gg/images/Stanza_of_Memorials_icon.png",
+          "iconLocal": "images/items/item_222ab6b85c.png",
+          "stats": {
+            "base": "智识提升",
+            "sub": "攻击提升",
+            "skill": "夜幕"
+          },
+          "farmLocations": [
+            "武陵城"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "秋栗",
+      "file": "Akekuri",
+      "element": "heat",
+      "archetype": "火队",
+      "archIds": [
+        "heat"
+      ],
+      "rarity": "4",
+      "class": "先锋",
+      "isNew": false,
+      "tags": [
+        "充能",
+        "挂灼热",
+        "连携"
+      ],
+      "mainStat": "敏捷",
+      "subStat": "智识",
+      "lore": "秋栗是终末地的4星火干员，职业为先锋，主属性敏捷、副属性智识。1.7 版本常见于 火队。",
+      "coreMechanic": "火系先锋，回复技力并提供灼热附着与连携。",
+      "skillPriority": "战技 > 连携技 > 终结技",
+      "obtain": "常驻寻访",
+      "substitute": "暂无记录",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [
+        "火队·主方案"
+      ],
+      "weapons": [
+        {
+          "name": "热熔切割器",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Thermite_Cutter_icon.png",
+          "iconLocal": "images/items/item_7bf084f92f.png",
+          "stats": {
+            "base": "意志提升",
+            "sub": "攻击提升",
+            "skill": "流转"
+          },
+          "farmLocations": [
+            "枢纽区"
+          ]
+        },
+        {
+          "name": "O.B.J.轻芒",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/OBJ_Edge_of_Lightness_icon.png",
+          "iconLocal": "images/items/item_097a8f2a8c.png",
+          "stats": null,
+          "farmLocations": []
+        }
+      ]
+    },
+    {
+      "name": "安塔尔",
+      "file": "Antal",
+      "element": "electric",
+      "archetype": "火队",
+      "archIds": [
+        "heat",
+        "rossi-mix"
+      ],
+      "rarity": "4",
+      "class": "辅助",
+      "isNew": false,
+      "tags": [
+        "法术易伤",
+        "增幅"
+      ],
+      "mainStat": "智识",
+      "subStat": "力量",
+      "lore": "安塔尔是终末地的4星电干员，职业为辅助，主属性智识、副属性力量。1.7 版本常见于 火队、洛茜混伤队。",
+      "coreMechanic": "辅助，提供法术易伤与增幅，是火队与洛茜队的辅助位。",
+      "skillPriority": "战技 > 连携技 > 终结技",
+      "obtain": "常驻寻访",
+      "substitute": "暂无记录",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [
+        "火队·主方案",
+        "洛茜混伤队·回坑常规循环"
+      ],
+      "weapons": [
+        {
+          "name": "爆破单元",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Detonation_Unit_Fragment.png",
+          "iconLocal": "images/items/item_aa1c00a33d.png",
+          "stats": {
+            "base": "主能力提升",
+            "sub": "源石技艺强度提升",
+            "skill": "迸发"
+          },
+          "farmLocations": [
+            "枢纽区",
+            "矿脉源区",
+            "清波寨"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "昼雪",
+      "file": "Snowshine",
+      "element": "cryo",
+      "archetype": "洛茜混伤队",
+      "archIds": [
+        "rossi-mix"
+      ],
+      "rarity": "5",
+      "class": "重装",
+      "isNew": false,
+      "tags": [
+        "庇护",
+        "治疗",
+        "挂寒附着"
+      ],
+      "mainStat": "力量",
+      "subStat": "意志",
+      "lore": "昼雪是终末地的5星冰干员，职业为重装，主属性力量、副属性意志。1.7 版本常见于 洛茜混伤队。",
+      "coreMechanic": "冰系重装，提供庇护、治疗与寒冷附着。",
+      "skillPriority": "战技 > 终结技 > 连携技",
+      "obtain": "常驻寻访",
+      "substitute": "可替代：佩丽卡",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [
+        "洛茜混伤队·主方案"
+      ],
+      "weapons": [
+        {
+          "name": "大雷斑",
+          "bucket": "signature",
+          "icon": "https://endfield.wiki.gg/images/Thunderberge_icon.png",
+          "iconLocal": "images/items/item_edecefd45d.png",
+          "stats": {
+            "base": "力量提升",
+            "sub": "生命提升",
+            "skill": "医疗"
+          },
+          "farmLocations": [
+            "供能高地",
+            "武陵城"
+          ]
+        },
+        {
+          "name": "昔日精品",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Former_Finery_icon.png",
+          "iconLocal": "images/items/item_c4a562e95d.png",
+          "stats": {
+            "base": "意志提升",
+            "sub": "生命提升",
+            "skill": "效益"
+          },
+          "farmLocations": [
+            "矿脉源区"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "余烬",
+      "file": "Ember",
+      "element": "heat",
+      "archetype": "火队",
+      "archIds": [
+        "heat"
+      ],
+      "rarity": "6",
+      "class": "重装",
+      "isNew": false,
+      "tags": [
+        "击倒",
+        "治疗",
+        "护盾"
+      ],
+      "mainStat": "力量",
+      "subStat": "意志",
+      "lore": "余烬是终末地的6星火干员，职业为重装，主属性力量、副属性意志。",
+      "coreMechanic": "火系重装，提供击倒、治疗与护盾，可作大雷斑的另一位适配者。",
+      "skillPriority": "战技 > 终结技 > 连携技",
+      "obtain": "常驻寻访",
+      "substitute": "暂无记录",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [],
+      "weapons": [
+        {
+          "name": "大雷斑",
+          "bucket": "signature",
+          "icon": "https://endfield.wiki.gg/images/Thunderberge_icon.png",
+          "iconLocal": "images/items/item_edecefd45d.png",
+          "stats": {
+            "base": "力量提升",
+            "sub": "生命提升",
+            "skill": "医疗"
+          },
+          "farmLocations": [
+            "供能高地",
+            "武陵城"
+          ]
+        },
+        {
+          "name": "昔日精品",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Former_Finery_icon.png",
+          "iconLocal": "images/items/item_c4a562e95d.png",
+          "stats": {
+            "base": "意志提升",
+            "sub": "生命提升",
+            "skill": "效益"
+          },
+          "farmLocations": [
+            "矿脉源区"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "骏卫",
+      "file": "Pogranichnik",
+      "element": "physical",
+      "archetype": "物理队",
+      "archIds": [
+        "physical"
+      ],
+      "rarity": "6",
+      "class": "先锋",
+      "isNew": false,
+      "tags": [
+        "充能",
+        "破韧"
+      ],
+      "mainStat": "意志",
+      "subStat": "敏捷",
+      "lore": "骏卫是终末地的6星物理干员，职业为先锋，主属性意志、副属性敏捷。",
+      "coreMechanic": "物理先锋，负责回能与破韧，1.7 获得适配的拓荒套。",
+      "skillPriority": "战技 > 连携技 > 终结技",
+      "obtain": "常驻寻访",
+      "substitute": "暂无记录",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [],
+      "weapons": [
+        {
+          "name": "不知归",
+          "bucket": "signature",
+          "icon": "https://endfield.wiki.gg/images/Never_Rest_icon.png",
+          "iconLocal": "images/items/item_c66d679d7b.png",
+          "stats": {
+            "base": "意志提升",
+            "sub": "攻击提升",
+            "skill": "流转"
+          },
+          "farmLocations": [
+            "枢纽区",
+            "供能高地"
+          ]
+        },
+        {
+          "name": "坚城铸造者",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Fortmaker_icon.png",
+          "iconLocal": "images/items/item_1a97059825.png",
+          "stats": null,
+          "farmLocations": []
+        }
+      ]
+    },
+    {
+      "name": "黎风",
+      "file": "Lifeng",
+      "element": "physical",
+      "archetype": "物理队",
+      "archIds": [
+        "physical"
+      ],
+      "rarity": "6",
+      "class": "近卫",
+      "isNew": false,
+      "tags": [
+        "击倒",
+        "物理脆弱",
+        "连携"
+      ],
+      "mainStat": "敏捷",
+      "subStat": "力量",
+      "lore": "黎风是终末地的6星物理干员，职业为近卫，主属性敏捷、副属性力量。",
+      "coreMechanic": "物理近卫，负责击倒、物理脆弱与连携。",
+      "skillPriority": "战技 > 连携技 > 终结技",
+      "obtain": "常驻寻访",
+      "substitute": "暂无记录",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [],
+      "weapons": [
+        {
+          "name": "负山",
+          "bucket": "signature",
+          "icon": "https://endfield.wiki.gg/images/Mountain_Bearer_icon.png",
+          "iconLocal": "images/items/item_dce6c6f953.png",
+          "stats": null,
+          "farmLocations": []
+        },
+        {
+          "name": "骁勇",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Valiant_icon.png",
+          "iconLocal": "images/items/item_140bdf0c23.png",
+          "stats": null,
+          "farmLocations": []
+        }
+      ]
+    },
+    {
+      "name": "弭弗",
+      "file": "MiFu",
+      "element": "physical",
+      "archetype": "物理队",
+      "archIds": [
+        "physical"
+      ],
+      "rarity": "6",
+      "class": "近卫",
+      "isNew": false,
+      "tags": [
+        "破防",
+        "物理脆弱"
+      ],
+      "mainStat": "力量",
+      "subStat": "意志",
+      "lore": "弭弗是终末地的6星物理干员，职业为近卫，主属性力量、副属性意志。",
+      "coreMechanic": "物理近卫，以破防与物理脆弱为核心。",
+      "skillPriority": "战技 > 连携技 > 终结技",
+      "obtain": "限定寻访",
+      "substitute": "暂无记录",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [],
+      "weapons": [
+        {
+          "name": "赤缨",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Amaranthine_Tassel_icon.png",
+          "iconLocal": "images/items/item_ac03ccece5.png",
+          "stats": null,
+          "farmLocations": []
+        },
+        {
+          "name": "幻想苦痛",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Phantom_Pain_icon.png",
+          "iconLocal": "images/items/item_a441d20175.png",
+          "stats": null,
+          "farmLocations": []
+        },
+        {
+          "name": "典范",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Exemplar_icon.png",
+          "iconLocal": "images/items/item_6c845be7f4.png",
+          "stats": {
+            "base": "主能力提升",
+            "sub": "攻击提升",
+            "skill": "压制"
+          },
+          "farmLocations": [
+            "枢纽区",
+            "源石研究园",
+            "武陵城"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "赛希",
+      "file": "Xaihi",
+      "element": "cryo",
+      "archetype": "冰队",
+      "archIds": [
+        "cryo"
+      ],
+      "rarity": "5",
+      "class": "辅助",
+      "isNew": false,
+      "tags": [
+        "治疗",
+        "挂寒附着",
+        "增幅"
+      ],
+      "mainStat": "意志",
+      "subStat": "智识",
+      "lore": "赛希是终末地的5星冰干员，职业为辅助，主属性意志、副属性智识。",
+      "coreMechanic": "冰系辅助，提供治疗、寒冷附着与增幅。",
+      "skillPriority": "战技 > 连携技 > 终结技",
+      "obtain": "常驻寻访",
+      "substitute": "暂无记录",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [],
+      "weapons": [
+        {
+          "name": "爆破单元",
+          "bucket": "signature",
+          "icon": "https://endfield.wiki.gg/images/Detonation_Unit_Fragment.png",
+          "iconLocal": "images/items/item_aa1c00a33d.png",
+          "stats": {
+            "base": "主能力提升",
+            "sub": "源石技艺强度提升",
+            "skill": "迸发"
+          },
+          "farmLocations": [
+            "枢纽区",
+            "矿脉源区",
+            "清波寨"
+          ]
+        },
+        {
+          "name": "骑士精神",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Chivalric_Virtues_icon.png",
+          "iconLocal": "images/items/item_3e2144cbf3.png",
+          "stats": {
+            "base": "意志提升",
+            "sub": "生命提升",
+            "skill": "医疗"
+          },
+          "farmLocations": [
+            "供能高地",
+            "武陵城",
+            "清波寨"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "艾维文娜",
+      "file": "Avywenna",
+      "element": "electric",
+      "archetype": "电队",
+      "archIds": [
+        "electric"
+      ],
+      "rarity": "5",
+      "class": "突击",
+      "isNew": false,
+      "tags": [
+        "主C",
+        "法术易伤"
+      ],
+      "mainStat": "意志",
+      "subStat": "敏捷",
+      "lore": "艾维文娜是终末地的5星电干员，职业为突击，主属性意志、副属性敏捷。",
+      "coreMechanic": "电系突击，主打输出与法术易伤。",
+      "skillPriority": "战技 > 终结技 > 连携技",
+      "obtain": "常驻寻访",
+      "substitute": "暂无记录",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [],
+      "weapons": [
+        {
+          "name": "J.E.T.",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/JET_icon.png",
+          "iconLocal": "images/items/item_ef60670018.png",
+          "stats": {
+            "base": "主能力提升",
+            "sub": "攻击提升",
+            "skill": "压制"
+          },
+          "farmLocations": [
+            "枢纽区",
+            "源石研究园"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "大潘",
+      "file": "DaPan",
+      "element": "physical",
+      "archetype": "物理队",
+      "archIds": [
+        "physical"
+      ],
+      "rarity": "5",
+      "class": "突击",
+      "isNew": false,
+      "tags": [
+        "主C",
+        "浮空",
+        "破防"
+      ],
+      "mainStat": "力量",
+      "subStat": "意志",
+      "lore": "大潘是终末地的5星物理干员，职业为突击，主属性力量、副属性意志。",
+      "coreMechanic": "物理突击，主打输出、浮空与破防。",
+      "skillPriority": "战技 > 终结技 > 连携技",
+      "obtain": "常驻寻访",
+      "substitute": "暂无记录",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [],
+      "weapons": [
+        {
+          "name": "榜样",
+          "bucket": "signature",
+          "icon": null,
+          "iconLocal": null,
+          "stats": null,
+          "farmLocations": []
+        }
+      ]
+    },
+    {
+      "name": "卡契尔",
+      "file": "Catcher",
+      "element": "physical",
+      "archetype": "物理队",
+      "archIds": [
+        "physical"
+      ],
+      "rarity": "4",
+      "class": "重装",
+      "isNew": false,
+      "tags": [
+        "庇护",
+        "护盾",
+        "弱点"
+      ],
+      "mainStat": "力量",
+      "subStat": "意志",
+      "lore": "卡契尔是终末地的4星物理干员，职业为重装，主属性力量、副属性意志。",
+      "coreMechanic": "物理重装，提供庇护、护盾与弱点。",
+      "skillPriority": "战技 > 终结技 > 连携技",
+      "obtain": "常驻寻访",
+      "substitute": "暂无记录",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [],
+      "weapons": []
+    },
+    {
+      "name": "弧光",
+      "file": "Arclight",
+      "element": "electric",
+      "archetype": "电队",
+      "archIds": [
+        "electric"
+      ],
+      "rarity": "5",
+      "class": "先锋",
+      "isNew": false,
+      "tags": [
+        "充能",
+        "挂电附着"
+      ],
+      "mainStat": "敏捷",
+      "subStat": "智识",
+      "lore": "弧光是终末地的5星电干员，职业为先锋，主属性敏捷、副属性智识。",
+      "coreMechanic": "电系先锋，回能并挂电附着，常与庄方宜电队搭配。",
+      "skillPriority": "战技 > 连携技 > 终结技",
+      "obtain": "常驻寻访",
+      "substitute": "暂无记录",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [],
+      "weapons": [
+        {
+          "name": "热熔切割器",
+          "bucket": "other",
+          "icon": "https://endfield.wiki.gg/images/Thermite_Cutter_icon.png",
+          "iconLocal": "images/items/item_7bf084f92f.png",
+          "stats": {
+            "base": "意志提升",
+            "sub": "攻击提升",
+            "skill": "流转"
+          },
+          "farmLocations": [
+            "枢纽区"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "埃特拉",
+      "file": "Estella",
+      "element": "cryo",
+      "archetype": "冰队",
+      "archIds": [
+        "cryo"
+      ],
+      "rarity": "4",
+      "class": "近卫",
+      "isNew": false,
+      "tags": [
+        "挂寒附着",
+        "浮空",
+        "物理脆弱"
+      ],
+      "mainStat": "意志",
+      "subStat": "力量",
+      "lore": "埃特拉是终末地的4星冰干员，职业为近卫，主属性意志、副属性力量。",
+      "coreMechanic": "冰系近卫，挂寒冷附着、浮空并施加物理脆弱。",
+      "skillPriority": "战技 > 连携技 > 终结技",
+      "obtain": "常驻寻访",
+      "substitute": "暂无记录",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [],
+      "weapons": []
+    },
+    {
+      "name": "阿列什",
+      "file": "Alesh",
+      "element": "cryo",
+      "archetype": "冰队",
+      "archIds": [
+        "cryo"
+      ],
+      "rarity": "5",
+      "class": "先锋",
+      "isNew": false,
+      "tags": [
+        "充能",
+        "冻结"
+      ],
+      "mainStat": "力量",
+      "subStat": "智识",
+      "lore": "阿列什是终末地的5星冰干员，职业为先锋，主属性力量、副属性智识。",
+      "coreMechanic": "冰系先锋，回能并施加冻结。",
+      "skillPriority": "战技 > 连携技 > 终结技",
+      "obtain": "常驻寻访",
+      "substitute": "暂无记录",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [],
+      "weapons": []
+    },
+    {
+      "name": "艾尔黛拉",
+      "file": "Ardelia",
+      "element": "natura",
+      "archetype": "自然队",
+      "archIds": [
+        "natura"
+      ],
+      "rarity": "6",
+      "class": "辅助",
+      "isNew": false,
+      "tags": [
+        "治疗",
+        "腐蚀",
+        "易伤"
+      ],
+      "mainStat": "智识",
+      "subStat": "意志",
+      "lore": "艾尔黛拉是终末地的6星自然干员，职业为辅助，主属性智识、副属性意志。",
+      "coreMechanic": "自然系辅助，提供治疗、腐蚀与易伤；过渡可用天灾防护套。",
+      "skillPriority": "战技 > 连携技 > 终结技",
+      "obtain": "常驻寻访",
+      "substitute": "暂无记录",
+      "keyMaterial": "待补（以游戏内为准）",
+      "comps": [],
+      "weapons": [
+        {
+          "name": "沧溟星梦",
+          "bucket": "signature",
+          "icon": "https://endfield.wiki.gg/images/Dreams_of_the_Starry_Beach_icon.png",
+          "iconLocal": "images/items/item_16e1394d23.png",
+          "stats": {
+            "base": "智识提升",
+            "sub": "治疗效率提升",
+            "skill": "附术"
+          },
+          "farmLocations": [
+            "矿脉源区",
+            "供能高地"
+          ]
+        }
+      ]
+    }
+  ]
 }

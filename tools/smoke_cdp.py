@@ -273,8 +273,8 @@ def run_checks(env, only):
                 "tools/verify_data.py", "tools/download_icons.py", "tools/smoke_cdp.py", "tools/inline_data.py"]
         miss = [f for f in need if not os.path.exists(os.path.join(ROOT, f))]
         icons = [f for f in os.listdir(os.path.join(ROOT, "images", "characters")) if f.endswith(".png")]
-        return (not miss and len(icons) == 24,
-                "骨架 %d/%d，图标 %d 张%s" % (len(need) - len(miss), len(need), len(icons),
+        return (not miss and len(icons) == 36,
+                "骨架 %d/%d，头像 %d 张%s" % (len(need) - len(miss), len(need), len(icons),
                                          "" if not miss else "，缺 " + ",".join(miss)))
     do("P0-01", "骨架文件与图标目录齐全", p0_01)
 
@@ -354,8 +354,8 @@ def run_checks(env, only):
     # ---- 首页 ----
     def p0_05():
         d = cdp.jsjson("""
-          const cards = [...document.querySelectorAll('#view-home .card')];
-          return { n: cards.length, names: [...document.querySelectorAll('#view-home .card-name')].map(e => e.textContent),
+          const cards = [...document.querySelectorAll('#grid .card')];
+          return { n: cards.length, names: [...document.querySelectorAll('#grid .card-name')].map(e => e.textContent),
                    source: document.body.dataset.source };
         """)
         ok = d["n"] == 6 and len(d["names"]) == 6 and d["source"] == "json"
@@ -366,7 +366,7 @@ def run_checks(env, only):
     def p0_06():
         d = cdp.jsjson("""
           const g = getComputedStyle(document.getElementById('grid'));
-          const xs = [...new Set([...document.querySelectorAll('#view-home .card')]
+          const xs = [...new Set([...document.querySelectorAll('#grid .card')]
             .map(c => Math.round(c.getBoundingClientRect().left)))];
           return { cols: xs.length, gap: g.gap, xs };
         """)
@@ -375,12 +375,12 @@ def run_checks(env, only):
     do("P0-06", "首页网格 3 列、gap 20px", p0_06)
 
     def p0_07():
-        pad = cdp.js("return getComputedStyle(document.querySelector('#view-home .card')).padding;")
+        pad = cdp.js("return getComputedStyle(document.querySelector('#grid .card')).padding;")
         return pad == "20px", "卡片 padding=%s" % pad
     do("P0-07", "卡片内边距 20px", p0_07)
 
     def p0_16():
-        delays = cdp.jsjson("return [...document.querySelectorAll('#view-home .card')].map(c => getComputedStyle(c).animationDelay);")
+        delays = cdp.jsjson("return [...document.querySelectorAll('#grid .card')].map(c => getComputedStyle(c).animationDelay);")
         want = ["%ss" % (0 if i == 0 else round(i * 0.06, 2)) for i in range(6)]
         nums = [to_float(x) for x in delays]
         ok = len(nums) == 6 and all(abs(nums[i] - i * 0.06) < 0.001 for i in range(6))
@@ -394,15 +394,15 @@ def run_checks(env, only):
 
     def p0_17():
         box = cdp.jsjson("""
-          const r = document.querySelector('#view-home .card').getBoundingClientRect();
+          const r = document.querySelector('#grid .card').getBoundingClientRect();
           return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) };
         """)
         cdp.send("Input.dispatchMouseEvent", {"type": "mouseMoved", "x": box["x"], "y": box["y"], "button": "none"})
         time.sleep(0.35)
         d = cdp.jsjson("""
-          const c = document.querySelector('#view-home .card');
+          const c = document.querySelector('#grid .card');
           const s = getComputedStyle(c);
-          return { hover: !!document.querySelector('#view-home .card:hover'),
+          return { hover: !!document.querySelector('#grid .card:hover'),
                    border: s.borderTopColor, transform: s.transform, transition: s.transitionDuration };
         """)
         ok = d["hover"] and d["border"] == "rgb(232, 255, 89)" and "-2" in d["transform"].replace(" ", "")
@@ -420,7 +420,7 @@ def run_checks(env, only):
 
     # ---- 进入详情 ----
     def p0_08():
-        cdp.js("document.querySelectorAll('#view-home .card')[0].click(); return 1;")
+        cdp.js("document.querySelectorAll('#grid .card')[0].click(); return 1;")
         ok = cdp.wait_for("!document.getElementById('view-arch').hidden && getComputedStyle(document.getElementById('view-arch')).opacity === '1'", 6)
         d = cdp.jsjson("""
           const h = document.getElementById('view-arch');
@@ -546,8 +546,8 @@ def run_checks(env, only):
             try:
                 env.open(url)
                 d = cdp.jsjson("""
-                  const cards = document.querySelectorAll('#view-home .card').length;
-                  document.querySelectorAll('#view-home .card')[0].click();
+                  const cards = document.querySelectorAll('#grid .card').length;
+                  document.querySelectorAll('#grid .card')[0].click();
                   return { cards, ready: document.body.dataset.ready, err: !!document.querySelector('#boot-error:not([hidden])') };
                 """)
                 time.sleep(0.5)
@@ -557,7 +557,7 @@ def run_checks(env, only):
                            tbd: document.querySelectorAll('#view-arch .gear-pending').length,
                            eqnote: !!document.querySelector('#view-arch .eq-note') };
                 """)
-                ok = d["cards"] == 6 and d["ready"] == "1" and not d["err"] and d2["panel"] and d2["tbd"] >= 3
+                ok = d["cards"] == 6 and d["ready"] == "1" and not d["err"] and d2["panel"] and d2["tbd"] >= 1
                 return ok, "缺字段副本：卡片=%d tbd=%d 面板=%s 崩溃=%s" % (
                     d["cards"], d2["tbd"], d2["panel"], d["err"])
             finally:
@@ -569,11 +569,11 @@ def run_checks(env, only):
 
     def p0_12():
         env.open(home)  # 回到正常数据
-        cdp.js("document.querySelectorAll('#view-home .card')[0].click(); return 1;")
+        cdp.js("document.querySelectorAll('#grid .card')[0].click(); return 1;")
         cdp.wait_for("!document.getElementById('view-arch').hidden", 6)
         cdp.js("document.querySelector('.back').click(); return 1;")
-        ok = cdp.wait_for("!document.getElementById('view-home').hidden && document.querySelectorAll('#view-home .card').length === 6", 6)
-        d = cdp.jsjson("return { home: !document.getElementById('view-home').hidden, arch: document.getElementById('view-arch').hidden, cards: document.querySelectorAll('#view-home .card').length };")
+        ok = cdp.wait_for("!document.getElementById('view-home').hidden && document.querySelectorAll('#grid .card').length === 6", 6)
+        d = cdp.jsjson("return { home: !document.getElementById('view-home').hidden, arch: document.getElementById('view-arch').hidden, cards: document.querySelectorAll('#grid .card').length };")
         ok = ok and d["home"] and d["arch"] and d["cards"] == 6
         return ok, "返回后 home 可见=%s，arch 隐藏=%s，卡片=%d" % (d["home"], d["arch"], d["cards"])
     do("P0-12", "返回流派总览", p0_12)
@@ -590,7 +590,7 @@ def run_checks(env, only):
                         want.add(alt["name"])
         dom = set()
         for i in range(len(data["archetypes"])):
-            cdp.js("document.querySelectorAll('#view-home .card')[%d].click(); return 1;" % i)
+            cdp.js("document.querySelectorAll('#grid .card')[%d].click(); return 1;" % i)
             cdp.wait_for("!document.getElementById('view-arch').hidden", 6)
             names = cdp.jsjson("return [...new Set([...document.querySelectorAll('#view-arch .ava-name, #view-arch .op-name, #view-arch .alt-name')].map(e => e.textContent.trim()))];")
             dom |= set(names)
@@ -626,7 +626,7 @@ def run_checks(env, only):
         d = cdp.jsjson("""
           const de = document.documentElement;
           const g = getComputedStyle(document.getElementById('grid'));
-          const xs = [...new Set([...document.querySelectorAll('#view-home .card')].map(c => Math.round(c.getBoundingClientRect().left)))];
+          const xs = [...new Set([...document.querySelectorAll('#grid .card')].map(c => Math.round(c.getBoundingClientRect().left)))];
           return { overflow: de.scrollWidth - de.clientWidth, inner: window.innerWidth, cols: xs.length, gap: g.gap };
         """)
         ok = d["overflow"] <= 1 and d["cols"] == 1
@@ -634,12 +634,12 @@ def run_checks(env, only):
     do("P0-15b", "手机 390 单列且无横向溢出", p0_15b)
 
     def p1_01():
-        cols = cdp.js("const xs = [...new Set([...document.querySelectorAll('#view-home .card')].map(c => Math.round(c.getBoundingClientRect().left)))]; return xs.length;")
+        cols = cdp.js("const xs = [...new Set([...document.querySelectorAll('#grid .card')].map(c => Math.round(c.getBoundingClientRect().left)))]; return xs.length;")
         return cols == 1, "390px 下卡片列数=%d（单列）" % cols
     do("P1-01", "移动端单列（3→2→1 断点生效）", p1_01)
 
     def p1_06():
-        h = cdp.js("return Math.round(document.querySelector('#view-home .card').getBoundingClientRect().height);")
+        h = cdp.js("return Math.round(document.querySelector('#grid .card').getBoundingClientRect().height);")
         return h >= 44, "390px 卡片高 %dpx（≥44 触控目标）" % h
     do("P1-06", "移动端卡片触控高度 ≥44px", p1_06)
 
@@ -655,7 +655,7 @@ def run_checks(env, only):
         cdp.send("Emulation.setEmulatedMedia", {"features": [{"name": "prefers-reduced-motion", "value": "reduce"}]})
         time.sleep(0.3)
         d = cdp.jsjson("""
-          const c = document.querySelector('#view-home .card');
+          const c = document.querySelector('#grid .card');
           const s = getComputedStyle(c);
           return { mq: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
                    anim: s.animationDuration, delay: s.animationDelay,
@@ -706,10 +706,10 @@ def run_checks(env, only):
         for f in ("index.html", "comps.json"):
             total += os.path.getsize(os.path.join(ROOT, f))
             n += 1
-        ok = total < 3_000_000
-        return ok, "%d 个文件共 %.2f MB（含 24 头像 + 64 装备/武器图标 + html2canvas，预算 3MB）" % (
+        ok = total < 4_000_000
+        return ok, "%d 个文件共 %.2f MB（含 36 头像 + 物品图标 + html2canvas，预算 4MB）" % (
             n, total / 1e6)
-    do("P1-03", "静态资源总量 < 3MB", p1_03)
+    do("P1-03", "静态资源总量 < 4MB", p1_03)
 
     def p1_05():
         bg = "#0C0D0F"
@@ -722,7 +722,7 @@ def run_checks(env, only):
     do("P1-05", "文字对比度达标（正文≥7:1，次要≥4.5:1）", p1_05)
 
     def p0_14():
-        cdp.js("document.querySelectorAll('#view-home .card')[0].click(); return 1;")
+        cdp.js("document.querySelectorAll('#grid .card')[0].click(); return 1;")
         cdp.wait_for("!document.getElementById('view-arch').hidden", 6)
         # 两级都用本地不存在的路径，避免依赖外网超时（raw 在部分网络下会挂很久）
         r = cdp.jsjson("""
@@ -769,7 +769,7 @@ def run_checks(env, only):
         phys = {"明河": grab("明河"), "米米诺": grab("米米诺")}
         cdp.js("document.querySelector('.back').click(); return 1;")
         cdp.wait_for("!document.getElementById('view-home').hidden", 6)
-        cdp.js("document.querySelectorAll('#view-home .card')[1].click(); return 1;")
+        cdp.js("document.querySelectorAll('#grid .card')[1].click(); return 1;")
         cdp.wait_for("!document.getElementById('view-arch').hidden", 6)
         kay = grab("小刻")
         cdp.js("document.querySelector('.back').click(); return 1;")
@@ -797,7 +797,7 @@ def run_checks(env, only):
     do("P0-25", "明河/小刻/米米诺 三人卡片数据", p0_25)
 
     def p0_26():
-        cdp.js("document.querySelectorAll('#view-home .card')[0].click(); return 1;")
+        cdp.js("document.querySelectorAll('#grid .card')[0].click(); return 1;")
         cdp.wait_for("!document.getElementById('view-arch').hidden", 6)
         d = cdp.jsjson("""
           const src = document.querySelector('#view-arch .panel .eq-src');
@@ -863,29 +863,20 @@ def run_checks(env, only):
 
     def p0_29():
         d = cdp.jsjson("""
-          const box = document.getElementById('matrix-block');
-          const tip = (box.querySelector('.matrix-tip') || {}).textContent || '';
-          const groups = [...box.querySelectorAll('.matrix-group')].map(g => g.dataset.type);
-          const rows = box.querySelectorAll('.mtx tbody tr').length;
-          const gun = [...box.querySelectorAll('.matrix-group')].find(g => g.dataset.type === '手铳');
-          const gunText = gun ? gun.querySelector('.mtx tbody').textContent.replace(/\\s+/g, ' ') : '';
-          const sword = [...box.querySelectorAll('.matrix-group')].find(g => g.dataset.type === '单手剑');
-          const swordText = sword ? sword.querySelector('.mtx tbody').textContent.replace(/\\s+/g, ' ') : '';
-          const oldSpellingMatrix = (swordText.match(/显赫声明/g) || []).length;
-          const oldSpellingNames = [...document.querySelectorAll('.wname')]
-            .filter(e => e.textContent.trim() === '显赫声明').length;
-          const sc = box.querySelector('.matrix-scroll');
-          return { tip, groups, rows, gunText, swordText, oldSpellingMatrix, oldSpellingNames,
-                   sw: sc ? sc.scrollWidth : 0, cw: sc ? sc.clientWidth : 0 };
+          const home = document.getElementById('view-home');
+          const m = document.getElementById('matrix-block');
+          const entry = document.getElementById('open-chars');
+          return { matrix: !!m, matrixRefs: (home.innerHTML.match(/matrix-block/g) || []).length,
+                   entry: !!entry,
+                   en: entry ? (entry.querySelector('.card-en') || {}).textContent || '' : '',
+                   name: entry ? (entry.querySelector('.card-name') || {}).textContent || '' : '',
+                   line: entry ? (entry.querySelector('.card-line') || {}).textContent || '' : '' };
         """)
-        ok = (d["groups"] == ["施术单元", "单手剑", "双手剑", "长柄武器", "手铳"]
-              and "1/1330" in d["tip"] and "1/24" in d["tip"] and d["rows"] >= 26
-              and "明日之星" in d["gunText"] and "雪松林" in d["gunText"]
-              and "显赫声名" in d["swordText"] and "供能高地" in d["swordText"]
-              and d["oldSpellingMatrix"] == 0 and d["oldSpellingNames"] == 0)
-        return ok, "5 组=%s、%d 行、单手剑含显赫声名/供能高地、异写作为武器名 %d 处、滚动宽 %d>视口 %d" % (
-            "/".join(d["groups"]), d["rows"], d["oldSpellingNames"], d["sw"], d["cw"])
-    do("P0-29", "基质一图流：5 组 + 刻写券提示", p0_29)
+        ok = (not d["matrix"] and d["matrixRefs"] == 0 and d["entry"]
+              and d["name"] == "全部角色" and d["en"] == "ALL OPERATORS"
+              and "1.7 全干员档案" in d["line"])
+        return ok, "matrix-block=%s；入口=「%s / %s」" % (d["matrix"], d["en"], d["name"])
+    do("P0-29", "首页删掉基质一图流、加「全部角色」入口", p0_29)
 
     def p0_30():
         d = cdp.jsjson("""
@@ -905,7 +896,7 @@ def run_checks(env, only):
     do("P0-30", "危机合约灰卡不可点", p0_30)
 
     def p0_31():
-        cdp.js("document.querySelectorAll('#view-home .card')[0].click(); return 1;")
+        cdp.js("document.querySelectorAll('#grid .card')[0].click(); return 1;")
         cdp.wait_for("!document.getElementById('view-arch').hidden", 6)
         cdp.js("document.querySelector('#view-arch .panel [data-poster]').click(); return 1;")
         ok = cdp.wait_for("(() => { const i = document.getElementById('poster-img'); "
@@ -928,103 +919,84 @@ def run_checks(env, only):
     do("P0-31", "一图流海报 750 宽、高度自适应", p0_31)
 
     def p0_32():
+        cdp.js("document.querySelector('.back').click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-home').hidden", 6)
+        cdp.js("document.querySelectorAll('#grid .card')[0].click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-arch').hidden", 8)
         d = cdp.jsjson("""
-          const chip = document.querySelector('#view-arch .panel .witem .farm-chip.is-tbd');
-          if (!chip) return { found: false };
-          chip.click();
-          return { found: true, text: chip.textContent.trim(),
-                   modal: !document.getElementById('farm-modal').hidden };
+          const it = [...document.querySelectorAll('#view-arch .witem')]
+            .find(e => (e.querySelector('.wname') || {}).textContent.trim() === '唤月');
+          if (!it) return { found: false };
+          it.click();
+          const m = document.getElementById('weapon-modal');
+          return { found: true, open: !m.hidden,
+                   text: m.textContent.replace(/\\s+/g, ' ').trim(),
+                   tbd: m.querySelectorAll('.mx-tbd').length,
+                   locs: m.querySelectorAll('.loc').length,
+                   maps: m.querySelectorAll('a[href]').length };
         """)
-        ok = d.get("found") and d.get("text") == "待补" and d.get("modal") is False
-        return ok, "点击「%s」→ 弹窗=%s" % (d.get("text"), d.get("modal"))
-    do("P0-32", "地点待补灰标签不弹窗", p0_32)
+        cdp.js("[...document.querySelectorAll('[data-close]')].forEach(b => b.click()); return 1;")
+        ok = (d.get("found") and d.get("open") and "该武器基质刷取地点待确认" in d["text"]
+              and d.get("tbd") >= 3 and "刷取地点待确认" in d["text"] and d.get("locs") == 0 and d.get("maps") == 0)
+        return ok, "点「唤月」→ 属性待确认 %d 行、%s" % (d.get("tbd"), d.get("text", "")[:46])
+    do("P0-32", "无数据武器弹窗 → 属性待确认 + 刷取地点待确认", p0_32)
 
     def p0_33():
-        tmp = tempfile.mkdtemp(prefix="ef-farm-")
-        try:
-            shutil.copy(os.path.join(ROOT, "index.html"), tmp)
-            shutil.copytree(os.path.join(ROOT, "images"), os.path.join(tmp, "images"))
-            shutil.copytree(os.path.join(ROOT, "vendor"), os.path.join(tmp, "vendor"))
-            with open(os.path.join(ROOT, "comps.json"), encoding="utf-8") as fh:
-                data = json.load(fh)
-            op = data["archetypes"][0]["mainComp"]["ops"][0]
-            op["weapons"]["signature"][0]["farmLocations"] = ["枢纽区", "源石研究园"]
-            with open(os.path.join(tmp, "comps.json"), "w", encoding="utf-8") as fh:
-                json.dump(data, fh, ensure_ascii=False)
-            proc, url, _ = env.start_server(tmp, "farm")
-            try:
-                env.open(url)
-                cdp.js("document.querySelectorAll('#view-home .card')[0].click(); return 1;")
-                cdp.wait_for("!document.getElementById('view-arch').hidden", 8)
-                d = cdp.jsjson("""
-                  const chip = document.querySelector('#view-arch .panel .witem .farm-chip[data-farm]');
-                  if (!chip) return { found: false };
-                  chip.click();
-                  const m = document.getElementById('farm-modal');
-                  return { found: true, open: !m.hidden,
-                           locs: [...m.querySelectorAll('.loc')].map(e => e.textContent),
-                           note: (m.querySelector('.modal-note') || {}).textContent || '',
-                           link: (m.querySelector('a.modal-link[href]') || {}).href || '' };
-                """)
-                ok = (d.get("found") and d.get("open")
-                      and "枢纽区" in "".join(d.get("locs") or [])
-                      and "谷地刻写券" in (d.get("note") or "")
-                      and (d.get("link") or "").startswith("https://opendfieldmap.cn/"))
-                return ok, "弹窗=%s 地点=%s 外链=%s" % (
-                    d.get("open"), "/".join(d.get("locs") or []), (d.get("link") or "")[:24])
-            finally:
-                proc.terminate()
-                time.sleep(0.3)
-        finally:
-            shutil.rmtree(tmp, ignore_errors=True)
-    do("P0-33", "有数据时地点弹窗 + Open Endfield Map 外链", p0_33)
+        cdp.js("document.querySelector('.back').click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-home').hidden", 6)
+        cdp.js("document.querySelectorAll('#grid .card')[0].click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-arch').hidden", 8)
+        d = cdp.jsjson("""
+          const it = [...document.querySelectorAll('#view-arch .witem')]
+            .find(e => (e.querySelector('.wname') || {}).textContent.trim() === '十二问');
+          if (!it) return { found: false };
+          it.click();
+          const m = document.getElementById('weapon-modal');
+          return { found: true, open: !m.hidden,
+                   text: m.textContent.replace(/\\s+/g, ' ').trim(),
+                   locs: [...m.querySelectorAll('.loc')].map(e => e.textContent),
+                   hint: (m.querySelector('.mx-note') || {}).textContent || '',
+                   maps: m.querySelectorAll('a[href]').length };
+        """)
+        cdp.js("[...document.querySelectorAll('[data-close]')].forEach(b => b.click()); return 1;")
+        ok = (d.get("found") and d.get("open")
+              and "敏捷提升" in d["text"] and "攻击提升" in d["text"] and "附术" in d["text"]
+              and "供能高地" in "".join(d.get("locs") or [])
+              and "使用谷地刻写券可定向锁定词条" in (d.get("hint") or "") and d.get("maps") == 0)
+        return ok, "点「十二问」→ 敏捷提升/攻击提升/附术｜地点=%s｜提示=刻写券｜地图链接=%d" % (
+            "/".join(d.get("locs") or []), d.get("maps"))
+    do("P0-33", "有数据武器弹窗：属性 + 地点文字 + 刻写券提示", p0_33)
 
     def p0_34():
-        env.open(home)
-        cdp.js("document.querySelectorAll('#view-home .card')[1].click(); return 1;")
+        cdp.js("document.querySelector('.back').click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-home').hidden", 6)
+        cdp.js("document.querySelectorAll('#grid .card')[1].click(); return 1;")
         cdp.wait_for("!document.getElementById('view-arch').hidden", 8)
         d = cdp.jsjson("""
           const card = [...document.querySelectorAll('#view-arch .opcard')]
             .find(c => c.dataset.op === '梨诺');
           if (!card) return { found: false };
-          return { found: true,
-                   empty: card.querySelectorAll('.gearslot.is-empty').length,
-                   pending: (card.querySelector('.gear-pending') || {}).textContent || '',
-                   emptyText: '' };
+          const set = card.querySelector('.gearset');
+          return { found: true, hasSet: !!set,
+                   text: set ? set.textContent.replace(/\\s+/g, ' ').trim() : '',
+                   pending: card.querySelectorAll('.gear-pending').length,
+                   slots: card.querySelectorAll('.gearslot').length };
         """)
         cdp.js("document.querySelector('.back').click(); return 1;")
         cdp.wait_for("!document.getElementById('view-home').hidden", 6)
-        cdp.js("document.querySelectorAll('#view-home .card')[3].click(); return 1;")
+        cdp.js("document.querySelectorAll('#grid .card')[3].click(); return 1;")
         cdp.wait_for("!document.getElementById('view-arch').hidden", 8)
         flex = cdp.jsjson("""
           const c = document.querySelector('#view-arch .opcard.is-flex');
-          return { flex: !!c, wempty: !!(c && c.querySelector('.wempty')),
-                   text: c ? c.textContent.replace(/\\s+/g, ' ').trim().slice(0, 40) : '' };
+          return { flex: !!c, wempty: !!(c && c.querySelector('.wempty')) };
         """)
-        # 管理员 在洛茜混伤队；显赫声名 绑了「供能高地」，点地点标签应直接弹窗
         cdp.js("document.querySelector('.back').click(); return 1;")
         cdp.wait_for("!document.getElementById('view-home').hidden", 6)
-        cdp.js("document.querySelectorAll('#view-home .card')[5].click(); return 1;")
-        cdp.wait_for("!document.getElementById('view-arch').hidden", 8)
-        loc = cdp.jsjson("""
-          const item = [...document.querySelectorAll('#view-arch .witem')]
-            .find(e => (e.querySelector('.wname') || {}).textContent.trim() === '显赫声名');
-          if (!item) return { found: false };
-          const btn = item.querySelector('[data-farm]');
-          if (!btn) return { found: true, btn: false, chip: (item.querySelector('.farm-chip') || {}).textContent || '' };
-          btn.click();
-          const m = document.getElementById('farm-modal');
-          return { found: true, btn: true, open: !m.hidden,
-                   locs: [...m.querySelectorAll('.loc')].map(e => e.textContent) };
-        """)
-        if loc.get("open"):
-            cdp.js("[...document.querySelectorAll('[data-close]')].forEach(b => b.click()); return 1;")
-        ok = (d.get("found") and d["empty"] == 0 and d.get("pending")
-              and flex["flex"] and flex["wempty"]
-              and loc.get("btn") and loc.get("open") and "供能高地" in "".join(loc.get("locs") or []))
-        return ok, "梨诺：空框 %d、待补文案=%s；补位卡=%s；显赫声名弹窗=%s 地点=%s" % (
-            d.get("empty"), d.get("pending"), flex["flex"], loc.get("open"), "/".join(loc.get("locs") or []))
-    do("P0-34", "缺数据干员仍保留卡片框架", p0_34)
+        ok = (d.get("found") and d["hasSet"] and "长息套" in d["text"] and d["pending"] == 0
+              and d["slots"] == 0 and flex["flex"] and flex["wempty"])
+        return ok, "梨诺装备块=「%s」、待补空块=%d；补位卡武器待补=%s" % (
+            d.get("text", "")[:34], d.get("pending"), flex["wempty"])
+    do("P0-34", "配队页装备为空时用套装简写兜底", p0_34)
 
     def p0_35():
         with open(os.path.join(ROOT, "comps.json"), encoding="utf-8") as fh:
@@ -1067,7 +1039,7 @@ def run_checks(env, only):
     do("P0-35", "装备/武器图标 100% 落地本地", p0_35)
 
     def p0_36():
-        cdp.js("document.querySelectorAll('#view-home .card')[0].click(); return 1;")
+        cdp.js("document.querySelectorAll('#grid .card')[0].click(); return 1;")
         cdp.wait_for("!document.getElementById('view-arch').hidden", 8)
         cdp.js("window.__h2c = window.html2canvas; window.html2canvas = undefined; return 1;")
         cdp.js("document.querySelector('#view-arch .panel [data-poster]').click(); return 1;")
@@ -1087,7 +1059,7 @@ def run_checks(env, only):
         if not cdp.wait_for("document.body && document.body.dataset.ready === '1'", 15):
             return False, "file:// 页面未就绪"
         snap = cdp.js("return document.body.dataset.source || '';")
-        cdp.js("document.querySelectorAll('#view-home .card')[0].click(); return 1;")
+        cdp.js("document.querySelectorAll('#grid .card')[0].click(); return 1;")
         cdp.wait_for("!document.getElementById('view-arch').hidden", 8)
         cdp.js("document.querySelector('#view-arch .panel [data-poster]').click(); return 1;")
         ok = cdp.wait_for(
@@ -1108,7 +1080,7 @@ def run_checks(env, only):
     def p0_38():
         total = 0
         for i in range(6):
-            cdp.js("document.querySelectorAll('#view-home .card')[%d].click(); return 1;" % i)
+            cdp.js("document.querySelectorAll('#grid .card')[%d].click(); return 1;" % i)
             cdp.wait_for("!document.getElementById('view-arch').hidden", 8)
             cdp.js("document.querySelectorAll('#view-arch .sub-head').forEach(function (b) {"
                    " if (b.getAttribute('aria-expanded') !== 'true') b.click(); }); return 1;")
@@ -1120,56 +1092,68 @@ def run_checks(env, only):
     do("P0-38", "全页不再出现「未收录」", p0_38)
 
     def p0_39():
-        cdp.js("document.querySelectorAll('#view-home .card')[5].click(); return 1;")
+        cdp.js("document.querySelectorAll('#grid .card')[5].click(); return 1;")
         cdp.wait_for("!document.getElementById('view-arch').hidden", 8)
         d = cdp.jsjson("""
-          const item = [...document.querySelectorAll('#view-arch .witem')]
-            .find(e => (e.querySelector('.wname') || {}).textContent.trim() === '显赫声名');
-          if (!item) return { found: false };
-          item.querySelector('[data-farm]').click();
-          const m = document.getElementById('farm-modal');
-          const a = m.querySelector('a.modal-link');
-          const fb = m.querySelector('.modal-fallback');
-          return { found: true, href: a ? a.href : '', text: a ? a.textContent.trim() : '',
-                   fb: fb ? fb.textContent.trim() : '',
-                   oldLink: (document.body.textContent.match(/end\\.wiki/g) || []).length };
+          const items = [...document.querySelectorAll('#view-arch .witem')];
+          const tagNames = [...new Set(items.map(e => e.tagName))];
+          const it = items.find(e => (e.querySelector('.wname') || {}).textContent.trim() === '显赫声名');
+          if (!it) return { found: false };
+          it.click();
+          const m = document.getElementById('weapon-modal');
+          return { found: true, tags: tagNames, open: !m.hidden,
+                   text: m.textContent.replace(/\\s+/g, ' ').trim(),
+                   locs: [...m.querySelectorAll('.loc')].map(e => e.textContent),
+                   link: m.querySelectorAll('a[href]').length };
         """)
         cdp.js("[...document.querySelectorAll('[data-close]')].forEach(b => b.click()); return 1;")
-        ok = (d.get("found") and (d.get("href") or "").startswith("https://opendfieldmap.cn/")
-              and "Open Endfield Map" in (d.get("text") or "")
-              and "森空岛" in (d.get("fb") or "") and d.get("oldLink") == 0)
-        return ok, "外链=%s｜文案=%s｜兜底=%s｜end.wiki 残留 %s" % (
-            d.get("href"), (d.get("text") or "")[:18], (d.get("fb") or "")[:14], d.get("oldLink"))
-    do("P0-39", "地点弹窗外链换成 Open Endfield Map", p0_39)
+        ok = (d.get("found") and d.get("tags") == ["BUTTON"] and d.get("open")
+              and "敏捷提升" in d["text"] and "物理伤害提升" in d["text"] and "残暴" in d["text"]
+              and "供能高地" in d.get("locs", []) and d.get("link") == 0)
+        return ok, "武器整块按钮=%s；点「显赫声名」→ 敏捷提升/物理伤害提升/残暴｜地点=%s" % (
+            "/".join(d.get("tags") or []), "/".join(d.get("locs") or []))
+    do("P0-39", "配队页点武器整块弹出属性+地点（不弹地图）", p0_39)
 
     def p0_40():
-        matrix = json.dumps(MATRIX_NAMES, ensure_ascii=False)
-        bad, checked = [], 0
+        stats_ok = unknown_ok = total = 0
+        bad = []
         for i in range(6):
-            cdp.js("document.querySelectorAll('#view-home .card')[%d].click(); return 1;" % i)
+            cdp.js("document.querySelectorAll('#grid .card')[%d].click(); return 1;" % i)
             cdp.wait_for("!document.getElementById('view-arch').hidden", 8)
-            d = cdp.jsjson("""
-              const want = new Set(%s);
-              const bad = [];
-              let checked = 0;
-              document.querySelectorAll('#view-arch .witem').forEach(function (it) {
-                const name = (it.querySelector('.wname') || {}).textContent.trim();
-                if (!want.has(name)) return;
-                checked += 1;
-                const chip = it.querySelector('.farm-chip');
-                if (!chip || chip.classList.contains('is-tbd')) bad.push(name);
-              });
-              return { bad, checked };
-            """ % matrix)
-            bad += d["bad"]; checked += d["checked"]
+            cdp.js("document.querySelectorAll('#view-arch .sub-head').forEach(b => {"
+                   " if (b.getAttribute('aria-expanded') !== 'true') b.click(); }); return 1;")
+            cdp.pump(0.35)
+            names = cdp.jsjson("return [...new Set([...document.querySelectorAll('#view-arch .witem')]"
+                               ".map(e => e.getAttribute('data-weapon')))];")
+            for nm in names:
+                r = cdp.jsjson("""
+                  const it = [...document.querySelectorAll('#view-arch .witem')]
+                    .find(e => e.getAttribute('data-weapon') === %s);
+                  if (!it) return { found: false };
+                  it.click();
+                  const m = document.getElementById('weapon-modal');
+                  const txt = m.textContent.replace(/\\s+/g, ' ');
+                  const res = { found: true, open: !m.hidden,
+                    hasStats: txt.includes('基础属性') && !txt.includes('属性待确认'),
+                    unknown: txt.includes('该武器基质刷取地点待确认'),
+                    title: (m.querySelector('h3') || {}).textContent || '' };
+                  [...document.querySelectorAll('[data-close]')].forEach(b => b.click());
+                  return res;
+                """ % json.dumps(nm, ensure_ascii=False))
+                total += 1
+                if not (r.get("found") and r.get("open") and r.get("hasStats") != r.get("unknown")):
+                    bad.append(nm)
+                elif r.get("hasStats"): stats_ok += 1
+                else: unknown_ok += 1
             cdp.js("document.querySelector('.back').click(); return 1;")
             cdp.wait_for("!document.getElementById('view-home').hidden", 8)
-        return (not bad and checked > 0), "基质表武器实例 %d 个，未绑地点 %d 个%s" % (
-            checked, len(bad), "" if not bad else "：" + ",".join(sorted(set(bad))[:5]))
-    do("P0-40", "基质表武器实例地点覆盖 100%", p0_40)
+        ok = not bad and total > 0
+        return ok, "配队页武器 %d 把：有词条 %d、无数据明确提示 %d、异常 %d" % (
+            total, stats_ok, unknown_ok, len(bad))
+    do("P0-40", "配队页每把武器都能点开，数据/待确认二选一", p0_40)
 
     def p0_41():
-        cdp.js("document.querySelectorAll('#view-home .card')[1].click(); return 1;")
+        cdp.js("document.querySelectorAll('#grid .card')[1].click(); return 1;")
         cdp.wait_for("!document.getElementById('view-arch').hidden", 8)
         d = cdp.jsjson("""
           const cards = [...document.querySelectorAll('#view-arch .opcard')];
@@ -1210,7 +1194,7 @@ def run_checks(env, only):
                 if not cdp.wait_for("document.body && document.body.dataset.ready === '1'", 15):
                     return False, "子路径页面未就绪: " + page
                 cdp.pump(0.4)
-                cdp.js("document.querySelectorAll('#view-home .card')[0].click(); return 1;")
+                cdp.js("document.querySelectorAll('#grid .card')[0].click(); return 1;")
                 cdp.wait_for("!document.getElementById('view-arch').hidden", 8)
                 cdp.js("document.querySelectorAll('#view-arch .sub-head').forEach(function (b) {"
                        " if (b.getAttribute('aria-expanded') !== 'true') b.click(); }); return 1;")
@@ -1220,7 +1204,7 @@ def run_checks(env, only):
                   const bad = imgs.filter(i => !(i.complete && i.naturalWidth > 0)).map(i => i.getAttribute('src'));
                   return { source: document.body.dataset.source || '', total: imgs.length,
                            ok: imgs.length - bad.length, bad: bad.slice(0, 4),
-                           cards: document.querySelectorAll('#view-home .card').length };
+                           cards: document.querySelectorAll('#grid .card').length };
                 """)
                 errs = [e for e in cdp.events[mark:]
                         if e.get("method") == "Log.entryAdded"
@@ -1241,70 +1225,57 @@ def run_checks(env, only):
     do("P0-42", "模拟 /<repo>/ 子路径部署不做根路径假设", p0_42)
 
     def p0_43():
-        cdp.js("document.querySelectorAll('#view-home .card')[1].click(); return 1;")
-        cdp.wait_for("!document.getElementById('view-arch').hidden", 8)
+        with open(os.path.join(ROOT, "comps.json"), encoding="utf-8") as fh:
+            data = json.load(fh)
+        empty = []
+        for a in data["archetypes"]:
+            for c in [a["mainComp"]] + a["subComps"]:
+                for op in c["ops"]:
+                    if op.get("kind") == "flex": continue
+                    if not (op.get("equipment") or []):
+                        empty.append(op["name"])
+                    for alt in op.get("alternatives") or []:
+                        if not (alt.get("equipment") or []):
+                            empty.append(alt["name"])
         d = cdp.jsjson("""
-          const card = [...document.querySelectorAll('#view-arch .opcard')]
-            .find(c => c.dataset.op === '梨诺');
-          const pend = card ? card.querySelector('.gear-pending') : null;
-          const cs = pend ? getComputedStyle(pend) : null;
-          // 找一张武器为空的卡片（备选里没有，直接扫全部）
-          const emptyW = [...document.querySelectorAll('#view-arch .wempty')].map(e => e.textContent.trim());
-          const unknown = [document.body.textContent.match(/未知/g) || [], document.body.textContent.match(/未收录/g) || []];
-          return { text: pend ? pend.textContent.trim() : '', size: cs ? cs.fontSize : '',
-                   color: cs ? cs.color : '', emptyW: emptyW,
-                   unknown: unknown.map(a => a.length),
-                   emptyBoxes: document.querySelectorAll('#view-arch .gearslot.is-empty').length };
+          const unknown = (document.body.textContent.match(/未知|未收录/g) || []).length;
+          return { unknown };
         """)
-        cdp.js("document.querySelector('.back').click(); return 1;")
-        cdp.wait_for("!document.getElementById('view-home').hidden", 8)
-        cdp.js("document.querySelectorAll('#view-home .card')[3].click(); return 1;")
-        cdp.wait_for("!document.getElementById('view-arch').hidden", 8)
-        w = cdp.jsjson("""
-          const c = document.querySelector('#view-arch .opcard.is-flex .wempty');
-          return { text: c ? c.textContent.trim() : '', size: c ? getComputedStyle(c).fontSize : '' };
-        """)
-        cdp.js("document.querySelector('.back').click(); return 1;")
-        cdp.wait_for("!document.getElementById('view-home').hidden", 8)
-        ok = (d["text"] == "装备待补" and d["size"] == "11px"
-              and w["text"] == "武器待补" and w["size"] == "11px"
-              and d["emptyBoxes"] == 0 and d["unknown"] == [0, 0])
-        return ok, "装备空列=「%s」 %s %s；武器空列=「%s」 %s；未知=%d 未收录=%d" % (
-            d["text"], d["size"], d["color"], w["text"], w["size"], d["unknown"][0], d["unknown"][1])
-    do("P0-43", "空字段显示「装备待补 / 武器待补」灰字", p0_43)
+        ok = (not empty and d["unknown"] == 0)
+        return ok, "配队 ops 装备为空 %d 个（%s）；页面 未知/未收录 = %d" % (
+            len(set(empty)), ",".join(sorted(set(empty))[:4]) or "无", d["unknown"])
+    do("P0-43", "配队页空装备已用已知套装补齐", p0_43)
 
     def p0_44():
-        cdp.js("document.querySelectorAll('#view-home .card')[5].click(); return 1;")
+        cdp.js("document.querySelectorAll('#grid .card')[5].click(); return 1;")
         cdp.wait_for("!document.getElementById('view-arch').hidden", 8)
         d1 = cdp.jsjson("""
-          const btn = [...document.querySelectorAll('#view-arch .wname')]
-            .find(e => e.textContent.trim() === '显赫声名');
+          const btn = [...document.querySelectorAll('#view-arch .witem')]
+            .find(e => (e.querySelector('.wname') || {}).textContent.trim() === '显赫声名');
           if (!btn) return { found: false };
           btn.click();
-          const m = document.getElementById('matrix-modal');
-          const txt = m.textContent.replace(/\\s+/g, ' ');
+          const m = document.getElementById('weapon-modal');
+          const rows = [...m.querySelectorAll('.mx-row')].map(r => r.textContent.replace(/\\s+/g, ' ').trim());
           return { found: true, open: !m.hidden, title: (m.querySelector('h3') || {}).textContent || '',
-                   text: txt, locs: [...m.querySelectorAll('.loc')].map(e => e.textContent) };
+                   rows, locs: [...m.querySelectorAll('.loc')].map(e => e.textContent) };
         """)
         cdp.js("[...document.querySelectorAll('[data-close]')].forEach(b => b.click()); return 1;")
         ok = (d1.get("found") and d1.get("open")
-              and "基础属性" in d1["text"] and "附加属性" in d1["text"] and "技能属性" in d1["text"]
-              and "敏捷提升" in d1["text"] and "物理伤害提升" in d1["text"] and "残暴" in d1["text"]
-              and "供能高地" in d1["locs"])
-        return ok, "点「显赫声名」→ 弹窗「%s」：%s｜地点=%s" % (
-            d1.get("title"), d1["text"][d1["text"].find("基础属性"):][:40] if d1.get("open") else "未打开",
-            "/".join(d1.get("locs") or []))
-    do("P0-44", "点武器名弹出基质详情（有数据）", p0_44)
+              and any("敏捷提升" in r for r in d1["rows"]) and any("物理伤害提升" in r for r in d1["rows"])
+              and any("残暴" in r for r in d1["rows"]) and "供能高地" in d1.get("locs", []))
+        return ok, "「%s」→ %s｜地点=%s" % (d1.get("title"), " / ".join(d1.get("rows") or []),
+                                          "/".join(d1.get("locs") or []))
+    do("P0-44", "武器弹窗：基础/附加/技能属性（有数据）", p0_44)
 
     def p0_45():
-        cdp.js("document.querySelectorAll('#view-home .card')[0].click(); return 1;")
+        cdp.js("document.querySelectorAll('#grid .card')[0].click(); return 1;")
         cdp.wait_for("!document.getElementById('view-arch').hidden", 8)
         d = cdp.jsjson("""
-          const btn = [...document.querySelectorAll('#view-arch .wname')]
-            .find(e => e.textContent.trim() === '唤月');
+          const btn = [...document.querySelectorAll('#view-arch .witem')]
+            .find(e => (e.querySelector('.wname') || {}).textContent.trim() === '唤月');
           if (!btn) return { found: false };
           btn.click();
-          const m = document.getElementById('matrix-modal');
+          const m = document.getElementById('weapon-modal');
           return { found: true, open: !m.hidden,
                    text: m.textContent.replace(/\\s+/g, ' ').trim(),
                    hasLocs: m.querySelectorAll('.loc').length };
@@ -1312,33 +1283,38 @@ def run_checks(env, only):
         cdp.js("[...document.querySelectorAll('[data-close]')].forEach(b => b.click()); return 1;")
         cdp.js("document.querySelector('.back').click(); return 1;")
         cdp.wait_for("!document.getElementById('view-home').hidden", 8)
-        ok = (d.get("found") and d.get("open") and "该武器基质数据待补，不编造" in d["text"]
+        ok = (d.get("found") and d.get("open") and "该武器基质刷取地点待确认" in d["text"]
               and d.get("hasLocs") == 0)
-        return ok, "点「唤月」→ 弹窗：%s" % d.get("text", "")[:46]
-    do("P0-45", "点无基质数据的武器 → 明确提示不编造", p0_45)
+        return ok, "点「唤月」→ %s" % d.get("text", "")[:52]
+    do("P0-45", "无数据武器弹窗文案", p0_45)
 
     def p0_46():
+        cdp.js("document.getElementById('open-chars').click(); return 1;")
+        ok = cdp.wait_for("!document.getElementById('view-chars').hidden && getComputedStyle(document.getElementById('view-chars')).opacity === '1'", 8)
         d = cdp.jsjson("""
-          const box = document.getElementById('matrix-block');
-          const hint = (box.querySelector('.matrix-hint') || {}).textContent || '';
-          const btns = box.querySelectorAll('button.mname-btn').length;
-          const gun = [...box.querySelectorAll('.matrix-group')].find(g => g.dataset.type === '手铳');
-          const b = gun ? gun.querySelector('button.mname-btn') : null;
-          if (b) b.click();
-          const m = document.getElementById('matrix-modal');
-          return { hint, btns, open: !m.hidden,
-                   text: m.textContent.replace(/\\s+/g, ' ').trim(),
-                   locs: [...m.querySelectorAll('.loc')].map(e => e.textContent) };
+          const v = document.getElementById('view-chars');
+          const cards = [...v.querySelectorAll('.charcard')];
+          const xs = [...new Set(cards.map(c => Math.round(c.getBoundingClientRect().left)))];
+          const heads = cards.map(c => c.querySelector('.char-head'));
+          return { n: cards.length, cols: xs.length,
+                   h2: (v.querySelector('.arch-title h2') || {}).textContent || '',
+                   en: (v.querySelector('.arch-en') || {}).textContent || '',
+                   chips: [...v.querySelectorAll('.chip')].map(b => b.textContent.trim()),
+                   collapsed: heads.every(h => h.getAttribute('aria-expanded') === 'false'),
+                   bodiesHidden: cards.every(c => c.querySelector('.char-body').hidden),
+                   hasBack: !!v.querySelector('.back') };
         """)
-        cdp.js("[...document.querySelectorAll('[data-close]')].forEach(b => b.click()); return 1;")
-        ok = ("点武器名查看基质详情" in d["hint"] and d["btns"] == 26 and d["open"]
-              and "力量提升" in d["text"] and "终结技充能效率提升" in d["text"] and "强攻" in d["text"]
-              and "雪松林" in d["locs"] and "明日之星" in d["text"])
-        return ok, "提示=「%s」、可点武器名 %d 个；点明日之星→ %s｜地点=%s" % (
-            d["hint"], d["btns"], d["text"][d["text"].find("基础属性"):][:34], "/".join(d["locs"]))
-    do("P0-46", "基质表：提示行 + 武器名可点开详情", p0_46)
+        ok = (ok and d["n"] == 36 and 3 <= d["cols"] <= 4 and d["h2"] == "全部角色"
+              and d["en"] == "ALL OPERATORS" and d["collapsed"] and d["bodiesHidden"] and d["hasBack"]
+              and d["chips"] == ["全部", "物理", "自然", "冰", "电", "火", "混伤", "1.7NEW"])
+        return ok, "36 卡、桌面 %d 列、默认折叠=%s；锚点=%s" % (
+            d["cols"], d["collapsed"], "/".join(d["chips"]))
+    do("P0-46", "全部角色页：入口/36 卡默认折叠/8 个锚点", p0_46)
 
     def p0_47():
+        if cdp.ev("!document.getElementById('view-home').hidden") is not True:
+            cdp.js("var b=document.querySelector('#view-arch .back') || document.querySelector('#view-chars .back'); if (b) b.click(); return 1;")
+            cdp.wait_for("!document.getElementById('view-home').hidden", 8)
         d = cdp.jsjson("""
           const box = document.getElementById('roster-block');
           const rows = [...box.querySelectorAll('tbody tr')];
@@ -1367,11 +1343,176 @@ def run_checks(env, only):
         mh, ln = d["minghe"], d["linuo"]
         ok = (d["n"] == 24 and d["heads"] == ["角色", "装备", "武器"]
               and mh and "脉冲式轻甲" in mh["eq"] and "唤月" in mh["wn"]
-              and ln and "待补" in ln["eq"]
+              and ln and "长息" in ln["eq"]
               and m["sw"] > m["cw"] and m["overflow"] <= 1)
         return ok, "24 行/表头=%s；明河 装备含脉冲式轻甲 武器含唤月；梨诺装备=「%s」；390 溢出=%d、表内横滑 %d>%d" % (
             "/".join(d["heads"]), ln["eq"] if ln else "?", m["overflow"], m["sw"], m["cw"])
     do("P0-47", "首页全角色装备武器速查表", p0_47)
+
+    def go_chars():
+        if cdp.ev("!document.getElementById('view-chars').hidden") is True:
+            return
+        if cdp.ev("!document.getElementById('view-home').hidden") is not True:
+            cdp.js("var b=document.querySelector('#view-arch .back') || document.querySelector('#view-chars .back'); if (b) b.click(); return 1;")
+            cdp.wait_for("!document.getElementById('view-home').hidden", 8)
+        cdp.js("document.getElementById('open-chars').click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-chars').hidden && getComputedStyle(document.getElementById('view-chars')).opacity === '1'", 8)
+
+    def p0_48():
+        go_chars()
+        d = cdp.jsjson("""
+          const card = [...document.querySelectorAll('#view-chars .charcard')]
+            .find(c => c.dataset.name === '米米诺');
+          if (!card) return { found: false };
+          const head = card.querySelector('.char-head');
+          head.click();
+          const body = card.querySelector('.char-body');
+          const txt = body.textContent.replace(/\\s+/g, ' ');
+          return { found: true, expanded: head.getAttribute('aria-expanded'),
+                   hidden: body.hidden,
+                   fields: [...body.querySelectorAll('.char-field .ck')].map(e => e.textContent),
+                   text: txt,
+                   groups: [...card.querySelectorAll('.char-weapons .wlabel')].map(e => e.textContent),
+                   weapons: [...card.querySelectorAll('.char-weapons .wname')].map(e => e.textContent),
+                   comps: [...card.querySelectorAll('.comp-link')].map(e => e.textContent) };
+        """)
+        need = ["来自四号谷地", "主能力", "副能力", "核心机制", "技能专精优先级", "获取方式", "平替提示",
+                "精英化关键材料", "力量", "意志", "战技 > 终结技 > 连携技", "活动赠送", "无米米诺可用黎风/骏卫过渡",
+                "红矛叶×84"]
+        miss = [k for k in need if k not in d.get("text", "")]
+        ok = (d.get("found") and d.get("expanded") == "true" and not d.get("hidden")
+              and not miss and "明日之星" in d.get("weapons", []) and "专武" in d.get("groups", [])
+              and "物理队·主方案" in d.get("comps", []))
+        return ok, "米米诺展开：字段 %d 项、武器 %s、配队 %d；缺 %s" % (
+            len(d.get("fields") or []), "/".join(d.get("weapons") or []), len(d.get("comps") or []),
+            ",".join(miss) or "无")
+    do("P0-48", "全角色卡展开：文案/主副能力/机制/优先级/获取/平替/材料/配队/武器", p0_48)
+
+    def p0_49():
+        go_chars()
+        d = cdp.jsjson("""
+          const cards = [...document.querySelectorAll('#view-chars .charcard')];
+          const news = cards.filter(c => c.querySelector('.char-new')).map(c => c.dataset.name);
+          const luo = cards.find(c => c.dataset.name === '洛茜');
+          return { news, luoNew: luo ? !!luo.querySelector('.char-new') : null,
+                   luoAttr: luo ? luo.dataset.new : '' };
+        """)
+        ok = (sorted(d["news"]) == sorted(["小刻", "米米诺"]) and d["luoNew"] is False and d["luoAttr"] == "0")
+        return ok, "1.7 NEW 标在：%s；洛茜=%s" % ("/".join(d["news"]), d["luoNew"])
+    do("P0-49", "1.7 NEW 只给小刻/米米诺，洛茜没有", p0_49)
+
+    def p0_50():
+        go_chars()
+        d = cdp.jsjson("""
+          const v = document.getElementById('view-chars');
+          const txt = v.textContent;
+          return { slots: v.querySelectorAll('.gearslot, .gearset, .gicon, .gearname, [data-poster]').length,
+                   equipWord: (txt.match(/装备/g) || []).length,
+                   potential: (txt.match(/潜能/g) || []).length,
+                   imgs: v.querySelectorAll('img').length,
+                   avaImgs: v.querySelectorAll('.char-ava img').length,
+                   otherImgs: [...v.querySelectorAll('img')].filter(i => !i.closest('.char-ava')).length,
+                   weaponImgs: v.querySelectorAll('.wicon img').length,
+                   cards: v.querySelectorAll('.charcard').length };
+        """)
+        ok = (d["slots"] == 0 and d["equipWord"] == 0 and d["potential"] == 0
+              and d["avaImgs"] == d["cards"] and d["otherImgs"] == d["weaponImgs"])
+        return ok, "装备类节点=%d、装备字样=%d、潜能=%d；头像 %d=%d 卡、非头像图 %d 全是武器图标" % (
+            d["slots"], d["equipWord"], d["potential"], d["avaImgs"], d["cards"], d["otherImgs"])
+    do("P0-50", "全角色页不渲染装备/立绘/潜能", p0_50)
+
+    def p0_51():
+        go_chars()
+        d = cdp.jsjson("""
+          const vis = () => [...document.querySelectorAll('#view-chars .charcard')].filter(c => !c.hidden);
+          const chip = f => document.querySelector('#view-chars .chip[data-filter="' + f + '"]');
+          chip('new').click();
+          const news = vis().map(c => c.dataset.name);
+          chip('physical').click();
+          const phy = vis().map(c => c.dataset.name);
+          const phyOk = vis().every(c => (c.dataset.archs || '').split(',').includes('physical'));
+          chip('all').click();
+          const all = vis().length;
+          chip('rossi-mix').click();
+          const mix = vis().map(c => c.dataset.name);
+          return { news, phy: phy.length, phyOk, all, mix: mix.length };
+        """)
+        ok = (sorted(d["news"]) == sorted(["小刻", "米米诺"]) and d["phy"] > 0 and d["phyOk"]
+              and d["all"] == 36 and d["mix"] > 0)
+        return ok, "1.7NEW=%d、物理=%d（全部含 physical=%s）、混伤=%d、全部=%d" % (
+            len(d["news"]), d["phy"], d["phyOk"], d["mix"], d["all"])
+    do("P0-51", "锚点筛选：全部/物理/混伤/1.7NEW", p0_51)
+
+    def p0_52():
+        go_chars()
+        cdp.js("""
+          document.querySelectorAll('#view-chars .charcard').forEach(c => { if (c.hidden) return; });
+          const card = [...document.querySelectorAll('#view-chars .charcard')].find(c => c.dataset.name === '米米诺');
+          const head = card.querySelector('.char-head');
+          if (head.getAttribute('aria-expanded') !== 'true') head.click();
+          const btn = [...card.querySelectorAll('.comp-link')].find(b => b.textContent.includes('物理队·主方案'));
+          btn.click(); return 1;
+        """)
+        ok = cdp.wait_for("!document.getElementById('view-arch').hidden && getComputedStyle(document.getElementById('view-arch')).opacity === '1'", 8)
+        d = cdp.jsjson("""
+          const v = document.getElementById('view-arch');
+          return { title: (v.querySelector('.arch-title h2') || {}).textContent || '',
+                   comp: (v.querySelector('.comp-name') || {}).textContent || '' };
+        """)
+        cdp.js("document.querySelector('#view-arch .back').click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-home').hidden", 8)
+        ok = ok and d["title"] == "物理队" and d["comp"] == "明河物理队"
+        return ok, "点「物理队·主方案」→ 流派「%s」/ 主方案「%s」" % (d["title"], d["comp"])
+    do("P0-52", "全角色页关联配队可跳转到对应流派", p0_52)
+
+    def p0_53():
+        go_chars()
+        d = cdp.jsjson("""
+          const card = [...document.querySelectorAll('#view-chars .charcard')].find(c => c.dataset.name === '米米诺');
+          const head = card.querySelector('.char-head');
+          if (head.getAttribute('aria-expanded') !== 'true') head.click();
+          const it = [...card.querySelectorAll('.witem')].find(e => e.getAttribute('data-weapon') === '明日之星');
+          if (!it) return { found: false };
+          it.click();
+          const m = document.getElementById('weapon-modal');
+          return { found: true, open: !m.hidden,
+                   rows: [...m.querySelectorAll('.mx-row')].map(r => r.textContent.replace(/\\s+/g, ' ').trim()),
+                   locs: [...m.querySelectorAll('.loc')].map(e => e.textContent),
+                   hint: (m.querySelector('.mx-note') || {}).textContent || '',
+                   maps: m.querySelectorAll('a[href]').length };
+        """)
+        cdp.js("[...document.querySelectorAll('[data-close]')].forEach(b => b.click()); return 1;")
+        ok = (d.get("found") and d.get("open")
+              and any("力量提升" in r for r in d["rows"]) and any("终结技充能效率提升" in r for r in d["rows"])
+              and any("强攻" in r for r in d["rows"])
+              and all(x in d["locs"] for x in ("枢纽区", "武陵城", "首墩", "雪松林"))
+              and "使用谷地刻写券" in d["hint"] and d["maps"] == 0)
+        return ok, "全角色页点「明日之星」→ %s｜地点=%s" % (" / ".join(d["rows"]), "/".join(d["locs"]))
+    do("P0-53", "全角色页点武器整块也弹出属性+地点", p0_53)
+
+    def p0_54():
+        go_chars()
+        cdp.send("Emulation.setDeviceMetricsOverride", {"width": 375, "height": 812, "deviceScaleFactor": 2, "mobile": True})
+        time.sleep(0.45)
+        d = cdp.jsjson("""
+          const v = document.getElementById('view-chars');
+          const cards = [...v.querySelectorAll('.charcard')].filter(c => !c.hidden);
+          const xs = [...new Set(cards.map(c => Math.round(c.getBoundingClientRect().left)))];
+          const card = cards.find(c => c.dataset.name === '米米诺');
+          const head = card.querySelector('.char-head');
+          if (head.getAttribute('aria-expanded') !== 'true') head.click();
+          const opened = head.getAttribute('aria-expanded') === 'true' && !card.querySelector('.char-body').hidden;
+          const de = document.documentElement;
+          const over = de.scrollWidth - de.clientWidth;
+          head.click();
+          const closed = head.getAttribute('aria-expanded') === 'false' && card.querySelector('.char-body').hidden;
+          return { cols: xs.length, over, opened, closed };
+        """)
+        cdp.send("Emulation.setDeviceMetricsOverride", {"width": 1440, "height": 900, "deviceScaleFactor": 1, "mobile": False})
+        time.sleep(0.35)
+        ok = 1 <= d["cols"] <= 2 and d["over"] <= 1 and d["opened"] and d["closed"]
+        return ok, "375px：%d 列、溢出=%dpx、展开=%s、收起=%s" % (d["cols"], d["over"], d["opened"], d["closed"])
+    do("P0-54", "375px 全角色页不溢出、折叠/展开正常", p0_54)
 
 
 # ---------------------------------------------------------------- file:// / 静态

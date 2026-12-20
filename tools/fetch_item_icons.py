@@ -143,6 +143,11 @@ def collect(data):
         for comp in [arch["mainComp"]] + arch.get("subComps", []):
             for op in comp["ops"]:
                 walk_op(op)
+    # 全角色档案里的武器（仅名单角色，不在配队 ops 里）
+    for ch in data.get("characters") or []:
+        for wp in ch.get("weapons") or []:
+            if wp.get("name"):
+                add(wp["name"], "weapon", wp)
     return items
 
 

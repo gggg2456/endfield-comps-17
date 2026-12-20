@@ -134,13 +134,13 @@ def op_files(ops, where, depth=0):
             err(tag + " farmLocations 应挂在武器对象上，不在干员级")
         stats["farm_rows"] = stats.get("farm_rows", 0)
 
-        # 装备：0 件（未收录）/ 1 条套装指令 / 4 个部件
+        # 装备：1 条套装指令 / 4 个部件（配队内不允许空）
         eq = op.get("equipment")
         if not isinstance(eq, list):
             err(tag + " equipment 必须是数组")
         else:
-            if op.get("kind") != "flex" and len(eq) not in (0, 1, 4):
-                err(tag + " equipment 长度应为 0（未收录）/1（套装）/4，实际 %d" % len(eq))
+            if op.get("kind") != "flex" and len(eq) not in (1, 4):
+                err(tag + " equipment 长度应为 1（套装指令）/4（部件），实际 %d（配队页不允许空）" % len(eq))
             for piece in eq:
                 if not (isinstance(piece, dict) and (piece.get("name") or "").strip()):
                     err(tag + " equipment 条目缺 name")
@@ -173,6 +173,13 @@ def op_files(ops, where, depth=0):
                     if not isinstance(locs, list) or any(
                             not isinstance(x, str) or not x.strip() for x in locs):
                         err(tag + " 武器 %s.farmLocations 必须是字符串数组" % item.get("name"))
+                    st = item.get("stats")
+                    if st is not None:
+                        if not isinstance(st, dict) or not all(
+                                isinstance(st.get(k), str) and st.get(k).strip() for k in ("base", "sub", "skill")):
+                            err(tag + " 武器 %s.stats 必须含非空 base/sub/skill" % item.get("name"))
+                        else:
+                            stats["weapon_stats"] = stats.get("weapon_stats", 0) + 1
                     if isinstance(locs, list) and locs:
                         stats["weapon_locs"] = stats.get("weapon_locs", 0) + 1
                     stats["weapons"] = stats.get("weapons", 0) + 1
@@ -398,6 +405,73 @@ def main():
         err("副方案数应为 %d, 实际 %d" % (EXPECT_ARITY["subComps"], subs))
     if len(all_files) != EXPECT_ARITY["unique_icons"]:
         err("不重复干员图标数应为 %d, 实际 %d" % (EXPECT_ARITY["unique_icons"], len(all_files)))
+
+    # ---------- characters（全角色档案） ----------
+    chars = data.get("characters")
+    EXPECT_CHARS = 36
+    if not isinstance(chars, list) or len(chars) != EXPECT_CHARS:
+        err("characters 必须是 %d 名干员的数组, 实际 %r" % (EXPECT_CHARS, len(chars) if isinstance(chars, list) else chars))
+        chars = chars if isinstance(chars, list) else []
+    seen_names, seen_files, seen_icons = set(), set(), set()
+    new_names = []
+    for i, ch in enumerate(chars):
+        w = "characters[%d]" % i
+        nm = (ch.get("name") or "").strip()
+        if not nm:
+            err(w + " 缺 name"); continue
+        if nm in seen_names: err(w + " 干员重复: " + nm)
+        seen_names.add(nm)
+        f = (ch.get("file") or "").strip()
+        if not f: err(w + " 缺 file: " + nm)
+        elif f in seen_files: err(w + " file 重复: " + f)
+        seen_files.add(f)
+        if ch.get("element") not in ELEMENTS:
+            err(w + " element 非法: %r" % ch.get("element"))
+        for key in ("archetype", "rarity", "class", "mainStat", "subStat", "lore",
+                    "coreMechanic", "skillPriority", "obtain", "substitute", "keyMaterial"):
+            if not (ch.get(key) or "").strip():
+                err(w + " %s 缺 %s" % (nm, key))
+        if not isinstance(ch.get("tags"), list) or not 2 <= len(ch.get("tags") or []) <= 4:
+            err(w + " %s tags 应为 2–4 个" % nm)
+        if not isinstance(ch.get("comps"), list):
+            err(w + " %s comps 必须是数组" % nm)
+        if not isinstance(ch.get("archIds"), list) or not ch.get("archIds"):
+            err(w + " %s archIds 必须是非空数组" % nm)
+        if ch.get("isNew") is True:
+            new_names.append(nm)
+        if "equipment" in ch:
+            err(w + " %s 全角色页不渲染装备，characters 不应带 equipment" % nm)
+        if f:
+            local = "images/characters/%s.png" % f
+            if not os.path.exists(os.path.join(ROOT, local)):
+                err("缺少角色头像: " + local)
+        for wp in ch.get("weapons") or []:
+            if not (wp.get("name") or "").strip():
+                err(w + " %s 武器缺 name" % nm); continue
+            if wp.get("bucket") not in ("signature", "battlepass", "transition", "other"):
+                err(w + " %s 武器 %s bucket 非法" % (nm, wp.get("name")))
+            locs = wp.get("farmLocations")
+            if not isinstance(locs, list) or any(not isinstance(x, str) or not x.strip() for x in locs):
+                err(w + " %s 武器 %s farmLocations 必须是字符串数组" % (nm, wp.get("name")))
+            st = wp.get("stats")
+            if st is not None and not (isinstance(st, dict) and all(
+                    isinstance(st.get(k), str) and st.get(k).strip() for k in ("base", "sub", "skill"))):
+                err(w + " %s 武器 %s stats 非法" % (nm, wp.get("name")))
+            check_item_icon(wp, w)
+            seen_icons.add(wp.get("name"))
+    if sorted(new_names) != sorted(["小刻", "米米诺"]):
+        err("isNew=true 只能是小刻/米米诺, 实际 %r" % new_names)
+    if "洛茜" in seen_names:
+        luo = next(c for c in chars if c.get("name") == "洛茜")
+        if luo.get("isNew") is not False:
+            err("洛茜 isNew 必须为 false")
+    for must in ("小刻", "米米诺", "洛茜", "洁尔佩塔", "管理员", "陈千语", "明河", "诀", "狼卫", "提弗洛斯",
+                 "莱万汀", "卡缪", "汤汤", "梨诺", "伊冯", "噗切娜", "萤石", "别礼", "祀", "庄方宜", "佩丽卡",
+                 "秋栗", "安塔尔", "昼雪", "余烬", "骏卫", "黎风", "弭弗", "赛希", "艾维文娜", "大潘", "卡契尔",
+                 "弧光", "埃特拉", "阿列什", "艾尔黛拉"):
+        if must not in seen_names:
+            err("characters 缺少干员: " + must)
+    stats["characters"] = len(chars)
 
     stats.update({
         "archetypes": len(archetypes),
