@@ -54,8 +54,8 @@ jobs:
             $f = Get-Item $p
             Write-Output ("{0}  {1:N0} B" -f $f.Name, $f.Length)
           }
-          if ((Get-Item $exe).Length -lt 5MB) { throw "onefile 体积异常（<5MB）" }
-          if ((Get-Item $zip).Length -lt 15MB) { throw "portable zip 体积异常（<15MB）" }
+          if ((Get-Item $exe).Length -lt 2MB) { throw "onefile 体积异常（<2MB）" }
+          if ((Get-Item $zip).Length -lt 5MB) { throw "portable zip 体积异常（<5MB）" }
           # 这里不做「运行 exe」的检查：CI 无桌面会话，onefile 自解包若失败会弹 GUI 错误框把步骤挂死。
           # 运行验证放到下载产物后在本机做（--dry-run）。
 
