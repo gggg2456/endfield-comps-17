@@ -157,6 +157,16 @@ def emit(text):
 
 
 def log_path():
+    """优先 exe/脚本同目录（noconsole 下用户能找到），不可写再退回临时目录。"""
+    for d in (base_dir(), tempfile.gettempdir()):
+        try:
+            probe = os.path.join(d, ".dssh-write-probe")
+            with open(probe, "w") as fh:
+                fh.write("x")
+            os.remove(probe)
+            return os.path.join(d, "endfield-launcher.log")
+        except OSError:
+            continue
     return os.path.join(tempfile.gettempdir(), "endfield-launcher.log")
 
 

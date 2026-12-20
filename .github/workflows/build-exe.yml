@@ -42,7 +42,11 @@ jobs:
         shell: pwsh
         run: |
           python -m PyInstaller --onedir --noconsole --icon=app.ico --name "EndfieldComps17-portable" launcher.py
-          Compress-Archive -Path dist/EndfieldComps17-portable/* -DestinationPath dist/EndfieldComps17-portable.zip -Force
+          # 把页面塞进便携包：断网时启动器会回退打开同目录的 index.html
+          $dst = "dist/EndfieldComps17-portable"
+          Copy-Item index.html, comps.json -Destination $dst -Force
+          Copy-Item -Recurse -Force images, vendor -Destination $dst
+          Compress-Archive -Path "$dst/*" -DestinationPath dist/EndfieldComps17-portable.zip -Force
 
       - name: Smoke check artifacts
         shell: pwsh
