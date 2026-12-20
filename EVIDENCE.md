@@ -550,6 +550,23 @@ P0-EXEC.yml      67 行 P0 全 pass；P1 10 项
 
 ---
 
+## 二·补十五 全站真实装备图标 + 128 PNG 统一（2026-12-20 追加）
+
+- 44 个占位槽假名全部映射为 wiki 真实中文名（旧锋装甲/手甲/刺刃、点剑定位信标/战术手套/微型滤芯、长息装甲/加固板、50式应龙信标、
+  拓荒减重护手/供氧栓/分析仪、M.I.警用手套/瞄具、碾骨手套、纾难识别牌、长息/集成化等），`通用散件` 删除；`fetch_item_icons.py` 抓到 133/133 个真实图标。
+- `tools/process_icons.py`：四边泛洪去白底 → 透明 → 裁透明边 → 内容 96px 居中到 128×128；全部 134 个物品/武器图标为 128×128 RGBA（角透明），未引用旧图已删。
+- 页面 `.gicon` 40×40、背景 #1B1F24、统一边框/4px padding、img `object-fit: contain`；武器 `.wicon` 同 contain；
+  删除 `item_placeholder.png` 与 JS 引用（placeholder 引用 0）；米米诺 `warning` 删除（页面「纯猜测」0）。
+- `verify_data.py` 加严：禁用占位图、图标必须 128×128、装备禁 `kind:set` 且只允许 0/4 件。
+- `P0-67` 实测 83 张干员卡全部 4 格真图、placeholder 0、问题 0；陈千语=50式应龙重甲/点剑战术手甲/点剑轻装甲/点剑战术手套，
+  洁尔佩塔=点剑轻装甲/长息重手甲/长息重护板×2，弭弗=旧锋装甲/旧锋手甲/旧锋刺刃/点剑定位信标。
+- `P0-77` 实测：132 个引用图标文件均 128×128 RGBA 透明；物理主 16 图全部加载（natural 128×128）、gicon 40px、contain、背景 rgb(27,31,36)；
+  弭弗 4 真图已加载；375px 2×2、溢出 0；页面无 placeholder/套装/通用散件/纯猜测。
+- 体积：物品图标 1.83MB，静态总量 3.65MB（P1-03 <4MB 通过）。
+- 实测：`verify_data.py RESULT PASS`；`smoke_cdp.py total=89 passed=89 failed=0 skipped=0`。
+
+---
+
 ## 三、被测试抓出来的 4 个真 bug（修了才算过，不是"顺便提一下"）
 
 1. **hover 上移失效**：入场动画用了 `animation-fill-mode: both`，keyframe 的 `transform` 在动画结束后仍然压着声明的

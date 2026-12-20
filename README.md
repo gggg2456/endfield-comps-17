@@ -40,7 +40,7 @@ python -m http.server 8000     # 本地服务 → http://localhost:8000/
 index.html                  单文件页面（内联 CSS/JS + 数据快照）
 comps.json                  唯一数据源（配队引用 + 36 干员 + 56 武器）
 images/characters/*.png     36 张干员头像（228×282）
-images/items/*.png          物品/武器图标（endfield.wiki.gg，≤96px；含统一占位图 item_placeholder.png）
+images/items/*.png          物品/武器图标（endfield.wiki.gg；统一去白底→透明→裁边居中→128×128 PNG）
 vendor/html2canvas.min.js   海报渲染库（1.4.1，本地）
 tools/                      verify_data / fetch_item_icons / inline_data / smoke_cdp / make_report / make_icon
 app.ico app.png             应用图标（Pillow 自绘）
@@ -63,7 +63,7 @@ launcher.py                 Windows 便携启动器源码
 ### 流派详情（`#view-arch`）
 
 主方案完整展示 + 副方案卡（点击原地 `max-height` 展开）。干员三段式卡片：头像（桌面 64 / 手机 44）/
-装备（固定 4 个 `part` 图标槽 2×2：40px 图标 + 名称 + Lv.70；缺图/缺数据统一用 `images/items/item_placeholder.png` 小占位图，不再出现套装指令文字块或大号首字）/
+装备（固定 4 个 `part` 图标槽 2×2：40px 图标 + 名称 + Lv.70；图标为透明背景 128×128 PNG（居中统一占框），不再出现套装指令文字块或大号首字）/
 武器分组（专武 / 通行证 / 过渡 / 其他）。底部「生成一图流」→ 750px 宽竖版海报。
 
 ### 全部角色（`#view-chars`）
@@ -223,7 +223,7 @@ python tools/make_report.py        # 回填 P0-EXEC.yml（79 行 P0）/ P1-TARGE
 
 - 角色档案：`skillPriority` 为职业通用建议（米米诺用给定值）；`keyMaterial` 除米米诺外与无记录的 `substitute` 写「以游戏内为准」；
   `lore` / `coreMechanic` 据元素、职业、功能标签与配队资料写成。
-- 装备：全部 36 名有装备的干员均为 4 个 `part` 图标槽（无 `kind:"set"`）；缺失/不可查图标共 58 槽使用统一小占位图 `item_placeholder.png`；`equipmentSource` 标「用户提供 1.7 配装」。
+- 装备：全部干员均为 4 个 `part` 图标槽（无 `kind:"set"`、无占位图、无「通用散件」）；135 个物品图标统一为透明 128×128 PNG（`tools/process_icons.py` 复跑即可）；`equipmentSource` 标「用户提供 1.7 配装」；米米诺不再有「纯猜测」警告。
 - 武器属性：矩阵 26 条 + 指定 15 条 + 「联结点」地点；其余武器 `stats`/地点为空，弹窗显示待确认，不编造。
 - 纯静态前端不爬 B站、不写回仓库；新配队由外部流程整理进 `comps.json` 并提交，页面「更新」拉取最新提交。
 - 森空岛/Enka 同步接口可能因跨域或签名策略在浏览器内不可用：失败时给出规范提示，手动勾选始终可用（不是假功能）。

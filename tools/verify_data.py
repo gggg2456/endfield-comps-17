@@ -92,8 +92,14 @@ def check_gear_piece(piece, tag):
     if local is not None:
         if not (isinstance(local, str) and local.startswith("images/items/")):
             err(tag + " %s.iconLocal 必须以 images/items/ 开头" % piece["name"])
+        elif os.path.basename(local) == "item_placeholder.png":
+            err(tag + " %s 仍在使用占位图" % piece["name"])
         elif os.path.basename(local) not in ITEM_FILES:
             err("缺少物品图标文件（大小写精确）: " + local)
+        else:
+            _pth = os.path.join(ROOT, local)
+            if png_size(_pth) != (128, 128):
+                err("物品图标不是 128×128: " + local)
     if icon and local:
         stats["item_icons"] = stats.get("item_icons", 0) + 1
     stats["gear_pieces"] = stats.get("gear_pieces", 0) + 1
@@ -117,8 +123,12 @@ def check_weapons_map(data):
         if local is not None:
             if not (isinstance(local, str) and local.startswith("images/items/")):
                 err(tag + ".iconLocal 必须以 images/items/ 开头")
+            elif os.path.basename(local) == "item_placeholder.png":
+                err(tag + " 仍在使用占位图")
             elif os.path.basename(local) not in ITEM_FILES:
                 err("缺少物品图标文件（大小写精确）: " + local)
+            elif png_size(os.path.join(ROOT, local)) != (128, 128):
+                err(tag + " 图标不是 128×128")
         st = w.get("stats")
         if st is not None:
             if not isinstance(st, dict) or not all(
@@ -202,8 +212,10 @@ def check_characters(data, weapons):
         if not isinstance(eq, list):
             err(w + " %s equipment 必须是数组" % nm)
             eq = []
-        if len(eq) not in (0, 1, 4):
-            err(w + " %s equipment 长度应为 0/1/4，实际 %d" % (nm, len(eq)))
+        if any(p.get("kind") == "set" for p in eq):
+            err(w + " %s 仍有 kind:set 套装指令" % nm)
+        if len(eq) not in (0, 4):
+            err(w + " %s equipment 长度应为 0/4，实际 %d" % (nm, len(eq)))
         if nm in ref_names and not eq:
             err(w + " %s 在配队里出现，但 equipment 为空" % nm)
         if eq and not (ch.get("equipmentSource") or "").strip():

@@ -791,9 +791,9 @@ def run_checks(env, only):
                  and mh["groups"] == ["专武", "其他"]
             detail.append("明河 4 件/Lv.70/专武唤月+其他 2 把")
         if mm:
-            ok = ok and len(mm["gears"]) == 4 and "未经测试 纯猜测" in mm["warn"] \
+            ok = ok and len(mm["gears"]) == 4 \
                  and mm["weapons"] == ["明日之星"] and mm["groups"] == ["专武"]
-            detail.append("米米诺 4 件 + 专武明日之星 + 未经测试 纯猜测")
+            detail.append("米米诺 4 件 + 专武明日之星（无纯猜测红字）")
         if kay:
             ok = ok and len(kay["gears"]) == 4 and "拓荒增重钢甲" in kay["gears"] \
                  and kay["weapons"] == ["甜美交易", "灯火使命", "J.E.T.", "突击流星"] \
@@ -1012,7 +1012,7 @@ def run_checks(env, only):
         cdp.js("document.querySelector('#view-arch .back').click(); return 1;")
         cdp.wait_for("!document.getElementById('view-home').hidden", 6)
         ok = (d.get("found") and d["slots"] == 4 and d["set"] == 0 and d["imgs"] == 4
-              and d["pending"] == 0 and d["names"] == ["长息护甲", "长息重手甲", "长息重护板", "长息配件"]
+              and d["pending"] == 0 and d["names"] == ["长息装甲", "长息重手甲", "长息重护板", "长息加固板"]
               and flex["flex"] and flex["wempty"])
         return ok, "梨诺装备=4 格图标槽（%s，img=%d）；套装块=%d；火队补位卡武器待补=%s" % (
             "/".join(d.get("names") or []), d.get("imgs", 0), d.get("set", 0), flex["wempty"])
@@ -1964,7 +1964,7 @@ def run_checks(env, only):
 
     def p0_67():
         _ensure_home()
-        stats = {"cards": 0, "bad": [], "gearset": 0, "parts4": 0}
+        stats = {"cards": 0, "bad": [], "gearset": 0, "parts4": 0, "placeholder": 0}
         pick = None
         for i in range(6):
             cdp.js("document.querySelectorAll('#grid .card')[%d].click(); return 1;" % i)
@@ -1972,7 +1972,7 @@ def run_checks(env, only):
             cdp.js("document.querySelectorAll('#view-arch .sub-head').forEach(function(b){ if (b.getAttribute('aria-expanded') !== 'true') b.click(); }); return 1;")
             cdp.pump(0.35)
             d = cdp.jsjson("""
-              const out = { cards: 0, bad: [], gearset: 0, parts4: 0 };
+              const out = { cards: 0, bad: [], gearset: 0, parts4: 0, placeholder: 0 };
               document.querySelectorAll('#view-arch .opcard[data-op]').forEach(function (c) {
                 out.cards += 1;
                 if (c.querySelector('.gearset')) out.gearset += 1;
@@ -1981,12 +1981,14 @@ def run_checks(env, only):
                 if (slots === 4) out.parts4 += 1;
                 if (slots !== 4) out.bad.push(c.dataset.op + ':slots' + slots);
                 if (!wp) out.bad.push(c.dataset.op + ':weapons');
-                if ([...c.querySelectorAll('.gicon img')].some(i => !(i.getAttribute('src') || '').startsWith('./images/items/'))) out.bad.push(c.dataset.op + ':icon');
+                const imgs = [...c.querySelectorAll('.gicon img')];
+                imgs.forEach(i => { if ((i.getAttribute('src') || '').indexOf('item_placeholder') >= 0) out.placeholder += 1; });
+                if (imgs.some(i => !(i.getAttribute('src') || '').startsWith('./images/items/'))) out.bad.push(c.dataset.op + ':icon');
               });
               return out;
             """)
             stats["cards"] += d["cards"]; stats["gearset"] += d["gearset"]; stats["parts4"] += d["parts4"]
-            stats["bad"] += d["bad"]
+            stats["placeholder"] += d["placeholder"]; stats["bad"] += d["bad"]
             if i == 0:
                 pick = cdp.jsjson("""
                   const get = n => {
@@ -2001,10 +2003,8 @@ def run_checks(env, only):
                     const c = document.querySelector('.sub[data-sub="' + sid + '"] .opcard[data-op="' + op + '"]');
                     return c ? [...c.querySelectorAll('.gearslot .gname')].map(e => e.textContent.trim()) : [];
                   };
-                  return { minghe: get('明河'), mifu: get('弭弗'), mifuIcons: get('弭弗') ? get('弭弗').icons : [],
-                           chen: subOp('physical-sub-c2', '陈千语'), alesh: subOp('physical-sub-c2', '阿列什') };
+                  return { minghe: get('明河'), mifu: get('弭弗'), chen: subOp('physical-sub-c2', '陈千语'), alesh: subOp('physical-sub-c2', '阿列什') };
                 """)
-                # 洁尔佩塔在洛茜混伤主方案
                 cdp.js("document.querySelector('#view-arch .back').click(); return 1;")
                 cdp.wait_for("!document.getElementById('view-home').hidden", 8)
                 cdp.js("document.querySelectorAll('#grid .card')[5].click(); return 1;")
@@ -2023,23 +2023,23 @@ def run_checks(env, only):
         chen = (pick or {}).get("chen") or []
         jie = (pick or {}).get("jie") or {}
         jie_icons = jie.get("icons") or []
-        chen_icon = ""
         ok = (not stats["bad"] and stats["cards"] == 83 and stats["gearset"] == 0 and stats["parts4"] == 83
+              and stats["placeholder"] == 0
               and mh.get("gears") == ["脉冲式轻甲", "脉冲式轻护手", "脉冲式护甲板", "生物辅助护板"]
               and all(x == "Lv.70" for x in mh.get("levels") or [])
               and mh.get("weapons") == ["唤月", "聚合工业", "白夜新星"]
-              and mf.get("gears") == ["旧锋轻甲", "旧锋护手", "旧锋配件", "点剑信标"]
-              and all("item_placeholder.png" in x for x in (pick or {}).get("mifuIcons") or [])
+              and mf.get("gears") == ["旧锋装甲", "旧锋手甲", "旧锋刺刃", "点剑定位信标"]
+              and all(("item_placeholder" not in x) and x.startswith("./images/items/") for x in (mf.get("icons") or []))
               and mf.get("weapons") == ["赤缨", "幻想苦痛", "典范"]
-              and chen == ["50式应龙重甲", "点剑战术手甲", "点剑轻装甲", "点剑护手"]
+              and chen == ["50式应龙重甲", "点剑战术手甲", "点剑轻装甲", "点剑战术手套"]
               and jie.get("gears") == ["点剑轻装甲", "长息重手甲", "长息重护板", "长息重护板"]
               and any("item_ea42671fe4.png" in x for x in jie_icons)
               and any("item_459b25a13f.png" in x for x in jie_icons)
               and sum(1 for x in jie_icons if "item_a0d77dd346.png" in x) == 2)
-        return ok, "六流派干员卡 %d 张全部 4 格（%d）、套装块 %d、问题 %d；陈千语=%s；洁尔佩塔=%s（点剑轻装甲/长息重手甲/长息重护板×2 图标命中）；弭弗 4 图标=placeholder" % (
-            stats["cards"], stats["parts4"], stats["gearset"], len(stats["bad"]),
-            "/".join(chen), "/".join(jie.get("gears") or []))
-    do("P0-67", "六流派每名干员都是 4 格图标槽 + 武器（陈千语/洁尔佩塔按指定拆件）", p0_67)
+        return ok, "六流派干员卡 %d 张全部 4 格（%d）、套装块 %d、placeholder %d、问题 %d；陈千语=%s；洁尔佩塔=%s；弭弗=%s" % (
+            stats["cards"], stats["parts4"], stats["gearset"], stats["placeholder"], len(stats["bad"]),
+            "/".join(chen), "/".join(jie.get("gears") or []), "/".join(mf.get("gears") or []))
+    do("P0-67", "六流派每名干员 4 格真实图标槽 + 武器（陈千语/洁尔佩塔/弭弗按指定）", p0_67)
 
     def p0_68():
         _ensure_home()
@@ -2519,6 +2519,7 @@ def run_checks(env, only):
     do("P0-76", "29 把待确认武器保持原样；改 JSON+inline_data 后弹窗显示新属性/地点", p0_76)
 
     def p0_77():
+        from PIL import Image
         with open(os.path.join(ROOT, "comps.json"), encoding="utf-8") as fh:
             data = json.load(fh)
         by = {c["name"]: c for c in data["characters"]}
@@ -2531,23 +2532,52 @@ def run_checks(env, only):
                         refs.append(op["ref"])
         bad = [(n, len(by[n].get("equipment") or [])) for n in refs
                if not (len(by[n].get("equipment") or []) == 4 and all(p.get("kind") == "part" for p in by[n]["equipment"]))]
+        # 真图标要求：无占位图引用；所有装备/被引用武器图标 128×128 透明 PNG（角透明）
+        icon_paths = set()
+        for c in data["characters"]:
+            for p in c.get("equipment") or []:
+                if p.get("iconLocal"):
+                    icon_paths.add(p["iconLocal"])
+        wm = data["weapons"]
+        for c in data["characters"]:
+            for b in ("signature", "battlepass", "transition", "other"):
+                for nm in (c.get("weapons") or {}).get(b, []):
+                    w = wm.get(nm) or {}
+                    if w.get("iconLocal"):
+                        icon_paths.add(w["iconLocal"])
+        bad_icon = []
+        for rel in sorted(icon_paths):
+            pth = os.path.join(ROOT, rel)
+            if not os.path.exists(pth):
+                bad_icon.append(rel + ":missing"); continue
+            im = Image.open(pth)
+            if im.size != (128, 128) or im.mode != "RGBA" or im.getpixel((0, 0))[3] != 0:
+                bad_icon.append(rel + ":%s/%s/a%s" % (im.size, im.mode, im.getpixel((0, 0))[3]))
+        ph_refs = [rel for rel in icon_paths if "item_placeholder" in rel]
+        fake = "通用散件" in json.dumps(data, ensure_ascii=False)
+        warn = any(c.get("warning") for c in data["characters"])
         _ensure_home()
         cdp.js("document.querySelectorAll('#grid .card')[0].click(); return 1;")
         cdp.wait_for("!document.getElementById('view-arch').hidden", 8)
+        time.sleep(1.2)
         d = cdp.jsjson("""
           const v = document.getElementById('view-arch');
           const cards = [...v.querySelectorAll('.panel .opcard')];
           const mf = cards.find(c => c.dataset.op === '弭弗');
+          const imgs = [...v.querySelectorAll('.panel .gearslot .gicon img')];
           return { cards: cards.length,
                    allFour: cards.every(c => c.querySelectorAll('.gearslot').length === 4),
                    setBlocks: v.querySelectorAll('.gearset').length,
-                   setText: (v.textContent.match(/套装指令|无单件图标/g) || []).length,
+                   setText: (v.textContent.match(/套装指令|无单件图标|通用散件|纯猜测/g) || []).length,
                    mfIcons: mf ? [...mf.querySelectorAll('.gearslot .gicon img')].map(i => i.getAttribute('src') || '') : [],
+                   mfLoaded: mf ? [...mf.querySelectorAll('.gearslot .gicon img')].filter(i => i.complete && i.naturalWidth > 0).length : 0,
                    mfCharBlocks: mf ? mf.querySelectorAll('.gicon.is-none').length : -1,
                    mfIconW: mf ? Math.round(mf.querySelector('.gearslot .gicon').getBoundingClientRect().width) : 0,
-                   mfNoImgs: mf ? mf.querySelectorAll('.gearslot .gicon img').length : 0 };
+                   loadedAll: imgs.length === 16 && imgs.every(i => i.complete && i.naturalWidth === 128 && i.naturalHeight === 128),
+                   imgCount: imgs.length,
+                   giconBg: mf ? getComputedStyle(mf.querySelector('.gearslot .gicon')).backgroundColor : '',
+                   giconFit: mf ? getComputedStyle(mf.querySelector('.gearslot .gicon img')).objectFit : '' };
         """)
-        # 375px 实测：物理主方案 4 人 × 4 槽，2×2 图标 + Lv.70 + 名称
         cdp.send("Emulation.setDeviceMetricsOverride", {"width": 375, "height": 812, "deviceScaleFactor": 2, "mobile": True})
         time.sleep(0.45)
         m = cdp.jsjson("""
@@ -2563,7 +2593,7 @@ def run_checks(env, only):
           });
           const de = document.documentElement;
           return { out, overflow: de.scrollWidth - de.clientWidth,
-                   setText: (v.textContent.match(/套装指令|无单件图标/g) || []).length };""")
+                   setText: (v.textContent.match(/套装指令|无单件图标|通用散件|纯猜测/g) || []).length };""")
         cdp.send("Emulation.setDeviceMetricsOverride", {"width": 1440, "height": 900, "deviceScaleFactor": 1, "mobile": False})
         time.sleep(0.3)
         cdp.js("document.querySelector('#view-arch .back').click(); return 1;")
@@ -2572,12 +2602,15 @@ def run_checks(env, only):
         ok375 = (len(ops) == 4 and all(x["slots"] == 4 and x["cols"] == 2 and x["imgs"] == 4
                                         and all(l == "Lv.70" for l in x["lv"]) and all(x["names"]) for x in ops)
                  and m["overflow"] <= 1 and m["setText"] == 0)
-        ok = (not sets and not bad and d["cards"] == 4 and d["allFour"] and d["setBlocks"] == 0 and d["setText"] == 0
-              and len(d["mfIcons"]) == 4 and all("item_placeholder.png" in x for x in d["mfIcons"])
-              and d["mfCharBlocks"] == 0 and 36 <= d["mfIconW"] <= 40 and d["mfNoImgs"] == 4 and ok375)
-        return ok, "data kind=set %d 处、引用干员非4件 %d；物理主 4 人 4 格、套装块 %d、套装文字 %d；弭弗 4 图标=placeholder(40px=%d,首字块=%d)；375px 每人 2×2、Lv.70、溢出 %d" % (
-            len(sets), len(bad), d["setBlocks"], d["setText"], d["mfIconW"], d["mfCharBlocks"], m["overflow"])
-    do("P0-77", "全量拆 4 格：无 set/套装指令；弭弗统一小占位图；375px 物理主方案 2×2", p0_77)
+        ok = (not sets and not bad and not bad_icon and not ph_refs and not fake and not warn
+              and d["cards"] == 4 and d["allFour"] and d["setBlocks"] == 0 and d["setText"] == 0
+              and len(d["mfIcons"]) == 4 and all("item_placeholder" not in x for x in d["mfIcons"])
+              and d["mfLoaded"] == 4 and d["mfCharBlocks"] == 0 and d["mfIconW"] == 40
+              and d["loadedAll"] and d["imgCount"] == 16 and d["giconFit"] == "contain"
+              and d["giconBg"] == "rgb(27, 31, 36)" and ok375)
+        return ok, "data set %d、非4件 %d；图标文件 %d 个（非 128×128/非透明 %d）；页面 placeholder 0、套装/假名/纯猜测 %d；物理主 16 图全部 128×128 加载、gicon 40px/contain/背景 %s；弭弗 4 真图已加载=%d；375px 2×2、溢出 %d" % (
+            len(sets), len(bad), len(icon_paths), len(bad_icon), d["setText"], d["giconBg"], d["mfLoaded"], m["overflow"])
+    do("P0-77", "全站装备 100% 真实图标：128×128 透明 PNG、无占位/套装/假名；375px 2×2", p0_77)
 
     def p0_78():
         cdp.js("localStorage.removeItem('endfield_owned_ops'); return 1;")
