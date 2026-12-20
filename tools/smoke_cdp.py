@@ -1187,6 +1187,59 @@ def run_checks(env, only):
             d["sets"], d["boxesInSetCards"], d["emptySlots"], (d["tags"][:1] or [""])[0][:22])
     do("P0-41", "套装指令只渲染 1 个全宽块，无空框", p0_41)
 
+    def p0_42():
+        """模拟 GitHub Pages 项目站：站点在 /<repo>/ 子路径下，验证相对路径全部可用。"""
+        tmp = tempfile.mkdtemp(prefix="ef-subpath-")
+        site = os.path.join(tmp, "endfield-comps-17")
+        try:
+            os.makedirs(site)
+            shutil.copy(os.path.join(ROOT, "index.html"), site)
+            shutil.copy(os.path.join(ROOT, "comps.json"), site)
+            for name in ("images", "vendor"):
+                shutil.copytree(os.path.join(ROOT, name), os.path.join(site, name))
+            port = free_port()
+            proc = subprocess.Popen(
+                [sys.executable, "-m", "http.server", str(port), "--bind", "127.0.0.1"],
+                cwd=tmp, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            url = "http://127.0.0.1:%d/" % port
+            wait_http(url + "endfield-comps-17/index.html")
+            try:
+                page = url + "endfield-comps-17/"
+                mark = len(cdp.events)
+                cdp.send("Page.navigate", {"url": page})
+                if not cdp.wait_for("document.body && document.body.dataset.ready === '1'", 15):
+                    return False, "子路径页面未就绪: " + page
+                cdp.pump(0.4)
+                cdp.js("document.querySelectorAll('#view-home .card')[0].click(); return 1;")
+                cdp.wait_for("!document.getElementById('view-arch').hidden", 8)
+                cdp.js("document.querySelectorAll('#view-arch .sub-head').forEach(function (b) {"
+                       " if (b.getAttribute('aria-expanded') !== 'true') b.click(); }); return 1;")
+                cdp.pump(0.6)
+                d = cdp.jsjson("""
+                  const imgs = [...document.images];
+                  const bad = imgs.filter(i => !(i.complete && i.naturalWidth > 0)).map(i => i.getAttribute('src'));
+                  return { source: document.body.dataset.source || '', total: imgs.length,
+                           ok: imgs.length - bad.length, bad: bad.slice(0, 4),
+                           cards: document.querySelectorAll('#view-home .card').length };
+                """)
+                errs = [e for e in cdp.events[mark:]
+                        if e.get("method") == "Log.entryAdded"
+                        and e["params"]["entry"].get("level") == "error"
+                        and "favicon" not in (e["params"]["entry"].get("text") or "")
+                        + " " + (e["params"]["entry"].get("url") or "")]
+                ok = (d["source"] == "json" and d["cards"] == 6
+                      and not d["bad"] and d["total"] > 0 and not errs)
+                return ok, "/endfield-comps-17/ 子路径：6 卡、source=%s、图标 %d/%d、error %d" % (
+                    d["source"], d["ok"], d["total"], len(errs))
+            finally:
+                proc.terminate()
+                time.sleep(0.3)
+                cdp.send("Page.navigate", {"url": home})
+                cdp.wait_for("document.body && document.body.dataset.ready === '1'", 15)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+    do("P0-42", "模拟 /<repo>/ 子路径部署不做根路径假设", p0_42)
+
 
 # ---------------------------------------------------------------- file:// / 静态
 def file_url_check():

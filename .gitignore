@@ -22,3 +22,10 @@ ef-smoke-*/
 ef-file-*/
 ef-farm-*/
 ef-mutate-*/
+
+# 打包产物（放 Releases，不进仓库）
+dist/
+build/
+dist-debug/
+build-debug/
+*.spec

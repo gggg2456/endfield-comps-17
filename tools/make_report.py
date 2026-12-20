@@ -60,6 +60,7 @@ P0 = {
     "P0-39": ("地点弹窗外链换成 opendfieldmap.cn 并带兜底提示", "href 以 https://opendfieldmap.cn/ 开头、文案含 Open Endfield Map、兜底含森空岛、end.wiki 残留 0"),
     "P0-40": ("基质表武器实例的地点全部绑上", "页面里出现在基质表的武器实例，is-tbd 数 = 0"),
     "P0-41": ("套装指令只渲染一个全宽块", "套装块内 .gearslot 数 = 0、全页 .gearslot.is-empty = 0"),
+    "P0-42": ("GitHub Pages 子路径部署不踩根路径", "以 /endfield-comps-17/ 打开：6 卡、data-source=json、图标全载、0 报错"),
 }
 
 P1 = {
