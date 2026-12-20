@@ -18,7 +18,7 @@ targets:
     name: "静态资源总量可控"
     target: "<4MB"
     method: "images/** + vendor/** + index.html + comps.json 字节求和"
-    measured: "117 个文件共 3.63 MB（含 36 头像 + 物品图标 + html2canvas，预算 4MB）"
+    measured: "117 个文件共 3.64 MB（含 36 头像 + 物品图标 + html2canvas，预算 4MB）"
     result: pass
   - id: P1-04
     name: "键盘可达且焦点环可见"

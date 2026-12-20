@@ -3992,19 +3992,25 @@
     var pane = "";
     if (tab === "skland") {
       pane = '<div class="box-pane">' +
+        '<p class="box-warn box-sync-note">自动同步受浏览器跨域与接口签名限制，可能失败。失败属正常现象，请直接使用「手动勾选」完成 Box 设置。</p>' +
+        '<p class="box-guide box-sync-note">凭证仅存于当前会话内存，关闭页面即清除，不会写入 localStorage。</p>' +
         '<label class="field">森空岛凭证（data.content）' +
           '<input type="password" id="skland-token" autocomplete="off" spellcheck="false" placeholder="粘贴凭证"></label>' +
         '<p class="box-guide">获取：登录森空岛网页版 → 访问 ' +
           '<a href="https://web-api.skland.com/account/info/hg" target="_blank" rel="noopener noreferrer">https://web-api.skland.com/account/info/hg</a>' +
           ' → 复制返回的 <code>data.content</code> 字段内容 → 粘贴到上方。</p>' +
-        '<p class="box-warn">凭证含账户权限，勿在公共设备使用；只保存在当前页面内存，关闭弹窗即清空，不写入 localStorage。</p>' +
+        '<p class="box-warn">凭证含账户权限，勿在公共设备使用。</p>' +
         '<button class="btn-ghost" type="button" data-box-action="do-skland">同步角色</button>' +
+        '<button class="btn-ghost" type="button" data-box-tab="manual">改用手动勾选</button>' +
         '<p class="box-status" id="box-status"></p></div>';
     } else if (tab === "uid") {
       pane = '<div class="box-pane">' +
+        '<p class="box-warn box-sync-note">自动同步受浏览器跨域与接口签名限制，可能失败。失败属正常现象，请直接使用「手动勾选」完成 Box 设置。</p>' +
+        '<p class="box-guide box-sync-note">凭证仅存于当前会话内存，关闭页面即清除，不会写入 localStorage。</p>' +
         '<label class="field">UID<input type="text" id="box-uid" inputmode="numeric" autocomplete="off" placeholder="输入游戏 UID"></label>' +
-        '<p class="box-guide">通过公开的展示柜接口查询角色。展示柜角色可能不全，可继续手动补齐；接口不可用时会提示。</p>' +
+        '<p class="box-guide">通过公开的展示柜接口查询角色。展示柜角色可能不全，可继续手动补齐；失败时会给出提示。</p>' +
         '<button class="btn-ghost" type="button" data-box-action="do-uid">按 UID 查询</button>' +
+        '<button class="btn-ghost" type="button" data-box-tab="manual">改用手动勾选</button>' +
         '<p class="box-status" id="box-status"></p></div>';
     } else {
       pane = '<div class="box-pane">' +
@@ -4056,7 +4062,7 @@
   function syncSkland() {
     var inp = $("#skland-token");
     var token = (inp && inp.value || "").trim();
-    if (!token) { setBoxStatus("请先粘贴凭证", true); return; }
+    if (!token) { setBoxStatus("请先粘贴凭证；也可以直接使用「手动勾选」。", true); return; }
     setBoxStatus("正在同步…", false);
     var headers = { "cred": token, "platform": "3", "vName": "1.0.0" };
     fetch(SKLAND_BINDING, { headers: headers, credentials: "omit" })
@@ -4092,11 +4098,11 @@
         if (!files.length) throw new Error("no match");
         ownedFiles = files; saveOwned(); refreshAfterOwned();
         if (inp) inp.value = "";
-        setBoxStatus("已同步 " + files.length + " 名干员", false);
+        setBoxStatus("已同步 " + files.length + " 名干员，Box 已更新。", false);
       })
       .catch(function () {
         if (inp) inp.value = "";
-        setBoxStatus("凭证无效或已过期，请重新获取", true);
+        setBoxStatus("凭证无效、已过期，或受浏览器跨域限制无法自动同步。请重新获取凭证重试，或改用手动勾选。", true);
       });
   }
   function syncUid() {
@@ -4117,10 +4123,10 @@
         var files = matchOwnedFromNames(names);
         if (!files.length) throw new Error("no match");
         ownedFiles = files; saveOwned(); refreshAfterOwned();
-        setBoxStatus("仅同步到展示柜角色，共 " + files.length + " 名（可继续手动补齐）", false);
+        setBoxStatus("已同步 " + files.length + " 名干员，Box 已更新。（仅展示柜角色，可继续手动补齐）", false);
       })
       .catch(function () {
-        setBoxStatus("UID 查询暂不可用或未找到展示柜角色，请手动勾选", true);
+        setBoxStatus("凭证无效、已过期，或受浏览器跨域限制无法自动同步。请重新获取凭证重试，或改用手动勾选。", true);
       });
   }
 

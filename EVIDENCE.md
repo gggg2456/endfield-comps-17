@@ -1,6 +1,6 @@
 # 验收证据 · 终末地 1.7 主流配队手册
 
-**结论：86/86 项实测通过，0 FAIL、0 SKIP。** 同一套检查多次连跑结果一致（58 项，本轮 35.1s）；
+**结论：87/87 项实测通过，0 FAIL、0 SKIP。** 同一套检查多次连跑结果一致（58 项，本轮 35.1s）；
 `verify_data.py` RESULT PASS（0 errors / 0 warns）；`inline_data.py --check` 快照与 `comps.json` 一致。
 所有数值都来自下面列出的命令输出，没有一项是"看着像对"。
 
@@ -510,6 +510,23 @@ P0-EXEC.yml      67 行 P0 全 pass；P1 10 项
 - 排轴外链：`P0-74` 主/副方案都有 Endaxis 与 RotPilot 外链（_blank + noopener）。
 - 375px：`P0-75` 勾选不收起、页面溢出 0、Box 弹窗/计划面板 375px 宽、速览图显示宽 301px。
 - 实测：`verify_data.py RESULT PASS · 0 errors / 0 warns · characters=36 weapons=57 subComps=15`；`smoke_cdp.py total=86 passed=86 failed=0 skipped=0`。
+
+---
+
+## 二·补十三 同步弹窗文案与待确认武器收口（2026-12-20 追加）
+
+- 我的 Box → 森空岛凭证 / UID 两个 page 顶部固定展示：
+  - 「自动同步受浏览器跨域与接口签名限制，可能失败。失败属正常现象，请直接使用「手动勾选」完成 Box 设置。」
+  - 「凭证仅存于当前会话内存，关闭页面即清除，不会写入 localStorage。」
+  两 page 均有「改用手动勾选」按钮；失败统一为「凭证无效、已过期，或受浏览器跨域限制无法自动同步。请重新获取凭证重试，或改用手动勾选。」；
+  成功为「已同步 X 名干员，Box 已更新。」。
+- `P0-71` 实测：弹窗两条提示 True/True；手动入口 tab + 内联按钮「改用手动勾选」→ 36 个复选框；成功「已同步 2 名干员，Box 已更新。」；
+  失败统一文案；输入框清空、localStorage 无凭证。
+- 29 把角色引用武器无公开 stats（farmLocations 均为空）保持「属性待确认 / 该武器基质刷取地点待确认」，不编造、不隐藏；
+  外链 2 个、iframe 0（P0-32/P0-33/P0-39/P0-53/P0-68）。
+- `P0-76` 夹具：改 `comps.json` 中「唤月」的 stats/farmLocations → 在临时目录跑 `tools/inline_data.py`（退出 0、快照与修改后 JSON 深度相等）
+  → 弹窗显示 力量提升/攻击提升/测试技能 + 测试地点甲/乙，无待确认文案，外链 2、iframe 0。README 已写明只改 JSON + inline_data 的维护流程。
+- 实测：`verify_data.py RESULT PASS · 0 errors / 0 warns · characters=36 weapons=57 subComps=15`；`smoke_cdp.py total=87 passed=87 failed=0 skipped=0`。
 
 ---
 

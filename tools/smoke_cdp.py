@@ -17,6 +17,7 @@ import argparse
 import json
 import math
 import os
+import re
 import shutil
 import socket
 import struct
@@ -2151,12 +2152,32 @@ def run_checks(env, only):
     do("P0-70", "我的 Box 全站联动（全角色/配队缺员/首页仅显示可组）", p0_70)
 
     def p0_71():
+        _HINT1 = "自动同步受浏览器跨域与接口签名限制，可能失败。失败属正常现象，请直接使用「手动勾选」完成 Box 设置。"
+        _HINT2 = "凭证仅存于当前会话内存，关闭页面即清除，不会写入 localStorage。"
+        _FAIL = "凭证无效、已过期，或受浏览器跨域限制无法自动同步。请重新获取凭证重试，或改用手动勾选。"
+        _OK = "已同步 2 名干员，Box 已更新。"
         cdp.js("localStorage.removeItem('endfield_owned_ops'); return 1;")
         cdp.send("Page.reload", {"ignoreCache": True})
         cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
         cdp.js("document.querySelector('#box-bar-home [data-box-action=\"sync\"]').click(); return 1;")
         okOpen = cdp.wait_for("!document.getElementById('box-modal').hidden && !!document.getElementById('skland-token')", 6)
-        # mock fetch：森空岛绑定 + 角色卡
+        hint = cdp.jsjson("""
+          const m = document.getElementById('box-modal');
+          const txt = m.textContent;
+          const manualTab = [...m.querySelectorAll('.box-tab')].find(b => b.textContent.trim() === '手动勾选');
+          const inlineManual = m.querySelector('.box-pane [data-box-tab="manual"]');
+          return { h1: txt.indexOf(%s) >= 0, h2: txt.indexOf(%s) >= 0,
+                   manualTab: !!manualTab, inlineManual: inlineManual ? inlineManual.textContent.trim() : '' };
+        """ % (json.dumps(_HINT1, ensure_ascii=False), json.dumps(_HINT2, ensure_ascii=False)))
+        # 手动勾选始终可用：点内联按钮切到手动 tab，应有 36 个复选框
+        cdp.js("document.querySelector('#box-modal .box-pane [data-box-tab=\"manual\"]').click(); return 1;")
+        okManual = cdp.wait_for("document.querySelectorAll('#box-modal .box-grid-check').length === 36", 6)
+        manual = cdp.jsjson("""
+          const m = document.getElementById('box-modal');
+          return { tabs: [...m.querySelectorAll('.box-tab')].map(b => ({ t: b.textContent.trim(), active: b.classList.contains('is-active') })) };""")
+        # 切回森空岛凭证并 mock 成功
+        cdp.js("document.querySelector('#box-modal .box-tab[data-box-tab=\"skland\"]').click(); return 1;")
+        cdp.wait_for("!!document.getElementById('skland-token')", 6)
         cdp.js("""
           window.__realFetch = window.fetch;
           window.fetch = function (url, opts) {
@@ -2192,7 +2213,7 @@ def run_checks(env, only):
           document.querySelector('#box-modal [data-box-action=\"do-skland\"]').click();
           return 1;
         """)
-        okFail = cdp.wait_for("(() => { const el = document.getElementById('box-status'); return el && el.textContent.indexOf('凭证无效或已过期') >= 0; })()", 8)
+        okFail = cdp.wait_for("(() => { const el = document.getElementById('box-status'); return el && el.textContent.indexOf('受浏览器跨域限制无法自动同步') >= 0; })()", 8)
         f = cdp.jsjson("""
           const out = { status: (document.getElementById('box-status') || {}).textContent || '',
                         token: document.getElementById('skland-token') ? document.getElementById('skland-token').value : 'GONE',
@@ -2204,14 +2225,16 @@ def run_checks(env, only):
         cdp.js("localStorage.removeItem('endfield_owned_ops'); return 1;")
         cdp.send("Page.reload", {"ignoreCache": True})
         cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
-        ok = (okOpen and okToast and r["status"] == "已同步 2 名干员"
+        ok = (okOpen and hint["h1"] and hint["h2"] and hint["manualTab"]
+              and hint["inlineManual"] == "改用手动勾选" and okManual and manual["tabs"][2]["active"]
+              and okToast and r["status"] == _OK
               and json.loads(r["owned"] or "[]") == ["ArgentFlow", "Mimino"]
               and r["token"] == "" and not r["leak"] and r["count"] == "2"
-              and okFail and f["status"] == "凭证无效或已过期，请重新获取" and f["token"] == ""
+              and okFail and f["status"] == _FAIL and f["token"] == ""
               and json.loads(f["owned"] or "[]") == ["ArgentFlow", "Mimino"])
-        return ok, "模拟森空岛：成功「%s」→ owned=%s、输入框已清空=%s、localStorage 无凭证=%s；失败提示「%s」" % (
-            r["status"], r["owned"], r["token"] == "", not r["leak"], f["status"])
-    do("P0-71", "同步凭证（mock）：成功写 owned 并提示数量，失败给规范提示，凭证不落 localStorage", p0_71)
+        return ok, "弹窗两条提示=%s/%s；手动入口 tab+内联按钮=%s、切手动后 36 个复选框=%s；成功「%s」；失败「%s」" % (
+            hint["h1"], hint["h2"], hint["inlineManual"], okManual, r["status"], f["status"])
+    do("P0-71", "同步弹窗提示/统一失败文案/手动勾选始终可用/凭证不落盘", p0_71)
 
     def p0_72():
         _ensure_home()
@@ -2399,6 +2422,77 @@ def run_checks(env, only):
         return ok, "375px：勾选不收起=%s、页面溢出=%d；Box 弹窗宽 %dpx；养成计划面板宽 %dpx；速览图显示宽 %dpx；溢出均 ≤1" % (
             d["stillOpen"], d["overflow"], m1["w"], m2["w"], m3["w"])
     do("P0-75", "375px 下 Box/养成计划/速览图不撑破，勾选不误触卡片", p0_75)
+
+    def p0_76():
+        # A) 真实数据：无公开数据的武器数量保持 29，不编造
+        with open(os.path.join(ROOT, "comps.json"), encoding="utf-8") as fh:
+            data = json.load(fh)
+        wm = data.get("weapons") or {}
+        ref = set()
+        for ch in data.get("characters") or []:
+            for b in ("signature", "battlepass", "transition", "other"):
+                ref |= set((ch.get("weapons") or {}).get(b, []))
+        no_data = sorted(k for k in ref if not (wm.get(k) or {}).get("stats"))
+        bad = [k for k in no_data if (wm.get(k) or {}).get("farmLocations")]
+        # B) 夹具：改一把武器的 stats/farmLocations → 跑 inline_data.py → 弹窗显示新属性/地点
+        tmp = tempfile.mkdtemp(prefix="ef-weapon-")
+        try:
+            shutil.copy(os.path.join(ROOT, "index.html"), tmp)
+            shutil.copytree(os.path.join(ROOT, "images"), os.path.join(tmp, "images"))
+            shutil.copytree(os.path.join(ROOT, "vendor"), os.path.join(tmp, "vendor"))
+            shutil.copy(os.path.join(ROOT, "comps.json"), tmp)
+            os.makedirs(os.path.join(tmp, "tools"))
+            shutil.copy(os.path.join(ROOT, "tools", "inline_data.py"), os.path.join(tmp, "tools"))
+            jp = os.path.join(tmp, "comps.json")
+            with open(jp, encoding="utf-8") as fh:
+                fx = json.load(fh)
+            fx["weapons"]["唤月"]["stats"] = {"base": "力量提升", "sub": "攻击提升", "skill": "测试技能"}
+            fx["weapons"]["唤月"]["farmLocations"] = ["测试地点甲", "测试地点乙"]
+            with open(jp, "w", encoding="utf-8") as fh:
+                json.dump(fx, fh, ensure_ascii=False)
+            r = subprocess.run([sys.executable, os.path.join("tools", "inline_data.py")], cwd=tmp,
+                               capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
+            rebuilt = r.returncode == 0 and "快照" in (r.stdout or "")
+            # 快照与修改后的 JSON 一致
+            with open(jp, encoding="utf-8") as fh:
+                fx2 = json.load(fh)
+            with open(os.path.join(tmp, "index.html"), encoding="utf-8") as fh:
+                h = fh.read()
+            mm = re.search(r'<script id="comps-snapshot" type="application/json">(.*?)</script>', h, re.S)
+            snap_ok = bool(mm) and json.loads(mm.group(1)) == fx2
+            proc, url, _ = env.start_server(tmp, "weapon")
+            try:
+                env.open(url)
+                cdp.js("document.querySelectorAll('#grid .card')[0].click(); return 1;")
+                cdp.wait_for("!document.getElementById('view-arch').hidden", 8)
+                d = cdp.jsjson("""
+                  const it = [...document.querySelectorAll('#view-arch .witem')]
+                    .find(e => (e.querySelector('.wname') || {}).textContent.trim() === '唤月');
+                  if (!it) return { found: false };
+                  it.click();
+                  const m = document.getElementById('weapon-modal');
+                  const txt = m.textContent;
+                  return { found: true,
+                           rows: [...m.querySelectorAll('.mx-row')].map(r => r.textContent.trim()),
+                           locs: [...m.querySelectorAll('.loc')].map(e => e.textContent),
+                           tbd: txt.indexOf('属性待确认') >= 0 || txt.indexOf('该武器基质刷取地点待确认') >= 0,
+                           links: m.querySelectorAll('.mx-links a').length, iframe: m.querySelectorAll('iframe, canvas').length };
+                """)
+                cdp.js("[...document.querySelectorAll('[data-close]')].forEach(b => b.click()); return 1;")
+                okW = (d.get("found") and any("力量提升" in x for x in d["rows"]) and any("攻击提升" in x for x in d["rows"])
+                       and any("测试技能" in x for x in d["rows"])
+                       and d["locs"] == ["测试地点甲", "测试地点乙"]
+                       and not d["tbd"] and d["links"] == 2 and d["iframe"] == 0)
+            finally:
+                proc.terminate()
+                time.sleep(0.3)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+            env.open(home)
+        ok = (len(no_data) == 29 and not bad and rebuilt and snap_ok and okW)
+        return ok, "真实数据无 stats 武器 %d 把（均 farmLocations 为空=%s）；夹具改「唤月」→ inline_data.py 退出=%s 快照一致=%s → 弹窗显示 力量提升/攻击提升/测试技能 + 测试地点甲/乙、无待确认、外链 2、iframe 0" % (
+            len(no_data), not bad, rebuilt, snap_ok)
+    do("P0-76", "29 把待确认武器保持原样；改 JSON+inline_data 后弹窗显示新属性/地点", p0_76)
 
 
 # ---------------------------------------------------------------- file:// / 静态

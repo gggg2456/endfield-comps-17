@@ -1,6 +1,6 @@
 version: 1
-summary: { total: 76, passed: 76, failed: 0 }
-note: "终末地 1.7 配队手册 · 2026-12-20T22:00:18 实测（Edg/149.0.4022.69 · CDP headless，66.3s）；本文件 76 行，全量 86 项 86/86 通过（P1 见 P1-TARGETS.yml）"
+summary: { total: 77, passed: 77, failed: 0 }
+note: "终末地 1.7 配队手册 · 2026-12-20T22:13:51 实测（Edg/149.0.4022.69 · CDP headless，68.9s）；本文件 77 行，全量 87 项 87/87 通过（P1 见 P1-TARGETS.yml）"
 checks:
   - id: P0-01
     assert: "骨架文件与头像/物品目录齐全"
@@ -138,7 +138,7 @@ checks:
     assert: "file:// 双击直开走内置快照"
     run: "python tools/smoke_cdp.py --only P0-22"
     expect: "卡片=6、data-source=snapshot"
-    measured: "PASS — file:// 直开：卡片=6，data-ready=True，data-source=snapshot=True，DOM 195870 B"
+    measured: "PASS — file:// 直开：卡片=6，data-ready=True，data-source=snapshot=True，DOM 196480 B"
     result: pass
   - id: P0-23
     assert: "无外部运行时依赖"
@@ -429,10 +429,10 @@ checks:
     measured: "PASS — 拥有 4 人：首页卡可组=1、仅显示我能组=1 张；配队「缺：明河、弭弗」缺员卡 9；副方案缺员 3 个（开荒队不缺）；全角色 已拥有 4/未拥有 32、只看已拥有=4"
     result: pass
   - id: P0-71
-    assert: "同步凭证（mock）：成功/失败提示与安全"
+    assert: "同步弹窗提示/统一失败文案/手动勾选始终可用/凭证不落盘"
     run: "python tools/smoke_cdp.py --only P0-71"
-    expect: "成功提示已同步 2 名并写 owned；失败提示凭证无效；输入清空、localStorage 无凭证"
-    measured: "PASS — 模拟森空岛：成功「已同步 2 名干员」→ owned=[\"ArgentFlow\",\"Mimino\"]、输入框已清空=True、localStorage 无凭证=True；失败提示「凭证无效或已过期，请重新获取」"
+    expect: "两条提示齐；成功「已同步 2 名干员，Box 已更新。」；失败统一跨域提示；手动 tab+内联按钮可达"
+    measured: "PASS — 弹窗两条提示=True/True；手动入口 tab+内联按钮=改用手动勾选、切手动后 36 个复选框=True；成功「已同步 2 名干员，Box 已更新。」；失败「凭证无效、已过期，或受浏览器跨域限制无法自动同步。请重新获取凭证重试，或改用手动勾选。」"
     result: pass
   - id: P0-72
     assert: "养成计划：勾选/持久化/材料汇总与缺口/上限"
@@ -457,4 +457,10 @@ checks:
     run: "python tools/smoke_cdp.py --only P0-75"
     expect: "勾选不收起卡片、页面溢出 0；Box 弹窗/计划面板 375px 宽；速览图显示 301px"
     measured: "PASS — 375px：勾选不收起=True、页面溢出=0；Box 弹窗宽 375px；养成计划面板宽 375px；速览图显示宽 301px；溢出均 ≤1"
+    result: pass
+  - id: P0-76
+    assert: "29 把待确认武器保持原样；改 JSON+inline_data 后弹窗显示新属性/地点"
+    run: "python tools/smoke_cdp.py --only P0-76"
+    expect: "引用武器无 stats 共 29 把且 farmLocations 空；夹具改「唤月」后弹窗显示新属性/地点、无待确认、外链 2、iframe 0"
+    measured: "PASS — 真实数据无 stats 武器 29 把（均 farmLocations 为空=True）；夹具改「唤月」→ inline_data.py 退出=True 快照一致=True → 弹窗显示 力量提升/攻击提升/测试技能 + 测试地点甲/乙、无待确认、外链 2、iframe 0"
     result: pass
