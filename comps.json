@@ -779,10 +779,32 @@
       },
       "equipment": [
         {
-          "name": "警用套 3 件 + 纾难散件（备选：生物辅助板）",
+          "name": "警用护甲",
+          "icon": "https://endfield.wiki.gg/images/MI_Security_Armor.png",
+          "iconLocal": "images/items/item_5e26ffef1c.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "警用护手",
           "icon": null,
-          "level": null,
-          "kind": "set"
+          "iconLocal": "images/items/item_placeholder.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "警用配件",
+          "icon": null,
+          "iconLocal": "images/items/item_placeholder.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "纾难散件",
+          "icon": null,
+          "iconLocal": "images/items/item_placeholder.png",
+          "level": 70,
+          "kind": "part"
         }
       ],
       "equipmentSource": "用户提供 1.7 配装（B站 / 社区整理）",
@@ -839,10 +861,32 @@
       },
       "equipment": [
         {
-          "name": "长息装备组 4 件（备选：点剑 3 + 长息 1）",
-          "icon": null,
-          "level": null,
-          "kind": "set"
+          "name": "点剑轻装甲",
+          "icon": "https://endfield.wiki.gg/images/Swordmancer_Light_Armor.png",
+          "iconLocal": "images/items/item_ea42671fe4.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "长息重手甲",
+          "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_HVY_Gauntlets.png",
+          "iconLocal": "images/items/item_459b25a13f.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "长息重护板",
+          "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_Heavy_Slab.png",
+          "iconLocal": "images/items/item_a0d77dd346.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "长息重护板",
+          "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_Heavy_Slab.png",
+          "iconLocal": "images/items/item_a0d77dd346.png",
+          "level": 70,
+          "kind": "part"
         }
       ],
       "equipmentSource": "用户提供 1.7 配装（B站 / 社区整理）",
@@ -895,10 +939,32 @@
       },
       "equipment": [
         {
-          "name": "点剑套 / 旧锋套",
+          "name": "点剑轻装甲",
+          "icon": "https://endfield.wiki.gg/images/Swordmancer_Light_Armor.png",
+          "iconLocal": "images/items/item_ea42671fe4.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "点剑战术手甲",
+          "icon": "https://endfield.wiki.gg/images/Swordmancer_TAC_Gauntlets.png",
+          "iconLocal": "images/items/item_db0d0a4b15.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "点剑护手",
           "icon": null,
-          "level": null,
-          "kind": "set"
+          "iconLocal": "images/items/item_placeholder.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "点剑配件",
+          "icon": null,
+          "iconLocal": "images/items/item_placeholder.png",
+          "level": 70,
+          "kind": "part"
         }
       ],
       "equipmentSource": "用户提供 1.7 配装（B站 / 社区整理）",
@@ -951,10 +1017,32 @@
       },
       "equipment": [
         {
-          "name": "点剑套 / 应龙套（50式应龙重甲 + 点剑战术手甲）",
+          "name": "50式应龙重甲",
+          "icon": "https://endfield.wiki.gg/images/Type_50_Yinglung_Heavy_Armor_%28Formula%29.png",
+          "iconLocal": "images/items/item_0e12e241fa.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "点剑战术手甲",
+          "icon": "https://endfield.wiki.gg/images/Swordmancer_TAC_Gauntlets.png",
+          "iconLocal": "images/items/item_db0d0a4b15.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "点剑轻装甲",
+          "icon": "https://endfield.wiki.gg/images/Swordmancer_Light_Armor.png",
+          "iconLocal": "images/items/item_ea42671fe4.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "点剑护手",
           "icon": null,
-          "level": null,
-          "kind": "set"
+          "iconLocal": "images/items/item_placeholder.png",
+          "level": 70,
+          "kind": "part"
         }
       ],
       "equipmentSource": "用户提供 1.7 配装（B站 / 社区整理）",
@@ -1084,10 +1172,32 @@
       },
       "equipment": [
         {
-          "name": "长息装备组 4 件（意形态）/ 蚀电屏蔽 4 件（智形态）",
+          "name": "长息重手甲",
+          "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_HVY_Gauntlets.png",
+          "iconLocal": "images/items/item_459b25a13f.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "长息重护板",
+          "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_Heavy_Slab.png",
+          "iconLocal": "images/items/item_a0d77dd346.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "长息护甲",
           "icon": null,
-          "level": null,
-          "kind": "set"
+          "iconLocal": "images/items/item_placeholder.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "长息配件",
+          "icon": null,
+          "iconLocal": "images/items/item_placeholder.png",
+          "level": 70,
+          "kind": "part"
         }
       ],
       "equipmentSource": "用户提供 1.7 配装（B站 / 社区整理）",
@@ -1209,10 +1319,32 @@
       },
       "equipment": [
         {
-          "name": "涉渊重手甲（低潜）/ 主能力护板（高潜）",
+          "name": "涉渊重手甲",
+          "icon": "https://endfield.wiki.gg/images/Rift_Trekker_HVY_Gauntlets.png",
+          "iconLocal": "images/items/item_2caf79c8d9.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "主能力护板",
           "icon": null,
-          "level": null,
-          "kind": "set"
+          "iconLocal": "images/items/item_placeholder.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "涉渊护甲",
+          "icon": null,
+          "iconLocal": "images/items/item_placeholder.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "涉渊配件",
+          "icon": null,
+          "iconLocal": "images/items/item_placeholder.png",
+          "level": 70,
+          "kind": "part"
         }
       ],
       "equipmentSource": "用户提供 1.7 配装（B站 / 社区整理）",
@@ -1410,10 +1542,32 @@
       },
       "equipment": [
         {
-          "name": "碾骨重护甲·贰型 + 碾骨腕带（碾骨套 / 清波套）",
+          "name": "碾骨重护甲·贰型",
+          "icon": "https://endfield.wiki.gg/images/Bonekrusha_Heavy_Armor_T2.png",
+          "iconLocal": "images/items/item_fbd17af546.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "碾骨腕带",
+          "icon": "https://endfield.wiki.gg/images/Bonekrusha_Wristband.png",
+          "iconLocal": "images/items/item_9f1289efe4.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "碾骨护手",
           "icon": null,
-          "level": null,
-          "kind": "set"
+          "iconLocal": "images/items/item_placeholder.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "清波散件",
+          "icon": null,
+          "iconLocal": "images/items/item_placeholder.png",
+          "level": 70,
+          "kind": "part"
         }
       ],
       "equipmentSource": "用户提供 1.7 配装（B站 / 社区整理）",
@@ -1462,10 +1616,32 @@
       },
       "equipment": [
         {
-          "name": "长息套 / 生物套",
+          "name": "长息护甲",
           "icon": null,
-          "level": null,
-          "kind": "set"
+          "iconLocal": "images/items/item_placeholder.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "长息重手甲",
+          "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_HVY_Gauntlets.png",
+          "iconLocal": "images/items/item_459b25a13f.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "长息重护板",
+          "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_Heavy_Slab.png",
+          "iconLocal": "images/items/item_a0d77dd346.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "长息配件",
+          "icon": null,
+          "iconLocal": "images/items/item_placeholder.png",
+          "level": 70,
+          "kind": "part"
         }
       ],
       "equipmentSource": "用户提供 1.7 配装（B站 / 社区整理）",
@@ -1515,10 +1691,32 @@
       },
       "equipment": [
         {
-          "name": "动火用手甲 + 动火用测温镜（动火输出套）",
+          "name": "动火用护甲",
           "icon": null,
-          "level": null,
-          "kind": "set"
+          "iconLocal": "images/items/item_placeholder.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "动火用手甲",
+          "icon": "https://endfield.wiki.gg/images/Hot_Work_Gauntlets.png",
+          "iconLocal": "images/items/item_e127aafb38.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "动火用测温镜",
+          "icon": "https://endfield.wiki.gg/images/Hot_Work_Pyrometer.png",
+          "iconLocal": "images/items/item_e99a7e86b7.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "动火用测温镜",
+          "icon": "https://endfield.wiki.gg/images/Hot_Work_Pyrometer.png",
+          "iconLocal": "images/items/item_e99a7e86b7.png",
+          "level": 70,
+          "kind": "part"
         }
       ],
       "equipmentSource": "用户提供 1.7 配装（B站 / 社区整理）",
@@ -1564,10 +1762,32 @@
       },
       "equipment": [
         {
-          "name": "拓荒 / 长息辅助套",
+          "name": "拓荒护甲",
+          "icon": "https://endfield.wiki.gg/images/Frontiers_Armor.png",
+          "iconLocal": "images/items/item_3e5b80e1b9.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "拓荒护手",
           "icon": null,
-          "level": null,
-          "kind": "set"
+          "iconLocal": "images/items/item_placeholder.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "长息护手",
+          "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_Gloves.png",
+          "iconLocal": "images/items/item_88ba9ae070.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "长息重护板",
+          "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_Heavy_Slab.png",
+          "iconLocal": "images/items/item_a0d77dd346.png",
+          "level": 70,
+          "kind": "part"
         }
       ],
       "equipmentSource": "用户提供 1.7 配装（B站 / 社区整理）",
@@ -1613,10 +1833,32 @@
       },
       "equipment": [
         {
-          "name": "蚀电屏蔽 3 + 矿场 1",
+          "name": "蚀电屏蔽护甲",
           "icon": null,
-          "level": null,
-          "kind": "set"
+          "iconLocal": "images/items/item_placeholder.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "蚀电屏蔽护手",
+          "icon": null,
+          "iconLocal": "images/items/item_placeholder.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "蚀电屏蔽配件",
+          "icon": null,
+          "iconLocal": "images/items/item_placeholder.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "矿场散件",
+          "icon": null,
+          "iconLocal": "images/items/item_placeholder.png",
+          "level": 70,
+          "kind": "part"
         }
       ],
       "equipmentSource": "用户提供 1.7 配装（B站 / 社区整理）",
@@ -1664,10 +1906,32 @@
       },
       "equipment": [
         {
-          "name": "点剑轻装甲 + 潮涌套",
+          "name": "点剑轻装甲",
+          "icon": "https://endfield.wiki.gg/images/Swordmancer_Light_Armor.png",
+          "iconLocal": "images/items/item_ea42671fe4.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "潮涌护甲",
           "icon": null,
-          "level": null,
-          "kind": "set"
+          "iconLocal": "images/items/item_placeholder.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "潮涌护手",
+          "icon": null,
+          "iconLocal": "images/items/item_placeholder.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "潮涌配件",
+          "icon": null,
+          "iconLocal": "images/items/item_placeholder.png",
+          "level": 70,
+          "kind": "part"
         }
       ],
       "equipmentSource": "用户提供 1.7 配装（B站 / 社区整理）",
@@ -1715,10 +1979,32 @@
       },
       "equipment": [
         {
-          "name": "应龙套 3 件 / 悠久传承 + 长息套",
+          "name": "应龙重甲",
+          "icon": "https://endfield.wiki.gg/images/Type_50_Yinglung_Heavy_Armor.png",
+          "iconLocal": "images/items/item_5c95ea75c2.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "应龙护手",
+          "icon": "https://endfield.wiki.gg/images/Type_50_Yinglung_Gloves.png",
+          "iconLocal": "images/items/item_dab43cbe99.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "应龙配件",
           "icon": null,
-          "level": null,
-          "kind": "set"
+          "iconLocal": "images/items/item_placeholder.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "悠久传承",
+          "icon": "https://endfield.wiki.gg/images/Long_Heritage_icon.png",
+          "iconLocal": "images/items/item_bea1c3a34d.png",
+          "level": 70,
+          "kind": "part"
         }
       ],
       "equipmentSource": "用户提供 1.7 配装（B站 / 社区整理）",
@@ -1767,10 +2053,32 @@
       },
       "equipment": [
         {
-          "name": "壤流套 + 主能力插板",
+          "name": "壤流护甲",
           "icon": null,
-          "level": null,
-          "kind": "set"
+          "iconLocal": "images/items/item_placeholder.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "壤流护手",
+          "icon": "https://endfield.wiki.gg/images/Xiranflow_Gloves.png",
+          "iconLocal": "images/items/item_1d673d1689.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "壤流配件",
+          "icon": null,
+          "iconLocal": "images/items/item_placeholder.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "主能力插板",
+          "icon": null,
+          "iconLocal": "images/items/item_placeholder.png",
+          "level": 70,
+          "kind": "part"
         }
       ],
       "equipmentSource": "用户提供 1.7 配装（B站 / 社区整理）",
@@ -1824,10 +2132,32 @@
       },
       "equipment": [
         {
-          "name": "脉冲式干扰服 + 脉冲式手套（清波套 + 脉冲甲）",
+          "name": "脉冲式干扰服",
+          "icon": "https://endfield.wiki.gg/images/Pulser_Labs_Disruptor_Suit.png",
+          "iconLocal": "images/items/item_f350a9f335.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "脉冲式手套",
+          "icon": "https://endfield.wiki.gg/images/Pulser_Labs_Gloves.png",
+          "iconLocal": "images/items/item_651534851d.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "清波护甲",
           "icon": null,
-          "level": null,
-          "kind": "set"
+          "iconLocal": "images/items/item_placeholder.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "脉冲甲",
+          "icon": null,
+          "iconLocal": "images/items/item_placeholder.png",
+          "level": 70,
+          "kind": "part"
         }
       ],
       "equipmentSource": "用户提供 1.7 配装（B站 / 社区整理）",
@@ -1944,10 +2274,32 @@
       },
       "equipment": [
         {
-          "name": "长息套",
+          "name": "长息护甲",
           "icon": null,
-          "level": null,
-          "kind": "set"
+          "iconLocal": "images/items/item_placeholder.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "长息重手甲",
+          "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_HVY_Gauntlets.png",
+          "iconLocal": "images/items/item_459b25a13f.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "长息重护板",
+          "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_Heavy_Slab.png",
+          "iconLocal": "images/items/item_a0d77dd346.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "长息配件",
+          "icon": null,
+          "iconLocal": "images/items/item_placeholder.png",
+          "level": 70,
+          "kind": "part"
         }
       ],
       "equipmentSource": "用户提供 1.7 配装（B站 / 社区整理）",
@@ -1993,13 +2345,35 @@
       },
       "equipment": [
         {
-          "name": "集成轻型套 / 天灾防护套",
+          "name": "集成轻型护甲",
           "icon": null,
-          "level": null,
-          "kind": "set"
+          "iconLocal": "images/items/item_placeholder.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "集成轻型护手",
+          "icon": null,
+          "iconLocal": "images/items/item_placeholder.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "集成轻型配件",
+          "icon": null,
+          "iconLocal": "images/items/item_placeholder.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "天灾防护护板",
+          "icon": null,
+          "iconLocal": "images/items/item_placeholder.png",
+          "level": 70,
+          "kind": "part"
         }
       ],
-      "equipmentSource": "17173 · 别礼高配阵容推荐",
+      "equipmentSource": "用户提供 1.7 配装（B站 / 社区整理）",
       "note": "集成轻型套偏输出；天灾防护套偏生存与终结技循环。",
       "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Snowshine.png",
       "avatarLocal": "images/characters/Snowshine.png",
@@ -2043,10 +2417,32 @@
       },
       "equipment": [
         {
-          "name": "点剑轻装甲 + 动火用手甲（生物治疗套兜底）",
+          "name": "点剑轻装甲",
+          "icon": "https://endfield.wiki.gg/images/Swordmancer_Light_Armor.png",
+          "iconLocal": "images/items/item_ea42671fe4.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "动火用手甲",
+          "icon": "https://endfield.wiki.gg/images/Hot_Work_Gauntlets.png",
+          "iconLocal": "images/items/item_e127aafb38.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "生物治疗护甲",
           "icon": null,
-          "level": null,
-          "kind": "set"
+          "iconLocal": "images/items/item_placeholder.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "生物治疗护手",
+          "icon": null,
+          "iconLocal": "images/items/item_placeholder.png",
+          "level": 70,
+          "kind": "part"
         }
       ],
       "equipmentSource": "用户提供 1.7 配装（B站 / 社区整理）",
@@ -2096,10 +2492,32 @@
       },
       "equipment": [
         {
-          "name": "拓荒套（拓荒护甲/护手/配件）",
+          "name": "拓荒护甲",
+          "icon": "https://endfield.wiki.gg/images/Frontiers_Armor.png",
+          "iconLocal": "images/items/item_3e5b80e1b9.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "拓荒护手",
           "icon": null,
-          "level": null,
-          "kind": "set"
+          "iconLocal": "images/items/item_placeholder.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "拓荒配件",
+          "icon": null,
+          "iconLocal": "images/items/item_placeholder.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "通用散件",
+          "icon": null,
+          "iconLocal": "images/items/item_placeholder.png",
+          "level": 70,
+          "kind": "part"
         }
       ],
       "equipmentSource": "用户提供 1.7 配装（B站 / 社区整理）",
@@ -2145,8 +2563,37 @@
           "骁勇"
         ]
       },
-      "equipment": [],
-      "equipmentSource": "",
+      "equipment": [
+        {
+          "name": "长息护甲",
+          "icon": null,
+          "iconLocal": "images/items/item_placeholder.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "长息重手甲",
+          "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_HVY_Gauntlets.png",
+          "iconLocal": "images/items/item_459b25a13f.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "长息重护板",
+          "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_Heavy_Slab.png",
+          "iconLocal": "images/items/item_a0d77dd346.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "长息重护板",
+          "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_Heavy_Slab.png",
+          "iconLocal": "images/items/item_a0d77dd346.png",
+          "level": 70,
+          "kind": "part"
+        }
+      ],
+      "equipmentSource": "用户提供 1.7 配装（B站 / 社区整理）",
       "tag": "",
       "note": "",
       "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Lifeng.png",
@@ -2196,25 +2643,29 @@
           "name": "旧锋轻甲",
           "icon": null,
           "level": 70,
-          "kind": "part"
+          "kind": "part",
+          "iconLocal": "images/items/item_placeholder.png"
         },
         {
           "name": "旧锋护手",
           "icon": null,
           "level": 70,
-          "kind": "part"
+          "kind": "part",
+          "iconLocal": "images/items/item_placeholder.png"
         },
         {
           "name": "旧锋配件",
           "icon": null,
           "level": 70,
-          "kind": "part"
+          "kind": "part",
+          "iconLocal": "images/items/item_placeholder.png"
         },
         {
           "name": "点剑信标",
           "icon": null,
           "level": 70,
-          "kind": "part"
+          "kind": "part",
+          "iconLocal": "images/items/item_placeholder.png"
         }
       ],
       "equipmentSource": "用户提供 1.7 配装（B站 / 社区整理）",
@@ -2264,10 +2715,32 @@
       },
       "equipment": [
         {
-          "name": "50式应龙重甲·壹型 + 点剑战术手甲",
+          "name": "50式应龙重甲·壹型",
+          "icon": "https://endfield.wiki.gg/images/Type_50_Yinglung_Heavy_Armor_T1.png",
+          "iconLocal": "images/items/item_346e7501bf.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "点剑战术手甲",
+          "icon": "https://endfield.wiki.gg/images/Swordmancer_TAC_Gauntlets.png",
+          "iconLocal": "images/items/item_db0d0a4b15.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "应龙护手",
+          "icon": "https://endfield.wiki.gg/images/Type_50_Yinglung_Gloves.png",
+          "iconLocal": "images/items/item_dab43cbe99.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "应龙配件",
           "icon": null,
-          "level": null,
-          "kind": "set"
+          "iconLocal": "images/items/item_placeholder.png",
+          "level": 70,
+          "kind": "part"
         }
       ],
       "equipmentSource": "用户提供 1.7 配装（B站 / 社区整理）",
@@ -2312,10 +2785,32 @@
       },
       "equipment": [
         {
-          "name": "轻超域护手 + 碾骨披巾（碾骨套）",
-          "icon": null,
-          "level": null,
-          "kind": "set"
+          "name": "轻超域护手",
+          "icon": "https://endfield.wiki.gg/images/%C3%86thertech_Gloves.png",
+          "iconLocal": "images/items/item_746bd2c5a2.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "碾骨披巾",
+          "icon": "https://endfield.wiki.gg/images/Bonekrusha_Poncho.png",
+          "iconLocal": "images/items/item_1759a82943.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "碾骨重护甲",
+          "icon": "https://endfield.wiki.gg/images/Bonekrusha_Heavy_Armor.png",
+          "iconLocal": "images/items/item_ed0b7386f8.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "碾骨腕带",
+          "icon": "https://endfield.wiki.gg/images/Bonekrusha_Wristband.png",
+          "iconLocal": "images/items/item_9f1289efe4.png",
+          "level": 70,
+          "kind": "part"
         }
       ],
       "equipmentSource": "用户提供 1.7 配装（B站 / 社区整理）",
@@ -2359,10 +2854,32 @@
       },
       "equipment": [
         {
-          "name": "点剑轻装甲 + 生物辅助手甲",
+          "name": "点剑轻装甲",
+          "icon": "https://endfield.wiki.gg/images/Swordmancer_Light_Armor.png",
+          "iconLocal": "images/items/item_ea42671fe4.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "生物辅助手甲",
+          "icon": "https://endfield.wiki.gg/images/LYNX_Gauntlets.png",
+          "iconLocal": "images/items/item_3511721d43.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "点剑护手",
           "icon": null,
-          "level": null,
-          "kind": "set"
+          "iconLocal": "images/items/item_placeholder.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "点剑配件",
+          "icon": null,
+          "iconLocal": "images/items/item_placeholder.png",
+          "level": 70,
+          "kind": "part"
         }
       ],
       "equipmentSource": "用户提供 1.7 配装（B站 / 社区整理）",
@@ -2450,10 +2967,32 @@
       },
       "equipment": [
         {
-          "name": "拓荒护甲·参型 + 长息护手（拓荒套）",
+          "name": "拓荒护甲·参型",
           "icon": null,
-          "level": null,
-          "kind": "set"
+          "iconLocal": "images/items/item_placeholder.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "长息护手",
+          "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_Gloves.png",
+          "iconLocal": "images/items/item_88ba9ae070.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "拓荒护手",
+          "icon": null,
+          "iconLocal": "images/items/item_placeholder.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "拓荒配件",
+          "icon": null,
+          "iconLocal": "images/items/item_placeholder.png",
+          "level": 70,
+          "kind": "part"
         }
       ],
       "equipmentSource": "用户提供 1.7 配装（B站 / 社区整理）",
@@ -2503,10 +3042,32 @@
       },
       "equipment": [
         {
-          "name": "50式应龙轻甲 + 生物辅助手甲（应龙套）",
+          "name": "50式应龙轻甲",
+          "icon": "https://endfield.wiki.gg/images/Type_50_Yinglung_Light_Armor_%28Formula%29.png",
+          "iconLocal": "images/items/item_5ac63ebe32.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "生物辅助手甲",
+          "icon": "https://endfield.wiki.gg/images/LYNX_Gauntlets.png",
+          "iconLocal": "images/items/item_3511721d43.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "应龙护手",
+          "icon": "https://endfield.wiki.gg/images/Type_50_Yinglung_Gloves.png",
+          "iconLocal": "images/items/item_dab43cbe99.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "应龙配件",
           "icon": null,
-          "level": null,
-          "kind": "set"
+          "iconLocal": "images/items/item_placeholder.png",
+          "level": 70,
+          "kind": "part"
         }
       ],
       "equipmentSource": "用户提供 1.7 配装（B站 / 社区整理）",
@@ -2553,10 +3114,32 @@
       },
       "equipment": [
         {
-          "name": "脉冲式干扰服 + 脉冲式手套（拓荒套）",
+          "name": "脉冲式干扰服",
+          "icon": "https://endfield.wiki.gg/images/Pulser_Labs_Disruptor_Suit.png",
+          "iconLocal": "images/items/item_f350a9f335.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "脉冲式手套",
+          "icon": "https://endfield.wiki.gg/images/Pulser_Labs_Gloves.png",
+          "iconLocal": "images/items/item_651534851d.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "拓荒护甲",
+          "icon": "https://endfield.wiki.gg/images/Frontiers_Armor.png",
+          "iconLocal": "images/items/item_3e5b80e1b9.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "拓荒配件",
           "icon": null,
-          "level": null,
-          "kind": "set"
+          "iconLocal": "images/items/item_placeholder.png",
+          "level": 70,
+          "kind": "part"
         }
       ],
       "equipmentSource": "用户提供 1.7 配装（B站 / 社区整理）",
@@ -2602,10 +3185,32 @@
       },
       "equipment": [
         {
-          "name": "天灾 3 + 蚀电防护 1",
+          "name": "天灾防护护甲",
           "icon": null,
-          "level": null,
-          "kind": "set"
+          "iconLocal": "images/items/item_placeholder.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "天灾防护护手",
+          "icon": null,
+          "iconLocal": "images/items/item_placeholder.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "天灾防护配件",
+          "icon": null,
+          "iconLocal": "images/items/item_placeholder.png",
+          "level": 70,
+          "kind": "part"
+        },
+        {
+          "name": "蚀电防护护板",
+          "icon": null,
+          "iconLocal": "images/items/item_placeholder.png",
+          "level": 70,
+          "kind": "part"
         }
       ],
       "equipmentSource": "用户提供 1.7 配装（B站 / 社区整理）",

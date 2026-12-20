@@ -40,7 +40,7 @@ python -m http.server 8000     # 本地服务 → http://localhost:8000/
 index.html                  单文件页面（内联 CSS/JS + 数据快照）
 comps.json                  唯一数据源（配队引用 + 36 干员 + 56 武器）
 images/characters/*.png     36 张干员头像（228×282）
-images/items/*.png          物品/武器图标（endfield.wiki.gg，≤128px）
+images/items/*.png          物品/武器图标（endfield.wiki.gg，≤96px；含统一占位图 item_placeholder.png）
 vendor/html2canvas.min.js   海报渲染库（1.4.1，本地）
 tools/                      verify_data / fetch_item_icons / inline_data / smoke_cdp / make_report / make_icon
 app.ico app.png             应用图标（Pillow 自绘）
@@ -63,7 +63,7 @@ launcher.py                 Windows 便携启动器源码
 ### 流派详情（`#view-arch`）
 
 主方案完整展示 + 副方案卡（点击原地 `max-height` 展开）。干员三段式卡片：头像（桌面 64 / 手机 44）/
-装备（4 件 2×2 格；只到套装名 → 一个全宽「套装指令」块；不足 4 件只画有的；空 → 灰字「装备待补」）/
+装备（固定 4 个 `part` 图标槽 2×2：40px 图标 + 名称 + Lv.70；缺图/缺数据统一用 `images/items/item_placeholder.png` 小占位图，不再出现套装指令文字块或大号首字）/
 武器分组（专武 / 通行证 / 过渡 / 其他）。底部「生成一图流」→ 750px 宽竖版海报。
 
 ### 全部角色（`#view-chars`）
@@ -152,7 +152,7 @@ launcher.py                 Windows 便携启动器源码
 - 全站联动：
   - 全角色页：已拥有高亮（左侧柠檬黄条）、未拥有降透明并标「未拥有」（仍可展开）；顶部「只看已拥有 / 全部」开关；
     展开区含「已拥有」勾选。
-  - 配队页：缺员干员头像带「缺」标，主方案/副方案显示「缺：某某」并置灰，**不删队**（ref 或任一备选已拥有即满足）。
+  - 配队页：**未设置 Box（已拥有=0）时只显示「未设置我的 Box，点击勾选已拥有干员」，不逐队列缺员**；设置后缺员干员头像带「缺」标，主方案/副方案显示「缺：某某」并置灰，**不删队**（ref 或任一备选已拥有即满足）。
   - 首页：开关「仅显示我能组的队伍」，只显示至少一套可组方案的流派；卡片显示「可组 n/m」，缺主方案干员时列出缺失。
 
 ## 养成计划
@@ -210,8 +210,8 @@ python tools/download_icons.py --verify
 ```bash
 python tools/verify_data.py        # 数据 / 引用 / 单源 / 快照一致性 → RESULT PASS
 python tools/inline_data.py --check
-python tools/smoke_cdp.py          # Edge 无头 CDP：86 项
-python tools/make_report.py        # 回填 P0-EXEC.yml（76 行 P0）/ P1-TARGETS.yml（10 项）
+python tools/smoke_cdp.py          # Edge 无头 CDP：89 项
+python tools/make_report.py        # 回填 P0-EXEC.yml（79 行 P0）/ P1-TARGETS.yml（10 项）
 ```
 
 覆盖：首页/详情/全角色/海报/武器弹窗、新配队、更新按钮三态（loading/最新/有更新/拉取失败）、本地优先与回退、
@@ -223,7 +223,7 @@ python tools/make_report.py        # 回填 P0-EXEC.yml（76 行 P0）/ P1-TARGE
 
 - 角色档案：`skillPriority` 为职业通用建议（米米诺用给定值）；`keyMaterial` 除米米诺外与无记录的 `substitute` 写「以游戏内为准」；
   `lore` / `coreMechanic` 据元素、职业、功能标签与配队资料写成。
-- 装备：精确到部件 6 人；其余按社区攻略的套装指令录入（带 `equipmentSource`）；12 名仅名单角色不在配队。
+- 装备：全部 36 名有装备的干员均为 4 个 `part` 图标槽（无 `kind:"set"`）；缺失/不可查图标共 58 槽使用统一小占位图 `item_placeholder.png`；`equipmentSource` 标「用户提供 1.7 配装」。
 - 武器属性：矩阵 26 条 + 指定 15 条 + 「联结点」地点；其余武器 `stats`/地点为空，弹窗显示待确认，不编造。
 - 纯静态前端不爬 B站、不写回仓库；新配队由外部流程整理进 `comps.json` 并提交，页面「更新」拉取最新提交。
 - 森空岛/Enka 同步接口可能因跨域或签名策略在浏览器内不可用：失败时给出规范提示，手动勾选始终可用（不是假功能）。

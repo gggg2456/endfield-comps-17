@@ -1,6 +1,6 @@
 # 验收证据 · 终末地 1.7 主流配队手册
 
-**结论：87/87 项实测通过，0 FAIL、0 SKIP。** 同一套检查多次连跑结果一致（58 项，本轮 35.1s）；
+**结论：89/89 项实测通过，0 FAIL、0 SKIP。** 同一套检查多次连跑结果一致（58 项，本轮 35.1s）；
 `verify_data.py` RESULT PASS（0 errors / 0 warns）；`inline_data.py --check` 快照与 `comps.json` 一致。
 所有数值都来自下面列出的命令输出，没有一项是"看着像对"。
 
@@ -527,6 +527,26 @@ P0-EXEC.yml      67 行 P0 全 pass；P1 10 项
 - `P0-76` 夹具：改 `comps.json` 中「唤月」的 stats/farmLocations → 在临时目录跑 `tools/inline_data.py`（退出 0、快照与修改后 JSON 深度相等）
   → 弹窗显示 力量提升/攻击提升/测试技能 + 测试地点甲/乙，无待确认文案，外链 2、iframe 0。README 已写明只改 JSON + inline_data 的维护流程。
 - 实测：`verify_data.py RESULT PASS · 0 errors / 0 warns · characters=36 weapons=57 subComps=15`；`smoke_cdp.py total=87 passed=87 failed=0 skipped=0`。
+
+---
+
+## 二·补十四 装备全量拆 4 格 + 未设置 Box 引导（2026-12-20 追加）
+
+- 数据：26 个 `kind:"set"` 干员 + 黎风全部展开为 4 个 `part`；`fetch_item_icons.py` 抓到 95 个真实图标，剩余 58 槽统一指向
+  `images/items/item_placeholder.png`（96×96 小占位图，已生成）；全量 `kind:"set"` 0、引用干员非 4 件 0。
+  陈千语 [50式应龙重甲, 点剑战术手甲, 点剑轻装甲(item_ea42671fe4), 点剑护手(placeholder)]；
+  洁尔佩塔 [点剑轻装甲(item_ea42671fe4), 长息重手甲(item_459b25a13f), 长息重护板(item_a0d77dd346)×2]；弭弗 4 槽=placeholder。
+- 页面：`gearBlockHTML` 固定 4 格（空数据补 `装备待补` 占位槽）；`itemImg` 的 gicon 无图也走占位图；`rosterGearText` 去掉「（套装指令）」；
+  页面「套装指令 / 无单件图标」出现 0 次；`.GEARSET` 块 0 个。
+- 未设置 Box：新增 `boxIsSet()`（已拥有>0）。未设置时 boxbar 加「未设置我的 Box，点击勾选已拥有干员」按钮、首页卡片显示同一引导、
+  详情页加 `.box-unset-note`，隐藏 miss-line/sub-miss/oc-miss/cannot-run；设置后才显示「缺：xxx」。
+- `P0-77` 实测：data set 0、引用干员非 4 件 0；物理主 4 人全部 4 格、套装块 0、套装文字 0；弭弗 4 图标=placeholder(40px=40, 首字块 0)；
+  375px 物理主方案每人 2×2、Lv.70、溢出 0。
+- `P0-78` 实测：未设置 Box 时「缺：」出现 0、卡片引导齐、arch 引导 1、miss 全 0；设置 4 人后卡片「可组 1 / 5 · 主方案缺：明河、弭弗」、
+  面板「缺：明河、弭弗」、sub-miss 3、oc-miss≥1。
+- `P0-67` 实测：83 张干员卡全部 4 格（83）、套装块 0、问题 0。
+- 图片体积：物品图标全部压到 ≤96px（98 个、1.03MB），静态资源总 2.90MB（P1-03 <4MB 通过）。
+- 实测：`verify_data.py RESULT PASS · 0 errors / 0 warns · characters=36 weapons=57 subComps=15`；`smoke_cdp.py total=89 passed=89 failed=0 skipped=0`。
 
 ---
 

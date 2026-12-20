@@ -544,14 +544,16 @@ def run_checks(env, only):
                 """)
                 time.sleep(0.5)
                 d2 = cdp.jsjson("""
-                  return { panel: !!document.querySelector('#view-arch .panel'),
-                           comps: document.querySelectorAll('#view-arch .sub').length,
-                           tbd: document.querySelectorAll('#view-arch .gear-pending').length,
-                           wempty: document.querySelectorAll('#view-arch .opcard .wempty').length };
+                  const v = document.getElementById('view-arch');
+                  return { panel: !!v.querySelector('.panel'),
+                           comps: v.querySelectorAll('.sub').length,
+                           emptySlots: [...v.querySelectorAll('.opcard')].filter(c => [...c.querySelectorAll('.gearslot .gname')].some(n => n.textContent.trim() === '装备待补')).length,
+                           wempty: v.querySelectorAll('.opcard .wempty').length };
                 """)
-                ok = d["cards"] == 6 and d["ready"] == "1" and not d["err"] and d2["panel"] and d2["tbd"] >= 1
-                return ok, "缺字段副本：卡片=%d gear待补=%d 武器待补=%d 面板=%s 崩溃=%s" % (
-                    d["cards"], d2["tbd"], d2["wempty"], d2["panel"], d["err"])
+                ok = (d["cards"] == 6 and d["ready"] == "1" and not d["err"] and d2["panel"]
+                      and d2["emptySlots"] >= 1)
+                return ok, "缺字段副本：卡片=%d 装备待补槽=%d 武器待补=%d 面板=%s 崩溃=%s" % (
+                    d["cards"], d2["emptySlots"], d2["wempty"], d2["panel"], d["err"])
             finally:
                 proc.terminate()
                 time.sleep(0.3)
@@ -993,11 +995,11 @@ def run_checks(env, only):
           const card = [...document.querySelectorAll('#view-arch .opcard')]
             .find(c => c.dataset.op === '梨诺');
           if (!card) return { found: false };
-          const set = card.querySelector('.gearset');
-          return { found: true, hasSet: !!set,
-                   text: set ? set.textContent.replace(/\\s+/g, ' ').trim() : '',
-                   pending: card.querySelectorAll('.gear-pending').length,
-                   slots: card.querySelectorAll('.gearslot').length };
+          return { found: true, slots: card.querySelectorAll('.gearslot').length,
+                   set: card.querySelectorAll('.gearset').length,
+                   names: [...card.querySelectorAll('.gearslot .gname')].map(e => e.textContent.trim()),
+                   imgs: card.querySelectorAll('.gearslot .gicon img').length,
+                   pending: card.querySelectorAll('.gear-pending').length };
         """)
         cdp.js("document.querySelector('#view-arch .back').click(); return 1;")
         cdp.wait_for("!document.getElementById('view-home').hidden", 6)
@@ -1009,11 +1011,12 @@ def run_checks(env, only):
         """)
         cdp.js("document.querySelector('#view-arch .back').click(); return 1;")
         cdp.wait_for("!document.getElementById('view-home').hidden", 6)
-        ok = (d.get("found") and d["hasSet"] and "长息套" in d["text"] and d["pending"] == 0
-              and d["slots"] == 0 and flex["flex"] and flex["wempty"])
-        return ok, "梨诺装备块=「%s」、待补空块=%d；火队雷火剑补位卡武器待补=%s" % (
-            d.get("text", "")[:34], d.get("pending"), flex["wempty"])
-    do("P0-34", "配队页装备为空时用套装简写兜底", p0_34)
+        ok = (d.get("found") and d["slots"] == 4 and d["set"] == 0 and d["imgs"] == 4
+              and d["pending"] == 0 and d["names"] == ["长息护甲", "长息重手甲", "长息重护板", "长息配件"]
+              and flex["flex"] and flex["wempty"])
+        return ok, "梨诺装备=4 格图标槽（%s，img=%d）；套装块=%d；火队补位卡武器待补=%s" % (
+            "/".join(d.get("names") or []), d.get("imgs", 0), d.get("set", 0), flex["wempty"])
+    do("P0-34", "配队页装备固定 4 格图标槽（套装文字块已拆）", p0_34)
 
     def p0_35():
         with open(os.path.join(ROOT, "comps.json"), encoding="utf-8") as fh:
@@ -1157,20 +1160,20 @@ def run_checks(env, only):
         cdp.js("document.querySelectorAll('#grid .card')[1].click(); return 1;")
         cdp.wait_for("!document.getElementById('view-arch').hidden", 8)
         d = cdp.jsjson("""
-          const cards = [...document.querySelectorAll('#view-arch .opcard')];
-          const sets = cards.filter(c => c.querySelector('.gearset'));
-          return { sets: sets.length,
-                   boxesInSetCards: sets.reduce((n, c) => n + c.querySelectorAll('.gearslot').length, 0),
-                   emptySlots: document.querySelectorAll('#view-arch .gearslot.is-empty').length,
-                   tags: sets.map(c => (c.querySelector('.gset-tag') || {}).textContent || '') };
+          const v = document.getElementById('view-arch');
+          const cards = [...v.querySelectorAll('.opcard')];
+          return { cards: cards.length,
+                   sets: v.querySelectorAll('.gearset').length,
+                   four: cards.filter(c => c.querySelectorAll('.gearslot').length === 4).length,
+                   empty: v.querySelectorAll('.gearslot.is-empty').length,
+                   txt: (v.textContent.match(/套装指令|无单件图标/g) || []).length };
         """)
-        cdp.js("document.querySelector('.back').click(); return 1;")
+        cdp.js("document.querySelector('#view-arch .back').click(); return 1;")
         cdp.wait_for("!document.getElementById('view-home').hidden", 8)
-        ok = (d["sets"] >= 1 and d["boxesInSetCards"] == 0 and d["emptySlots"] == 0
-              and all("套装指令" in t for t in d["tags"]))
-        return ok, "套装块 %d 个、块内空框 %d、空槽 %d、标签=%s" % (
-            d["sets"], d["boxesInSetCards"], d["emptySlots"], (d["tags"][:1] or [""])[0][:22])
-    do("P0-41", "套装指令只渲染 1 个全宽块，无空框", p0_41)
+        ok = (d["sets"] == 0 and d["four"] == d["cards"] and d["cards"] >= 8 and d["empty"] == 0 and d["txt"] == 0)
+        return ok, "自然队干员卡 %d 张全部 4 格（%d）、套装块 %d、空槽 %d、「套装指令/无单件图标」出现 %d 次" % (
+            d["cards"], d["four"], d["sets"], d["empty"], d["txt"])
+    do("P0-41", "无套装指令块：全部干员 4 格图标槽、无空槽", p0_41)
 
     def p0_42():
         """模拟 GitHub Pages 项目站：站点在 /<repo>/ 子路径下，验证相对路径全部可用。"""
@@ -1972,15 +1975,13 @@ def run_checks(env, only):
               const out = { cards: 0, bad: [], gearset: 0, parts4: 0 };
               document.querySelectorAll('#view-arch .opcard[data-op]').forEach(function (c) {
                 out.cards += 1;
-                const gs = c.querySelector('.gearset');
+                if (c.querySelector('.gearset')) out.gearset += 1;
                 const slots = c.querySelectorAll('.gearslot').length;
                 const wp = c.querySelectorAll('.witem').length;
-                const pend = c.querySelectorAll('.gear-pending').length;
-                if (gs) out.gearset += 1;
                 if (slots === 4) out.parts4 += 1;
-                if (!(gs || slots >= 1)) out.bad.push(c.dataset.op + ':gear');
-                if (pend) out.bad.push(c.dataset.op + ':pending');
+                if (slots !== 4) out.bad.push(c.dataset.op + ':slots' + slots);
                 if (!wp) out.bad.push(c.dataset.op + ':weapons');
+                if ([...c.querySelectorAll('.gicon img')].some(i => !(i.getAttribute('src') || '').startsWith('./images/items/'))) out.bad.push(c.dataset.op + ':icon');
               });
               return out;
             """)
@@ -1993,29 +1994,52 @@ def run_checks(env, only):
                     if (!c) return null;
                     return { gears: [...c.querySelectorAll('.gearslot .gname')].map(e => e.textContent.trim()),
                              levels: [...c.querySelectorAll('.gearslot .lvl')].map(e => e.textContent.trim()),
+                             icons: [...c.querySelectorAll('.gearslot .gicon img')].map(i => i.getAttribute('src') || ''),
                              weapons: [...c.querySelectorAll('.witem .wname')].map(e => e.textContent.trim()) };
                   };
                   const subOp = (sid, op) => {
                     const c = document.querySelector('.sub[data-sub="' + sid + '"] .opcard[data-op="' + op + '"]');
-                    return c ? (c.querySelector('.gset-name') || {}).textContent || '' : '';
+                    return c ? [...c.querySelectorAll('.gearslot .gname')].map(e => e.textContent.trim()) : [];
                   };
-                  return { minghe: get('明河'), mifu: get('弭弗'), chen: subOp('physical-sub-c2', '陈千语'),
-                           alesh: subOp('physical-sub-c2', '阿列什') };
+                  return { minghe: get('明河'), mifu: get('弭弗'), mifuIcons: get('弭弗') ? get('弭弗').icons : [],
+                           chen: subOp('physical-sub-c2', '陈千语'), alesh: subOp('physical-sub-c2', '阿列什') };
                 """)
+                # 洁尔佩塔在洛茜混伤主方案
+                cdp.js("document.querySelector('#view-arch .back').click(); return 1;")
+                cdp.wait_for("!document.getElementById('view-home').hidden", 8)
+                cdp.js("document.querySelectorAll('#grid .card')[5].click(); return 1;")
+                cdp.wait_for("!document.getElementById('view-arch').hidden", 8)
+                pick["jie"] = cdp.jsjson("""
+                  const c = [...document.querySelectorAll('#view-arch .panel .opcard')].find(x => x.dataset.op === '洁尔佩塔');
+                  return c ? { gears: [...c.querySelectorAll('.gearslot .gname')].map(e => e.textContent.trim()),
+                               icons: [...c.querySelectorAll('.gearslot .gicon img')].map(i => i.getAttribute('src') || '') } : null;
+                """)
+                cdp.js("document.querySelector('#view-arch .back').click(); return 1;")
+                cdp.wait_for("!document.getElementById('view-home').hidden", 8)
+                continue
             cdp.js("document.querySelector('#view-arch .back').click(); return 1;")
             cdp.wait_for("!document.getElementById('view-home').hidden", 8)
         mh, mf = (pick or {}).get("minghe") or {}, (pick or {}).get("mifu") or {}
-        ok = (not stats["bad"] and stats["cards"] >= 50
+        chen = (pick or {}).get("chen") or []
+        jie = (pick or {}).get("jie") or {}
+        jie_icons = jie.get("icons") or []
+        chen_icon = ""
+        ok = (not stats["bad"] and stats["cards"] == 83 and stats["gearset"] == 0 and stats["parts4"] == 83
               and mh.get("gears") == ["脉冲式轻甲", "脉冲式轻护手", "脉冲式护甲板", "生物辅助护板"]
               and all(x == "Lv.70" for x in mh.get("levels") or [])
               and mh.get("weapons") == ["唤月", "聚合工业", "白夜新星"]
               and mf.get("gears") == ["旧锋轻甲", "旧锋护手", "旧锋配件", "点剑信标"]
+              and all("item_placeholder.png" in x for x in (pick or {}).get("mifuIcons") or [])
               and mf.get("weapons") == ["赤缨", "幻想苦痛", "典范"]
-              and "脉冲式干扰服" in (pick or {}).get("alesh", "")
-              and "点剑套" in (pick or {}).get("chen", ""))
-        return ok, "六流派干员卡 %d 张（套装块 %d、4 件套 %d），装备/武器区缺失 %d；明河 4 件 Lv.70、弭弗 4 件/赤缨·幻想苦痛·典范、阿列什套装块、陈千语点剑/应龙" % (
-            stats["cards"], stats["gearset"], stats["parts4"], len(stats["bad"]))
-    do("P0-67", "六流派每名干员都渲染装备区与武器区（数据补全）", p0_67)
+              and chen == ["50式应龙重甲", "点剑战术手甲", "点剑轻装甲", "点剑护手"]
+              and jie.get("gears") == ["点剑轻装甲", "长息重手甲", "长息重护板", "长息重护板"]
+              and any("item_ea42671fe4.png" in x for x in jie_icons)
+              and any("item_459b25a13f.png" in x for x in jie_icons)
+              and sum(1 for x in jie_icons if "item_a0d77dd346.png" in x) == 2)
+        return ok, "六流派干员卡 %d 张全部 4 格（%d）、套装块 %d、问题 %d；陈千语=%s；洁尔佩塔=%s（点剑轻装甲/长息重手甲/长息重护板×2 图标命中）；弭弗 4 图标=placeholder" % (
+            stats["cards"], stats["parts4"], stats["gearset"], len(stats["bad"]),
+            "/".join(chen), "/".join(jie.get("gears") or []))
+    do("P0-67", "六流派每名干员都是 4 格图标槽 + 武器（陈千语/洁尔佩塔按指定拆件）", p0_67)
 
     def p0_68():
         _ensure_home()
@@ -2493,6 +2517,129 @@ def run_checks(env, only):
         return ok, "真实数据无 stats 武器 %d 把（均 farmLocations 为空=%s）；夹具改「唤月」→ inline_data.py 退出=%s 快照一致=%s → 弹窗显示 力量提升/攻击提升/测试技能 + 测试地点甲/乙、无待确认、外链 2、iframe 0" % (
             len(no_data), not bad, rebuilt, snap_ok)
     do("P0-76", "29 把待确认武器保持原样；改 JSON+inline_data 后弹窗显示新属性/地点", p0_76)
+
+    def p0_77():
+        with open(os.path.join(ROOT, "comps.json"), encoding="utf-8") as fh:
+            data = json.load(fh)
+        by = {c["name"]: c for c in data["characters"]}
+        sets = [(c["name"], p.get("kind")) for c in data["characters"] for p in (c.get("equipment") or []) if p.get("kind") == "set"]
+        refs = []
+        for a in data["archetypes"]:
+            for comp in [a["mainComp"]] + a["subComps"]:
+                for op in comp["ops"]:
+                    if op.get("kind") != "flex" and op["ref"] not in refs:
+                        refs.append(op["ref"])
+        bad = [(n, len(by[n].get("equipment") or [])) for n in refs
+               if not (len(by[n].get("equipment") or []) == 4 and all(p.get("kind") == "part" for p in by[n]["equipment"]))]
+        _ensure_home()
+        cdp.js("document.querySelectorAll('#grid .card')[0].click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-arch').hidden", 8)
+        d = cdp.jsjson("""
+          const v = document.getElementById('view-arch');
+          const cards = [...v.querySelectorAll('.panel .opcard')];
+          const mf = cards.find(c => c.dataset.op === '弭弗');
+          return { cards: cards.length,
+                   allFour: cards.every(c => c.querySelectorAll('.gearslot').length === 4),
+                   setBlocks: v.querySelectorAll('.gearset').length,
+                   setText: (v.textContent.match(/套装指令|无单件图标/g) || []).length,
+                   mfIcons: mf ? [...mf.querySelectorAll('.gearslot .gicon img')].map(i => i.getAttribute('src') || '') : [],
+                   mfCharBlocks: mf ? mf.querySelectorAll('.gicon.is-none').length : -1,
+                   mfIconW: mf ? Math.round(mf.querySelector('.gearslot .gicon').getBoundingClientRect().width) : 0,
+                   mfNoImgs: mf ? mf.querySelectorAll('.gearslot .gicon img').length : 0 };
+        """)
+        # 375px 实测：物理主方案 4 人 × 4 槽，2×2 图标 + Lv.70 + 名称
+        cdp.send("Emulation.setDeviceMetricsOverride", {"width": 375, "height": 812, "deviceScaleFactor": 2, "mobile": True})
+        time.sleep(0.45)
+        m = cdp.jsjson("""
+          const v = document.getElementById('view-arch');
+          const cards = [...v.querySelectorAll('.panel .opcard')];
+          const out = cards.map(c => {
+            const grid = c.querySelector('.geargrid');
+            const cols = grid ? getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length : 0;
+            return { op: c.dataset.op, slots: c.querySelectorAll('.gearslot').length, cols,
+                     lv: [...c.querySelectorAll('.gearslot .lvl')].map(e => e.textContent.trim()),
+                     names: [...c.querySelectorAll('.gearslot .gname')].map(e => e.textContent.trim()),
+                     imgs: c.querySelectorAll('.gearslot .gicon img').length };
+          });
+          const de = document.documentElement;
+          return { out, overflow: de.scrollWidth - de.clientWidth,
+                   setText: (v.textContent.match(/套装指令|无单件图标/g) || []).length };""")
+        cdp.send("Emulation.setDeviceMetricsOverride", {"width": 1440, "height": 900, "deviceScaleFactor": 1, "mobile": False})
+        time.sleep(0.3)
+        cdp.js("document.querySelector('#view-arch .back').click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-home').hidden", 8)
+        ops = m["out"]
+        ok375 = (len(ops) == 4 and all(x["slots"] == 4 and x["cols"] == 2 and x["imgs"] == 4
+                                        and all(l == "Lv.70" for l in x["lv"]) and all(x["names"]) for x in ops)
+                 and m["overflow"] <= 1 and m["setText"] == 0)
+        ok = (not sets and not bad and d["cards"] == 4 and d["allFour"] and d["setBlocks"] == 0 and d["setText"] == 0
+              and len(d["mfIcons"]) == 4 and all("item_placeholder.png" in x for x in d["mfIcons"])
+              and d["mfCharBlocks"] == 0 and 36 <= d["mfIconW"] <= 40 and d["mfNoImgs"] == 4 and ok375)
+        return ok, "data kind=set %d 处、引用干员非4件 %d；物理主 4 人 4 格、套装块 %d、套装文字 %d；弭弗 4 图标=placeholder(40px=%d,首字块=%d)；375px 每人 2×2、Lv.70、溢出 %d" % (
+            len(sets), len(bad), d["setBlocks"], d["setText"], d["mfIconW"], d["mfCharBlocks"], m["overflow"])
+    do("P0-77", "全量拆 4 格：无 set/套装指令；弭弗统一小占位图；375px 物理主方案 2×2", p0_77)
+
+    def p0_78():
+        cdp.js("localStorage.removeItem('endfield_owned_ops'); return 1;")
+        cdp.send("Page.reload", {"ignoreCache": True})
+        cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
+        unset = cdp.jsjson("""
+          const bar = document.getElementById('box-bar-home');
+          const cards = [...document.querySelectorAll('#grid .card')];
+          return { unsetBtn: !!(bar && bar.querySelector('.box-unset')),
+                   unsetText: bar ? bar.textContent : '',
+                   cardHints: cards.map(c => (c.querySelector('.card-miss') || {}).textContent || ''),
+                   missCount: (document.getElementById('view-home').textContent.match(/缺：/g) || []).length,
+                   missingCards: document.querySelectorAll('#grid .card.cannot-run').length };""")
+        cdp.js("document.querySelectorAll('#grid .card')[0].click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-arch').hidden", 8)
+        cdp.js("document.querySelectorAll('#view-arch .sub-head').forEach(function(b){ if (b.getAttribute('aria-expanded') !== 'true') b.click(); }); return 1;")
+        cdp.pump(0.35)
+        arch = cdp.jsjson("""
+          const v = document.getElementById('view-arch');
+          return { note: (v.querySelector('.box-unset-note') || {}).textContent || '',
+                   missLines: v.querySelectorAll('.miss-line').length, subMiss: v.querySelectorAll('.sub-miss').length,
+                   ocMiss: v.querySelectorAll('.oc-miss').length,
+                   hasMissingSub: v.querySelectorAll('.sub.has-missing').length,
+                   missText: (v.textContent.match(/缺：/g) || []).length };""")
+        cdp.js("document.querySelector('#view-arch .back').click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-home').hidden", 8)
+        with open(os.path.join(ROOT, "comps.json"), encoding="utf-8") as fh:
+            data = json.load(fh)
+        by = {c["name"]: c for c in data["characters"]}
+        owned = [by[n]["file"] for n in ("管理员", "陈千语", "米米诺", "骏卫")]
+        cdp.js("localStorage.setItem('endfield_owned_ops', JSON.stringify(%s)); return 1;" % json.dumps(owned, ensure_ascii=False))
+        cdp.send("Page.reload", {"ignoreCache": True})
+        cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
+        setd = cdp.jsjson("""
+          const bar = document.getElementById('box-bar-home');
+          const card = document.querySelectorAll('#grid .card')[0];
+          return { unsetBtn: !!(bar && bar.querySelector('.box-unset')),
+                   cardHint: (card.querySelector('.card-miss') || {}).textContent || '' };""")
+        cdp.js("document.querySelectorAll('#grid .card')[0].click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-arch').hidden", 8)
+        arch2 = cdp.jsjson("""
+          const v = document.getElementById('view-arch');
+          return { note: v.querySelectorAll('.box-unset-note').length,
+                   miss: (v.querySelector('.panel .miss-line') || {}).textContent || '',
+                   subMiss: v.querySelectorAll('.sub-miss').length, ocMiss: v.querySelectorAll('.oc-miss').length };""")
+        cdp.js("document.querySelector('#view-arch .back').click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-home').hidden", 8)
+        cdp.js("localStorage.removeItem('endfield_owned_ops'); return 1;")
+        cdp.send("Page.reload", {"ignoreCache": True})
+        cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
+        ok = (unset["unsetBtn"] and "未设置我的 Box，点击勾选已拥有干员" in unset["unsetText"]
+              and all("未设置我的 Box，点击勾选已拥有干员" in x for x in unset["cardHints"])
+              and unset["missCount"] == 0 and unset["missingCards"] == 0
+              and "未设置我的 Box，点击勾选已拥有干员" in arch["note"]
+              and arch["missLines"] == 0 and arch["subMiss"] == 0 and arch["ocMiss"] == 0
+              and arch["hasMissingSub"] == 0 and arch["missText"] == 0
+              and not setd["unsetBtn"] and "缺：" in setd["cardHint"]
+              and arch2["note"] == 0 and "缺：" in arch2["miss"] and arch2["subMiss"] >= 1 and arch2["ocMiss"] >= 1)
+        return ok, "未设置 Box：顶部「%s」、卡片提示齐=%s、缺：出现 %d、不可组卡 %d；配队引导「%s」、miss-line %d、sub-miss %d、oc-miss %d；设置后：卡片「%s」、面板「%s」、sub-miss %d" % (
+            unset["unsetText"][:28], all("未设置" in x for x in unset["cardHints"]), unset["missCount"], unset["missingCards"],
+            arch["note"], arch["missLines"], arch["subMiss"], arch["ocMiss"], setd["cardHint"], arch2["miss"], arch2["subMiss"])
+    do("P0-78", "未设置 Box 时只给引导不出「缺：」；设置后才显示缺员", p0_78)
 
 
 # ---------------------------------------------------------------- file:// / 静态
