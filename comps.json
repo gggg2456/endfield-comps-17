@@ -1,0 +1,2472 @@
+{
+  "version": "1.7",
+  "lastUpdated": "2026-12-20",
+  "iconBase": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/",
+  "iconLocalBase": "images/characters/",
+  "elements": {
+    "physical": {
+      "label": "物理",
+      "color": "#A9B6C4"
+    },
+    "heat": {
+      "label": "灼热",
+      "color": "#FF6B45"
+    },
+    "cryo": {
+      "label": "冷凝",
+      "color": "#6FD3FF"
+    },
+    "electric": {
+      "label": "电磁",
+      "color": "#B58BFF"
+    },
+    "natura": {
+      "label": "自然",
+      "color": "#7BD98B"
+    }
+  },
+  "archetypes": [
+    {
+      "id": "physical",
+      "name": "物理队",
+      "nameEn": "PHYSICAL",
+      "tagline": "米米诺一人提供破防、庇护、物理增幅与脆弱",
+      "mainComp": {
+        "id": "physical-main",
+        "name": "明河物理队",
+        "tagline": "米米诺专心拉满增幅与脆弱",
+        "ops": [
+          {
+            "name": "明河",
+            "file": "ArgentFlow",
+            "element": "electric",
+            "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/ArgentFlow.png",
+            "avatarLocal": "images/characters/ArgentFlow.png",
+            "tag": "",
+            "equipment": [
+              {
+                "name": "脉冲式轻甲",
+                "icon": "https://endfield.wiki.gg/images/Pulser_Labs_Light_Armor.png",
+                "level": 70,
+                "kind": "part",
+                "iconLocal": "images/items/item_b4c8c7cabb.png"
+              },
+              {
+                "name": "脉冲式轻护手",
+                "icon": "https://endfield.wiki.gg/images/Pulser_Labs_Light_Gauntlets.png",
+                "level": 70,
+                "kind": "part",
+                "iconLocal": "images/items/item_0f2930f617.png"
+              },
+              {
+                "name": "脉冲式护甲板",
+                "icon": "https://endfield.wiki.gg/images/Pulser_Labs_Armor_Slab.png",
+                "level": 70,
+                "kind": "part",
+                "iconLocal": "images/items/item_977e20a35f.png"
+              },
+              {
+                "name": "生物辅助护板",
+                "icon": "https://endfield.wiki.gg/images/LYNX_Slab.png",
+                "level": 70,
+                "kind": "part",
+                "iconLocal": "images/items/item_c396e325c3.png"
+              }
+            ],
+            "equipmentSource": "社区 1.7 物理队攻略（用户提供）",
+            "weapons": {
+              "signature": [
+                {
+                  "name": "唤月",
+                  "icon": "https://endfield.wiki.gg/images/Lunar_Calling_icon.png",
+                  "iconLocal": "images/items/item_f9bff85d47.png",
+                  "farmLocations": []
+                }
+              ],
+              "battlepass": [],
+              "transition": [],
+              "other": [
+                {
+                  "name": "聚合工业",
+                  "icon": "https://endfield.wiki.gg/images/Complexed_Industry_icon.png",
+                  "iconLocal": "images/items/item_aef341c7b4.png",
+                  "farmLocations": []
+                },
+                {
+                  "name": "白夜新星",
+                  "icon": "https://endfield.wiki.gg/images/White_Night_Nova_icon.png",
+                  "iconLocal": "images/items/item_4f2ff225f6.png",
+                  "farmLocations": []
+                }
+              ]
+            },
+            "note": "辅助位可换「动火用三件套 + 长息散件」。"
+          },
+          {
+            "name": "米米诺",
+            "file": "Mimino",
+            "element": "physical",
+            "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Mimino.png",
+            "avatarLocal": "images/characters/Mimino.png",
+            "tag": "",
+            "equipment": [
+              {
+                "name": "点剑轻装甲",
+                "icon": "https://endfield.wiki.gg/images/Swordmancer_Light_Armor.png",
+                "level": 70,
+                "kind": "part",
+                "iconLocal": "images/items/item_ea42671fe4.png"
+              },
+              {
+                "name": "长息重手甲",
+                "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_HVY_Gauntlets.png",
+                "level": 70,
+                "kind": "part",
+                "iconLocal": "images/items/item_459b25a13f.png"
+              },
+              {
+                "name": "长息重护板",
+                "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_Heavy_Slab.png",
+                "level": 70,
+                "kind": "part",
+                "iconLocal": "images/items/item_a0d77dd346.png"
+              },
+              {
+                "name": "长息重护板",
+                "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_Heavy_Slab.png",
+                "level": 70,
+                "kind": "part",
+                "iconLocal": "images/items/item_a0d77dd346.png"
+              }
+            ],
+            "equipmentSource": "用户提供（未测试）",
+            "weapons": {
+              "signature": [
+                {
+                  "name": "明日之星",
+                  "icon": "https://endfield.wiki.gg/images/Star_of_Tomorrow_icon.png",
+                  "iconLocal": "images/items/item_37d89d5942.png",
+                  "farmLocations": [
+                    "枢纽区",
+                    "武陵城",
+                    "首墩",
+                    "雪松林"
+                  ]
+                }
+              ],
+              "battlepass": [],
+              "transition": [],
+              "other": []
+            },
+            "note": "社区另有「长息轻护甲 + 长息护手 + 长息加固板×2」；充能不够时把一件加固板换成长息重护板。",
+            "warning": "未经测试 纯猜测"
+          },
+          {
+            "name": "诀",
+            "file": "Arcane",
+            "element": "natura",
+            "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Arcane.png",
+            "avatarLocal": "images/characters/Arcane.png",
+            "tag": "",
+            "equipment": [
+              {
+                "name": "长息装备组 (4件)",
+                "icon": null,
+                "level": null,
+                "kind": "set"
+              }
+            ],
+            "equipmentSource": "社区共识 · 意形态辅助（用户提供）",
+            "weapons": {
+              "signature": [
+                {
+                  "name": "四二式·肃阵",
+                  "icon": "https://endfield.wiki.gg/images/Type_42_Solemn_Phalanx_icon.png",
+                  "iconLocal": "images/items/item_bc93b2997c.png",
+                  "farmLocations": [
+                    "枢纽区",
+                    "武陵城",
+                    "清波寨"
+                  ]
+                }
+              ],
+              "battlepass": [],
+              "transition": [],
+              "other": []
+            },
+            "note": "冰队/意形态，堆充能或辅助能力。"
+          },
+          {
+            "name": "狼卫",
+            "file": "Wulfgard",
+            "element": "heat",
+            "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Wulfgard.png",
+            "avatarLocal": "images/characters/Wulfgard.png",
+            "tag": "",
+            "equipment": [
+              {
+                "name": "动火用外骨骼",
+                "icon": "https://endfield.wiki.gg/images/Hot_Work_Exoskeleton_%28Formula%29.png",
+                "level": 70,
+                "kind": "part",
+                "iconLocal": "images/items/item_c5f84bea60.png"
+              },
+              {
+                "name": "动火用手甲",
+                "icon": "https://endfield.wiki.gg/images/Hot_Work_Gauntlets.png",
+                "level": 70,
+                "kind": "part",
+                "iconLocal": "images/items/item_e127aafb38.png"
+              },
+              {
+                "name": "动火用测温镜",
+                "icon": "https://endfield.wiki.gg/images/Hot_Work_Pyrometer.png",
+                "level": 70,
+                "kind": "part",
+                "iconLocal": "images/items/item_e99a7e86b7.png"
+              },
+              {
+                "name": "动火用测温镜",
+                "icon": "https://endfield.wiki.gg/images/Hot_Work_Pyrometer.png",
+                "level": 70,
+                "kind": "part",
+                "iconLocal": "images/items/item_e99a7e86b7.png"
+              }
+            ],
+            "equipmentSource": "社区 1.7 攻略（用户提供）",
+            "weapons": {
+              "signature": [],
+              "battlepass": [],
+              "transition": [],
+              "other": [
+                {
+                  "name": "同类相食",
+                  "icon": "https://endfield.wiki.gg/images/Clannibal_icon.png",
+                  "iconLocal": "images/items/item_10d8852784.png",
+                  "farmLocations": []
+                },
+                {
+                  "name": "楔子",
+                  "icon": "https://endfield.wiki.gg/images/Wedge_icon.png",
+                  "iconLocal": "images/items/item_a0fb9ce955.png",
+                  "farmLocations": []
+                }
+              ]
+            },
+            "note": "发挥燃烧辅助能力的伤害向配装。"
+          }
+        ],
+        "notes": [
+          "米米诺是 1.7 第一个真正的物理辅助：破防、庇护、物理增幅、物理脆弱由她一人提供。",
+          "这套是她最能发挥的阵容——控制交给队友，她专心把增幅与脆弱拉满。",
+          "装备侧唯一锁定项是米米诺的长息三件套；其余干员套装资料未给出，按游戏内推荐装配。"
+        ],
+        "source": "1.7 主流配队笔记（用户提供）"
+      },
+      "subComps": [
+        {
+          "id": "physical-sub-a",
+          "name": "米米诺泛用队",
+          "tagline": "物理角色不齐时更顺手",
+          "ops": [
+            {
+              "name": "米米诺",
+              "file": "Mimino",
+              "element": "physical",
+              "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Mimino.png",
+              "avatarLocal": "images/characters/Mimino.png",
+              "tag": "",
+              "equipment": [
+                {
+                  "name": "点剑轻装甲",
+                  "icon": "https://endfield.wiki.gg/images/Swordmancer_Light_Armor.png",
+                  "level": 70,
+                  "kind": "part",
+                  "iconLocal": "images/items/item_ea42671fe4.png"
+                },
+                {
+                  "name": "长息重手甲",
+                  "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_HVY_Gauntlets.png",
+                  "level": 70,
+                  "kind": "part",
+                  "iconLocal": "images/items/item_459b25a13f.png"
+                },
+                {
+                  "name": "长息重护板",
+                  "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_Heavy_Slab.png",
+                  "level": 70,
+                  "kind": "part",
+                  "iconLocal": "images/items/item_a0d77dd346.png"
+                },
+                {
+                  "name": "长息重护板",
+                  "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_Heavy_Slab.png",
+                  "level": 70,
+                  "kind": "part",
+                  "iconLocal": "images/items/item_a0d77dd346.png"
+                }
+              ],
+              "equipmentSource": "用户提供（未测试）",
+              "weapons": {
+                "signature": [
+                  {
+                    "name": "明日之星",
+                    "icon": "https://endfield.wiki.gg/images/Star_of_Tomorrow_icon.png",
+                    "iconLocal": "images/items/item_37d89d5942.png",
+                    "farmLocations": [
+                      "枢纽区",
+                      "武陵城",
+                      "首墩",
+                      "雪松林"
+                    ]
+                  }
+                ],
+                "battlepass": [],
+                "transition": [],
+                "other": []
+              },
+              "note": "社区另有「长息轻护甲 + 长息护手 + 长息加固板×2」；充能不够时把一件加固板换成长息重护板。",
+              "warning": "未经测试 纯猜测"
+            },
+            {
+              "name": "莱万汀",
+              "file": "Laevatain",
+              "element": "heat",
+              "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Laevatain.png",
+              "avatarLocal": "images/characters/Laevatain.png",
+              "tag": "",
+              "equipment": [
+                {
+                  "name": "落潮轻甲",
+                  "icon": "https://endfield.wiki.gg/images/Tide_Fall_Light_Armor.png",
+                  "level": 70,
+                  "kind": "part",
+                  "iconLocal": "images/items/item_04d28fd96b.png"
+                },
+                {
+                  "name": "动火用手甲",
+                  "icon": "https://endfield.wiki.gg/images/Hot_Work_Gauntlets.png",
+                  "level": 70,
+                  "kind": "part",
+                  "iconLocal": "images/items/item_e127aafb38.png"
+                },
+                {
+                  "name": "动火用测温镜",
+                  "icon": "https://endfield.wiki.gg/images/Hot_Work_Pyrometer.png",
+                  "level": 70,
+                  "kind": "part",
+                  "iconLocal": "images/items/item_e99a7e86b7.png"
+                },
+                {
+                  "name": "动火用测温镜",
+                  "icon": "https://endfield.wiki.gg/images/Hot_Work_Pyrometer.png",
+                  "level": 70,
+                  "kind": "part",
+                  "iconLocal": "images/items/item_e99a7e86b7.png"
+                }
+              ],
+              "equipmentSource": "社区 1.7 攻略（用户提供）",
+              "weapons": {
+                "signature": [
+                  {
+                    "name": "熔铸火焰",
+                    "icon": "https://endfield.wiki.gg/images/Forgeborn_Scathe_icon.png",
+                    "iconLocal": "images/items/item_99d01f9bc3.png",
+                    "farmLocations": []
+                  }
+                ],
+                "battlepass": [],
+                "transition": [],
+                "other": [
+                  {
+                    "name": "黯色火炬",
+                    "icon": "https://endfield.wiki.gg/images/Umbral_Torch_icon.png",
+                    "iconLocal": "images/items/item_5130711ab4.png",
+                    "farmLocations": []
+                  },
+                  {
+                    "name": "白夜新星",
+                    "icon": "https://endfield.wiki.gg/images/White_Night_Nova_icon.png",
+                    "iconLocal": "images/items/item_4f2ff225f6.png",
+                    "farmLocations": []
+                  },
+                  {
+                    "name": "十二问",
+                    "icon": "https://endfield.wiki.gg/images/Twelve_Questions_icon.png",
+                    "iconLocal": "images/items/item_9b80d5f619.png",
+                    "farmLocations": [
+                      "供能高地"
+                    ]
+                  }
+                ]
+              },
+              "note": "变体：「动火用外骨骼 + 动火用手甲 + 动火用测温镜×2」。"
+            },
+            {
+              "name": "卡缪",
+              "file": "Camille",
+              "element": "heat",
+              "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Camille.png",
+              "avatarLocal": "images/characters/Camille.png",
+              "tag": "",
+              "equipment": [],
+              "equipmentSource": "",
+              "weapons": {
+                "signature": [],
+                "battlepass": [],
+                "transition": [
+                  {
+                    "name": "灯火使命",
+                    "icon": "https://endfield.wiki.gg/images/Beacon_of_Duty_icon.png",
+                    "iconLocal": "images/items/item_9b29f412ba.png",
+                    "farmLocations": []
+                  }
+                ],
+                "other": [
+                  {
+                    "name": "镀红祝福",
+                    "icon": "https://endfield.wiki.gg/images/Blessing_of_Lustrous_Carmine_icon.png",
+                    "iconLocal": "images/items/item_32af05aceb.png",
+                    "farmLocations": []
+                  }
+                ]
+              },
+              "note": ""
+            },
+            {
+              "name": "汤汤",
+              "file": "Tangtang",
+              "element": "cryo",
+              "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Tangtang.png",
+              "avatarLocal": "images/characters/Tangtang.png",
+              "tag": "",
+              "equipment": [],
+              "equipmentSource": "",
+              "weapons": {
+                "signature": [],
+                "battlepass": [],
+                "transition": [],
+                "other": [
+                  {
+                    "name": "落草",
+                    "icon": "https://endfield.wiki.gg/images/Brigand%27s_Calling_icon.png",
+                    "iconLocal": "images/items/item_28f1ba2710.png",
+                    "farmLocations": []
+                  },
+                  {
+                    "name": "望乡",
+                    "icon": "https://endfield.wiki.gg/images/Home_Longing_icon.png",
+                    "iconLocal": "images/items/item_b8e66d93ca.png",
+                    "farmLocations": []
+                  }
+                ]
+              },
+              "note": ""
+            }
+          ],
+          "notes": [
+            "泛用性更强，适合物理角色不齐的玩家。",
+            "卡缪提供充能，保证队伍循环不断。",
+            "汤汤大招强控，给连携当触发器。"
+          ],
+          "source": "1.7 主流配队笔记（用户提供）"
+        },
+        {
+          "id": "physical-sub-b",
+          "name": "开荒三人队",
+          "tagline": "新手推主线的低成本解",
+          "ops": [
+            {
+              "name": "管理员",
+              "file": "EndministratorFemale",
+              "element": "physical",
+              "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/EndministratorFemale.png",
+              "avatarLocal": "images/characters/EndministratorFemale.png",
+              "tag": "",
+              "equipment": [
+                {
+                  "name": "点剑套 / 旧锋套",
+                  "icon": null,
+                  "level": null,
+                  "kind": "set"
+                }
+              ],
+              "equipmentSource": "社区共识（用户提供）",
+              "weapons": {
+                "signature": [],
+                "battlepass": [],
+                "transition": [],
+                "other": [
+                  {
+                    "name": "宏愿",
+                    "icon": "https://endfield.wiki.gg/images/Grand_Vision_icon.png",
+                    "iconLocal": "images/items/item_e0a3975a9f.png",
+                    "farmLocations": []
+                  },
+                  {
+                    "name": "遥望",
+                    "icon": "https://endfield.wiki.gg/images/Farsight_icon.png",
+                    "iconLocal": "images/items/item_84b107a4f0.png",
+                    "farmLocations": []
+                  },
+                  {
+                    "name": "显赫声名",
+                    "icon": "https://endfield.wiki.gg/images/Eminent_Repute_icon.png",
+                    "iconLocal": "images/items/item_4935dd36de.png",
+                    "farmLocations": [
+                      "供能高地"
+                    ]
+                  }
+                ]
+              },
+              "note": "按流派选。　武器「显赫声名」：基质表原写作「显赫声明」，以 wiki 条目 Eminent Repute 的 cnname（显赫声名）为准；GameKee 上另有一个「显赫声明」页，数据一致，已合并，不再保留异写。"
+            },
+            {
+              "name": "陈千语",
+              "file": "ChenQianyu",
+              "element": "heat",
+              "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/ChenQianyu.png",
+              "avatarLocal": "images/characters/ChenQianyu.png",
+              "tag": "",
+              "equipment": [
+                {
+                  "name": "点剑套 / 应龙套",
+                  "icon": null,
+                  "level": null,
+                  "kind": "set"
+                }
+              ],
+              "equipmentSource": "社区共识（用户提供）",
+              "weapons": {
+                "signature": [
+                  {
+                    "name": "扶摇",
+                    "icon": "https://endfield.wiki.gg/images/Rapid_Ascent_icon.png",
+                    "iconLocal": "images/items/item_6c0f790053.png",
+                    "farmLocations": []
+                  }
+                ],
+                "battlepass": [],
+                "transition": [],
+                "other": [
+                  {
+                    "name": "光荣记忆",
+                    "icon": "https://endfield.wiki.gg/images/Glorious_Memory_icon.png",
+                    "iconLocal": "images/items/item_f6020fac10.png",
+                    "farmLocations": []
+                  }
+                ]
+              },
+              "note": "物理队常见搭配。"
+            },
+            {
+              "name": "米米诺",
+              "file": "Mimino",
+              "element": "physical",
+              "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Mimino.png",
+              "avatarLocal": "images/characters/Mimino.png",
+              "tag": "",
+              "equipment": [
+                {
+                  "name": "点剑轻装甲",
+                  "icon": "https://endfield.wiki.gg/images/Swordmancer_Light_Armor.png",
+                  "level": 70,
+                  "kind": "part",
+                  "iconLocal": "images/items/item_ea42671fe4.png"
+                },
+                {
+                  "name": "长息重手甲",
+                  "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_HVY_Gauntlets.png",
+                  "level": 70,
+                  "kind": "part",
+                  "iconLocal": "images/items/item_459b25a13f.png"
+                },
+                {
+                  "name": "长息重护板",
+                  "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_Heavy_Slab.png",
+                  "level": 70,
+                  "kind": "part",
+                  "iconLocal": "images/items/item_a0d77dd346.png"
+                },
+                {
+                  "name": "长息重护板",
+                  "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_Heavy_Slab.png",
+                  "level": 70,
+                  "kind": "part",
+                  "iconLocal": "images/items/item_a0d77dd346.png"
+                }
+              ],
+              "equipmentSource": "用户提供（未测试）",
+              "weapons": {
+                "signature": [
+                  {
+                    "name": "明日之星",
+                    "icon": "https://endfield.wiki.gg/images/Star_of_Tomorrow_icon.png",
+                    "iconLocal": "images/items/item_37d89d5942.png",
+                    "farmLocations": [
+                      "枢纽区",
+                      "武陵城",
+                      "首墩",
+                      "雪松林"
+                    ]
+                  }
+                ],
+                "battlepass": [],
+                "transition": [],
+                "other": []
+              },
+              "note": "社区另有「长息轻护甲 + 长息护手 + 长息加固板×2」；充能不够时把一件加固板换成长息重护板。",
+              "warning": "未经测试 纯猜测"
+            }
+          ],
+          "notes": [
+            "管理员 + 陈千语 + 米米诺，三人凑物理队够打主线。"
+          ],
+          "source": "1.7 主流配队笔记（用户提供）"
+        }
+      ]
+    },
+    {
+      "id": "natura",
+      "name": "自然队",
+      "nameEn": "NATURA",
+      "tagline": "小刻连携强制自然爆发，喂满提弗洛斯启示点",
+      "mainComp": {
+        "id": "natura-main",
+        "name": "提弗洛斯自然队",
+        "tagline": "四步循环喂满启示点",
+        "ops": [
+          {
+            "name": "提弗洛斯",
+            "file": "Typhoeus",
+            "element": "physical",
+            "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Typhoeus.png",
+            "avatarLocal": "images/characters/Typhoeus.png",
+            "tag": "",
+            "equipment": [
+              {
+                "name": "主能力护板 / 涉渊重手甲（按潜能）",
+                "icon": null,
+                "level": null,
+                "kind": "set"
+              }
+            ],
+            "equipmentSource": "社区共识（用户提供）",
+            "weapons": {
+              "signature": [
+                {
+                  "name": "寒夜幽影",
+                  "icon": "https://endfield.wiki.gg/images/Umbra_of_Frigid_Eventide_icon.png",
+                  "iconLocal": "images/items/item_b9e92995ca.png",
+                  "farmLocations": []
+                }
+              ],
+              "battlepass": [],
+              "transition": [],
+              "other": [
+                {
+                  "name": "苦难的尽头",
+                  "icon": "https://endfield.wiki.gg/images/Suffering%27s_End_icon.png",
+                  "iconLocal": "images/items/item_f2690ddc98.png",
+                  "farmLocations": []
+                }
+              ]
+            },
+            "note": "低潜能推荐涉渊重手甲，高潜能仍推荐主能力护板。"
+          },
+          {
+            "name": "小刻",
+            "file": "Kay",
+            "element": "natura",
+            "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Kay.png",
+            "avatarLocal": "images/characters/Kay.png",
+            "tag": "",
+            "equipment": [
+              {
+                "name": "拓荒增重钢甲",
+                "icon": "https://endfield.wiki.gg/images/Frontiers_HVY_Steel_Plate.png",
+                "level": 70,
+                "kind": "part",
+                "iconLocal": "images/items/item_b31263c619.png"
+              },
+              {
+                "name": "拓荒增重手甲",
+                "icon": "https://endfield.wiki.gg/images/Frontiers_HVY_Gauntlets.png",
+                "level": 70,
+                "kind": "part",
+                "iconLocal": "images/items/item_8279276ea1.png"
+              },
+              {
+                "name": "拓荒多层钢板",
+                "icon": "https://endfield.wiki.gg/images/Frontiers_Composite_RHA.png",
+                "level": 70,
+                "kind": "part",
+                "iconLocal": "images/items/item_8189b1fda8.png"
+              },
+              {
+                "name": "涉渊白刃",
+                "icon": "https://endfield.wiki.gg/images/Rift_Trekker_Silver_Blade.png",
+                "level": 70,
+                "kind": "part",
+                "iconLocal": "images/items/item_c9782e5a6c.png"
+              }
+            ],
+            "equipmentSource": "社区 1.7 攻略（用户提供）",
+            "weapons": {
+              "signature": [
+                {
+                  "name": "甜美交易",
+                  "icon": "https://endfield.wiki.gg/images/Sweet_Deal_icon.png",
+                  "iconLocal": "images/items/item_220d570954.png",
+                  "farmLocations": []
+                }
+              ],
+              "battlepass": [],
+              "transition": [
+                {
+                  "name": "灯火使命",
+                  "icon": "https://endfield.wiki.gg/images/Beacon_of_Duty_icon.png",
+                  "iconLocal": "images/items/item_9b29f412ba.png",
+                  "farmLocations": []
+                },
+                {
+                  "name": "J.E.T.",
+                  "icon": "https://endfield.wiki.gg/images/JET_icon.png",
+                  "iconLocal": "images/items/item_ef60670018.png",
+                  "farmLocations": [
+                    "枢纽区",
+                    "源石研究园"
+                  ]
+                },
+                {
+                  "name": "嵌合正义",
+                  "icon": "https://endfield.wiki.gg/images/Chimeric_Justice_icon.png",
+                  "iconLocal": "images/items/item_8c6fbabcdd.png",
+                  "farmLocations": []
+                }
+              ],
+              "other": [
+                {
+                  "name": "突击流星",
+                  "icon": "https://endfield.wiki.gg/images/Raid_Comet_icon.png",
+                  "iconLocal": "images/items/item_882130c845.png",
+                  "farmLocations": []
+                }
+              ]
+            },
+            "note": "另有「拓荒套 3 + 涉渊散件」与「动火套 3 + 旧锋散件」两种方案。"
+          },
+          {
+            "name": "诀",
+            "file": "Arcane",
+            "element": "natura",
+            "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Arcane.png",
+            "avatarLocal": "images/characters/Arcane.png",
+            "tag": "",
+            "equipment": [
+              {
+                "name": "长息装备组 (4件)",
+                "icon": null,
+                "level": null,
+                "kind": "set"
+              }
+            ],
+            "equipmentSource": "社区共识 · 意形态辅助（用户提供）",
+            "weapons": {
+              "signature": [
+                {
+                  "name": "四二式·肃阵",
+                  "icon": "https://endfield.wiki.gg/images/Type_42_Solemn_Phalanx_icon.png",
+                  "iconLocal": "images/items/item_bc93b2997c.png",
+                  "farmLocations": [
+                    "枢纽区",
+                    "武陵城",
+                    "清波寨"
+                  ]
+                }
+              ],
+              "battlepass": [],
+              "transition": [],
+              "other": []
+            },
+            "note": "冰队/意形态，堆充能或辅助能力。"
+          },
+          {
+            "name": "梨诺",
+            "file": "Liino",
+            "element": "electric",
+            "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Liino.png",
+            "avatarLocal": "images/characters/Liino.png",
+            "tag": "",
+            "equipment": [],
+            "equipmentSource": "",
+            "weapons": {
+              "signature": [],
+              "battlepass": [],
+              "transition": [],
+              "other": [
+                {
+                  "name": "曜夜的首演",
+                  "icon": "https://endfield.wiki.gg/images/Bedazzling_Night_Debut_icon.png",
+                  "iconLocal": "images/items/item_b0d00daa3e.png",
+                  "farmLocations": []
+                },
+                {
+                  "name": "黄金时代",
+                  "icon": "https://endfield.wiki.gg/images/Golden_Age_icon.png",
+                  "iconLocal": "images/items/item_45d0736beb.png",
+                  "farmLocations": []
+                }
+              ]
+            },
+            "note": ""
+          }
+        ],
+        "notes": [
+          "小刻每触发一次连携就强制打一次自然爆发，把伤害喂给提弗洛斯补启示点。",
+          "循环：梨诺战技起手挂状态 → 诀战技挂自然附着 → 小刻连携（三轮丢三把武器）→ 小刻战技回收并挂燃烧 → 燃烧触发梨诺连携。"
+        ],
+        "source": "1.7 主流配队笔记（用户提供）"
+      },
+      "subComps": [
+        {
+          "id": "natura-sub-a",
+          "name": "伊冯自然队",
+          "tagline": "没有提弗洛斯时的主C选择",
+          "ops": [
+            {
+              "name": "伊冯",
+              "file": "Yvonne",
+              "element": "cryo",
+              "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Yvonne.png",
+              "avatarLocal": "images/characters/Yvonne.png",
+              "tag": "",
+              "equipment": [],
+              "equipmentSource": "",
+              "weapons": {
+                "signature": [
+                  {
+                    "name": "艺术暴君",
+                    "icon": "https://endfield.wiki.gg/images/Artzy_Tyrannical_icon.png",
+                    "iconLocal": "images/items/item_428156a4e7.png",
+                    "farmLocations": []
+                  }
+                ],
+                "battlepass": [],
+                "transition": [],
+                "other": [
+                  {
+                    "name": "楔子",
+                    "icon": "https://endfield.wiki.gg/images/Wedge_icon.png",
+                    "iconLocal": "images/items/item_a0fb9ce955.png",
+                    "farmLocations": []
+                  }
+                ]
+              },
+              "note": ""
+            },
+            {
+              "name": "小刻",
+              "file": "Kay",
+              "element": "natura",
+              "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Kay.png",
+              "avatarLocal": "images/characters/Kay.png",
+              "tag": "",
+              "equipment": [
+                {
+                  "name": "拓荒增重钢甲",
+                  "icon": "https://endfield.wiki.gg/images/Frontiers_HVY_Steel_Plate.png",
+                  "level": 70,
+                  "kind": "part",
+                  "iconLocal": "images/items/item_b31263c619.png"
+                },
+                {
+                  "name": "拓荒增重手甲",
+                  "icon": "https://endfield.wiki.gg/images/Frontiers_HVY_Gauntlets.png",
+                  "level": 70,
+                  "kind": "part",
+                  "iconLocal": "images/items/item_8279276ea1.png"
+                },
+                {
+                  "name": "拓荒多层钢板",
+                  "icon": "https://endfield.wiki.gg/images/Frontiers_Composite_RHA.png",
+                  "level": 70,
+                  "kind": "part",
+                  "iconLocal": "images/items/item_8189b1fda8.png"
+                },
+                {
+                  "name": "涉渊白刃",
+                  "icon": "https://endfield.wiki.gg/images/Rift_Trekker_Silver_Blade.png",
+                  "level": 70,
+                  "kind": "part",
+                  "iconLocal": "images/items/item_c9782e5a6c.png"
+                }
+              ],
+              "equipmentSource": "社区 1.7 攻略（用户提供）",
+              "weapons": {
+                "signature": [
+                  {
+                    "name": "甜美交易",
+                    "icon": "https://endfield.wiki.gg/images/Sweet_Deal_icon.png",
+                    "iconLocal": "images/items/item_220d570954.png",
+                    "farmLocations": []
+                  }
+                ],
+                "battlepass": [],
+                "transition": [
+                  {
+                    "name": "灯火使命",
+                    "icon": "https://endfield.wiki.gg/images/Beacon_of_Duty_icon.png",
+                    "iconLocal": "images/items/item_9b29f412ba.png",
+                    "farmLocations": []
+                  },
+                  {
+                    "name": "J.E.T.",
+                    "icon": "https://endfield.wiki.gg/images/JET_icon.png",
+                    "iconLocal": "images/items/item_ef60670018.png",
+                    "farmLocations": [
+                      "枢纽区",
+                      "源石研究园"
+                    ]
+                  },
+                  {
+                    "name": "嵌合正义",
+                    "icon": "https://endfield.wiki.gg/images/Chimeric_Justice_icon.png",
+                    "iconLocal": "images/items/item_8c6fbabcdd.png",
+                    "farmLocations": []
+                  }
+                ],
+                "other": [
+                  {
+                    "name": "突击流星",
+                    "icon": "https://endfield.wiki.gg/images/Raid_Comet_icon.png",
+                    "iconLocal": "images/items/item_882130c845.png",
+                    "farmLocations": []
+                  }
+                ]
+              },
+              "note": "另有「拓荒套 3 + 涉渊散件」与「动火套 3 + 旧锋散件」两种方案。"
+            },
+            {
+              "name": "诀",
+              "file": "Arcane",
+              "element": "natura",
+              "alternatives": [
+                {
+                  "name": "噗切娜",
+                  "file": "Purrchena",
+                  "element": "physical",
+                  "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Purrchena.png",
+                  "avatarLocal": "images/characters/Purrchena.png",
+                  "tag": "",
+                  "equipment": [],
+                  "equipmentSource": "",
+                  "weapons": {
+                    "signature": [],
+                    "battlepass": [],
+                    "transition": [],
+                    "other": [
+                      {
+                        "name": "点心时刻",
+                        "icon": "https://endfield.wiki.gg/images/Dessert_Moment_icon.png",
+                        "iconLocal": "images/items/item_3186f32dc4.png",
+                        "farmLocations": [
+                          "供能高地",
+                          "武陵城",
+                          "清波寨",
+                          "藏剑谷",
+                          "北部禁区"
+                        ]
+                      }
+                    ]
+                  },
+                  "note": ""
+                },
+                {
+                  "name": "萤石",
+                  "file": "Fluorite",
+                  "element": "natura",
+                  "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Fluorite.png",
+                  "avatarLocal": "images/characters/Fluorite.png",
+                  "tag": "",
+                  "equipment": [],
+                  "equipmentSource": "",
+                  "weapons": {
+                    "signature": [],
+                    "battlepass": [],
+                    "transition": [],
+                    "other": [
+                      {
+                        "name": "楔子",
+                        "icon": "https://endfield.wiki.gg/images/Wedge_icon.png",
+                        "iconLocal": "images/items/item_a0fb9ce955.png",
+                        "farmLocations": []
+                      },
+                      {
+                        "name": "领航者",
+                        "icon": "https://endfield.wiki.gg/images/Navigator_icon.png",
+                        "iconLocal": "images/items/item_0f961d051a.png",
+                        "farmLocations": []
+                      }
+                    ]
+                  },
+                  "note": ""
+                }
+              ],
+              "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Arcane.png",
+              "avatarLocal": "images/characters/Arcane.png",
+              "tag": "",
+              "equipment": [
+                {
+                  "name": "长息装备组 (4件)",
+                  "icon": null,
+                  "level": null,
+                  "kind": "set"
+                }
+              ],
+              "equipmentSource": "社区共识 · 意形态辅助（用户提供）",
+              "weapons": {
+                "signature": [
+                  {
+                    "name": "四二式·肃阵",
+                    "icon": "https://endfield.wiki.gg/images/Type_42_Solemn_Phalanx_icon.png",
+                    "iconLocal": "images/items/item_bc93b2997c.png",
+                    "farmLocations": [
+                      "枢纽区",
+                      "武陵城",
+                      "清波寨"
+                    ]
+                  }
+                ],
+                "battlepass": [],
+                "transition": [],
+                "other": []
+              },
+              "note": "冰队/意形态，堆充能或辅助能力。"
+            },
+            {
+              "name": "洁尔佩塔",
+              "file": "Gilberta",
+              "element": "natura",
+              "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Gilberta.png",
+              "avatarLocal": "images/characters/Gilberta.png",
+              "tag": "",
+              "equipment": [
+                {
+                  "name": "长息装备组 (4件)｜备选：点剑套 (3件) + 长息散件 (1件)",
+                  "icon": null,
+                  "level": null,
+                  "kind": "set"
+                }
+              ],
+              "equipmentSource": "社区共识（用户提供）",
+              "weapons": {
+                "signature": [
+                  {
+                    "name": "使命必达",
+                    "icon": "https://endfield.wiki.gg/images/Delivery_Guaranteed_icon.png",
+                    "iconLocal": "images/items/item_1829082d6d.png",
+                    "farmLocations": [
+                      "枢纽区",
+                      "源石研究园"
+                    ]
+                  }
+                ],
+                "battlepass": [],
+                "transition": [],
+                "other": [
+                  {
+                    "name": "作品：蚀迹",
+                    "icon": "https://endfield.wiki.gg/images/Opus_Etch_Figure_icon.png",
+                    "iconLocal": "images/items/item_dda6c4f691.png",
+                    "farmLocations": [
+                      "枢纽区",
+                      "源石研究园"
+                    ]
+                  }
+                ]
+              },
+              "note": "按队伍需求选。"
+            }
+          ],
+          "notes": [
+            "伊冯能吃自然附着，是除提弗洛斯外最搭的主C。",
+            "没有诀时四号位改噗切娜或萤石。"
+          ],
+          "source": "1.7 主流配队笔记（用户提供）"
+        }
+      ]
+    },
+    {
+      "id": "cryo",
+      "name": "冰队",
+      "nameEn": "CRYO",
+      "tagline": "整套塞进高难 boss 的动作间隙",
+      "mainComp": {
+        "id": "cryo-main",
+        "name": "别礼冰队",
+        "tagline": "高难 boss 战的节奏解",
+        "ops": [
+          {
+            "name": "别礼",
+            "file": "LastRite",
+            "element": "cryo",
+            "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/LastRite.png",
+            "avatarLocal": "images/characters/LastRite.png",
+            "tag": "",
+            "equipment": [],
+            "equipmentSource": "",
+            "weapons": {
+              "signature": [
+                {
+                  "name": "赫拉芬格",
+                  "icon": "https://endfield.wiki.gg/images/Khravengger_icon.png",
+                  "iconLocal": "images/items/item_8bb4b7e8a2.png",
+                  "farmLocations": [
+                    "枢纽区",
+                    "武陵城"
+                  ]
+                }
+              ],
+              "battlepass": [],
+              "transition": [],
+              "other": [
+                {
+                  "name": "破碎君王",
+                  "icon": "https://endfield.wiki.gg/images/Sundered_Prince_icon.png",
+                  "iconLocal": "images/items/item_657be6ed5c.png",
+                  "farmLocations": []
+                }
+              ]
+            },
+            "note": ""
+          },
+          {
+            "name": "祀",
+            "file": "Si",
+            "element": "cryo",
+            "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Si.png",
+            "avatarLocal": "images/characters/Si.png",
+            "tag": "",
+            "equipment": [],
+            "equipmentSource": "",
+            "weapons": {
+              "signature": [
+                {
+                  "name": "玉中身",
+                  "icon": "https://endfield.wiki.gg/images/Jade_Vessel_icon.png",
+                  "iconLocal": "images/items/item_0053f93678.png",
+                  "farmLocations": []
+                }
+              ],
+              "battlepass": [],
+              "transition": [],
+              "other": [
+                {
+                  "name": "悠久传承",
+                  "icon": "https://endfield.wiki.gg/images/Long_Heritage_icon.png",
+                  "iconLocal": "images/items/item_bea1c3a34d.png",
+                  "farmLocations": []
+                }
+              ]
+            },
+            "note": ""
+          },
+          {
+            "name": "汤汤",
+            "file": "Tangtang",
+            "element": "cryo",
+            "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Tangtang.png",
+            "avatarLocal": "images/characters/Tangtang.png",
+            "tag": "",
+            "equipment": [],
+            "equipmentSource": "",
+            "weapons": {
+              "signature": [],
+              "battlepass": [],
+              "transition": [],
+              "other": [
+                {
+                  "name": "落草",
+                  "icon": "https://endfield.wiki.gg/images/Brigand%27s_Calling_icon.png",
+                  "iconLocal": "images/items/item_28f1ba2710.png",
+                  "farmLocations": []
+                },
+                {
+                  "name": "望乡",
+                  "icon": "https://endfield.wiki.gg/images/Home_Longing_icon.png",
+                  "iconLocal": "images/items/item_b8e66d93ca.png",
+                  "farmLocations": []
+                }
+              ]
+            },
+            "note": ""
+          },
+          {
+            "name": "诀",
+            "file": "Arcane",
+            "element": "natura",
+            "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Arcane.png",
+            "avatarLocal": "images/characters/Arcane.png",
+            "tag": "",
+            "equipment": [
+              {
+                "name": "长息装备组 (4件)",
+                "icon": null,
+                "level": null,
+                "kind": "set"
+              }
+            ],
+            "equipmentSource": "社区共识 · 意形态辅助（用户提供）",
+            "weapons": {
+              "signature": [
+                {
+                  "name": "四二式·肃阵",
+                  "icon": "https://endfield.wiki.gg/images/Type_42_Solemn_Phalanx_icon.png",
+                  "iconLocal": "images/items/item_bc93b2997c.png",
+                  "farmLocations": [
+                    "枢纽区",
+                    "武陵城",
+                    "清波寨"
+                  ]
+                }
+              ],
+              "battlepass": [],
+              "transition": [],
+              "other": []
+            },
+            "note": "冰队/意形态，堆充能或辅助能力。"
+          }
+        ],
+        "notes": [
+          "1.7 高难 boss 战里，冰队可以完整塞进 boss 的动作间隙。",
+          "避免用祀的 Inksoul，战斗节奏更偏向近战追击打断。",
+          "四号位诀按意形态配装。"
+        ],
+        "source": "1.7 高难 boss 战笔记（用户提供）"
+      },
+      "subComps": []
+    },
+    {
+      "id": "electric",
+      "name": "电队",
+      "nameEn": "ELECTRIC",
+      "tagline": "庄方宜核心，高难单体攻坚首选",
+      "mainComp": {
+        "id": "electric-main",
+        "name": "庄方宜电队",
+        "tagline": "高难单体攻坚",
+        "ops": [
+          {
+            "name": "庄方宜",
+            "file": "ZhuangFangyi",
+            "element": "electric",
+            "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/ZhuangFangyi.png",
+            "avatarLocal": "images/characters/ZhuangFangyi.png",
+            "tag": "",
+            "equipment": [],
+            "equipmentSource": "",
+            "weapons": {
+              "signature": [
+                {
+                  "name": "孤舟",
+                  "icon": "https://endfield.wiki.gg/images/Lone_Barge_icon.png",
+                  "iconLocal": "images/items/item_6098d2a6dc.png",
+                  "farmLocations": []
+                }
+              ],
+              "battlepass": [],
+              "transition": [],
+              "other": [
+                {
+                  "name": "雾中微光",
+                  "icon": "https://endfield.wiki.gg/images/Flickers_in_the_Mist_icon.png",
+                  "iconLocal": "images/items/item_581948ce47.png",
+                  "farmLocations": []
+                },
+                {
+                  "name": "遗忘",
+                  "icon": "https://endfield.wiki.gg/images/Oblivion_icon.png",
+                  "iconLocal": "images/items/item_6b81695233.png",
+                  "farmLocations": [
+                    "武陵城",
+                    "清波寨"
+                  ]
+                }
+              ]
+            },
+            "note": ""
+          },
+          {
+            "name": "佩丽卡",
+            "file": "Perlica",
+            "element": "cryo",
+            "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Perlica.png",
+            "avatarLocal": "images/characters/Perlica.png",
+            "tag": "",
+            "equipment": [],
+            "equipmentSource": "",
+            "weapons": {
+              "signature": [
+                {
+                  "name": "悼亡诗",
+                  "icon": "https://endfield.wiki.gg/images/Stanza_of_Memorials_icon.png",
+                  "iconLocal": "images/items/item_222ab6b85c.png",
+                  "farmLocations": [
+                    "武陵城"
+                  ]
+                }
+              ],
+              "battlepass": [],
+              "transition": [],
+              "other": []
+            },
+            "note": ""
+          },
+          {
+            "name": "梨诺",
+            "file": "Liino",
+            "element": "electric",
+            "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Liino.png",
+            "avatarLocal": "images/characters/Liino.png",
+            "tag": "",
+            "equipment": [],
+            "equipmentSource": "",
+            "weapons": {
+              "signature": [],
+              "battlepass": [],
+              "transition": [],
+              "other": [
+                {
+                  "name": "曜夜的首演",
+                  "icon": "https://endfield.wiki.gg/images/Bedazzling_Night_Debut_icon.png",
+                  "iconLocal": "images/items/item_b0d00daa3e.png",
+                  "farmLocations": []
+                },
+                {
+                  "name": "黄金时代",
+                  "icon": "https://endfield.wiki.gg/images/Golden_Age_icon.png",
+                  "iconLocal": "images/items/item_45d0736beb.png",
+                  "farmLocations": []
+                }
+              ]
+            },
+            "note": ""
+          },
+          {
+            "name": "补位",
+            "kind": "flex",
+            "weapon": null,
+            "weaponNote": null,
+            "tag": "",
+            "note": "",
+            "equipment": [],
+            "weapons": {
+              "signature": [],
+              "battlepass": [],
+              "transition": [],
+              "other": []
+            }
+          }
+        ],
+        "notes": [
+          "庄方宜仍是电队核心，高难单体攻坚首选。",
+          "四号位为补位，按当期 boss 与自身练度调整。"
+        ],
+        "source": "1.7 主流配队笔记（用户提供）"
+      },
+      "subComps": []
+    },
+    {
+      "id": "heat",
+      "name": "火队",
+      "nameEn": "HEAT",
+      "tagline": "灼热增幅，群怪压制与快速破韧",
+      "mainComp": {
+        "id": "heat-main",
+        "name": "莱万汀火队",
+        "tagline": "群怪压制与快速破韧",
+        "ops": [
+          {
+            "name": "莱万汀",
+            "file": "Laevatain",
+            "element": "heat",
+            "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Laevatain.png",
+            "avatarLocal": "images/characters/Laevatain.png",
+            "tag": "",
+            "equipment": [
+              {
+                "name": "落潮轻甲",
+                "icon": "https://endfield.wiki.gg/images/Tide_Fall_Light_Armor.png",
+                "level": 70,
+                "kind": "part",
+                "iconLocal": "images/items/item_04d28fd96b.png"
+              },
+              {
+                "name": "动火用手甲",
+                "icon": "https://endfield.wiki.gg/images/Hot_Work_Gauntlets.png",
+                "level": 70,
+                "kind": "part",
+                "iconLocal": "images/items/item_e127aafb38.png"
+              },
+              {
+                "name": "动火用测温镜",
+                "icon": "https://endfield.wiki.gg/images/Hot_Work_Pyrometer.png",
+                "level": 70,
+                "kind": "part",
+                "iconLocal": "images/items/item_e99a7e86b7.png"
+              },
+              {
+                "name": "动火用测温镜",
+                "icon": "https://endfield.wiki.gg/images/Hot_Work_Pyrometer.png",
+                "level": 70,
+                "kind": "part",
+                "iconLocal": "images/items/item_e99a7e86b7.png"
+              }
+            ],
+            "equipmentSource": "社区 1.7 攻略（用户提供）",
+            "weapons": {
+              "signature": [
+                {
+                  "name": "熔铸火焰",
+                  "icon": "https://endfield.wiki.gg/images/Forgeborn_Scathe_icon.png",
+                  "iconLocal": "images/items/item_99d01f9bc3.png",
+                  "farmLocations": []
+                }
+              ],
+              "battlepass": [],
+              "transition": [],
+              "other": [
+                {
+                  "name": "黯色火炬",
+                  "icon": "https://endfield.wiki.gg/images/Umbral_Torch_icon.png",
+                  "iconLocal": "images/items/item_5130711ab4.png",
+                  "farmLocations": []
+                },
+                {
+                  "name": "白夜新星",
+                  "icon": "https://endfield.wiki.gg/images/White_Night_Nova_icon.png",
+                  "iconLocal": "images/items/item_4f2ff225f6.png",
+                  "farmLocations": []
+                },
+                {
+                  "name": "十二问",
+                  "icon": "https://endfield.wiki.gg/images/Twelve_Questions_icon.png",
+                  "iconLocal": "images/items/item_9b80d5f619.png",
+                  "farmLocations": [
+                    "供能高地"
+                  ]
+                }
+              ]
+            },
+            "note": "变体：「动火用外骨骼 + 动火用手甲 + 动火用测温镜×2」。"
+          },
+          {
+            "name": "狼卫",
+            "file": "Wulfgard",
+            "element": "heat",
+            "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Wulfgard.png",
+            "avatarLocal": "images/characters/Wulfgard.png",
+            "tag": "",
+            "equipment": [
+              {
+                "name": "动火用外骨骼",
+                "icon": "https://endfield.wiki.gg/images/Hot_Work_Exoskeleton_%28Formula%29.png",
+                "level": 70,
+                "kind": "part",
+                "iconLocal": "images/items/item_c5f84bea60.png"
+              },
+              {
+                "name": "动火用手甲",
+                "icon": "https://endfield.wiki.gg/images/Hot_Work_Gauntlets.png",
+                "level": 70,
+                "kind": "part",
+                "iconLocal": "images/items/item_e127aafb38.png"
+              },
+              {
+                "name": "动火用测温镜",
+                "icon": "https://endfield.wiki.gg/images/Hot_Work_Pyrometer.png",
+                "level": 70,
+                "kind": "part",
+                "iconLocal": "images/items/item_e99a7e86b7.png"
+              },
+              {
+                "name": "动火用测温镜",
+                "icon": "https://endfield.wiki.gg/images/Hot_Work_Pyrometer.png",
+                "level": 70,
+                "kind": "part",
+                "iconLocal": "images/items/item_e99a7e86b7.png"
+              }
+            ],
+            "equipmentSource": "社区 1.7 攻略（用户提供）",
+            "weapons": {
+              "signature": [],
+              "battlepass": [],
+              "transition": [],
+              "other": [
+                {
+                  "name": "同类相食",
+                  "icon": "https://endfield.wiki.gg/images/Clannibal_icon.png",
+                  "iconLocal": "images/items/item_10d8852784.png",
+                  "farmLocations": []
+                },
+                {
+                  "name": "楔子",
+                  "icon": "https://endfield.wiki.gg/images/Wedge_icon.png",
+                  "iconLocal": "images/items/item_a0fb9ce955.png",
+                  "farmLocations": []
+                }
+              ]
+            },
+            "note": "发挥燃烧辅助能力的伤害向配装。"
+          },
+          {
+            "name": "秋栗",
+            "file": "Akekuri",
+            "element": "heat",
+            "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Akekuri.png",
+            "avatarLocal": "images/characters/Akekuri.png",
+            "tag": "",
+            "equipment": [
+              {
+                "name": "拓荒护甲·贰型",
+                "icon": "https://endfield.wiki.gg/images/Frontiers_Armor_T2.png",
+                "level": 70,
+                "kind": "part",
+                "iconLocal": "images/items/item_21764dc095.png"
+              },
+              {
+                "name": "长息护手·壹型",
+                "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_Gloves_T1_%28Formula%29.png",
+                "level": 70,
+                "kind": "part",
+                "iconLocal": "images/items/item_ca9137451b.png"
+              },
+              {
+                "name": "拓荒增量供氧栓",
+                "icon": "https://endfield.wiki.gg/images/Frontiers_Extra_O2_Tube.png",
+                "level": 70,
+                "kind": "part",
+                "iconLocal": "images/items/item_dd60d359b0.png"
+              },
+              {
+                "name": "拓荒增量供氧栓",
+                "icon": "https://endfield.wiki.gg/images/Frontiers_Extra_O2_Tube.png",
+                "level": 70,
+                "kind": "part",
+                "iconLocal": "images/items/item_dd60d359b0.png"
+              }
+            ],
+            "equipmentSource": "社区 1.7 攻略（用户提供）",
+            "weapons": {
+              "signature": [],
+              "battlepass": [],
+              "transition": [],
+              "other": [
+                {
+                  "name": "热熔切割器",
+                  "icon": "https://endfield.wiki.gg/images/Thermite_Cutter_icon.png",
+                  "iconLocal": "images/items/item_7bf084f92f.png",
+                  "farmLocations": [
+                    "枢纽区"
+                  ]
+                },
+                {
+                  "name": "O.B.J.轻芒",
+                  "icon": "https://endfield.wiki.gg/images/OBJ_Edge_of_Lightness_icon.png",
+                  "iconLocal": "images/items/item_097a8f2a8c.png",
+                  "farmLocations": []
+                }
+              ]
+            },
+            "note": "核心是凑齐 3 件拓荒套效果，第 4 件用长息护手补属性。（原资料写作「拓荒增量供养拴」，已按 wiki 条目名更正）"
+          },
+          {
+            "name": "安塔尔",
+            "file": "Antal",
+            "element": "electric",
+            "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Antal.png",
+            "avatarLocal": "images/characters/Antal.png",
+            "tag": "",
+            "equipment": [
+              {
+                "name": "长息套",
+                "icon": null,
+                "level": null,
+                "kind": "set"
+              }
+            ],
+            "equipmentSource": "社区共识（用户提供）",
+            "weapons": {
+              "signature": [],
+              "battlepass": [],
+              "transition": [],
+              "other": [
+                {
+                  "name": "爆破单元",
+                  "icon": "https://endfield.wiki.gg/images/Detonation_Unit_Fragment.png",
+                  "iconLocal": "images/items/item_aa1c00a33d.png",
+                  "farmLocations": [
+                    "枢纽区",
+                    "矿脉源区",
+                    "清波寨"
+                  ]
+                }
+              ]
+            },
+            "note": "火队辅助配置。"
+          }
+        ],
+        "notes": [
+          "灼热增幅体系，主打群怪压制与快速破韧。",
+          "安塔尔在四号位补足功能位。"
+        ],
+        "source": "1.7 主流配队笔记（用户提供）"
+      },
+      "subComps": []
+    },
+    {
+      "id": "rossi-mix",
+      "name": "洛茜混伤队",
+      "nameEn": "ROSSI HYBRID",
+      "tagline": "1.7 下半新增，低成本混伤起步",
+      "mainComp": {
+        "id": "rossi-main",
+        "name": "洛茜萌新队",
+        "tagline": "低成本四人混伤",
+        "ops": [
+          {
+            "name": "洛茜",
+            "file": "Rossi",
+            "element": "physical",
+            "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Rossi.png",
+            "avatarLocal": "images/characters/Rossi.png",
+            "tag": "",
+            "equipment": [
+              {
+                "name": "警用套 (3件) + 纾难散件 (1件)｜备选：警用套 (3件) + 生物辅助板 (1件)",
+                "icon": null,
+                "level": null,
+                "kind": "set"
+              }
+            ],
+            "equipmentSource": "社区共识（用户提供）",
+            "weapons": {
+              "signature": [
+                {
+                  "name": "狼之绯",
+                  "icon": "https://endfield.wiki.gg/images/Lupine_Scarlet_icon.png",
+                  "iconLocal": "images/items/item_fa6bf0ade6.png",
+                  "farmLocations": []
+                }
+              ],
+              "battlepass": [],
+              "transition": [],
+              "other": [
+                {
+                  "name": "光荣记忆",
+                  "icon": "https://endfield.wiki.gg/images/Glorious_Memory_icon.png",
+                  "iconLocal": "images/items/item_f6020fac10.png",
+                  "farmLocations": []
+                }
+              ]
+            },
+            "note": "主控定位，第 4 件按生存/输出环境选。"
+          },
+          {
+            "name": "管理员",
+            "file": "EndministratorFemale",
+            "element": "physical",
+            "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/EndministratorFemale.png",
+            "avatarLocal": "images/characters/EndministratorFemale.png",
+            "tag": "",
+            "equipment": [
+              {
+                "name": "点剑套 / 旧锋套",
+                "icon": null,
+                "level": null,
+                "kind": "set"
+              }
+            ],
+            "equipmentSource": "社区共识（用户提供）",
+            "weapons": {
+              "signature": [],
+              "battlepass": [],
+              "transition": [],
+              "other": [
+                {
+                  "name": "宏愿",
+                  "icon": "https://endfield.wiki.gg/images/Grand_Vision_icon.png",
+                  "iconLocal": "images/items/item_e0a3975a9f.png",
+                  "farmLocations": []
+                },
+                {
+                  "name": "遥望",
+                  "icon": "https://endfield.wiki.gg/images/Farsight_icon.png",
+                  "iconLocal": "images/items/item_84b107a4f0.png",
+                  "farmLocations": []
+                },
+                {
+                  "name": "显赫声名",
+                  "icon": "https://endfield.wiki.gg/images/Eminent_Repute_icon.png",
+                  "iconLocal": "images/items/item_4935dd36de.png",
+                  "farmLocations": [
+                    "供能高地"
+                  ]
+                }
+              ]
+            },
+            "note": "按流派选。　武器「显赫声名」：基质表原写作「显赫声明」，以 wiki 条目 Eminent Repute 的 cnname（显赫声名）为准；GameKee 上另有一个「显赫声明」页，数据一致，已合并，不再保留异写。"
+          },
+          {
+            "name": "陈千语",
+            "file": "ChenQianyu",
+            "element": "heat",
+            "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/ChenQianyu.png",
+            "avatarLocal": "images/characters/ChenQianyu.png",
+            "tag": "",
+            "equipment": [
+              {
+                "name": "点剑套 / 应龙套",
+                "icon": null,
+                "level": null,
+                "kind": "set"
+              }
+            ],
+            "equipmentSource": "社区共识（用户提供）",
+            "weapons": {
+              "signature": [
+                {
+                  "name": "扶摇",
+                  "icon": "https://endfield.wiki.gg/images/Rapid_Ascent_icon.png",
+                  "iconLocal": "images/items/item_6c0f790053.png",
+                  "farmLocations": []
+                }
+              ],
+              "battlepass": [],
+              "transition": [],
+              "other": [
+                {
+                  "name": "光荣记忆",
+                  "icon": "https://endfield.wiki.gg/images/Glorious_Memory_icon.png",
+                  "iconLocal": "images/items/item_f6020fac10.png",
+                  "farmLocations": []
+                }
+              ]
+            },
+            "note": "物理队常见搭配。"
+          },
+          {
+            "name": "佩丽卡",
+            "file": "Perlica",
+            "element": "cryo",
+            "alternatives": [
+              {
+                "name": "昼雪",
+                "file": "Snowshine",
+                "element": "cryo",
+                "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Snowshine.png",
+                "avatarLocal": "images/characters/Snowshine.png",
+                "tag": "",
+                "equipment": [],
+                "equipmentSource": "",
+                "weapons": {
+                  "signature": [
+                    {
+                      "name": "大雷斑",
+                      "icon": "https://endfield.wiki.gg/images/Thunderberge_icon.png",
+                      "iconLocal": "images/items/item_edecefd45d.png",
+                      "farmLocations": [
+                        "供能高地",
+                        "武陵城"
+                      ]
+                    }
+                  ],
+                  "battlepass": [],
+                  "transition": [],
+                  "other": [
+                    {
+                      "name": "昔日精品",
+                      "icon": "https://endfield.wiki.gg/images/Former_Finery_icon.png",
+                      "iconLocal": "images/items/item_c4a562e95d.png",
+                      "farmLocations": [
+                        "矿脉源区"
+                      ]
+                    }
+                  ]
+                },
+                "note": ""
+              }
+            ],
+            "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Perlica.png",
+            "avatarLocal": "images/characters/Perlica.png",
+            "tag": "",
+            "equipment": [],
+            "equipmentSource": "",
+            "weapons": {
+              "signature": [
+                {
+                  "name": "悼亡诗",
+                  "icon": "https://endfield.wiki.gg/images/Stanza_of_Memorials_icon.png",
+                  "iconLocal": "images/items/item_222ab6b85c.png",
+                  "farmLocations": [
+                    "武陵城"
+                  ]
+                }
+              ],
+              "battlepass": [],
+              "transition": [],
+              "other": []
+            },
+            "note": ""
+          }
+        ],
+        "notes": [
+          "1.7 下半新增洛茜混伤队，四人成本低，适合萌新起步。",
+          "四号位佩丽卡，没有就给昼雪。"
+        ],
+        "source": "1.7 下半配队笔记（用户提供）"
+      },
+      "subComps": [
+        {
+          "id": "rossi-sub-a",
+          "name": "回坑常规循环",
+          "tagline": "回坑玩家的稳定循环",
+          "ops": [
+            {
+              "name": "洛茜",
+              "file": "Rossi",
+              "element": "physical",
+              "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Rossi.png",
+              "avatarLocal": "images/characters/Rossi.png",
+              "tag": "",
+              "equipment": [
+                {
+                  "name": "警用套 (3件) + 纾难散件 (1件)｜备选：警用套 (3件) + 生物辅助板 (1件)",
+                  "icon": null,
+                  "level": null,
+                  "kind": "set"
+                }
+              ],
+              "equipmentSource": "社区共识（用户提供）",
+              "weapons": {
+                "signature": [
+                  {
+                    "name": "狼之绯",
+                    "icon": "https://endfield.wiki.gg/images/Lupine_Scarlet_icon.png",
+                    "iconLocal": "images/items/item_fa6bf0ade6.png",
+                    "farmLocations": []
+                  }
+                ],
+                "battlepass": [],
+                "transition": [],
+                "other": [
+                  {
+                    "name": "光荣记忆",
+                    "icon": "https://endfield.wiki.gg/images/Glorious_Memory_icon.png",
+                    "iconLocal": "images/items/item_f6020fac10.png",
+                    "farmLocations": []
+                  }
+                ]
+              },
+              "note": "主控定位，第 4 件按生存/输出环境选。"
+            },
+            {
+              "name": "明河",
+              "file": "ArgentFlow",
+              "element": "electric",
+              "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/ArgentFlow.png",
+              "avatarLocal": "images/characters/ArgentFlow.png",
+              "tag": "",
+              "equipment": [
+                {
+                  "name": "脉冲式轻甲",
+                  "icon": "https://endfield.wiki.gg/images/Pulser_Labs_Light_Armor.png",
+                  "level": 70,
+                  "kind": "part",
+                  "iconLocal": "images/items/item_b4c8c7cabb.png"
+                },
+                {
+                  "name": "脉冲式轻护手",
+                  "icon": "https://endfield.wiki.gg/images/Pulser_Labs_Light_Gauntlets.png",
+                  "level": 70,
+                  "kind": "part",
+                  "iconLocal": "images/items/item_0f2930f617.png"
+                },
+                {
+                  "name": "脉冲式护甲板",
+                  "icon": "https://endfield.wiki.gg/images/Pulser_Labs_Armor_Slab.png",
+                  "level": 70,
+                  "kind": "part",
+                  "iconLocal": "images/items/item_977e20a35f.png"
+                },
+                {
+                  "name": "生物辅助护板",
+                  "icon": "https://endfield.wiki.gg/images/LYNX_Slab.png",
+                  "level": 70,
+                  "kind": "part",
+                  "iconLocal": "images/items/item_c396e325c3.png"
+                }
+              ],
+              "equipmentSource": "社区 1.7 物理队攻略（用户提供）",
+              "weapons": {
+                "signature": [
+                  {
+                    "name": "唤月",
+                    "icon": "https://endfield.wiki.gg/images/Lunar_Calling_icon.png",
+                    "iconLocal": "images/items/item_f9bff85d47.png",
+                    "farmLocations": []
+                  }
+                ],
+                "battlepass": [],
+                "transition": [],
+                "other": [
+                  {
+                    "name": "聚合工业",
+                    "icon": "https://endfield.wiki.gg/images/Complexed_Industry_icon.png",
+                    "iconLocal": "images/items/item_aef341c7b4.png",
+                    "farmLocations": []
+                  },
+                  {
+                    "name": "白夜新星",
+                    "icon": "https://endfield.wiki.gg/images/White_Night_Nova_icon.png",
+                    "iconLocal": "images/items/item_4f2ff225f6.png",
+                    "farmLocations": []
+                  }
+                ]
+              },
+              "note": "辅助位可换「动火用三件套 + 长息散件」。"
+            },
+            {
+              "name": "佩丽卡",
+              "file": "Perlica",
+              "element": "cryo",
+              "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Perlica.png",
+              "avatarLocal": "images/characters/Perlica.png",
+              "tag": "",
+              "equipment": [],
+              "equipmentSource": "",
+              "weapons": {
+                "signature": [
+                  {
+                    "name": "悼亡诗",
+                    "icon": "https://endfield.wiki.gg/images/Stanza_of_Memorials_icon.png",
+                    "iconLocal": "images/items/item_222ab6b85c.png",
+                    "farmLocations": [
+                      "武陵城"
+                    ]
+                  }
+                ],
+                "battlepass": [],
+                "transition": [],
+                "other": []
+              },
+              "note": ""
+            },
+            {
+              "name": "安塔尔",
+              "file": "Antal",
+              "element": "electric",
+              "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Antal.png",
+              "avatarLocal": "images/characters/Antal.png",
+              "tag": "",
+              "equipment": [
+                {
+                  "name": "长息套",
+                  "icon": null,
+                  "level": null,
+                  "kind": "set"
+                }
+              ],
+              "equipmentSource": "社区共识（用户提供）",
+              "weapons": {
+                "signature": [],
+                "battlepass": [],
+                "transition": [],
+                "other": [
+                  {
+                    "name": "爆破单元",
+                    "icon": "https://endfield.wiki.gg/images/Detonation_Unit_Fragment.png",
+                    "iconLocal": "images/items/item_aa1c00a33d.png",
+                    "farmLocations": [
+                      "枢纽区",
+                      "矿脉源区",
+                      "清波寨"
+                    ]
+                  }
+                ]
+              },
+              "note": "火队辅助配置。"
+            }
+          ],
+          "notes": [
+            "洛茜 + 明河 + 佩丽卡 + 安塔尔，回坑玩家可以直接照着跑的常规循环。"
+          ],
+          "source": "1.7 下半配队笔记（用户提供）"
+        },
+        {
+          "id": "rossi-sub-b",
+          "name": "法术爆发",
+          "tagline": "换一档爆发上限",
+          "ops": [
+            {
+              "name": "洛茜",
+              "file": "Rossi",
+              "element": "physical",
+              "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Rossi.png",
+              "avatarLocal": "images/characters/Rossi.png",
+              "tag": "",
+              "equipment": [
+                {
+                  "name": "警用套 (3件) + 纾难散件 (1件)｜备选：警用套 (3件) + 生物辅助板 (1件)",
+                  "icon": null,
+                  "level": null,
+                  "kind": "set"
+                }
+              ],
+              "equipmentSource": "社区共识（用户提供）",
+              "weapons": {
+                "signature": [
+                  {
+                    "name": "狼之绯",
+                    "icon": "https://endfield.wiki.gg/images/Lupine_Scarlet_icon.png",
+                    "iconLocal": "images/items/item_fa6bf0ade6.png",
+                    "farmLocations": []
+                  }
+                ],
+                "battlepass": [],
+                "transition": [],
+                "other": [
+                  {
+                    "name": "光荣记忆",
+                    "icon": "https://endfield.wiki.gg/images/Glorious_Memory_icon.png",
+                    "iconLocal": "images/items/item_f6020fac10.png",
+                    "farmLocations": []
+                  }
+                ]
+              },
+              "note": "主控定位，第 4 件按生存/输出环境选。"
+            },
+            {
+              "name": "卡缪",
+              "file": "Camille",
+              "element": "heat",
+              "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Camille.png",
+              "avatarLocal": "images/characters/Camille.png",
+              "tag": "",
+              "equipment": [],
+              "equipmentSource": "",
+              "weapons": {
+                "signature": [],
+                "battlepass": [],
+                "transition": [
+                  {
+                    "name": "灯火使命",
+                    "icon": "https://endfield.wiki.gg/images/Beacon_of_Duty_icon.png",
+                    "iconLocal": "images/items/item_9b29f412ba.png",
+                    "farmLocations": []
+                  }
+                ],
+                "other": [
+                  {
+                    "name": "镀红祝福",
+                    "icon": "https://endfield.wiki.gg/images/Blessing_of_Lustrous_Carmine_icon.png",
+                    "iconLocal": "images/items/item_32af05aceb.png",
+                    "farmLocations": []
+                  }
+                ]
+              },
+              "note": ""
+            },
+            {
+              "name": "洁尔佩塔",
+              "file": "Gilberta",
+              "element": "natura",
+              "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Gilberta.png",
+              "avatarLocal": "images/characters/Gilberta.png",
+              "tag": "",
+              "equipment": [
+                {
+                  "name": "长息装备组 (4件)｜备选：点剑套 (3件) + 长息散件 (1件)",
+                  "icon": null,
+                  "level": null,
+                  "kind": "set"
+                }
+              ],
+              "equipmentSource": "社区共识（用户提供）",
+              "weapons": {
+                "signature": [
+                  {
+                    "name": "使命必达",
+                    "icon": "https://endfield.wiki.gg/images/Delivery_Guaranteed_icon.png",
+                    "iconLocal": "images/items/item_1829082d6d.png",
+                    "farmLocations": [
+                      "枢纽区",
+                      "源石研究园"
+                    ]
+                  }
+                ],
+                "battlepass": [],
+                "transition": [],
+                "other": [
+                  {
+                    "name": "作品：蚀迹",
+                    "icon": "https://endfield.wiki.gg/images/Opus_Etch_Figure_icon.png",
+                    "iconLocal": "images/items/item_dda6c4f691.png",
+                    "farmLocations": [
+                      "枢纽区",
+                      "源石研究园"
+                    ]
+                  }
+                ]
+              },
+              "note": "按队伍需求选。"
+            },
+            {
+              "name": "诀",
+              "file": "Arcane",
+              "element": "natura",
+              "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Arcane.png",
+              "avatarLocal": "images/characters/Arcane.png",
+              "tag": "",
+              "equipment": [
+                {
+                  "name": "长息装备组 (4件)",
+                  "icon": null,
+                  "level": null,
+                  "kind": "set"
+                }
+              ],
+              "equipmentSource": "社区共识 · 意形态辅助（用户提供）",
+              "weapons": {
+                "signature": [
+                  {
+                    "name": "四二式·肃阵",
+                    "icon": "https://endfield.wiki.gg/images/Type_42_Solemn_Phalanx_icon.png",
+                    "iconLocal": "images/items/item_bc93b2997c.png",
+                    "farmLocations": [
+                      "枢纽区",
+                      "武陵城",
+                      "清波寨"
+                    ]
+                  }
+                ],
+                "battlepass": [],
+                "transition": [],
+                "other": []
+              },
+              "note": "冰队/意形态，堆充能或辅助能力。"
+            }
+          ],
+          "notes": [
+            "洛茜 + 卡缪 + 洁尔佩塔 + 诀，走法术爆发向的换装方案。"
+          ],
+          "source": "1.7 下半配队笔记（用户提供）"
+        }
+      ]
+    }
+  ],
+  "matrixTable": [
+    {
+      "type": "施术单元",
+      "rows": [
+        {
+          "name": "爆破单元",
+          "base": "主能力提升",
+          "sub": "源石技艺强度提升",
+          "skill": "迸发",
+          "locations": [
+            "枢纽区",
+            "矿脉源区",
+            "清波寨"
+          ]
+        },
+        {
+          "name": "作品：蚀迹",
+          "base": "意志提升",
+          "sub": "自然伤害提升",
+          "skill": "压制",
+          "locations": [
+            "枢纽区",
+            "源石研究园"
+          ]
+        },
+        {
+          "name": "悼亡诗",
+          "base": "智识提升",
+          "sub": "攻击提升",
+          "skill": "夜幕",
+          "locations": [
+            "武陵城"
+          ]
+        },
+        {
+          "name": "骑士精神",
+          "base": "意志提升",
+          "sub": "生命提升",
+          "skill": "医疗",
+          "locations": [
+            "供能高地",
+            "武陵城",
+            "清波寨"
+          ]
+        },
+        {
+          "name": "遗忘",
+          "base": "智识提升",
+          "sub": "法术伤害提升",
+          "skill": "夜幕",
+          "locations": [
+            "武陵城",
+            "清波寨"
+          ]
+        },
+        {
+          "name": "沧溟星梦",
+          "base": "智识提升",
+          "sub": "治疗效率提升",
+          "skill": "附术",
+          "locations": [
+            "矿脉源区",
+            "供能高地"
+          ]
+        },
+        {
+          "name": "使命必达",
+          "base": "意志提升",
+          "sub": "终结技效率提升",
+          "skill": "追袭",
+          "locations": [
+            "枢纽区",
+            "源石研究园"
+          ]
+        },
+        {
+          "name": "O.B.J.术识",
+          "base": "智识提升",
+          "sub": "源石技艺提升",
+          "skill": "追袭",
+          "locations": [
+            "枢纽区",
+            "供能高地"
+          ]
+        },
+        {
+          "name": "布道自由",
+          "base": "意志提升",
+          "sub": "治疗效率提升",
+          "skill": "医疗",
+          "locations": [
+            "供能高地",
+            "武陵城",
+            "清波寨"
+          ]
+        },
+        {
+          "name": "迷失荒野",
+          "base": "智识提升",
+          "sub": "电磁伤害提升",
+          "skill": "附术",
+          "locations": [
+            "源石研究园"
+          ]
+        },
+        {
+          "name": "莫奈何",
+          "base": "意志提升",
+          "sub": "终结技效率提升",
+          "skill": "昂扬",
+          "locations": [
+            "源石研究园",
+            "清波寨"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "单手剑",
+      "rows": [
+        {
+          "name": "热熔切割器",
+          "base": "意志提升",
+          "sub": "攻击提升",
+          "skill": "流转",
+          "locations": [
+            "枢纽区"
+          ]
+        },
+        {
+          "name": "不知归",
+          "base": "意志提升",
+          "sub": "攻击提升",
+          "skill": "流转",
+          "locations": [
+            "枢纽区",
+            "供能高地"
+          ]
+        },
+        {
+          "name": "显赫声名",
+          "base": "敏捷提升",
+          "sub": "物理伤害提升",
+          "skill": "残暴",
+          "locations": [
+            "供能高地"
+          ]
+        },
+        {
+          "name": "十二问",
+          "base": "敏捷提升",
+          "sub": "攻击提升",
+          "skill": "附术",
+          "locations": [
+            "供能高地"
+          ]
+        },
+        {
+          "name": "点心时刻",
+          "base": "力量提升",
+          "sub": "治疗效率强化",
+          "skill": "医疗",
+          "locations": [
+            "供能高地",
+            "武陵城",
+            "清波寨",
+            "藏剑谷",
+            "北部禁区"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "双手剑",
+      "rows": [
+        {
+          "name": "赫拉芬格",
+          "base": "力量提升",
+          "sub": "攻击提升",
+          "skill": "迸发",
+          "locations": [
+            "枢纽区",
+            "武陵城"
+          ]
+        },
+        {
+          "name": "典范",
+          "base": "主能力提升",
+          "sub": "攻击提升",
+          "skill": "压制",
+          "locations": [
+            "枢纽区",
+            "源石研究园",
+            "武陵城"
+          ]
+        },
+        {
+          "name": "古渠",
+          "base": "力量提升",
+          "sub": "源石技艺强度提升",
+          "skill": "残暴",
+          "locations": [
+            "矿脉源区",
+            "供能高地"
+          ]
+        },
+        {
+          "name": "昔日精品",
+          "base": "意志提升",
+          "sub": "生命提升",
+          "skill": "效益",
+          "locations": [
+            "矿脉源区"
+          ]
+        },
+        {
+          "name": "大雷斑",
+          "base": "力量提升",
+          "sub": "生命提升",
+          "skill": "医疗",
+          "locations": [
+            "供能高地",
+            "武陵城"
+          ]
+        },
+        {
+          "name": "终点之声",
+          "base": "力量提升",
+          "sub": "生命提升",
+          "skill": "医疗",
+          "locations": [
+            "供能高地"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "长柄武器",
+      "rows": [
+        {
+          "name": "J.E.T.",
+          "base": "主能力提升",
+          "sub": "攻击提升",
+          "skill": "压制",
+          "locations": [
+            "枢纽区",
+            "源石研究园"
+          ]
+        },
+        {
+          "name": "向心之引",
+          "base": "意志提升",
+          "sub": "电磁伤害提升",
+          "skill": "压制",
+          "locations": [
+            "源石研究园"
+          ]
+        },
+        {
+          "name": "O.B.J.尖峰",
+          "base": "意志提升",
+          "sub": "物理伤害提升",
+          "skill": "耐木",
+          "locations": [
+            "矿脉源区"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "手铳",
+      "rows": [
+        {
+          "name": "明日之星",
+          "base": "力量提升",
+          "sub": "终结技充能效率提升",
+          "skill": "强攻",
+          "locations": [
+            "枢纽区",
+            "武陵城",
+            "首墩",
+            "雪松林"
+          ]
+        }
+      ]
+    }
+  ],
+  "matrixMeta": {
+    "note": "词条按你给的表录入（基础 / 附加 / 技能）；武器类型按干员职业归类。",
+    "source": "用户提供的基质 5 组表 · 终末地 1.7",
+    "url": "",
+    "pending": "表外武器（过渡/无公开数据）的刷取地点留空，标「待补」，不猜。"
+  },
+  "endfieldCC": {
+    "active": false,
+    "season": "",
+    "tiers": []
+  },
+  "arknightsCC": {
+    "active": false,
+    "season": "",
+    "tiers": []
+  }
+}

@@ -1,0 +1,24 @@
+# 临时 / 测试产物（可重新生成，不进仓库）
+*.log
+__pycache__/
+*.pyc
+verify-out/
+
+# 本地环境与凭据（绝不提交）
+.env
+.env.*
+token.txt
+*_token.txt
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 临时浏览器 profile
+ef-smoke-*/
+ef-file-*/
+ef-farm-*/
+ef-mutate-*/

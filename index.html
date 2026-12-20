@@ -1,0 +1,3530 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="明日方舟：终末地 1.7 主流配队手册 · 物理 / 自然 / 冰 / 电 / 火 / 洛茜混伤 六个流派，主方案与副方案一览。">
+<title>终末地 1.7 · 主流配队手册</title>
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiBmaWxsPSIjMEMwRDBGIi8+PHJlY3QgeD0iNyIgeT0iNyIgd2lkdGg9IjE4IiBoZWlnaHQ9IjE4IiBmaWxsPSIjRThGRjU5Ii8+PC9zdmc+">
+<style>
+  :root{
+    --bg:#0C0D0F;
+    --panel:#121417;
+    --panel2:#171A1E;
+    --line:#262A30;
+    --line-strong:#343A42;
+    --text:#E8EAED;
+    --muted:#8B929C;
+    --dim:#7B838E;
+    --accent:#E8FF59;
+    --el-physical:#A9B6C4;
+    --el-heat:#FF6B45;
+    --el-cryo:#6FD3FF;
+    --el-electric:#B58BFF;
+    --el-natura:#7BD98B;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    --sans: "Inter", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+
+  *,*::before,*::after{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--sans);
+    font-size:15px;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    background-image:repeating-linear-gradient(0deg, rgba(255,255,255,.012) 0 1px, transparent 1px 5px);
+  }
+  h1,h2,h3,h4,p,ul{margin:0}
+  ul{padding:0;list-style:none}
+  a{color:inherit}
+  img{display:block}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+  .skip{position:absolute;left:-9999px;top:0;z-index:10;background:var(--accent);color:#0C0D0F;padding:10px 14px;font-family:var(--mono);font-size:12px;text-decoration:none}
+  .skip:focus{left:12px;top:12px}
+
+  /* ---------- header ---------- */
+  .site-head{max-width:1200px;margin:0 auto;padding:44px 24px 26px;border-bottom:1px solid var(--line)}
+  .brand{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+  .ver{display:inline-block;background:var(--accent);color:#0C0D0F;font-family:var(--mono);font-weight:700;font-size:12px;letter-spacing:.06em;padding:3px 8px}
+  .brand-en{font-family:var(--mono);font-size:11px;letter-spacing:.24em;color:var(--muted);text-transform:uppercase}
+  .site-head h1{font-size:clamp(25px,3.4vw,38px);line-height:1.15;letter-spacing:.01em;font-weight:700}
+  .lede{color:var(--muted);font-size:14px;margin-top:10px;max-width:52ch}
+  .meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--dim)}
+  .meta .sep{width:3px;height:3px;background:var(--accent);display:inline-block}
+
+  /* ---------- 过期提示条 ---------- */
+  .stale{display:flex;align-items:flex-start;gap:10px;margin-bottom:22px;padding:12px 14px;border:1px solid var(--line);border-left:3px solid var(--muted);background:var(--panel);font-size:13px;line-height:1.6;color:#C3CBD4}
+  .stale-dot{flex:0 0 auto;width:6px;height:6px;margin-top:7px;background:var(--muted)}
+  .stale.is-warn{border-left-color:var(--accent);color:#DCE3BC}
+  .stale.is-warn .stale-dot{background:var(--accent)}
+  .stale.is-stale{border-left-color:#FF6B45;background:#1A1212;color:#F0C9BE}
+  .stale.is-stale .stale-dot{background:#FF6B45}
+
+  /* ---------- layout ---------- */
+  main{max-width:1200px;margin:0 auto;padding:30px 24px 64px}
+  .view{opacity:0;transition:opacity 180ms ease}
+  .view.is-active{opacity:1}
+
+  /* ---------- 第 1 层：流派卡 ---------- */
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .loading{color:var(--dim);font-family:var(--mono);font-size:12px;letter-spacing:.1em;padding:14px 0}
+  .card{
+    display:flex;flex-direction:column;width:100%;text-align:left;
+    background:var(--panel);border:1px solid var(--line);border-radius:0;
+    padding:20px;color:inherit;font:inherit;cursor:pointer;
+    position:relative;overflow:hidden;
+    transition:border-color 150ms ease, transform 150ms ease, background-color 150ms ease;
+    animation:rise 420ms cubic-bezier(.2,.7,.3,1) backwards;
+    animation-delay:calc(var(--i,0) * 60ms);
+  }
+  .card::after{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:transparent;transition:background-color 150ms ease}
+  .card:hover{border-color:var(--accent);background:var(--panel2);transform:translateY(-2px)}
+  .card:hover::after{background:var(--accent)}
+  .card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .card-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+  .card-idx{font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--dim)}
+  .card-en{font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase}
+  .card-name{font-size:20px;font-weight:600;margin-top:10px;letter-spacing:.01em}
+  .card-line{color:#B7BEC7;font-size:13px;line-height:1.6;margin-top:6px;min-height:42px}
+  .card-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px;padding-top:12px;border-top:1px solid var(--line);font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--muted)}
+  .card-tag{border:1px solid var(--line-strong);color:#C9D2DC;padding:2px 7px}
+  .card-go{color:var(--accent)}
+
+  /* ---------- 第 2 层：流派详情 ---------- */
+  .arch-head{display:flex;flex-direction:column;gap:12px;margin-bottom:22px}
+  .back{align-self:flex-start;background:transparent;border:1px solid var(--line);color:var(--muted);font-family:var(--mono);font-size:12px;letter-spacing:.08em;padding:8px 12px;cursor:pointer;transition:border-color 150ms ease,color 150ms ease}
+  .back:hover{border-color:var(--accent);color:var(--text)}
+  .back:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .arch-title{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+  .arch-title h2{font-size:clamp(22px,3vw,30px);font-weight:700;letter-spacing:.01em}
+  .arch-en{font-family:var(--mono);font-size:11px;letter-spacing:.22em;color:var(--accent);text-transform:uppercase}
+  .arch-sub{color:var(--muted);font-size:13px;max-width:60ch}
+
+  .panel{border:1px solid var(--line);background:linear-gradient(180deg,#14171B 0%,#101215 100%);padding:20px}
+  .panel-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+  .tag{font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--accent);border:1px solid var(--accent);padding:3px 8px;white-space:nowrap}
+  .comp-name{font-size:18px;font-weight:600}
+  .comp-tag{margin-left:auto;color:var(--muted);font-size:12px}
+
+  /* ---------- 干员图标 ---------- */
+  .oprow{display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px}
+  .op{display:flex;flex-direction:column;align-items:center;gap:6px;width:56px}
+  .op-ico{position:relative;display:block;width:32px;height:32px;border:1px solid var(--line-strong);background:#1B1F24;overflow:hidden}
+  .op-ico img{width:32px;height:32px;object-fit:cover;object-position:center top}
+  .op-fb{position:absolute;inset:0;display:none;place-items:center;font-family:var(--mono);font-size:14px;font-weight:700;color:#0C0D0F}
+  .is-fallback>.op-fb{display:grid}
+  [data-el] .op-fb{background:var(--el,#7A828C)}
+  [data-el="physical"]{--el:var(--el-physical)}
+  [data-el="heat"]{--el:var(--el-heat)}
+  [data-el="cryo"]{--el:var(--el-cryo)}
+  [data-el="electric"]{--el:var(--el-electric)}
+  [data-el="natura"]{--el:var(--el-natura)}
+  .op[data-el] .op-ico{border-bottom:2px solid var(--el)}
+  .op-name{font-size:11px;color:#C3CBD4;max-width:56px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+  .op.is-flex .op-ico{display:grid;place-items:center;border:1px dashed var(--line-strong);background:transparent;color:#5A626C;font-family:var(--mono);font-size:14px}
+  .op.is-flex .op-name{color:var(--dim)}
+  .alt-or{font-family:var(--mono);font-size:10px;color:var(--dim);align-self:flex-start;padding-top:9px}
+
+  /* ---------- 装备表 / 要点 / 来源 ---------- */
+  .eq{width:100%;border-collapse:collapse;font-size:13px;margin-top:18px}
+  .eq th{text-align:left;font-family:var(--mono);font-size:10px;font-weight:400;letter-spacing:.18em;color:var(--muted);padding:0 0 8px;border-bottom:1px solid var(--line)}
+  .eq th:last-child,.eq td:last-child{text-align:right}
+  .eq td{padding:9px 0;border-bottom:1px solid #1B1F24;vertical-align:middle;color:#C9D2DC}
+  .eq tr.alt-row td{color:var(--muted)}
+  .who{display:flex;align-items:center;gap:10px}
+  .who em{font-style:normal;font-family:var(--mono);font-size:10px;color:var(--dim);letter-spacing:.1em}
+  .mini-ico{position:relative;display:block;width:24px;height:24px;border:1px solid var(--line-strong);background:#1B1F24;overflow:hidden;flex:0 0 auto}
+  .mini-ico img{width:24px;height:24px;object-fit:cover;object-position:center top}
+  .mini-ico .op-fb{font-size:11px}
+  .mini-flex{display:grid;place-items:center;border-style:dashed;color:#5A626C;font-family:var(--mono);font-size:12px}
+  .el{font-family:var(--mono);font-size:10px;color:var(--dim);letter-spacing:.1em}
+  .tbd{color:var(--dim);font-size:12px}
+  .eq-note{color:var(--dim);font-size:11px;margin-top:10px;line-height:1.55}
+  .eq-src{margin-top:8px;font-size:11px;line-height:1.8;color:var(--dim)}
+  .eq-src .eq-mark{color:var(--accent)}
+  .eq-src a,.eq-src a:visited{color:var(--muted);text-decoration:none;border-bottom:1px solid var(--line-strong)}
+  .eq-src a:hover{color:var(--accent);border-color:var(--accent)}
+  sup.eq-mark{font-family:var(--mono);font-size:9px;color:var(--accent);cursor:help}
+  .notes{margin-top:16px;font-size:13px;color:#C3CBD4}
+  .notes li{position:relative;padding-left:14px;margin:7px 0;line-height:1.65}
+  .notes li::before{content:"";position:absolute;left:0;top:9px;width:4px;height:4px;background:var(--accent)}
+  .src{margin-top:16px;font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.04em}
+  .src::before{content:"SOURCE ";color:var(--dim);letter-spacing:.14em}
+
+  /* ---------- 副方案 ---------- */
+  .subs{margin-top:34px}
+  .subs-head{display:flex;align-items:center;gap:10px;margin-bottom:14px;font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--muted)}
+  .subs-head .line{flex:1;height:1px;background:var(--line)}
+  .subs-head .cnt{color:var(--dim)}
+  .empty{color:var(--dim);font-size:13px;border:1px dashed var(--line);padding:18px}
+  .sub{border:1px solid var(--line);background:var(--panel);margin-bottom:12px;transition:border-color 150ms ease}
+  .sub:hover{border-color:var(--line-strong)}
+  .sub.open{border-color:#3A4149}
+  .sub-head{display:flex;flex-direction:column;gap:10px;width:100%;text-align:left;background:transparent;border:0;color:inherit;font:inherit;padding:16px 18px;cursor:pointer}
+  .sub-head:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+  .sub-top{display:flex;align-items:baseline;gap:10px;width:100%;flex-wrap:wrap}
+  .sub-name{font-size:15px;font-weight:600}
+  .sub-pos{font-size:12px;color:var(--muted)}
+  .sub-chev{margin-left:auto;font-family:var(--mono);font-size:13px;color:var(--muted);transition:color 150ms ease,transform 200ms ease}
+  .sub.open .sub-chev{color:var(--accent)}
+  .sub-body{max-height:0;overflow:hidden;transition:max-height 200ms ease}
+  .sub-inner{padding:2px 18px 18px;border-top:1px solid var(--line)}
+  .sub-inner .eq{margin-top:14px}
+
+  /* ---------- 错误态 ---------- */
+  .boot-error{border:1px solid #5A2A2A;background:#1A1212;padding:22px;color:#E6D6D6}
+  .boot-error h2{font-size:16px;margin-bottom:10px;color:#FFB4A8}
+  .boot-error p{font-size:13px;color:#C9B6B6;margin:6px 0}
+  .boot-error code{font-family:var(--mono);font-size:12px;background:#241818;padding:1px 5px;color:#FFD9D0}
+  .btn{margin-top:14px;background:transparent;border:1px solid var(--accent);color:var(--accent);font-family:var(--mono);font-size:12px;letter-spacing:.08em;padding:8px 14px;cursor:pointer}
+  .btn:hover{background:var(--accent);color:#0C0D0F}
+
+  /* ---------- footer ---------- */
+  .site-foot{max-width:1200px;margin:0 auto;padding:22px 24px 48px;border-top:1px solid var(--line);color:var(--dim);font-size:12px;line-height:1.7}
+  .site-foot a{color:var(--muted);text-decoration:none;border-bottom:1px solid var(--line-strong)}
+  .site-foot a:hover{color:var(--accent);border-color:var(--accent)}
+
+  @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+  .comp-actions{display:flex;justify-content:flex-end;margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+  .btn-ghost{background:transparent;border:1px solid var(--line-strong);color:var(--accent);
+    font-family:var(--mono);font-size:11px;letter-spacing:.08em;padding:7px 12px;cursor:pointer;
+    transition:border-color 150ms ease,background-color 150ms ease}
+  .btn-ghost:hover{border-color:var(--accent);background:rgba(232,255,89,.06)}
+
+  /* ---------- 武器列 / 刷取地点 ---------- */
+  .eq td .wn{display:block;font-size:10px;color:var(--dim);margin-top:2px;letter-spacing:.02em}
+  .farm-chip{display:inline-block;margin-left:6px;font-family:var(--mono);font-size:9px;letter-spacing:.06em;
+    color:var(--accent);background:transparent;border:1px solid var(--line-strong);padding:1px 5px;cursor:pointer;
+    vertical-align:1px}
+  .farm-chip:hover{border-color:var(--accent)}
+  .farm-chip.is-tbd{color:var(--dim);border-color:var(--line);cursor:default}
+  .farm-chip.is-tbd:hover{border-color:var(--line)}
+
+  /* ---------- 基质刷取一图流 ---------- */
+  .matrix{margin-top:36px}
+  .matrix-head{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+  .matrix-head h2{font-family:var(--mono);font-size:12px;letter-spacing:.18em;color:var(--accent);font-weight:400}
+  .matrix-tip{font-size:12px;color:#C3CBD4;border-left:2px solid var(--accent);padding-left:10px}
+  .matrix-scroll{overflow-x:auto;overflow-y:hidden;padding-bottom:6px}
+  .matrix-groups{display:grid;grid-template-columns:repeat(5,minmax(280px,1fr));gap:16px;min-width:100%}
+  .matrix-group{border:1px solid var(--line);background:var(--panel);padding:12px}
+  .matrix-group h3{font-size:13px;color:#C9D2DC;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+  .matrix-group h3 .gcnt{font-family:var(--mono);font-size:10px;color:var(--dim);font-weight:400}
+  .mtx{width:100%;border-collapse:collapse;font-size:11px}
+  .mtx th{text-align:left;font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:var(--muted);font-weight:400;padding:0 0 6px;border-bottom:1px solid var(--line)}
+  .mtx td{padding:6px 0;border-bottom:1px solid #1B1F24;color:#C3CBD4;vertical-align:top}
+  .mtx .mname{color:var(--text)}
+  .mtx .mloc{color:var(--dim);font-size:10px;line-height:1.5}
+  .matrix-empty{font-size:11px;color:var(--dim);padding:6px 0;border-bottom:1px dashed var(--line)}
+  .matrix-src{margin-top:10px;font-size:10px;color:var(--dim);line-height:1.7}
+  .matrix-src a{color:var(--muted);text-decoration:none;border-bottom:1px solid var(--line-strong)}
+
+  /* ---------- 危机合约（未开启） ---------- */
+  .cc{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:28px}
+  .cc-card{display:flex;flex-direction:column;gap:6px;min-height:96px;padding:18px;
+    border:1px solid var(--line);background:#101215;color:var(--dim);opacity:.62;cursor:default}
+  .cc-en{font-family:var(--mono);font-size:10px;letter-spacing:.2em}
+  .cc-name{font-size:15px;color:#8B929C}
+  .cc-tag{align-self:flex-start;margin-top:auto;font-family:var(--mono);font-size:10px;letter-spacing:.1em;
+    border:1px solid #3A4149;padding:2px 7px;color:#6E7680}
+
+  /* ---------- 干员卡片（左头像 / 中 2×2 装备 / 右武器） ---------- */
+  .opcards{display:flex;flex-direction:column;gap:12px;margin-top:4px}
+  .opcard{display:grid;grid-template-columns:104px minmax(0,1fr) 236px;gap:16px;
+    border:1px solid var(--line);background:#101215;padding:14px}
+  .oc-left{display:flex;flex-direction:column;align-items:center;gap:8px}
+  .ava{position:relative;display:block;width:84px;height:84px;border:1px solid var(--line-strong);
+    background:#1B1F24;overflow:hidden}
+  .ava img{width:84px;height:84px;object-fit:cover;object-position:center top;display:block}
+  .ava .op-fb{font-size:26px}
+  .ava.is-fallback .op-fb{display:grid}
+  .ava.is-flex{display:grid;place-items:center;border-style:dashed;color:#5A626C;font-family:var(--mono)}
+  .ava-tag{position:absolute;right:0;top:0;background:var(--accent);color:#0C0D0F;
+    font-family:var(--mono);font-size:9px;letter-spacing:.06em;padding:1px 4px}
+  .ava-name{font-size:13px;color:#C9D2DC;text-align:center;line-height:1.2}
+  .oc-mid{min-width:0}
+  .gear-head{display:flex;align-items:center;gap:8px;margin-bottom:8px;
+    font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--muted)}
+  .geargrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .gearslot{display:flex;align-items:center;gap:8px;min-height:52px;padding:6px;
+    border:1px solid var(--line);background:var(--panel)}
+  .gearslot.is-empty{border-style:dashed;justify-content:center;color:var(--dim);font-size:11px}
+  .gearslot.is-set{grid-column:1/3}
+  .gicon{position:relative;flex:0 0 auto;display:block;width:40px;height:40px;
+    border:1px solid var(--line-strong);background:#1B1F24;overflow:hidden}
+  .gicon img{width:40px;height:40px;object-fit:cover;display:block}
+  .gicon.is-none{display:grid;place-items:center;border-style:dashed;color:var(--dim);
+    font-family:var(--mono);font-size:13px}
+  .gmeta{display:flex;flex-direction:column;min-width:0;gap:1px}
+  .gmeta .lvl{font-family:var(--mono);font-size:9px;color:var(--dim);letter-spacing:.06em}
+  .gmeta .gname{font-size:12px;color:#C9D2DC;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .oc-src{margin-top:7px;font-size:10px;color:var(--dim)}
+  .oc-warn{margin-top:7px;padding-left:8px;border-left:2px solid #FF6B45;color:#FFB4A8;font-size:11px;line-height:1.5}
+  .oc-note{margin-top:6px;color:var(--muted);font-size:11px;line-height:1.5}
+  .oc-right{display:flex;flex-direction:column;gap:8px;padding-left:14px;border-left:1px solid var(--line)}
+  .wgroup{display:flex;flex-direction:column;gap:4px}
+  .wlabel{font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:var(--accent)}
+  .wlist{display:flex;flex-wrap:wrap;gap:6px}
+  .witem{display:flex;align-items:center;gap:6px;padding:3px 6px;border:1px solid var(--line-strong);background:#121417}
+  .wicon{position:relative;display:block;width:32px;height:20px;overflow:hidden}
+  .wicon img{width:32px;height:20px;object-fit:contain;display:block}
+  .wicon .op-fb{font-size:9px}
+  .wicon.is-none{display:grid;place-items:center;border:1px dashed var(--line);color:var(--dim);font-size:10px}
+  .wname{font-size:11px;color:#C9D2DC;white-space:nowrap}
+  .wempty{font-size:11px;color:var(--dim)}
+  .gearset{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--panel);padding:10px}
+  .gset-body{display:flex;flex-direction:column;gap:3px;min-width:0}
+  .gset-name{font-size:13px;color:#E8EAED;line-height:1.35}
+  .gset-tag{font-family:var(--mono);font-size:9px;color:var(--dim);letter-spacing:.08em}
+  .gear-rest{margin-top:7px;font-size:11px;color:var(--dim)}
+  .gear-pending{font-size:11px;color:var(--dim);margin:0}
+  .modal-fallback{margin-top:8px;font-size:11px;color:var(--dim);line-height:1.6}
+  .oc-alt{margin-top:2px;font-size:10px;color:var(--dim)}
+  .witem .farm-chip{margin-left:2px;font-size:8px;padding:0 3px;letter-spacing:0}
+  .oc-alt .alt-name{color:#C9D2DC}
+
+  /* ---------- 弹窗 / 海报 ---------- */
+  .modal{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:20px;background:rgba(4,5,6,.84)}
+  .modal-box{width:min(560px,100%);max-height:86vh;overflow:auto;background:var(--panel);border:1px solid var(--line-strong);padding:20px}
+  .modal-box h3{font-size:15px;margin-bottom:4px;padding-right:60px}
+  .modal-close{float:right;background:transparent;border:1px solid var(--line);color:var(--muted);
+    font-family:var(--mono);font-size:12px;padding:4px 9px;cursor:pointer}
+  .modal-close:hover{border-color:var(--accent);color:var(--text)}
+  .loc-list{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
+  .loc{font-family:var(--mono);font-size:11px;border:1px solid var(--line-strong);padding:3px 8px;color:#C9D2DC}
+  .modal-note{font-size:12px;color:#C3CBD4;border-left:2px solid var(--accent);padding-left:10px;margin:12px 0;line-height:1.6}
+  .modal-link{display:inline-block;margin-top:6px;font-family:var(--mono);font-size:12px;color:var(--accent);
+    text-decoration:none;border-bottom:1px solid var(--accent);padding-bottom:1px}
+  .poster-box{background:var(--panel);border:1px solid var(--line-strong);padding:16px;max-height:90vh;overflow:auto}
+  .poster-box img{display:block;width:100%;max-width:750px;height:auto;border:1px solid var(--line)}
+  .poster-actions{display:flex;gap:10px;margin-top:12px;justify-content:flex-end}
+  .poster-fail{border:1px solid #5A2A2A;background:#1A1212;color:#F0C9BE;padding:14px;font-size:13px;line-height:1.7}
+  .poster-stage{position:fixed;left:0;top:0;z-index:-1;width:750px;height:auto;overflow:visible;pointer-events:none}
+
+  .poster{width:750px;min-height:1000px;height:auto;background:#0C0D0F;color:#E8EAED;padding:48px;
+    display:flex;flex-direction:column;gap:18px;box-sizing:border-box;font-family:var(--sans);font-size:14px}
+  .poster .opcard{grid-template-columns:80px minmax(0,1fr) 208px;gap:14px;padding:16px}
+  .poster .ava{width:64px;height:64px}
+  .poster .ava img{width:64px;height:64px}
+  .poster .ava-name{font-size:12px}
+  .poster .gicon{width:34px;height:34px}
+  .poster .gicon img{width:34px;height:34px}
+  .poster .gname{font-size:10px}
+  .poster .wicon{width:26px;height:16px}
+  .poster .wicon img{width:26px;height:16px}
+  .poster .wname{font-size:10px}
+  .poster .gearslot{min-height:56px;padding:7px}
+  .poster-top{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--accent);padding-bottom:12px}
+  .poster-brand{font-family:var(--mono);font-size:13px;letter-spacing:.22em;color:var(--accent)}
+  .poster-ver{font-family:var(--mono);font-size:12px;color:var(--muted);letter-spacing:.1em}
+  .poster-title{font-size:34px;line-height:1.15;font-weight:700;letter-spacing:.01em}
+  .poster-sub{font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--muted)}
+  .poster-ops{display:flex;gap:14px;flex-wrap:wrap}
+  .poster-op{display:flex;flex-direction:column;align-items:center;gap:5px;width:76px}
+  .poster-op img{width:48px;height:48px;object-fit:cover;object-position:center top;border:1px solid var(--line-strong)}
+  .poster-op span{font-size:11px;color:#C3CBD4;text-align:center;line-height:1.3}
+  .poster-eq{width:100%;border-collapse:collapse;font-size:12px}
+  .poster-eq th{text-align:left;font-family:var(--mono);font-size:9px;letter-spacing:.16em;color:var(--muted);
+    border-bottom:1px solid var(--line);padding-bottom:6px;font-weight:400}
+  .poster-eq td{padding:7px 0;border-bottom:1px solid #1B1F24;color:#C9D2DC;vertical-align:top}
+  .poster-eq .pwn{color:var(--dim);font-size:10px}
+  .poster-notes{font-size:12px;color:#C3CBD4;line-height:1.65;margin:0;padding-left:14px}
+  .poster-notes li{margin:4px 0}
+  .poster-foot{margin-top:auto;border-top:1px solid var(--line);padding-top:10px;font-family:var(--mono);
+    font-size:10px;color:var(--dim);display:flex;justify-content:space-between;gap:10px}
+
+  /* ---------- responsive ---------- */
+  @media (max-width:1039px){
+    .grid{grid-template-columns:repeat(2,1fr)}
+  }
+  @media (max-width:679px){
+    .site-head{padding:32px 16px 22px}
+    main{padding:24px 16px 48px}
+    .site-foot{padding:20px 16px 40px}
+    .grid{grid-template-columns:1fr;gap:16px}
+    .comp-tag{margin-left:0;width:100%}
+    .eq td,.eq th{font-size:12px}
+    .eq .wn{font-size:9px}
+    .opcard{grid-template-columns:1fr;gap:12px}
+    .oc-right{border-left:0;border-top:1px solid var(--line);padding-left:0;padding-top:10px}
+    .oc-left{flex-direction:row;align-items:center;gap:10px}
+    .ava{width:64px;height:64px}
+    .ava img{width:64px;height:64px}
+    .cc{grid-template-columns:1fr;gap:12px}
+    .cc-card{min-height:84px}
+    .matrix-groups{grid-template-columns:repeat(5,minmax(246px,1fr))}
+  }
+
+  /* ---------- reduced motion ---------- */
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.001ms !important;animation-delay:0ms !important;transition-duration:.001ms !important}
+    .card:hover{transform:none}
+    .view{opacity:1}
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳到主要内容</a>
+
+<header class="site-head">
+  <div class="brand">
+    <span class="ver">1.7</span>
+    <span class="brand-en">Arknights · Endfield</span>
+  </div>
+  <h1>终末地 · 主流配队手册</h1>
+  <p class="lede">六个流派，主方案与副方案一次看完。配队资料来自 1.7 版本实战整理，干员图标取自社区拆包仓库。</p>
+  <div class="meta">
+    <span id="meta-count">读取数据中…</span>
+    <i class="sep" aria-hidden="true"></i>
+    <span id="meta-updated"></span>
+    <i class="sep" aria-hidden="true"></i>
+    <span id="meta-source"></span>
+  </div>
+</header>
+
+<main id="main">
+  <div id="stale-bar" class="stale" hidden role="status">
+    <span class="stale-dot" aria-hidden="true"></span>
+    <span id="stale-text"></span>
+  </div>
+
+  <section id="view-home" class="view is-active" aria-label="流派总览">
+    <div class="grid" id="grid">
+      <p class="loading">正在读取 comps.json…</p>
+    </div>
+
+    <section id="matrix-block" class="matrix" aria-label="基质刷取一图流"></section>
+
+    <section id="cc-block" class="cc" aria-label="危机合约（未开启）"></section>
+  </section>
+
+  <section id="view-arch" class="view" aria-label="流派详情" hidden></section>
+
+  <section id="boot-error" class="boot-error" hidden aria-live="polite"></section>
+
+  <p id="status" class="sr-only" aria-live="polite"></p>
+</main>
+
+<div class="modal" id="farm-modal" role="dialog" aria-modal="true" aria-labelledby="farm-title" hidden></div>
+<div class="modal" id="poster-modal" role="dialog" aria-modal="true" aria-label="一图流海报" hidden></div>
+<div id="poster-stage" class="poster-stage" aria-hidden="true"></div>
+
+<footer class="site-foot">
+  <p>图标：<a href="https://github.com/Moonholder/JASM-GameAssets" target="_blank" rel="noopener noreferrer">Moonholder/JASM-GameAssets</a>（社区提取，非官方素材）。配队资料：1.7 版本实战笔记整理，非官方结论，欢迎按自己 box 调整。</p>
+  <p>静态页面 · 无后端 · 数据在 <code>comps.json</code>。装备只收录资料或社区攻略明确给出的内容，其余标「待补」，不做推测。</p>
+</footer>
+
+<noscript><p style="padding:20px;color:#FFB4A8">本页需要 JavaScript 才能读取并展示 <code>comps.json</code>。</p></noscript>
+
+<script id="comps-snapshot" type="application/json">{
+  "version": "1.7",
+  "lastUpdated": "2026-12-20",
+  "iconBase": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/",
+  "iconLocalBase": "images/characters/",
+  "elements": {
+    "physical": {
+      "label": "物理",
+      "color": "#A9B6C4"
+    },
+    "heat": {
+      "label": "灼热",
+      "color": "#FF6B45"
+    },
+    "cryo": {
+      "label": "冷凝",
+      "color": "#6FD3FF"
+    },
+    "electric": {
+      "label": "电磁",
+      "color": "#B58BFF"
+    },
+    "natura": {
+      "label": "自然",
+      "color": "#7BD98B"
+    }
+  },
+  "archetypes": [
+    {
+      "id": "physical",
+      "name": "物理队",
+      "nameEn": "PHYSICAL",
+      "tagline": "米米诺一人提供破防、庇护、物理增幅与脆弱",
+      "mainComp": {
+        "id": "physical-main",
+        "name": "明河物理队",
+        "tagline": "米米诺专心拉满增幅与脆弱",
+        "ops": [
+          {
+            "name": "明河",
+            "file": "ArgentFlow",
+            "element": "electric",
+            "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/ArgentFlow.png",
+            "avatarLocal": "images/characters/ArgentFlow.png",
+            "tag": "",
+            "equipment": [
+              {
+                "name": "脉冲式轻甲",
+                "icon": "https://endfield.wiki.gg/images/Pulser_Labs_Light_Armor.png",
+                "level": 70,
+                "kind": "part",
+                "iconLocal": "images/items/item_b4c8c7cabb.png"
+              },
+              {
+                "name": "脉冲式轻护手",
+                "icon": "https://endfield.wiki.gg/images/Pulser_Labs_Light_Gauntlets.png",
+                "level": 70,
+                "kind": "part",
+                "iconLocal": "images/items/item_0f2930f617.png"
+              },
+              {
+                "name": "脉冲式护甲板",
+                "icon": "https://endfield.wiki.gg/images/Pulser_Labs_Armor_Slab.png",
+                "level": 70,
+                "kind": "part",
+                "iconLocal": "images/items/item_977e20a35f.png"
+              },
+              {
+                "name": "生物辅助护板",
+                "icon": "https://endfield.wiki.gg/images/LYNX_Slab.png",
+                "level": 70,
+                "kind": "part",
+                "iconLocal": "images/items/item_c396e325c3.png"
+              }
+            ],
+            "equipmentSource": "社区 1.7 物理队攻略（用户提供）",
+            "weapons": {
+              "signature": [
+                {
+                  "name": "唤月",
+                  "icon": "https://endfield.wiki.gg/images/Lunar_Calling_icon.png",
+                  "iconLocal": "images/items/item_f9bff85d47.png",
+                  "farmLocations": []
+                }
+              ],
+              "battlepass": [],
+              "transition": [],
+              "other": [
+                {
+                  "name": "聚合工业",
+                  "icon": "https://endfield.wiki.gg/images/Complexed_Industry_icon.png",
+                  "iconLocal": "images/items/item_aef341c7b4.png",
+                  "farmLocations": []
+                },
+                {
+                  "name": "白夜新星",
+                  "icon": "https://endfield.wiki.gg/images/White_Night_Nova_icon.png",
+                  "iconLocal": "images/items/item_4f2ff225f6.png",
+                  "farmLocations": []
+                }
+              ]
+            },
+            "note": "辅助位可换「动火用三件套 + 长息散件」。"
+          },
+          {
+            "name": "米米诺",
+            "file": "Mimino",
+            "element": "physical",
+            "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Mimino.png",
+            "avatarLocal": "images/characters/Mimino.png",
+            "tag": "",
+            "equipment": [
+              {
+                "name": "点剑轻装甲",
+                "icon": "https://endfield.wiki.gg/images/Swordmancer_Light_Armor.png",
+                "level": 70,
+                "kind": "part",
+                "iconLocal": "images/items/item_ea42671fe4.png"
+              },
+              {
+                "name": "长息重手甲",
+                "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_HVY_Gauntlets.png",
+                "level": 70,
+                "kind": "part",
+                "iconLocal": "images/items/item_459b25a13f.png"
+              },
+              {
+                "name": "长息重护板",
+                "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_Heavy_Slab.png",
+                "level": 70,
+                "kind": "part",
+                "iconLocal": "images/items/item_a0d77dd346.png"
+              },
+              {
+                "name": "长息重护板",
+                "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_Heavy_Slab.png",
+                "level": 70,
+                "kind": "part",
+                "iconLocal": "images/items/item_a0d77dd346.png"
+              }
+            ],
+            "equipmentSource": "用户提供（未测试）",
+            "weapons": {
+              "signature": [
+                {
+                  "name": "明日之星",
+                  "icon": "https://endfield.wiki.gg/images/Star_of_Tomorrow_icon.png",
+                  "iconLocal": "images/items/item_37d89d5942.png",
+                  "farmLocations": [
+                    "枢纽区",
+                    "武陵城",
+                    "首墩",
+                    "雪松林"
+                  ]
+                }
+              ],
+              "battlepass": [],
+              "transition": [],
+              "other": []
+            },
+            "note": "社区另有「长息轻护甲 + 长息护手 + 长息加固板×2」；充能不够时把一件加固板换成长息重护板。",
+            "warning": "未经测试 纯猜测"
+          },
+          {
+            "name": "诀",
+            "file": "Arcane",
+            "element": "natura",
+            "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Arcane.png",
+            "avatarLocal": "images/characters/Arcane.png",
+            "tag": "",
+            "equipment": [
+              {
+                "name": "长息装备组 (4件)",
+                "icon": null,
+                "level": null,
+                "kind": "set"
+              }
+            ],
+            "equipmentSource": "社区共识 · 意形态辅助（用户提供）",
+            "weapons": {
+              "signature": [
+                {
+                  "name": "四二式·肃阵",
+                  "icon": "https://endfield.wiki.gg/images/Type_42_Solemn_Phalanx_icon.png",
+                  "iconLocal": "images/items/item_bc93b2997c.png",
+                  "farmLocations": [
+                    "枢纽区",
+                    "武陵城",
+                    "清波寨"
+                  ]
+                }
+              ],
+              "battlepass": [],
+              "transition": [],
+              "other": []
+            },
+            "note": "冰队/意形态，堆充能或辅助能力。"
+          },
+          {
+            "name": "狼卫",
+            "file": "Wulfgard",
+            "element": "heat",
+            "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Wulfgard.png",
+            "avatarLocal": "images/characters/Wulfgard.png",
+            "tag": "",
+            "equipment": [
+              {
+                "name": "动火用外骨骼",
+                "icon": "https://endfield.wiki.gg/images/Hot_Work_Exoskeleton_%28Formula%29.png",
+                "level": 70,
+                "kind": "part",
+                "iconLocal": "images/items/item_c5f84bea60.png"
+              },
+              {
+                "name": "动火用手甲",
+                "icon": "https://endfield.wiki.gg/images/Hot_Work_Gauntlets.png",
+                "level": 70,
+                "kind": "part",
+                "iconLocal": "images/items/item_e127aafb38.png"
+              },
+              {
+                "name": "动火用测温镜",
+                "icon": "https://endfield.wiki.gg/images/Hot_Work_Pyrometer.png",
+                "level": 70,
+                "kind": "part",
+                "iconLocal": "images/items/item_e99a7e86b7.png"
+              },
+              {
+                "name": "动火用测温镜",
+                "icon": "https://endfield.wiki.gg/images/Hot_Work_Pyrometer.png",
+                "level": 70,
+                "kind": "part",
+                "iconLocal": "images/items/item_e99a7e86b7.png"
+              }
+            ],
+            "equipmentSource": "社区 1.7 攻略（用户提供）",
+            "weapons": {
+              "signature": [],
+              "battlepass": [],
+              "transition": [],
+              "other": [
+                {
+                  "name": "同类相食",
+                  "icon": "https://endfield.wiki.gg/images/Clannibal_icon.png",
+                  "iconLocal": "images/items/item_10d8852784.png",
+                  "farmLocations": []
+                },
+                {
+                  "name": "楔子",
+                  "icon": "https://endfield.wiki.gg/images/Wedge_icon.png",
+                  "iconLocal": "images/items/item_a0fb9ce955.png",
+                  "farmLocations": []
+                }
+              ]
+            },
+            "note": "发挥燃烧辅助能力的伤害向配装。"
+          }
+        ],
+        "notes": [
+          "米米诺是 1.7 第一个真正的物理辅助：破防、庇护、物理增幅、物理脆弱由她一人提供。",
+          "这套是她最能发挥的阵容——控制交给队友，她专心把增幅与脆弱拉满。",
+          "装备侧唯一锁定项是米米诺的长息三件套；其余干员套装资料未给出，按游戏内推荐装配。"
+        ],
+        "source": "1.7 主流配队笔记（用户提供）"
+      },
+      "subComps": [
+        {
+          "id": "physical-sub-a",
+          "name": "米米诺泛用队",
+          "tagline": "物理角色不齐时更顺手",
+          "ops": [
+            {
+              "name": "米米诺",
+              "file": "Mimino",
+              "element": "physical",
+              "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Mimino.png",
+              "avatarLocal": "images/characters/Mimino.png",
+              "tag": "",
+              "equipment": [
+                {
+                  "name": "点剑轻装甲",
+                  "icon": "https://endfield.wiki.gg/images/Swordmancer_Light_Armor.png",
+                  "level": 70,
+                  "kind": "part",
+                  "iconLocal": "images/items/item_ea42671fe4.png"
+                },
+                {
+                  "name": "长息重手甲",
+                  "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_HVY_Gauntlets.png",
+                  "level": 70,
+                  "kind": "part",
+                  "iconLocal": "images/items/item_459b25a13f.png"
+                },
+                {
+                  "name": "长息重护板",
+                  "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_Heavy_Slab.png",
+                  "level": 70,
+                  "kind": "part",
+                  "iconLocal": "images/items/item_a0d77dd346.png"
+                },
+                {
+                  "name": "长息重护板",
+                  "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_Heavy_Slab.png",
+                  "level": 70,
+                  "kind": "part",
+                  "iconLocal": "images/items/item_a0d77dd346.png"
+                }
+              ],
+              "equipmentSource": "用户提供（未测试）",
+              "weapons": {
+                "signature": [
+                  {
+                    "name": "明日之星",
+                    "icon": "https://endfield.wiki.gg/images/Star_of_Tomorrow_icon.png",
+                    "iconLocal": "images/items/item_37d89d5942.png",
+                    "farmLocations": [
+                      "枢纽区",
+                      "武陵城",
+                      "首墩",
+                      "雪松林"
+                    ]
+                  }
+                ],
+                "battlepass": [],
+                "transition": [],
+                "other": []
+              },
+              "note": "社区另有「长息轻护甲 + 长息护手 + 长息加固板×2」；充能不够时把一件加固板换成长息重护板。",
+              "warning": "未经测试 纯猜测"
+            },
+            {
+              "name": "莱万汀",
+              "file": "Laevatain",
+              "element": "heat",
+              "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Laevatain.png",
+              "avatarLocal": "images/characters/Laevatain.png",
+              "tag": "",
+              "equipment": [
+                {
+                  "name": "落潮轻甲",
+                  "icon": "https://endfield.wiki.gg/images/Tide_Fall_Light_Armor.png",
+                  "level": 70,
+                  "kind": "part",
+                  "iconLocal": "images/items/item_04d28fd96b.png"
+                },
+                {
+                  "name": "动火用手甲",
+                  "icon": "https://endfield.wiki.gg/images/Hot_Work_Gauntlets.png",
+                  "level": 70,
+                  "kind": "part",
+                  "iconLocal": "images/items/item_e127aafb38.png"
+                },
+                {
+                  "name": "动火用测温镜",
+                  "icon": "https://endfield.wiki.gg/images/Hot_Work_Pyrometer.png",
+                  "level": 70,
+                  "kind": "part",
+                  "iconLocal": "images/items/item_e99a7e86b7.png"
+                },
+                {
+                  "name": "动火用测温镜",
+                  "icon": "https://endfield.wiki.gg/images/Hot_Work_Pyrometer.png",
+                  "level": 70,
+                  "kind": "part",
+                  "iconLocal": "images/items/item_e99a7e86b7.png"
+                }
+              ],
+              "equipmentSource": "社区 1.7 攻略（用户提供）",
+              "weapons": {
+                "signature": [
+                  {
+                    "name": "熔铸火焰",
+                    "icon": "https://endfield.wiki.gg/images/Forgeborn_Scathe_icon.png",
+                    "iconLocal": "images/items/item_99d01f9bc3.png",
+                    "farmLocations": []
+                  }
+                ],
+                "battlepass": [],
+                "transition": [],
+                "other": [
+                  {
+                    "name": "黯色火炬",
+                    "icon": "https://endfield.wiki.gg/images/Umbral_Torch_icon.png",
+                    "iconLocal": "images/items/item_5130711ab4.png",
+                    "farmLocations": []
+                  },
+                  {
+                    "name": "白夜新星",
+                    "icon": "https://endfield.wiki.gg/images/White_Night_Nova_icon.png",
+                    "iconLocal": "images/items/item_4f2ff225f6.png",
+                    "farmLocations": []
+                  },
+                  {
+                    "name": "十二问",
+                    "icon": "https://endfield.wiki.gg/images/Twelve_Questions_icon.png",
+                    "iconLocal": "images/items/item_9b80d5f619.png",
+                    "farmLocations": [
+                      "供能高地"
+                    ]
+                  }
+                ]
+              },
+              "note": "变体：「动火用外骨骼 + 动火用手甲 + 动火用测温镜×2」。"
+            },
+            {
+              "name": "卡缪",
+              "file": "Camille",
+              "element": "heat",
+              "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Camille.png",
+              "avatarLocal": "images/characters/Camille.png",
+              "tag": "",
+              "equipment": [],
+              "equipmentSource": "",
+              "weapons": {
+                "signature": [],
+                "battlepass": [],
+                "transition": [
+                  {
+                    "name": "灯火使命",
+                    "icon": "https://endfield.wiki.gg/images/Beacon_of_Duty_icon.png",
+                    "iconLocal": "images/items/item_9b29f412ba.png",
+                    "farmLocations": []
+                  }
+                ],
+                "other": [
+                  {
+                    "name": "镀红祝福",
+                    "icon": "https://endfield.wiki.gg/images/Blessing_of_Lustrous_Carmine_icon.png",
+                    "iconLocal": "images/items/item_32af05aceb.png",
+                    "farmLocations": []
+                  }
+                ]
+              },
+              "note": ""
+            },
+            {
+              "name": "汤汤",
+              "file": "Tangtang",
+              "element": "cryo",
+              "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Tangtang.png",
+              "avatarLocal": "images/characters/Tangtang.png",
+              "tag": "",
+              "equipment": [],
+              "equipmentSource": "",
+              "weapons": {
+                "signature": [],
+                "battlepass": [],
+                "transition": [],
+                "other": [
+                  {
+                    "name": "落草",
+                    "icon": "https://endfield.wiki.gg/images/Brigand%27s_Calling_icon.png",
+                    "iconLocal": "images/items/item_28f1ba2710.png",
+                    "farmLocations": []
+                  },
+                  {
+                    "name": "望乡",
+                    "icon": "https://endfield.wiki.gg/images/Home_Longing_icon.png",
+                    "iconLocal": "images/items/item_b8e66d93ca.png",
+                    "farmLocations": []
+                  }
+                ]
+              },
+              "note": ""
+            }
+          ],
+          "notes": [
+            "泛用性更强，适合物理角色不齐的玩家。",
+            "卡缪提供充能，保证队伍循环不断。",
+            "汤汤大招强控，给连携当触发器。"
+          ],
+          "source": "1.7 主流配队笔记（用户提供）"
+        },
+        {
+          "id": "physical-sub-b",
+          "name": "开荒三人队",
+          "tagline": "新手推主线的低成本解",
+          "ops": [
+            {
+              "name": "管理员",
+              "file": "EndministratorFemale",
+              "element": "physical",
+              "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/EndministratorFemale.png",
+              "avatarLocal": "images/characters/EndministratorFemale.png",
+              "tag": "",
+              "equipment": [
+                {
+                  "name": "点剑套 / 旧锋套",
+                  "icon": null,
+                  "level": null,
+                  "kind": "set"
+                }
+              ],
+              "equipmentSource": "社区共识（用户提供）",
+              "weapons": {
+                "signature": [],
+                "battlepass": [],
+                "transition": [],
+                "other": [
+                  {
+                    "name": "宏愿",
+                    "icon": "https://endfield.wiki.gg/images/Grand_Vision_icon.png",
+                    "iconLocal": "images/items/item_e0a3975a9f.png",
+                    "farmLocations": []
+                  },
+                  {
+                    "name": "遥望",
+                    "icon": "https://endfield.wiki.gg/images/Farsight_icon.png",
+                    "iconLocal": "images/items/item_84b107a4f0.png",
+                    "farmLocations": []
+                  },
+                  {
+                    "name": "显赫声名",
+                    "icon": "https://endfield.wiki.gg/images/Eminent_Repute_icon.png",
+                    "iconLocal": "images/items/item_4935dd36de.png",
+                    "farmLocations": [
+                      "供能高地"
+                    ]
+                  }
+                ]
+              },
+              "note": "按流派选。　武器「显赫声名」：基质表原写作「显赫声明」，以 wiki 条目 Eminent Repute 的 cnname（显赫声名）为准；GameKee 上另有一个「显赫声明」页，数据一致，已合并，不再保留异写。"
+            },
+            {
+              "name": "陈千语",
+              "file": "ChenQianyu",
+              "element": "heat",
+              "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/ChenQianyu.png",
+              "avatarLocal": "images/characters/ChenQianyu.png",
+              "tag": "",
+              "equipment": [
+                {
+                  "name": "点剑套 / 应龙套",
+                  "icon": null,
+                  "level": null,
+                  "kind": "set"
+                }
+              ],
+              "equipmentSource": "社区共识（用户提供）",
+              "weapons": {
+                "signature": [
+                  {
+                    "name": "扶摇",
+                    "icon": "https://endfield.wiki.gg/images/Rapid_Ascent_icon.png",
+                    "iconLocal": "images/items/item_6c0f790053.png",
+                    "farmLocations": []
+                  }
+                ],
+                "battlepass": [],
+                "transition": [],
+                "other": [
+                  {
+                    "name": "光荣记忆",
+                    "icon": "https://endfield.wiki.gg/images/Glorious_Memory_icon.png",
+                    "iconLocal": "images/items/item_f6020fac10.png",
+                    "farmLocations": []
+                  }
+                ]
+              },
+              "note": "物理队常见搭配。"
+            },
+            {
+              "name": "米米诺",
+              "file": "Mimino",
+              "element": "physical",
+              "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Mimino.png",
+              "avatarLocal": "images/characters/Mimino.png",
+              "tag": "",
+              "equipment": [
+                {
+                  "name": "点剑轻装甲",
+                  "icon": "https://endfield.wiki.gg/images/Swordmancer_Light_Armor.png",
+                  "level": 70,
+                  "kind": "part",
+                  "iconLocal": "images/items/item_ea42671fe4.png"
+                },
+                {
+                  "name": "长息重手甲",
+                  "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_HVY_Gauntlets.png",
+                  "level": 70,
+                  "kind": "part",
+                  "iconLocal": "images/items/item_459b25a13f.png"
+                },
+                {
+                  "name": "长息重护板",
+                  "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_Heavy_Slab.png",
+                  "level": 70,
+                  "kind": "part",
+                  "iconLocal": "images/items/item_a0d77dd346.png"
+                },
+                {
+                  "name": "长息重护板",
+                  "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_Heavy_Slab.png",
+                  "level": 70,
+                  "kind": "part",
+                  "iconLocal": "images/items/item_a0d77dd346.png"
+                }
+              ],
+              "equipmentSource": "用户提供（未测试）",
+              "weapons": {
+                "signature": [
+                  {
+                    "name": "明日之星",
+                    "icon": "https://endfield.wiki.gg/images/Star_of_Tomorrow_icon.png",
+                    "iconLocal": "images/items/item_37d89d5942.png",
+                    "farmLocations": [
+                      "枢纽区",
+                      "武陵城",
+                      "首墩",
+                      "雪松林"
+                    ]
+                  }
+                ],
+                "battlepass": [],
+                "transition": [],
+                "other": []
+              },
+              "note": "社区另有「长息轻护甲 + 长息护手 + 长息加固板×2」；充能不够时把一件加固板换成长息重护板。",
+              "warning": "未经测试 纯猜测"
+            }
+          ],
+          "notes": [
+            "管理员 + 陈千语 + 米米诺，三人凑物理队够打主线。"
+          ],
+          "source": "1.7 主流配队笔记（用户提供）"
+        }
+      ]
+    },
+    {
+      "id": "natura",
+      "name": "自然队",
+      "nameEn": "NATURA",
+      "tagline": "小刻连携强制自然爆发，喂满提弗洛斯启示点",
+      "mainComp": {
+        "id": "natura-main",
+        "name": "提弗洛斯自然队",
+        "tagline": "四步循环喂满启示点",
+        "ops": [
+          {
+            "name": "提弗洛斯",
+            "file": "Typhoeus",
+            "element": "physical",
+            "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Typhoeus.png",
+            "avatarLocal": "images/characters/Typhoeus.png",
+            "tag": "",
+            "equipment": [
+              {
+                "name": "主能力护板 / 涉渊重手甲（按潜能）",
+                "icon": null,
+                "level": null,
+                "kind": "set"
+              }
+            ],
+            "equipmentSource": "社区共识（用户提供）",
+            "weapons": {
+              "signature": [
+                {
+                  "name": "寒夜幽影",
+                  "icon": "https://endfield.wiki.gg/images/Umbra_of_Frigid_Eventide_icon.png",
+                  "iconLocal": "images/items/item_b9e92995ca.png",
+                  "farmLocations": []
+                }
+              ],
+              "battlepass": [],
+              "transition": [],
+              "other": [
+                {
+                  "name": "苦难的尽头",
+                  "icon": "https://endfield.wiki.gg/images/Suffering%27s_End_icon.png",
+                  "iconLocal": "images/items/item_f2690ddc98.png",
+                  "farmLocations": []
+                }
+              ]
+            },
+            "note": "低潜能推荐涉渊重手甲，高潜能仍推荐主能力护板。"
+          },
+          {
+            "name": "小刻",
+            "file": "Kay",
+            "element": "natura",
+            "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Kay.png",
+            "avatarLocal": "images/characters/Kay.png",
+            "tag": "",
+            "equipment": [
+              {
+                "name": "拓荒增重钢甲",
+                "icon": "https://endfield.wiki.gg/images/Frontiers_HVY_Steel_Plate.png",
+                "level": 70,
+                "kind": "part",
+                "iconLocal": "images/items/item_b31263c619.png"
+              },
+              {
+                "name": "拓荒增重手甲",
+                "icon": "https://endfield.wiki.gg/images/Frontiers_HVY_Gauntlets.png",
+                "level": 70,
+                "kind": "part",
+                "iconLocal": "images/items/item_8279276ea1.png"
+              },
+              {
+                "name": "拓荒多层钢板",
+                "icon": "https://endfield.wiki.gg/images/Frontiers_Composite_RHA.png",
+                "level": 70,
+                "kind": "part",
+                "iconLocal": "images/items/item_8189b1fda8.png"
+              },
+              {
+                "name": "涉渊白刃",
+                "icon": "https://endfield.wiki.gg/images/Rift_Trekker_Silver_Blade.png",
+                "level": 70,
+                "kind": "part",
+                "iconLocal": "images/items/item_c9782e5a6c.png"
+              }
+            ],
+            "equipmentSource": "社区 1.7 攻略（用户提供）",
+            "weapons": {
+              "signature": [
+                {
+                  "name": "甜美交易",
+                  "icon": "https://endfield.wiki.gg/images/Sweet_Deal_icon.png",
+                  "iconLocal": "images/items/item_220d570954.png",
+                  "farmLocations": []
+                }
+              ],
+              "battlepass": [],
+              "transition": [
+                {
+                  "name": "灯火使命",
+                  "icon": "https://endfield.wiki.gg/images/Beacon_of_Duty_icon.png",
+                  "iconLocal": "images/items/item_9b29f412ba.png",
+                  "farmLocations": []
+                },
+                {
+                  "name": "J.E.T.",
+                  "icon": "https://endfield.wiki.gg/images/JET_icon.png",
+                  "iconLocal": "images/items/item_ef60670018.png",
+                  "farmLocations": [
+                    "枢纽区",
+                    "源石研究园"
+                  ]
+                },
+                {
+                  "name": "嵌合正义",
+                  "icon": "https://endfield.wiki.gg/images/Chimeric_Justice_icon.png",
+                  "iconLocal": "images/items/item_8c6fbabcdd.png",
+                  "farmLocations": []
+                }
+              ],
+              "other": [
+                {
+                  "name": "突击流星",
+                  "icon": "https://endfield.wiki.gg/images/Raid_Comet_icon.png",
+                  "iconLocal": "images/items/item_882130c845.png",
+                  "farmLocations": []
+                }
+              ]
+            },
+            "note": "另有「拓荒套 3 + 涉渊散件」与「动火套 3 + 旧锋散件」两种方案。"
+          },
+          {
+            "name": "诀",
+            "file": "Arcane",
+            "element": "natura",
+            "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Arcane.png",
+            "avatarLocal": "images/characters/Arcane.png",
+            "tag": "",
+            "equipment": [
+              {
+                "name": "长息装备组 (4件)",
+                "icon": null,
+                "level": null,
+                "kind": "set"
+              }
+            ],
+            "equipmentSource": "社区共识 · 意形态辅助（用户提供）",
+            "weapons": {
+              "signature": [
+                {
+                  "name": "四二式·肃阵",
+                  "icon": "https://endfield.wiki.gg/images/Type_42_Solemn_Phalanx_icon.png",
+                  "iconLocal": "images/items/item_bc93b2997c.png",
+                  "farmLocations": [
+                    "枢纽区",
+                    "武陵城",
+                    "清波寨"
+                  ]
+                }
+              ],
+              "battlepass": [],
+              "transition": [],
+              "other": []
+            },
+            "note": "冰队/意形态，堆充能或辅助能力。"
+          },
+          {
+            "name": "梨诺",
+            "file": "Liino",
+            "element": "electric",
+            "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Liino.png",
+            "avatarLocal": "images/characters/Liino.png",
+            "tag": "",
+            "equipment": [],
+            "equipmentSource": "",
+            "weapons": {
+              "signature": [],
+              "battlepass": [],
+              "transition": [],
+              "other": [
+                {
+                  "name": "曜夜的首演",
+                  "icon": "https://endfield.wiki.gg/images/Bedazzling_Night_Debut_icon.png",
+                  "iconLocal": "images/items/item_b0d00daa3e.png",
+                  "farmLocations": []
+                },
+                {
+                  "name": "黄金时代",
+                  "icon": "https://endfield.wiki.gg/images/Golden_Age_icon.png",
+                  "iconLocal": "images/items/item_45d0736beb.png",
+                  "farmLocations": []
+                }
+              ]
+            },
+            "note": ""
+          }
+        ],
+        "notes": [
+          "小刻每触发一次连携就强制打一次自然爆发，把伤害喂给提弗洛斯补启示点。",
+          "循环：梨诺战技起手挂状态 → 诀战技挂自然附着 → 小刻连携（三轮丢三把武器）→ 小刻战技回收并挂燃烧 → 燃烧触发梨诺连携。"
+        ],
+        "source": "1.7 主流配队笔记（用户提供）"
+      },
+      "subComps": [
+        {
+          "id": "natura-sub-a",
+          "name": "伊冯自然队",
+          "tagline": "没有提弗洛斯时的主C选择",
+          "ops": [
+            {
+              "name": "伊冯",
+              "file": "Yvonne",
+              "element": "cryo",
+              "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Yvonne.png",
+              "avatarLocal": "images/characters/Yvonne.png",
+              "tag": "",
+              "equipment": [],
+              "equipmentSource": "",
+              "weapons": {
+                "signature": [
+                  {
+                    "name": "艺术暴君",
+                    "icon": "https://endfield.wiki.gg/images/Artzy_Tyrannical_icon.png",
+                    "iconLocal": "images/items/item_428156a4e7.png",
+                    "farmLocations": []
+                  }
+                ],
+                "battlepass": [],
+                "transition": [],
+                "other": [
+                  {
+                    "name": "楔子",
+                    "icon": "https://endfield.wiki.gg/images/Wedge_icon.png",
+                    "iconLocal": "images/items/item_a0fb9ce955.png",
+                    "farmLocations": []
+                  }
+                ]
+              },
+              "note": ""
+            },
+            {
+              "name": "小刻",
+              "file": "Kay",
+              "element": "natura",
+              "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Kay.png",
+              "avatarLocal": "images/characters/Kay.png",
+              "tag": "",
+              "equipment": [
+                {
+                  "name": "拓荒增重钢甲",
+                  "icon": "https://endfield.wiki.gg/images/Frontiers_HVY_Steel_Plate.png",
+                  "level": 70,
+                  "kind": "part",
+                  "iconLocal": "images/items/item_b31263c619.png"
+                },
+                {
+                  "name": "拓荒增重手甲",
+                  "icon": "https://endfield.wiki.gg/images/Frontiers_HVY_Gauntlets.png",
+                  "level": 70,
+                  "kind": "part",
+                  "iconLocal": "images/items/item_8279276ea1.png"
+                },
+                {
+                  "name": "拓荒多层钢板",
+                  "icon": "https://endfield.wiki.gg/images/Frontiers_Composite_RHA.png",
+                  "level": 70,
+                  "kind": "part",
+                  "iconLocal": "images/items/item_8189b1fda8.png"
+                },
+                {
+                  "name": "涉渊白刃",
+                  "icon": "https://endfield.wiki.gg/images/Rift_Trekker_Silver_Blade.png",
+                  "level": 70,
+                  "kind": "part",
+                  "iconLocal": "images/items/item_c9782e5a6c.png"
+                }
+              ],
+              "equipmentSource": "社区 1.7 攻略（用户提供）",
+              "weapons": {
+                "signature": [
+                  {
+                    "name": "甜美交易",
+                    "icon": "https://endfield.wiki.gg/images/Sweet_Deal_icon.png",
+                    "iconLocal": "images/items/item_220d570954.png",
+                    "farmLocations": []
+                  }
+                ],
+                "battlepass": [],
+                "transition": [
+                  {
+                    "name": "灯火使命",
+                    "icon": "https://endfield.wiki.gg/images/Beacon_of_Duty_icon.png",
+                    "iconLocal": "images/items/item_9b29f412ba.png",
+                    "farmLocations": []
+                  },
+                  {
+                    "name": "J.E.T.",
+                    "icon": "https://endfield.wiki.gg/images/JET_icon.png",
+                    "iconLocal": "images/items/item_ef60670018.png",
+                    "farmLocations": [
+                      "枢纽区",
+                      "源石研究园"
+                    ]
+                  },
+                  {
+                    "name": "嵌合正义",
+                    "icon": "https://endfield.wiki.gg/images/Chimeric_Justice_icon.png",
+                    "iconLocal": "images/items/item_8c6fbabcdd.png",
+                    "farmLocations": []
+                  }
+                ],
+                "other": [
+                  {
+                    "name": "突击流星",
+                    "icon": "https://endfield.wiki.gg/images/Raid_Comet_icon.png",
+                    "iconLocal": "images/items/item_882130c845.png",
+                    "farmLocations": []
+                  }
+                ]
+              },
+              "note": "另有「拓荒套 3 + 涉渊散件」与「动火套 3 + 旧锋散件」两种方案。"
+            },
+            {
+              "name": "诀",
+              "file": "Arcane",
+              "element": "natura",
+              "alternatives": [
+                {
+                  "name": "噗切娜",
+                  "file": "Purrchena",
+                  "element": "physical",
+                  "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Purrchena.png",
+                  "avatarLocal": "images/characters/Purrchena.png",
+                  "tag": "",
+                  "equipment": [],
+                  "equipmentSource": "",
+                  "weapons": {
+                    "signature": [],
+                    "battlepass": [],
+                    "transition": [],
+                    "other": [
+                      {
+                        "name": "点心时刻",
+                        "icon": "https://endfield.wiki.gg/images/Dessert_Moment_icon.png",
+                        "iconLocal": "images/items/item_3186f32dc4.png",
+                        "farmLocations": [
+                          "供能高地",
+                          "武陵城",
+                          "清波寨",
+                          "藏剑谷",
+                          "北部禁区"
+                        ]
+                      }
+                    ]
+                  },
+                  "note": ""
+                },
+                {
+                  "name": "萤石",
+                  "file": "Fluorite",
+                  "element": "natura",
+                  "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Fluorite.png",
+                  "avatarLocal": "images/characters/Fluorite.png",
+                  "tag": "",
+                  "equipment": [],
+                  "equipmentSource": "",
+                  "weapons": {
+                    "signature": [],
+                    "battlepass": [],
+                    "transition": [],
+                    "other": [
+                      {
+                        "name": "楔子",
+                        "icon": "https://endfield.wiki.gg/images/Wedge_icon.png",
+                        "iconLocal": "images/items/item_a0fb9ce955.png",
+                        "farmLocations": []
+                      },
+                      {
+                        "name": "领航者",
+                        "icon": "https://endfield.wiki.gg/images/Navigator_icon.png",
+                        "iconLocal": "images/items/item_0f961d051a.png",
+                        "farmLocations": []
+                      }
+                    ]
+                  },
+                  "note": ""
+                }
+              ],
+              "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Arcane.png",
+              "avatarLocal": "images/characters/Arcane.png",
+              "tag": "",
+              "equipment": [
+                {
+                  "name": "长息装备组 (4件)",
+                  "icon": null,
+                  "level": null,
+                  "kind": "set"
+                }
+              ],
+              "equipmentSource": "社区共识 · 意形态辅助（用户提供）",
+              "weapons": {
+                "signature": [
+                  {
+                    "name": "四二式·肃阵",
+                    "icon": "https://endfield.wiki.gg/images/Type_42_Solemn_Phalanx_icon.png",
+                    "iconLocal": "images/items/item_bc93b2997c.png",
+                    "farmLocations": [
+                      "枢纽区",
+                      "武陵城",
+                      "清波寨"
+                    ]
+                  }
+                ],
+                "battlepass": [],
+                "transition": [],
+                "other": []
+              },
+              "note": "冰队/意形态，堆充能或辅助能力。"
+            },
+            {
+              "name": "洁尔佩塔",
+              "file": "Gilberta",
+              "element": "natura",
+              "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Gilberta.png",
+              "avatarLocal": "images/characters/Gilberta.png",
+              "tag": "",
+              "equipment": [
+                {
+                  "name": "长息装备组 (4件)｜备选：点剑套 (3件) + 长息散件 (1件)",
+                  "icon": null,
+                  "level": null,
+                  "kind": "set"
+                }
+              ],
+              "equipmentSource": "社区共识（用户提供）",
+              "weapons": {
+                "signature": [
+                  {
+                    "name": "使命必达",
+                    "icon": "https://endfield.wiki.gg/images/Delivery_Guaranteed_icon.png",
+                    "iconLocal": "images/items/item_1829082d6d.png",
+                    "farmLocations": [
+                      "枢纽区",
+                      "源石研究园"
+                    ]
+                  }
+                ],
+                "battlepass": [],
+                "transition": [],
+                "other": [
+                  {
+                    "name": "作品：蚀迹",
+                    "icon": "https://endfield.wiki.gg/images/Opus_Etch_Figure_icon.png",
+                    "iconLocal": "images/items/item_dda6c4f691.png",
+                    "farmLocations": [
+                      "枢纽区",
+                      "源石研究园"
+                    ]
+                  }
+                ]
+              },
+              "note": "按队伍需求选。"
+            }
+          ],
+          "notes": [
+            "伊冯能吃自然附着，是除提弗洛斯外最搭的主C。",
+            "没有诀时四号位改噗切娜或萤石。"
+          ],
+          "source": "1.7 主流配队笔记（用户提供）"
+        }
+      ]
+    },
+    {
+      "id": "cryo",
+      "name": "冰队",
+      "nameEn": "CRYO",
+      "tagline": "整套塞进高难 boss 的动作间隙",
+      "mainComp": {
+        "id": "cryo-main",
+        "name": "别礼冰队",
+        "tagline": "高难 boss 战的节奏解",
+        "ops": [
+          {
+            "name": "别礼",
+            "file": "LastRite",
+            "element": "cryo",
+            "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/LastRite.png",
+            "avatarLocal": "images/characters/LastRite.png",
+            "tag": "",
+            "equipment": [],
+            "equipmentSource": "",
+            "weapons": {
+              "signature": [
+                {
+                  "name": "赫拉芬格",
+                  "icon": "https://endfield.wiki.gg/images/Khravengger_icon.png",
+                  "iconLocal": "images/items/item_8bb4b7e8a2.png",
+                  "farmLocations": [
+                    "枢纽区",
+                    "武陵城"
+                  ]
+                }
+              ],
+              "battlepass": [],
+              "transition": [],
+              "other": [
+                {
+                  "name": "破碎君王",
+                  "icon": "https://endfield.wiki.gg/images/Sundered_Prince_icon.png",
+                  "iconLocal": "images/items/item_657be6ed5c.png",
+                  "farmLocations": []
+                }
+              ]
+            },
+            "note": ""
+          },
+          {
+            "name": "祀",
+            "file": "Si",
+            "element": "cryo",
+            "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Si.png",
+            "avatarLocal": "images/characters/Si.png",
+            "tag": "",
+            "equipment": [],
+            "equipmentSource": "",
+            "weapons": {
+              "signature": [
+                {
+                  "name": "玉中身",
+                  "icon": "https://endfield.wiki.gg/images/Jade_Vessel_icon.png",
+                  "iconLocal": "images/items/item_0053f93678.png",
+                  "farmLocations": []
+                }
+              ],
+              "battlepass": [],
+              "transition": [],
+              "other": [
+                {
+                  "name": "悠久传承",
+                  "icon": "https://endfield.wiki.gg/images/Long_Heritage_icon.png",
+                  "iconLocal": "images/items/item_bea1c3a34d.png",
+                  "farmLocations": []
+                }
+              ]
+            },
+            "note": ""
+          },
+          {
+            "name": "汤汤",
+            "file": "Tangtang",
+            "element": "cryo",
+            "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Tangtang.png",
+            "avatarLocal": "images/characters/Tangtang.png",
+            "tag": "",
+            "equipment": [],
+            "equipmentSource": "",
+            "weapons": {
+              "signature": [],
+              "battlepass": [],
+              "transition": [],
+              "other": [
+                {
+                  "name": "落草",
+                  "icon": "https://endfield.wiki.gg/images/Brigand%27s_Calling_icon.png",
+                  "iconLocal": "images/items/item_28f1ba2710.png",
+                  "farmLocations": []
+                },
+                {
+                  "name": "望乡",
+                  "icon": "https://endfield.wiki.gg/images/Home_Longing_icon.png",
+                  "iconLocal": "images/items/item_b8e66d93ca.png",
+                  "farmLocations": []
+                }
+              ]
+            },
+            "note": ""
+          },
+          {
+            "name": "诀",
+            "file": "Arcane",
+            "element": "natura",
+            "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Arcane.png",
+            "avatarLocal": "images/characters/Arcane.png",
+            "tag": "",
+            "equipment": [
+              {
+                "name": "长息装备组 (4件)",
+                "icon": null,
+                "level": null,
+                "kind": "set"
+              }
+            ],
+            "equipmentSource": "社区共识 · 意形态辅助（用户提供）",
+            "weapons": {
+              "signature": [
+                {
+                  "name": "四二式·肃阵",
+                  "icon": "https://endfield.wiki.gg/images/Type_42_Solemn_Phalanx_icon.png",
+                  "iconLocal": "images/items/item_bc93b2997c.png",
+                  "farmLocations": [
+                    "枢纽区",
+                    "武陵城",
+                    "清波寨"
+                  ]
+                }
+              ],
+              "battlepass": [],
+              "transition": [],
+              "other": []
+            },
+            "note": "冰队/意形态，堆充能或辅助能力。"
+          }
+        ],
+        "notes": [
+          "1.7 高难 boss 战里，冰队可以完整塞进 boss 的动作间隙。",
+          "避免用祀的 Inksoul，战斗节奏更偏向近战追击打断。",
+          "四号位诀按意形态配装。"
+        ],
+        "source": "1.7 高难 boss 战笔记（用户提供）"
+      },
+      "subComps": []
+    },
+    {
+      "id": "electric",
+      "name": "电队",
+      "nameEn": "ELECTRIC",
+      "tagline": "庄方宜核心，高难单体攻坚首选",
+      "mainComp": {
+        "id": "electric-main",
+        "name": "庄方宜电队",
+        "tagline": "高难单体攻坚",
+        "ops": [
+          {
+            "name": "庄方宜",
+            "file": "ZhuangFangyi",
+            "element": "electric",
+            "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/ZhuangFangyi.png",
+            "avatarLocal": "images/characters/ZhuangFangyi.png",
+            "tag": "",
+            "equipment": [],
+            "equipmentSource": "",
+            "weapons": {
+              "signature": [
+                {
+                  "name": "孤舟",
+                  "icon": "https://endfield.wiki.gg/images/Lone_Barge_icon.png",
+                  "iconLocal": "images/items/item_6098d2a6dc.png",
+                  "farmLocations": []
+                }
+              ],
+              "battlepass": [],
+              "transition": [],
+              "other": [
+                {
+                  "name": "雾中微光",
+                  "icon": "https://endfield.wiki.gg/images/Flickers_in_the_Mist_icon.png",
+                  "iconLocal": "images/items/item_581948ce47.png",
+                  "farmLocations": []
+                },
+                {
+                  "name": "遗忘",
+                  "icon": "https://endfield.wiki.gg/images/Oblivion_icon.png",
+                  "iconLocal": "images/items/item_6b81695233.png",
+                  "farmLocations": [
+                    "武陵城",
+                    "清波寨"
+                  ]
+                }
+              ]
+            },
+            "note": ""
+          },
+          {
+            "name": "佩丽卡",
+            "file": "Perlica",
+            "element": "cryo",
+            "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Perlica.png",
+            "avatarLocal": "images/characters/Perlica.png",
+            "tag": "",
+            "equipment": [],
+            "equipmentSource": "",
+            "weapons": {
+              "signature": [
+                {
+                  "name": "悼亡诗",
+                  "icon": "https://endfield.wiki.gg/images/Stanza_of_Memorials_icon.png",
+                  "iconLocal": "images/items/item_222ab6b85c.png",
+                  "farmLocations": [
+                    "武陵城"
+                  ]
+                }
+              ],
+              "battlepass": [],
+              "transition": [],
+              "other": []
+            },
+            "note": ""
+          },
+          {
+            "name": "梨诺",
+            "file": "Liino",
+            "element": "electric",
+            "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Liino.png",
+            "avatarLocal": "images/characters/Liino.png",
+            "tag": "",
+            "equipment": [],
+            "equipmentSource": "",
+            "weapons": {
+              "signature": [],
+              "battlepass": [],
+              "transition": [],
+              "other": [
+                {
+                  "name": "曜夜的首演",
+                  "icon": "https://endfield.wiki.gg/images/Bedazzling_Night_Debut_icon.png",
+                  "iconLocal": "images/items/item_b0d00daa3e.png",
+                  "farmLocations": []
+                },
+                {
+                  "name": "黄金时代",
+                  "icon": "https://endfield.wiki.gg/images/Golden_Age_icon.png",
+                  "iconLocal": "images/items/item_45d0736beb.png",
+                  "farmLocations": []
+                }
+              ]
+            },
+            "note": ""
+          },
+          {
+            "name": "补位",
+            "kind": "flex",
+            "weapon": null,
+            "weaponNote": null,
+            "tag": "",
+            "note": "",
+            "equipment": [],
+            "weapons": {
+              "signature": [],
+              "battlepass": [],
+              "transition": [],
+              "other": []
+            }
+          }
+        ],
+        "notes": [
+          "庄方宜仍是电队核心，高难单体攻坚首选。",
+          "四号位为补位，按当期 boss 与自身练度调整。"
+        ],
+        "source": "1.7 主流配队笔记（用户提供）"
+      },
+      "subComps": []
+    },
+    {
+      "id": "heat",
+      "name": "火队",
+      "nameEn": "HEAT",
+      "tagline": "灼热增幅，群怪压制与快速破韧",
+      "mainComp": {
+        "id": "heat-main",
+        "name": "莱万汀火队",
+        "tagline": "群怪压制与快速破韧",
+        "ops": [
+          {
+            "name": "莱万汀",
+            "file": "Laevatain",
+            "element": "heat",
+            "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Laevatain.png",
+            "avatarLocal": "images/characters/Laevatain.png",
+            "tag": "",
+            "equipment": [
+              {
+                "name": "落潮轻甲",
+                "icon": "https://endfield.wiki.gg/images/Tide_Fall_Light_Armor.png",
+                "level": 70,
+                "kind": "part",
+                "iconLocal": "images/items/item_04d28fd96b.png"
+              },
+              {
+                "name": "动火用手甲",
+                "icon": "https://endfield.wiki.gg/images/Hot_Work_Gauntlets.png",
+                "level": 70,
+                "kind": "part",
+                "iconLocal": "images/items/item_e127aafb38.png"
+              },
+              {
+                "name": "动火用测温镜",
+                "icon": "https://endfield.wiki.gg/images/Hot_Work_Pyrometer.png",
+                "level": 70,
+                "kind": "part",
+                "iconLocal": "images/items/item_e99a7e86b7.png"
+              },
+              {
+                "name": "动火用测温镜",
+                "icon": "https://endfield.wiki.gg/images/Hot_Work_Pyrometer.png",
+                "level": 70,
+                "kind": "part",
+                "iconLocal": "images/items/item_e99a7e86b7.png"
+              }
+            ],
+            "equipmentSource": "社区 1.7 攻略（用户提供）",
+            "weapons": {
+              "signature": [
+                {
+                  "name": "熔铸火焰",
+                  "icon": "https://endfield.wiki.gg/images/Forgeborn_Scathe_icon.png",
+                  "iconLocal": "images/items/item_99d01f9bc3.png",
+                  "farmLocations": []
+                }
+              ],
+              "battlepass": [],
+              "transition": [],
+              "other": [
+                {
+                  "name": "黯色火炬",
+                  "icon": "https://endfield.wiki.gg/images/Umbral_Torch_icon.png",
+                  "iconLocal": "images/items/item_5130711ab4.png",
+                  "farmLocations": []
+                },
+                {
+                  "name": "白夜新星",
+                  "icon": "https://endfield.wiki.gg/images/White_Night_Nova_icon.png",
+                  "iconLocal": "images/items/item_4f2ff225f6.png",
+                  "farmLocations": []
+                },
+                {
+                  "name": "十二问",
+                  "icon": "https://endfield.wiki.gg/images/Twelve_Questions_icon.png",
+                  "iconLocal": "images/items/item_9b80d5f619.png",
+                  "farmLocations": [
+                    "供能高地"
+                  ]
+                }
+              ]
+            },
+            "note": "变体：「动火用外骨骼 + 动火用手甲 + 动火用测温镜×2」。"
+          },
+          {
+            "name": "狼卫",
+            "file": "Wulfgard",
+            "element": "heat",
+            "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Wulfgard.png",
+            "avatarLocal": "images/characters/Wulfgard.png",
+            "tag": "",
+            "equipment": [
+              {
+                "name": "动火用外骨骼",
+                "icon": "https://endfield.wiki.gg/images/Hot_Work_Exoskeleton_%28Formula%29.png",
+                "level": 70,
+                "kind": "part",
+                "iconLocal": "images/items/item_c5f84bea60.png"
+              },
+              {
+                "name": "动火用手甲",
+                "icon": "https://endfield.wiki.gg/images/Hot_Work_Gauntlets.png",
+                "level": 70,
+                "kind": "part",
+                "iconLocal": "images/items/item_e127aafb38.png"
+              },
+              {
+                "name": "动火用测温镜",
+                "icon": "https://endfield.wiki.gg/images/Hot_Work_Pyrometer.png",
+                "level": 70,
+                "kind": "part",
+                "iconLocal": "images/items/item_e99a7e86b7.png"
+              },
+              {
+                "name": "动火用测温镜",
+                "icon": "https://endfield.wiki.gg/images/Hot_Work_Pyrometer.png",
+                "level": 70,
+                "kind": "part",
+                "iconLocal": "images/items/item_e99a7e86b7.png"
+              }
+            ],
+            "equipmentSource": "社区 1.7 攻略（用户提供）",
+            "weapons": {
+              "signature": [],
+              "battlepass": [],
+              "transition": [],
+              "other": [
+                {
+                  "name": "同类相食",
+                  "icon": "https://endfield.wiki.gg/images/Clannibal_icon.png",
+                  "iconLocal": "images/items/item_10d8852784.png",
+                  "farmLocations": []
+                },
+                {
+                  "name": "楔子",
+                  "icon": "https://endfield.wiki.gg/images/Wedge_icon.png",
+                  "iconLocal": "images/items/item_a0fb9ce955.png",
+                  "farmLocations": []
+                }
+              ]
+            },
+            "note": "发挥燃烧辅助能力的伤害向配装。"
+          },
+          {
+            "name": "秋栗",
+            "file": "Akekuri",
+            "element": "heat",
+            "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Akekuri.png",
+            "avatarLocal": "images/characters/Akekuri.png",
+            "tag": "",
+            "equipment": [
+              {
+                "name": "拓荒护甲·贰型",
+                "icon": "https://endfield.wiki.gg/images/Frontiers_Armor_T2.png",
+                "level": 70,
+                "kind": "part",
+                "iconLocal": "images/items/item_21764dc095.png"
+              },
+              {
+                "name": "长息护手·壹型",
+                "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_Gloves_T1_%28Formula%29.png",
+                "level": 70,
+                "kind": "part",
+                "iconLocal": "images/items/item_ca9137451b.png"
+              },
+              {
+                "name": "拓荒增量供氧栓",
+                "icon": "https://endfield.wiki.gg/images/Frontiers_Extra_O2_Tube.png",
+                "level": 70,
+                "kind": "part",
+                "iconLocal": "images/items/item_dd60d359b0.png"
+              },
+              {
+                "name": "拓荒增量供氧栓",
+                "icon": "https://endfield.wiki.gg/images/Frontiers_Extra_O2_Tube.png",
+                "level": 70,
+                "kind": "part",
+                "iconLocal": "images/items/item_dd60d359b0.png"
+              }
+            ],
+            "equipmentSource": "社区 1.7 攻略（用户提供）",
+            "weapons": {
+              "signature": [],
+              "battlepass": [],
+              "transition": [],
+              "other": [
+                {
+                  "name": "热熔切割器",
+                  "icon": "https://endfield.wiki.gg/images/Thermite_Cutter_icon.png",
+                  "iconLocal": "images/items/item_7bf084f92f.png",
+                  "farmLocations": [
+                    "枢纽区"
+                  ]
+                },
+                {
+                  "name": "O.B.J.轻芒",
+                  "icon": "https://endfield.wiki.gg/images/OBJ_Edge_of_Lightness_icon.png",
+                  "iconLocal": "images/items/item_097a8f2a8c.png",
+                  "farmLocations": []
+                }
+              ]
+            },
+            "note": "核心是凑齐 3 件拓荒套效果，第 4 件用长息护手补属性。（原资料写作「拓荒增量供养拴」，已按 wiki 条目名更正）"
+          },
+          {
+            "name": "安塔尔",
+            "file": "Antal",
+            "element": "electric",
+            "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Antal.png",
+            "avatarLocal": "images/characters/Antal.png",
+            "tag": "",
+            "equipment": [
+              {
+                "name": "长息套",
+                "icon": null,
+                "level": null,
+                "kind": "set"
+              }
+            ],
+            "equipmentSource": "社区共识（用户提供）",
+            "weapons": {
+              "signature": [],
+              "battlepass": [],
+              "transition": [],
+              "other": [
+                {
+                  "name": "爆破单元",
+                  "icon": "https://endfield.wiki.gg/images/Detonation_Unit_Fragment.png",
+                  "iconLocal": "images/items/item_aa1c00a33d.png",
+                  "farmLocations": [
+                    "枢纽区",
+                    "矿脉源区",
+                    "清波寨"
+                  ]
+                }
+              ]
+            },
+            "note": "火队辅助配置。"
+          }
+        ],
+        "notes": [
+          "灼热增幅体系，主打群怪压制与快速破韧。",
+          "安塔尔在四号位补足功能位。"
+        ],
+        "source": "1.7 主流配队笔记（用户提供）"
+      },
+      "subComps": []
+    },
+    {
+      "id": "rossi-mix",
+      "name": "洛茜混伤队",
+      "nameEn": "ROSSI HYBRID",
+      "tagline": "1.7 下半新增，低成本混伤起步",
+      "mainComp": {
+        "id": "rossi-main",
+        "name": "洛茜萌新队",
+        "tagline": "低成本四人混伤",
+        "ops": [
+          {
+            "name": "洛茜",
+            "file": "Rossi",
+            "element": "physical",
+            "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Rossi.png",
+            "avatarLocal": "images/characters/Rossi.png",
+            "tag": "",
+            "equipment": [
+              {
+                "name": "警用套 (3件) + 纾难散件 (1件)｜备选：警用套 (3件) + 生物辅助板 (1件)",
+                "icon": null,
+                "level": null,
+                "kind": "set"
+              }
+            ],
+            "equipmentSource": "社区共识（用户提供）",
+            "weapons": {
+              "signature": [
+                {
+                  "name": "狼之绯",
+                  "icon": "https://endfield.wiki.gg/images/Lupine_Scarlet_icon.png",
+                  "iconLocal": "images/items/item_fa6bf0ade6.png",
+                  "farmLocations": []
+                }
+              ],
+              "battlepass": [],
+              "transition": [],
+              "other": [
+                {
+                  "name": "光荣记忆",
+                  "icon": "https://endfield.wiki.gg/images/Glorious_Memory_icon.png",
+                  "iconLocal": "images/items/item_f6020fac10.png",
+                  "farmLocations": []
+                }
+              ]
+            },
+            "note": "主控定位，第 4 件按生存/输出环境选。"
+          },
+          {
+            "name": "管理员",
+            "file": "EndministratorFemale",
+            "element": "physical",
+            "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/EndministratorFemale.png",
+            "avatarLocal": "images/characters/EndministratorFemale.png",
+            "tag": "",
+            "equipment": [
+              {
+                "name": "点剑套 / 旧锋套",
+                "icon": null,
+                "level": null,
+                "kind": "set"
+              }
+            ],
+            "equipmentSource": "社区共识（用户提供）",
+            "weapons": {
+              "signature": [],
+              "battlepass": [],
+              "transition": [],
+              "other": [
+                {
+                  "name": "宏愿",
+                  "icon": "https://endfield.wiki.gg/images/Grand_Vision_icon.png",
+                  "iconLocal": "images/items/item_e0a3975a9f.png",
+                  "farmLocations": []
+                },
+                {
+                  "name": "遥望",
+                  "icon": "https://endfield.wiki.gg/images/Farsight_icon.png",
+                  "iconLocal": "images/items/item_84b107a4f0.png",
+                  "farmLocations": []
+                },
+                {
+                  "name": "显赫声名",
+                  "icon": "https://endfield.wiki.gg/images/Eminent_Repute_icon.png",
+                  "iconLocal": "images/items/item_4935dd36de.png",
+                  "farmLocations": [
+                    "供能高地"
+                  ]
+                }
+              ]
+            },
+            "note": "按流派选。　武器「显赫声名」：基质表原写作「显赫声明」，以 wiki 条目 Eminent Repute 的 cnname（显赫声名）为准；GameKee 上另有一个「显赫声明」页，数据一致，已合并，不再保留异写。"
+          },
+          {
+            "name": "陈千语",
+            "file": "ChenQianyu",
+            "element": "heat",
+            "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/ChenQianyu.png",
+            "avatarLocal": "images/characters/ChenQianyu.png",
+            "tag": "",
+            "equipment": [
+              {
+                "name": "点剑套 / 应龙套",
+                "icon": null,
+                "level": null,
+                "kind": "set"
+              }
+            ],
+            "equipmentSource": "社区共识（用户提供）",
+            "weapons": {
+              "signature": [
+                {
+                  "name": "扶摇",
+                  "icon": "https://endfield.wiki.gg/images/Rapid_Ascent_icon.png",
+                  "iconLocal": "images/items/item_6c0f790053.png",
+                  "farmLocations": []
+                }
+              ],
+              "battlepass": [],
+              "transition": [],
+              "other": [
+                {
+                  "name": "光荣记忆",
+                  "icon": "https://endfield.wiki.gg/images/Glorious_Memory_icon.png",
+                  "iconLocal": "images/items/item_f6020fac10.png",
+                  "farmLocations": []
+                }
+              ]
+            },
+            "note": "物理队常见搭配。"
+          },
+          {
+            "name": "佩丽卡",
+            "file": "Perlica",
+            "element": "cryo",
+            "alternatives": [
+              {
+                "name": "昼雪",
+                "file": "Snowshine",
+                "element": "cryo",
+                "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Snowshine.png",
+                "avatarLocal": "images/characters/Snowshine.png",
+                "tag": "",
+                "equipment": [],
+                "equipmentSource": "",
+                "weapons": {
+                  "signature": [
+                    {
+                      "name": "大雷斑",
+                      "icon": "https://endfield.wiki.gg/images/Thunderberge_icon.png",
+                      "iconLocal": "images/items/item_edecefd45d.png",
+                      "farmLocations": [
+                        "供能高地",
+                        "武陵城"
+                      ]
+                    }
+                  ],
+                  "battlepass": [],
+                  "transition": [],
+                  "other": [
+                    {
+                      "name": "昔日精品",
+                      "icon": "https://endfield.wiki.gg/images/Former_Finery_icon.png",
+                      "iconLocal": "images/items/item_c4a562e95d.png",
+                      "farmLocations": [
+                        "矿脉源区"
+                      ]
+                    }
+                  ]
+                },
+                "note": ""
+              }
+            ],
+            "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Perlica.png",
+            "avatarLocal": "images/characters/Perlica.png",
+            "tag": "",
+            "equipment": [],
+            "equipmentSource": "",
+            "weapons": {
+              "signature": [
+                {
+                  "name": "悼亡诗",
+                  "icon": "https://endfield.wiki.gg/images/Stanza_of_Memorials_icon.png",
+                  "iconLocal": "images/items/item_222ab6b85c.png",
+                  "farmLocations": [
+                    "武陵城"
+                  ]
+                }
+              ],
+              "battlepass": [],
+              "transition": [],
+              "other": []
+            },
+            "note": ""
+          }
+        ],
+        "notes": [
+          "1.7 下半新增洛茜混伤队，四人成本低，适合萌新起步。",
+          "四号位佩丽卡，没有就给昼雪。"
+        ],
+        "source": "1.7 下半配队笔记（用户提供）"
+      },
+      "subComps": [
+        {
+          "id": "rossi-sub-a",
+          "name": "回坑常规循环",
+          "tagline": "回坑玩家的稳定循环",
+          "ops": [
+            {
+              "name": "洛茜",
+              "file": "Rossi",
+              "element": "physical",
+              "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Rossi.png",
+              "avatarLocal": "images/characters/Rossi.png",
+              "tag": "",
+              "equipment": [
+                {
+                  "name": "警用套 (3件) + 纾难散件 (1件)｜备选：警用套 (3件) + 生物辅助板 (1件)",
+                  "icon": null,
+                  "level": null,
+                  "kind": "set"
+                }
+              ],
+              "equipmentSource": "社区共识（用户提供）",
+              "weapons": {
+                "signature": [
+                  {
+                    "name": "狼之绯",
+                    "icon": "https://endfield.wiki.gg/images/Lupine_Scarlet_icon.png",
+                    "iconLocal": "images/items/item_fa6bf0ade6.png",
+                    "farmLocations": []
+                  }
+                ],
+                "battlepass": [],
+                "transition": [],
+                "other": [
+                  {
+                    "name": "光荣记忆",
+                    "icon": "https://endfield.wiki.gg/images/Glorious_Memory_icon.png",
+                    "iconLocal": "images/items/item_f6020fac10.png",
+                    "farmLocations": []
+                  }
+                ]
+              },
+              "note": "主控定位，第 4 件按生存/输出环境选。"
+            },
+            {
+              "name": "明河",
+              "file": "ArgentFlow",
+              "element": "electric",
+              "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/ArgentFlow.png",
+              "avatarLocal": "images/characters/ArgentFlow.png",
+              "tag": "",
+              "equipment": [
+                {
+                  "name": "脉冲式轻甲",
+                  "icon": "https://endfield.wiki.gg/images/Pulser_Labs_Light_Armor.png",
+                  "level": 70,
+                  "kind": "part",
+                  "iconLocal": "images/items/item_b4c8c7cabb.png"
+                },
+                {
+                  "name": "脉冲式轻护手",
+                  "icon": "https://endfield.wiki.gg/images/Pulser_Labs_Light_Gauntlets.png",
+                  "level": 70,
+                  "kind": "part",
+                  "iconLocal": "images/items/item_0f2930f617.png"
+                },
+                {
+                  "name": "脉冲式护甲板",
+                  "icon": "https://endfield.wiki.gg/images/Pulser_Labs_Armor_Slab.png",
+                  "level": 70,
+                  "kind": "part",
+                  "iconLocal": "images/items/item_977e20a35f.png"
+                },
+                {
+                  "name": "生物辅助护板",
+                  "icon": "https://endfield.wiki.gg/images/LYNX_Slab.png",
+                  "level": 70,
+                  "kind": "part",
+                  "iconLocal": "images/items/item_c396e325c3.png"
+                }
+              ],
+              "equipmentSource": "社区 1.7 物理队攻略（用户提供）",
+              "weapons": {
+                "signature": [
+                  {
+                    "name": "唤月",
+                    "icon": "https://endfield.wiki.gg/images/Lunar_Calling_icon.png",
+                    "iconLocal": "images/items/item_f9bff85d47.png",
+                    "farmLocations": []
+                  }
+                ],
+                "battlepass": [],
+                "transition": [],
+                "other": [
+                  {
+                    "name": "聚合工业",
+                    "icon": "https://endfield.wiki.gg/images/Complexed_Industry_icon.png",
+                    "iconLocal": "images/items/item_aef341c7b4.png",
+                    "farmLocations": []
+                  },
+                  {
+                    "name": "白夜新星",
+                    "icon": "https://endfield.wiki.gg/images/White_Night_Nova_icon.png",
+                    "iconLocal": "images/items/item_4f2ff225f6.png",
+                    "farmLocations": []
+                  }
+                ]
+              },
+              "note": "辅助位可换「动火用三件套 + 长息散件」。"
+            },
+            {
+              "name": "佩丽卡",
+              "file": "Perlica",
+              "element": "cryo",
+              "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Perlica.png",
+              "avatarLocal": "images/characters/Perlica.png",
+              "tag": "",
+              "equipment": [],
+              "equipmentSource": "",
+              "weapons": {
+                "signature": [
+                  {
+                    "name": "悼亡诗",
+                    "icon": "https://endfield.wiki.gg/images/Stanza_of_Memorials_icon.png",
+                    "iconLocal": "images/items/item_222ab6b85c.png",
+                    "farmLocations": [
+                      "武陵城"
+                    ]
+                  }
+                ],
+                "battlepass": [],
+                "transition": [],
+                "other": []
+              },
+              "note": ""
+            },
+            {
+              "name": "安塔尔",
+              "file": "Antal",
+              "element": "electric",
+              "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Antal.png",
+              "avatarLocal": "images/characters/Antal.png",
+              "tag": "",
+              "equipment": [
+                {
+                  "name": "长息套",
+                  "icon": null,
+                  "level": null,
+                  "kind": "set"
+                }
+              ],
+              "equipmentSource": "社区共识（用户提供）",
+              "weapons": {
+                "signature": [],
+                "battlepass": [],
+                "transition": [],
+                "other": [
+                  {
+                    "name": "爆破单元",
+                    "icon": "https://endfield.wiki.gg/images/Detonation_Unit_Fragment.png",
+                    "iconLocal": "images/items/item_aa1c00a33d.png",
+                    "farmLocations": [
+                      "枢纽区",
+                      "矿脉源区",
+                      "清波寨"
+                    ]
+                  }
+                ]
+              },
+              "note": "火队辅助配置。"
+            }
+          ],
+          "notes": [
+            "洛茜 + 明河 + 佩丽卡 + 安塔尔，回坑玩家可以直接照着跑的常规循环。"
+          ],
+          "source": "1.7 下半配队笔记（用户提供）"
+        },
+        {
+          "id": "rossi-sub-b",
+          "name": "法术爆发",
+          "tagline": "换一档爆发上限",
+          "ops": [
+            {
+              "name": "洛茜",
+              "file": "Rossi",
+              "element": "physical",
+              "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Rossi.png",
+              "avatarLocal": "images/characters/Rossi.png",
+              "tag": "",
+              "equipment": [
+                {
+                  "name": "警用套 (3件) + 纾难散件 (1件)｜备选：警用套 (3件) + 生物辅助板 (1件)",
+                  "icon": null,
+                  "level": null,
+                  "kind": "set"
+                }
+              ],
+              "equipmentSource": "社区共识（用户提供）",
+              "weapons": {
+                "signature": [
+                  {
+                    "name": "狼之绯",
+                    "icon": "https://endfield.wiki.gg/images/Lupine_Scarlet_icon.png",
+                    "iconLocal": "images/items/item_fa6bf0ade6.png",
+                    "farmLocations": []
+                  }
+                ],
+                "battlepass": [],
+                "transition": [],
+                "other": [
+                  {
+                    "name": "光荣记忆",
+                    "icon": "https://endfield.wiki.gg/images/Glorious_Memory_icon.png",
+                    "iconLocal": "images/items/item_f6020fac10.png",
+                    "farmLocations": []
+                  }
+                ]
+              },
+              "note": "主控定位，第 4 件按生存/输出环境选。"
+            },
+            {
+              "name": "卡缪",
+              "file": "Camille",
+              "element": "heat",
+              "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Camille.png",
+              "avatarLocal": "images/characters/Camille.png",
+              "tag": "",
+              "equipment": [],
+              "equipmentSource": "",
+              "weapons": {
+                "signature": [],
+                "battlepass": [],
+                "transition": [
+                  {
+                    "name": "灯火使命",
+                    "icon": "https://endfield.wiki.gg/images/Beacon_of_Duty_icon.png",
+                    "iconLocal": "images/items/item_9b29f412ba.png",
+                    "farmLocations": []
+                  }
+                ],
+                "other": [
+                  {
+                    "name": "镀红祝福",
+                    "icon": "https://endfield.wiki.gg/images/Blessing_of_Lustrous_Carmine_icon.png",
+                    "iconLocal": "images/items/item_32af05aceb.png",
+                    "farmLocations": []
+                  }
+                ]
+              },
+              "note": ""
+            },
+            {
+              "name": "洁尔佩塔",
+              "file": "Gilberta",
+              "element": "natura",
+              "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Gilberta.png",
+              "avatarLocal": "images/characters/Gilberta.png",
+              "tag": "",
+              "equipment": [
+                {
+                  "name": "长息装备组 (4件)｜备选：点剑套 (3件) + 长息散件 (1件)",
+                  "icon": null,
+                  "level": null,
+                  "kind": "set"
+                }
+              ],
+              "equipmentSource": "社区共识（用户提供）",
+              "weapons": {
+                "signature": [
+                  {
+                    "name": "使命必达",
+                    "icon": "https://endfield.wiki.gg/images/Delivery_Guaranteed_icon.png",
+                    "iconLocal": "images/items/item_1829082d6d.png",
+                    "farmLocations": [
+                      "枢纽区",
+                      "源石研究园"
+                    ]
+                  }
+                ],
+                "battlepass": [],
+                "transition": [],
+                "other": [
+                  {
+                    "name": "作品：蚀迹",
+                    "icon": "https://endfield.wiki.gg/images/Opus_Etch_Figure_icon.png",
+                    "iconLocal": "images/items/item_dda6c4f691.png",
+                    "farmLocations": [
+                      "枢纽区",
+                      "源石研究园"
+                    ]
+                  }
+                ]
+              },
+              "note": "按队伍需求选。"
+            },
+            {
+              "name": "诀",
+              "file": "Arcane",
+              "element": "natura",
+              "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Arcane.png",
+              "avatarLocal": "images/characters/Arcane.png",
+              "tag": "",
+              "equipment": [
+                {
+                  "name": "长息装备组 (4件)",
+                  "icon": null,
+                  "level": null,
+                  "kind": "set"
+                }
+              ],
+              "equipmentSource": "社区共识 · 意形态辅助（用户提供）",
+              "weapons": {
+                "signature": [
+                  {
+                    "name": "四二式·肃阵",
+                    "icon": "https://endfield.wiki.gg/images/Type_42_Solemn_Phalanx_icon.png",
+                    "iconLocal": "images/items/item_bc93b2997c.png",
+                    "farmLocations": [
+                      "枢纽区",
+                      "武陵城",
+                      "清波寨"
+                    ]
+                  }
+                ],
+                "battlepass": [],
+                "transition": [],
+                "other": []
+              },
+              "note": "冰队/意形态，堆充能或辅助能力。"
+            }
+          ],
+          "notes": [
+            "洛茜 + 卡缪 + 洁尔佩塔 + 诀，走法术爆发向的换装方案。"
+          ],
+          "source": "1.7 下半配队笔记（用户提供）"
+        }
+      ]
+    }
+  ],
+  "matrixTable": [
+    {
+      "type": "施术单元",
+      "rows": [
+        {
+          "name": "爆破单元",
+          "base": "主能力提升",
+          "sub": "源石技艺强度提升",
+          "skill": "迸发",
+          "locations": [
+            "枢纽区",
+            "矿脉源区",
+            "清波寨"
+          ]
+        },
+        {
+          "name": "作品：蚀迹",
+          "base": "意志提升",
+          "sub": "自然伤害提升",
+          "skill": "压制",
+          "locations": [
+            "枢纽区",
+            "源石研究园"
+          ]
+        },
+        {
+          "name": "悼亡诗",
+          "base": "智识提升",
+          "sub": "攻击提升",
+          "skill": "夜幕",
+          "locations": [
+            "武陵城"
+          ]
+        },
+        {
+          "name": "骑士精神",
+          "base": "意志提升",
+          "sub": "生命提升",
+          "skill": "医疗",
+          "locations": [
+            "供能高地",
+            "武陵城",
+            "清波寨"
+          ]
+        },
+        {
+          "name": "遗忘",
+          "base": "智识提升",
+          "sub": "法术伤害提升",
+          "skill": "夜幕",
+          "locations": [
+            "武陵城",
+            "清波寨"
+          ]
+        },
+        {
+          "name": "沧溟星梦",
+          "base": "智识提升",
+          "sub": "治疗效率提升",
+          "skill": "附术",
+          "locations": [
+            "矿脉源区",
+            "供能高地"
+          ]
+        },
+        {
+          "name": "使命必达",
+          "base": "意志提升",
+          "sub": "终结技效率提升",
+          "skill": "追袭",
+          "locations": [
+            "枢纽区",
+            "源石研究园"
+          ]
+        },
+        {
+          "name": "O.B.J.术识",
+          "base": "智识提升",
+          "sub": "源石技艺提升",
+          "skill": "追袭",
+          "locations": [
+            "枢纽区",
+            "供能高地"
+          ]
+        },
+        {
+          "name": "布道自由",
+          "base": "意志提升",
+          "sub": "治疗效率提升",
+          "skill": "医疗",
+          "locations": [
+            "供能高地",
+            "武陵城",
+            "清波寨"
+          ]
+        },
+        {
+          "name": "迷失荒野",
+          "base": "智识提升",
+          "sub": "电磁伤害提升",
+          "skill": "附术",
+          "locations": [
+            "源石研究园"
+          ]
+        },
+        {
+          "name": "莫奈何",
+          "base": "意志提升",
+          "sub": "终结技效率提升",
+          "skill": "昂扬",
+          "locations": [
+            "源石研究园",
+            "清波寨"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "单手剑",
+      "rows": [
+        {
+          "name": "热熔切割器",
+          "base": "意志提升",
+          "sub": "攻击提升",
+          "skill": "流转",
+          "locations": [
+            "枢纽区"
+          ]
+        },
+        {
+          "name": "不知归",
+          "base": "意志提升",
+          "sub": "攻击提升",
+          "skill": "流转",
+          "locations": [
+            "枢纽区",
+            "供能高地"
+          ]
+        },
+        {
+          "name": "显赫声名",
+          "base": "敏捷提升",
+          "sub": "物理伤害提升",
+          "skill": "残暴",
+          "locations": [
+            "供能高地"
+          ]
+        },
+        {
+          "name": "十二问",
+          "base": "敏捷提升",
+          "sub": "攻击提升",
+          "skill": "附术",
+          "locations": [
+            "供能高地"
+          ]
+        },
+        {
+          "name": "点心时刻",
+          "base": "力量提升",
+          "sub": "治疗效率强化",
+          "skill": "医疗",
+          "locations": [
+            "供能高地",
+            "武陵城",
+            "清波寨",
+            "藏剑谷",
+            "北部禁区"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "双手剑",
+      "rows": [
+        {
+          "name": "赫拉芬格",
+          "base": "力量提升",
+          "sub": "攻击提升",
+          "skill": "迸发",
+          "locations": [
+            "枢纽区",
+            "武陵城"
+          ]
+        },
+        {
+          "name": "典范",
+          "base": "主能力提升",
+          "sub": "攻击提升",
+          "skill": "压制",
+          "locations": [
+            "枢纽区",
+            "源石研究园",
+            "武陵城"
+          ]
+        },
+        {
+          "name": "古渠",
+          "base": "力量提升",
+          "sub": "源石技艺强度提升",
+          "skill": "残暴",
+          "locations": [
+            "矿脉源区",
+            "供能高地"
+          ]
+        },
+        {
+          "name": "昔日精品",
+          "base": "意志提升",
+          "sub": "生命提升",
+          "skill": "效益",
+          "locations": [
+            "矿脉源区"
+          ]
+        },
+        {
+          "name": "大雷斑",
+          "base": "力量提升",
+          "sub": "生命提升",
+          "skill": "医疗",
+          "locations": [
+            "供能高地",
+            "武陵城"
+          ]
+        },
+        {
+          "name": "终点之声",
+          "base": "力量提升",
+          "sub": "生命提升",
+          "skill": "医疗",
+          "locations": [
+            "供能高地"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "长柄武器",
+      "rows": [
+        {
+          "name": "J.E.T.",
+          "base": "主能力提升",
+          "sub": "攻击提升",
+          "skill": "压制",
+          "locations": [
+            "枢纽区",
+            "源石研究园"
+          ]
+        },
+        {
+          "name": "向心之引",
+          "base": "意志提升",
+          "sub": "电磁伤害提升",
+          "skill": "压制",
+          "locations": [
+            "源石研究园"
+          ]
+        },
+        {
+          "name": "O.B.J.尖峰",
+          "base": "意志提升",
+          "sub": "物理伤害提升",
+          "skill": "耐木",
+          "locations": [
+            "矿脉源区"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "手铳",
+      "rows": [
+        {
+          "name": "明日之星",
+          "base": "力量提升",
+          "sub": "终结技充能效率提升",
+          "skill": "强攻",
+          "locations": [
+            "枢纽区",
+            "武陵城",
+            "首墩",
+            "雪松林"
+          ]
+        }
+      ]
+    }
+  ],
+  "matrixMeta": {
+    "note": "词条按你给的表录入（基础 / 附加 / 技能）；武器类型按干员职业归类。",
+    "source": "用户提供的基质 5 组表 · 终末地 1.7",
+    "url": "",
+    "pending": "表外武器（过渡/无公开数据）的刷取地点留空，标「待补」，不猜。"
+  },
+  "endfieldCC": {
+    "active": false,
+    "season": "",
+    "tiers": []
+  },
+  "arknightsCC": {
+    "active": false,
+    "season": "",
+    "tiers": []
+  }
+}</script>
+
+<script src="vendor/html2canvas.min.js" defer></script>
+
+<script>
+(function () {
+  "use strict";
+
+  var TITLE = "终末地 1.7 · 主流配队手册";
+  var reduceMQ = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var state = { data: null, view: "home", arch: null, token: 0 };
+  var farmStore = {};   // compId|干员名 -> 地点数组
+  var compIndex = {};   // compId -> { comp, archName }
+
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function esc(v) {
+    return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function firstChar(name) {
+    var cps = Array.from(String(name || "").trim());
+    return cps.length ? cps[0] : "?";
+  }
+  function fadeMs() { return reduceMQ.matches ? 0 : 180; }
+  function elLabel(key) {
+    var map = (state.data && state.data.elements) || {};
+    return (map[key] && map[key].label) || key || "—";
+  }
+
+  /* ---------- 图标：本地 → raw → 色块 ---------- */
+  function onIconError(ev) {
+    var img = ev.currentTarget;
+    if (!img || !img.parentNode) return;
+    if (img.dataset.stage === "0" && img.dataset.raw) {
+      img.dataset.stage = "1";
+      img.src = img.dataset.raw;
+      return;
+    }
+    img.dataset.stage = "2";
+    img.parentNode.classList.add("is-fallback");
+    img.parentNode.removeChild(img);
+  }
+
+  function wireIcons(root) {
+    $$("img[data-stage]", root).forEach(function (img) {
+      img.addEventListener("error", onIconError);
+      if (img.complete && img.naturalWidth === 0) onIconError({ currentTarget: img });
+    });
+  }
+
+  function tileHTML(op) {
+    if (op.kind === "flex") {
+      return '<span class="op is-flex">' +
+        '<span class="op-ico" aria-hidden="true">+</span>' +
+        '<span class="op-name">' + esc(op.name) + '</span>' +
+        '</span>';
+    }
+    var src = op.iconLocal || op.icon || "";
+    return '<span class="op" data-el="' + esc(op.element || "physical") + '">' +
+      '<span class="op-ico">' +
+        '<img src="' + esc(src) + '" alt="' + esc(op.name) + '" width="32" height="32" ' +
+        'decoding="async" data-raw="' + esc(op.icon || "") + '" data-stage="0">' +
+        '<span class="op-fb" aria-hidden="true">' + esc(firstChar(op.name)) + '</span>' +
+      '</span>' +
+      '<span class="op-name">' + esc(op.name) + '</span>' +
+      '</span>';
+  }
+
+  function opRowHTML(ops) {
+    var parts = [];
+    (ops || []).forEach(function (op) {
+      parts.push(tileHTML(op));
+      (op.alternatives || []).forEach(function (alt) {
+        parts.push('<span class="alt-or" aria-hidden="true">或</span>');
+        parts.push(tileHTML(alt));
+      });
+    });
+    return '<span class="oprow">' + parts.join("") + '</span>';
+  }
+
+  function miniIconHTML(op) {
+    if (op.kind === "flex") return '<span class="mini-ico mini-flex" aria-hidden="true">+</span>';
+    var src = op.iconLocal || op.icon || "";
+    return '<span class="mini-ico" data-el="' + esc(op.element || "physical") + '">' +
+      '<img src="' + esc(src) + '" alt="" width="24" height="24" ' +
+      'decoding="async" data-raw="' + esc(op.icon || "") + '" data-stage="0">' +
+      '<span class="op-fb" aria-hidden="true">' + esc(firstChar(op.name)) + '</span>' +
+      '</span>';
+  }
+
+  // equipment 值支持两种形态：字符串（旧数据）与 {set, source, url}
+  var WLABEL = { signature: "专武", battlepass: "通行证", transition: "过渡", other: "其他" };
+
+  function itemImg(entry, cls) {
+    if (!entry || !entry.name) return "";
+    var src = entry.iconLocal || entry.icon || "";
+    if (!src) {
+      return '<span class="' + cls + ' is-none">' + esc(firstChar(entry.name)) + '</span>';
+    }
+    return '<span class="' + cls + '">' +
+      '<img src="' + esc(src) + '" alt="" data-raw="' + esc(entry.icon || "") +
+      '" data-stage="0" decoding="async">' +
+      '<span class="op-fb" aria-hidden="true">' + esc(firstChar(entry.name)) + '</span>' +
+      '</span>';
+  }
+
+  function gearSlotHTML(piece) {
+    return '<div class="gearslot">' + itemImg(piece, "gicon") +
+      '<div class="gmeta">' +
+        '<span class="lvl">Lv.' + esc(piece.level || "—") + '</span>' +
+        '<span class="gname">' + esc(piece.name) + '</span>' +
+      '</div></div>';
+  }
+
+  // 套装指令：只出一个全宽块，不画空框；散件不足 4 件只画有的，底部一行灰字
+  function gearBlockHTML(op) {
+    var pieces = op.equipment || [];
+    if (!pieces.length) return '<p class="gear-pending">待补</p>';
+    if (pieces.length === 1 && pieces[0].kind === "set") {
+      var s = pieces[0];
+      return '<div class="gearset">' +
+        (s.iconLocal || s.icon ? itemImg(s, "gicon") : "") +
+        '<div class="gset-body">' +
+          '<span class="gset-name">' + esc(s.name) + '</span>' +
+          '<span class="gset-tag">套装指令 · 4件套 · 无单件图标</span>' +
+        '</div></div>';
+    }
+    var rest = pieces.length < 4 ? '<p class="gear-rest">其余槽位通用/待补</p>' : "";
+    return '<div class="geargrid">' + pieces.map(gearSlotHTML).join("") + '</div>' + rest;
+  }
+
+  function wFarmChip(wp, op) {
+    var locs = wp.farmLocations || [];
+    if (!locs.length) {
+      return '<span class="farm-chip is-tbd" title="刷取地点待补">待补</span>';
+    }
+    var key = op.name + "|" + wp.name;
+    farmStore[key] = locs;
+    return '<button class="farm-chip" type="button" data-farm="' + esc(key) + '">地点</button>';
+  }
+
+  function weaponsHTML(op) {
+    var buckets = op.weapons || {};
+    var groups = [];
+    ["signature", "battlepass", "transition", "other"].forEach(function (k) {
+      var list = buckets[k] || [];
+      if (!list.length) return;
+      groups.push('<div class="wgroup" data-w="' + k + '"><span class="wlabel">' + WLABEL[k] + '</span>' +
+        '<div class="wlist">' + list.map(function (wp) {
+          return '<span class="witem" title="' + esc(wp.name) + '">' + itemImg(wp, "wicon") +
+            '<span class="wname">' + esc(wp.name) + '</span>' + wFarmChip(wp, op) + '</span>';
+        }).join("") + '</div></div>');
+    });
+    return groups.length ? groups.join("") : '<p class="wempty">武器待补</p>';
+  }
+
+  function opCardHTML(op, comp) {
+    if (op.kind === "flex") {
+      return '<div class="opcard is-flex">' +
+        '<div class="oc-left"><span class="ava is-flex">+</span>' +
+          '<span class="ava-name">' + esc(op.name) + '</span></div>' +
+        '<div class="oc-mid"><p class="tbd">自由位：按当期 boss 与练度补人</p></div>' +
+        '<div class="oc-right"><p class="wempty">武器待补</p></div></div>';
+    }
+    return '<div class="opcard" data-op="' + esc(op.name) + '">' +
+      '<div class="oc-left">' +
+        '<span class="ava" data-el="' + esc(op.element || "physical") + '">' +
+          '<img src="' + esc(op.avatarLocal || op.avatar || "") + '" alt="' + esc(op.name) +
+          '" width="84" height="84" data-raw="' + esc(op.avatar || "") + '" data-stage="0">' +
+          '<span class="op-fb" aria-hidden="true">' + esc(firstChar(op.name)) + '</span>' +
+          (op.tag ? '<span class="ava-tag">' + esc(op.tag) + '</span>' : '') +
+        '</span>' +
+        '<span class="ava-name">' + esc(op.name) + '</span>' +
+      '</div>' +
+      '<div class="oc-mid">' +
+        '<div class="gear-head"><span>装备 4 件</span></div>' +
+        gearBlockHTML(op) +
+        (op.equipmentSource ? '<p class="oc-src">来源：' + esc(op.equipmentSource) + '</p>' : '') +
+        (op.warning ? '<p class="oc-warn">⚠ ' + esc(op.warning) + '</p>' : '') +
+        (op.note ? '<p class="oc-note">' + esc(op.note) + '</p>' : '') +
+      '</div>' +
+      '<div class="oc-right">' + weaponsHTML(op) +
+        ((op.alternatives || []).length
+          ? '<p class="oc-alt">备选：' + op.alternatives.map(function (a) {
+              return '<span class="alt-name">' + esc(a.name) + '</span>';
+            }).join(" / ") + '</p>'
+          : "") +
+      '</div>' +
+      '</div>';
+  }
+
+  function opCardsHTML(comp) {
+    return '<div class="opcards">' + (comp.ops || []).map(function (op) {
+      return opCardHTML(op, comp);
+    }).join("") + '</div>';
+  }
+
+  function eqSourcesHTML(comp) {
+    var seen = [], order = [];
+    (comp.ops || []).forEach(function (op) {
+      var src = op.equipmentSource;
+      if (src && order.indexOf(src) < 0) { order.push(src); }
+    });
+    if (!order.length) return "";
+    return '<p class="eq-src">装备来源：' + order.map(function (s, i) {
+      return '<span class="eq-mark">' + (i + 1) + '</span> ' + esc(s);
+    }).join("　") + '　｜　装备数据随社区攻略更新补全</p>';
+  }
+
+
+  function notesHTML(comp) {
+    if (!comp.notes || !comp.notes.length) return "";
+    return '<ul class="notes">' + comp.notes.map(function (n) {
+      return '<li>' + esc(n) + '</li>';
+    }).join("") + '</ul>';
+  }
+
+  function srcHTML(comp) {
+    return '<p class="src">' + esc(comp.source || "1.7 配队资料") + '</p>';
+  }
+
+  function panelHTML(comp, tagText) {
+    return '<article class="panel">' +
+      '<div class="panel-head">' +
+        '<span class="tag">' + esc(tagText) + '</span>' +
+        '<h3 class="comp-name">' + esc(comp.name) + '</h3>' +
+        '<span class="comp-tag">' + esc(comp.tagline || "") + '</span>' +
+      '</div>' +
+      opCardsHTML(comp) +
+      eqSourcesHTML(comp) +
+      notesHTML(comp) +
+      srcHTML(comp) +
+      '<div class="comp-actions"><button class="btn-ghost" type="button" data-poster="' +
+        esc(comp.id) + '">生成一图流</button></div>' +
+      '</article>';
+  }
+
+  function subHTML(comp) {
+    var bodyId = "sub-body-" + comp.id;
+    return '<article class="sub" data-sub="' + esc(comp.id) + '">' +
+      '<button class="sub-head" type="button" aria-expanded="false" aria-controls="' + esc(bodyId) + '">' +
+        '<span class="sub-top">' +
+          '<span class="sub-name">' + esc(comp.name) + '</span>' +
+          '<span class="sub-pos">' + esc(comp.tagline || "") + '</span>' +
+          '<span class="sub-chev" aria-hidden="true">＋</span>' +
+        '</span>' +
+        opRowHTML(comp.ops) +
+      '</button>' +
+      '<div class="sub-body" id="' + esc(bodyId) + '">' +
+        '<div class="sub-inner">' + opCardsHTML(comp) + eqSourcesHTML(comp) + notesHTML(comp) + srcHTML(comp) +
+          '<div class="comp-actions"><button class="btn-ghost" type="button" data-poster="' +
+            esc(comp.id) + '">生成一图流</button></div>' +
+        '</div>' +
+      '</div>' +
+      '</article>';
+  }
+
+  /* ---------- 首页 ---------- */
+  function renderHome() {
+    var grid = $("#grid");
+    var list = state.data.archetypes || [];
+    grid.innerHTML = list.map(function (a, i) {
+      var n = (a.subComps || []).length;
+      return '<button class="card" type="button" data-arch="' + esc(a.id) + '" style="--i:' + i + '" ' +
+        'aria-label="' + esc(a.name + "：" + (a.tagline || "")) + '">' +
+        '<span class="card-top"><span class="card-idx">' + String(i + 1).padStart(2, "0") + '</span>' +
+        '<span class="card-en">' + esc(a.nameEn || "") + '</span></span>' +
+        '<span class="card-name">' + esc(a.name) + '</span>' +
+        '<span class="card-line">' + esc(a.tagline || "") + '</span>' +
+        '<span class="card-foot"><span class="card-tag">' + (n ? "副方案 " + n : "仅主方案") + '</span>' +
+        '<span class="card-go">查看方案 →</span></span>' +
+        '</button>';
+    }).join("");
+
+    $$(".card", grid).forEach(function (btn) {
+      btn.addEventListener("click", function () { openArch(btn.dataset.arch); });
+    });
+  }
+
+  /* ---------- 详情页 ---------- */
+  function openArch(id) {
+    var a = (state.data.archetypes || []).filter(function (x) { return x.id === id; })[0];
+    if (!a) return;
+    var view = $("#view-arch");
+    var subs = a.subComps || [];
+
+    view.innerHTML =
+      '<div class="arch-head">' +
+        '<button class="back" type="button">← 流派总览</button>' +
+        '<div class="arch-title"><h2>' + esc(a.name) + '</h2>' +
+          '<span class="arch-en">' + esc(a.nameEn || "") + '</span></div>' +
+        '<p class="arch-sub">' + esc(a.tagline || "") + '</p>' +
+      '</div>' +
+      panelHTML(a.mainComp, "主方案 MAIN") +
+      '<div class="subs">' +
+        '<div class="subs-head"><span>副方案</span><span class="line"></span>' +
+        '<span class="cnt">' + (subs.length ? "共 " + subs.length + " 套" : "暂无") + '</span></div>' +
+        (subs.length ? subs.map(subHTML).join("")
+          : '<p class="empty">本期资料未给出这套流派的副方案。</p>') +
+      '</div>';
+
+    wireIcons(view);
+    $$(".sub-head", view).forEach(function (btn) {
+      btn.addEventListener("click", function () { toggleSub(btn); });
+    });
+    var back = $(".back", view);
+    if (back) back.addEventListener("click", goHome);
+
+    compIndex = {};
+    compIndex[a.mainComp.id] = { comp: a.mainComp, archName: a.name };
+    subs.forEach(function (sc) { compIndex[sc.id] = { comp: sc, archName: a.name }; });
+
+    state.arch = a;
+    switchView("arch");
+    document.title = a.name + " · 终末地 1.7 配队";
+  }
+
+  function toggleSub(btn) {
+    var body = document.getElementById(btn.getAttribute("aria-controls"));
+    if (!body) return;
+    var card = btn.closest(".sub");
+    var open = btn.getAttribute("aria-expanded") === "true";
+    if (open) {
+      body.style.maxHeight = "0px";
+      btn.setAttribute("aria-expanded", "false");
+      if (card) card.classList.remove("open");
+      $("#status").textContent = "已收起副方案";
+    } else {
+      btn.setAttribute("aria-expanded", "true");
+      if (card) card.classList.add("open");
+      body.style.maxHeight = body.scrollHeight + "px";
+      $("#status").textContent = "已展开副方案：" + (btn.querySelector(".sub-name") || {}).textContent;
+    }
+  }
+
+  function goHome() {
+    switchView("home", function () {
+      renderHome();
+      document.title = TITLE;
+    });
+  }
+
+  function switchView(next, after) {
+    if (state.view === next) { if (after) after(); return; }
+    var cur = document.getElementById("view-" + state.view);
+    var nxt = document.getElementById("view-" + next);
+    if (!cur || !nxt) return;
+    var token = ++state.token;
+    state.view = next;
+    cur.classList.remove("is-active");
+
+    var swap = function () {
+      if (token !== state.token) return;
+      cur.hidden = true;
+      nxt.hidden = false;
+      window.scrollTo(0, 0);
+      requestAnimationFrame(function () { nxt.classList.add("is-active"); });
+      if (after) after();
+    };
+    var ms = fadeMs();
+    if (ms === 0) swap(); else setTimeout(swap, ms);
+    $("#status").textContent = next === "home" ? "已返回流派总览" : "已进入流派详情";
+  }
+
+  /* ---------- 基质刷取一图流 ---------- */
+  function renderMatrix(data) {
+    var box = $("#matrix-block");
+    var groups = data.matrixTable || [];
+    var meta = data.matrixMeta || {};
+    if (!groups.length) { box.innerHTML = ""; return; }
+    var rowsTotal = groups.reduce(function (n, g) { return n + (g.rows || []).length; }, 0);
+
+    box.innerHTML =
+      '<div class="matrix-head">' +
+        '<h2>// 基质刷取一图流</h2>' +
+        '<p class="matrix-tip">使用谷地刻写券可定向锁定词条，毕业概率从 1/1330 降至 1/24</p>' +
+      '</div>' +
+      '<div class="matrix-scroll"><div class="matrix-groups">' +
+        groups.map(function (g) {
+          var rows = g.rows || [];
+          return '<div class="matrix-group" data-type="' + esc(g.type) + '">' +
+            '<h3>' + esc(g.type) + '<span class="gcnt">' + rows.length + ' 项</span></h3>' +
+            (rows.length
+              ? '<table class="mtx"><thead><tr><th>武器</th><th>词条（基础/附加/技能）</th><th>刷取地点</th></tr></thead><tbody>' +
+                rows.map(function (r) {
+                  return '<tr><td class="mname">' + esc(r.name) + '</td>' +
+                    '<td>' + esc([r.base, r.sub, r.skill].filter(Boolean).join(" · ") || "—") + '</td>' +
+                    '<td class="mloc">' + esc((r.locations || []).join(" / ") || "—") + '</td></tr>';
+                }).join("") + '</tbody></table>'
+              : '<p class="matrix-empty">数据待补</p>') +
+            '</div>';
+        }).join("") +
+      '</div></div>' +
+      '<p class="matrix-src">已录入 ' + rowsTotal + ' 条。' + esc(meta.note || "") +
+        (meta.source ? ' 来源：' + esc(meta.source) : "") +
+        (meta.url ? ' <a href="' + esc(meta.url) + '" target="_blank" rel="noopener noreferrer">原文</a>' : "") +
+        (meta.pending ? "｜" + esc(meta.pending) : "") +
+      '</p>';
+  }
+
+  /* ---------- 危机合约（未开启，不可点） ---------- */
+  function renderCC(data) {
+    var box = $("#cc-block");
+    var defs = [
+      { key: "endfieldCC", cn: "终末地 危机合约", en: "ENDFIELD CC" },
+      { key: "arknightsCC", cn: "明日方舟 危机合约", en: "ARKNIGHTS CC" }
+    ];
+    box.innerHTML = defs.map(function (d) {
+      var st = data[d.key] || {};
+      var label = st.active ? (st.season ? "进行中 · " + st.season : "进行中") : "未开启";
+      return '<div class="cc-card" aria-disabled="true" data-cc="' + d.key + '">' +
+        '<span class="cc-en">' + d.en + '</span>' +
+        '<span class="cc-name">' + d.cn + '</span>' +
+        '<span class="cc-tag">' + esc(label) + '</span>' +
+        '</div>';
+    }).join("");
+  }
+
+  /* ---------- 弹窗 ---------- */
+  function closeModal(id) {
+    var m = document.getElementById(id);
+    if (!m) return;
+    m.hidden = true;
+    m.innerHTML = "";
+  }
+
+  function openFarmModal(key) {
+    var locs = farmStore[key] || [];
+    if (!locs.length) return;             // 没数据就不弹，保持「地点待补」
+    var name = key.split("|")[1] || "";
+    var m = $("#farm-modal");
+    m.innerHTML = '<div class="modal-box">' +
+      '<button class="modal-close" type="button" data-close="farm-modal">关闭</button>' +
+      '<h3 id="farm-title">刷取地点 · ' + esc(name) + '</h3>' +
+      '<div class="loc-list">' + locs.map(function (l) {
+        return '<span class="loc">' + esc(l) + '</span>';
+      }).join("") + '</div>' +
+      '<p class="modal-note">使用谷地刻写券可定向锁定词条</p>' +
+      '<a class="modal-link" href="https://opendfieldmap.cn/" target="_blank" rel="noopener noreferrer">打开互动地图（Open Endfield Map）查看位置 →</a>' +
+      '<p class="modal-fallback">若无法打开，可访问森空岛官方地图</p>' +
+      '</div>';
+    m.hidden = false;
+  }
+
+  /* ---------- 一图流海报 ---------- */
+  function posterHTML(comp, archName) {
+    var notes = (comp.notes || []).slice(0, 4).map(function (n) {
+      return '<li>' + esc(n) + '</li>';
+    }).join("");
+    return '<div class="poster">' +
+      '<div class="poster-top"><span class="poster-brand">ENDFIELD // 1.7</span>' +
+        '<span class="poster-ver">配队速查</span></div>' +
+      '<div class="poster-title">' + esc(comp.name) + '</div>' +
+      '<div class="poster-sub">' + esc((archName || "") + (comp.tagline ? " · " + comp.tagline : "")) + '</div>' +
+      '<div class="poster-ops">' + opCardsHTML(comp) + '</div>' +
+      (notes ? '<ul class="poster-notes">' + notes + '</ul>' : "") +
+      '<div class="poster-foot"><span>' + esc(comp.source || "1.7 配队资料") + '</span>' +
+        '<span>' + esc((state.data && state.data.version) || "1.7") + ' · 配队速查 · 非官方</span></div>' +
+      '</div>';
+  }
+
+  function generatePoster(compId) {
+    var entry = compIndex[compId];
+    if (!entry) return;
+    var stage = $("#poster-stage");
+    stage.innerHTML = posterHTML(entry.comp, entry.archName);
+    var node = stage.firstElementChild;
+
+    var fail = function (err) {
+      stage.innerHTML = "";
+      var m = $("#poster-modal");
+      m.innerHTML = '<div class="modal-box">' +
+        '<button class="modal-close" type="button" data-close="poster-modal">关闭</button>' +
+        '<div class="poster-fail">截图生成失败，请直接截屏。' +
+        '<br><span style="opacity:.65;font-size:11px">' + esc((err && err.message) || "") + '</span></div>' +
+        '</div>';
+      m.hidden = false;
+    };
+
+    if (!window.html2canvas) { fail(new Error("html2canvas 未加载")); return; }
+
+    var h = Math.max(1000, Math.round(node.getBoundingClientRect().height));
+    window.html2canvas(node, {
+      width: 750, height: h, scale: 1, backgroundColor: "#0C0D0F",
+      logging: false, useCORS: true, allowTaint: false
+    }).then(function (canvas) {
+      var url;
+      try {
+        url = canvas.toDataURL("image/png");
+      } catch (e) { fail(e); return; }
+      stage.innerHTML = "";
+      var m = $("#poster-modal");
+      m.innerHTML = '<div class="poster-box">' +
+        '<button class="modal-close" type="button" data-close="poster-modal">关闭</button>' +
+        '<img id="poster-img" src="' + url + '" alt="一图流海报" width="750" height="1000">' +
+        '<div class="poster-actions">' +
+          '<a class="modal-link" download="' + esc(compId) + '-poster.png" href="' + url + '">下载 PNG</a>' +
+        '</div></div>';
+      m.hidden = false;
+    }).catch(fail);
+  }
+
+  document.addEventListener("click", function (ev) {
+    var t = ev.target;
+    if (!t || !t.closest) return;
+    var farm = t.closest(".farm-chip[data-farm]");
+    if (farm) { openFarmModal(farm.getAttribute("data-farm")); return; }
+    var post = t.closest("[data-poster]");
+    if (post) { generatePoster(post.getAttribute("data-poster")); return; }
+    var close = t.closest("[data-close]");
+    if (close) { closeModal(close.getAttribute("data-close")); return; }
+    if (t.classList && t.classList.contains("modal")) closeModal(t.id);
+  });
+
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key === "Escape") { closeModal("farm-modal"); closeModal("poster-modal"); }
+  });
+
+  /* ---------- 启动 ---------- */
+  function showBootError(err) {
+    var box = $("#boot-error");
+    box.hidden = false;
+    box.innerHTML =
+      '<h2>配队数据加载失败</h2>' +
+      '<p>无法读取 <code>comps.json</code>：' + esc((err && err.message) || err) + '</p>' +
+      '<p>请确认 <code>comps.json</code> 与 <code>index.html</code> 在同一目录。若仍失败，在该目录执行 ' +
+      '<code>python -m http.server 8000</code>，再打开 <code>http://localhost:8000/</code>。</p>' +
+      '<button class="btn" type="button" id="retry">重试</button>';
+    $("#retry").addEventListener("click", function () {
+      box.hidden = true;
+      boot();
+    });
+    document.body.dataset.ready = "error";
+    $("#meta-count").textContent = "数据未加载";
+    $("#status").textContent = "配队数据加载失败";
+  }
+
+  /* ---------- 过期提示：14 天提醒 / 30 天告警 ---------- */
+  var STALE_WARN_DAYS = 14;
+  var STALE_ALERT_DAYS = 30;
+
+  function staleDays(iso) {
+    if (!iso) return null;
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso));
+    if (!m) return null;
+    var ts = new Date(+m[1], +m[2] - 1, +m[3]).getTime();
+    if (!isFinite(ts)) return null;
+    return Math.floor((Date.now() - ts) / 86400000);
+  }
+
+  function renderStale(data) {
+    var bar = $("#stale-bar"), text = $("#stale-text");
+    var days = staleDays(data.lastUpdated || data.updated);
+    if (days === null) {
+      bar.hidden = true;
+      document.body.dataset.stale = "unknown";
+      return;
+    }
+    document.body.dataset.staleDays = String(days);
+    var level = days >= STALE_ALERT_DAYS ? "stale" : (days >= STALE_WARN_DAYS ? "warn" : "ok");
+    document.body.dataset.stale = level;
+    if (level === "ok") { bar.hidden = true; return; }
+    bar.hidden = false;
+    bar.classList.toggle("is-warn", level === "warn");
+    bar.classList.toggle("is-stale", level === "stale");
+    text.textContent = level === "stale"
+      ? "配队数据已 " + days + " 天未更新（最后更新 " + (data.lastUpdated || "") + "）：后续版本可能已经改动配队与装备，请先核对当期攻略再照抄。"
+      : "配队数据已 " + days + " 天未更新（最后更新 " + (data.lastUpdated || "") + "），社区配装可能有微调。";
+  }
+
+  function init(data, source) {
+    if (!data || !Array.isArray(data.archetypes)) throw new Error("comps.json 结构不正确");
+    state.data = data;
+    var mains = data.archetypes.length;
+    var subs = data.archetypes.reduce(function (n, a) {
+      return n + ((a.subComps || []).length);
+    }, 0);
+    $("#meta-count").textContent = mains + " 个流派 · " + mains + " 套主方案 · " + subs + " 套副方案";
+    $("#meta-updated").textContent = "数据更新 " + ((data.lastUpdated || data.updated) || "—") + " · 版本 " + (data.version || "—");
+    $("#meta-source").textContent = source === "snapshot"
+      ? "内置快照（file:// 直开；改数据请用本地服务器或跑 tools/inline_data.py）"
+      : "来源 comps.json";
+    renderStale(data);
+    document.body.dataset.source = source || "json";
+    renderHome();
+    renderMatrix(data);
+    renderCC(data);
+    document.body.dataset.ready = "1";
+  }
+
+  // file:// 下多数浏览器不允许 fetch 同级文件，此时用 index.html 里的快照兜底
+  function embeddedData() {
+    var node = document.getElementById("comps-snapshot");
+    if (!node) return null;
+    try {
+      var parsed = JSON.parse(node.textContent);
+      return parsed && Array.isArray(parsed.archetypes) ? parsed : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function boot() {
+    fetch("comps.json", { cache: "no-cache" })
+      .then(function (res) {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json();
+      })
+      .then(function (d) { init(d, "json"); })
+      .catch(function (err) {
+        var snap = embeddedData();
+        if (snap) { init(snap, "snapshot"); return; }
+        showBootError(err);
+      });
+  }
+
+  // 展开状态下窗口尺寸变化时重算高度，避免 max-height 卡在半截
+  var rzTimer = null;
+  window.addEventListener("resize", function () {
+    clearTimeout(rzTimer);
+    rzTimer = setTimeout(function () {
+      $$(".sub.open .sub-body").forEach(function (body) {
+        body.style.maxHeight = body.scrollHeight + "px";
+      });
+    }, 120);
+  });
+
+  boot();
+})();
+</script>
+</body>
+</html>
