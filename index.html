@@ -300,6 +300,42 @@
   .nav-item:hover{border-color:var(--accent);color:var(--accent)}
   .nav-item.is-active{border-color:var(--accent);color:var(--accent);background:rgba(232,255,89,.06)}
   .nav-item:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .inv-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+  .inv-head h2{font-size:22px;line-height:1.2}
+  .inv-tabs{display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:16px}
+  .inv-tab{background:transparent;border:1px solid var(--line-strong);color:var(--muted);font-family:var(--mono);font-size:12px;padding:7px 14px;cursor:pointer}
+  .inv-tab.is-active{border-color:var(--accent);color:var(--accent);background:rgba(232,255,89,.06)}
+  .inv-tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .inv-pane[hidden]{display:none}
+  .inv-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+  .inv-file-label{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line-strong);padding:5px 8px;font-size:11px;color:#C3CBD4;cursor:pointer}
+  .inv-file-label input[type=file]{max-width:190px;font-size:11px;color:#C3CBD4}
+  .inv-box-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:6px;margin:8px 0}
+  .inv-box-grid label{display:flex;align-items:center;gap:6px;font-size:12px;color:#C3CBD4;padding:6px 8px;border:1px solid var(--line);background:var(--panel);cursor:pointer}
+  .inv-box-grid label.is-owned{border-color:var(--accent);color:var(--text)}
+  .inv-box-grid input{accent-color:var(--accent);width:14px;height:14px;margin:0}
+  .inv-paste-row{flex-direction:column;align-items:stretch}
+  .inv-paste-row textarea{background:#0E1012;border:1px solid var(--line-strong);color:var(--text);font-size:12px;padding:8px 10px;width:100%;box-sizing:border-box}
+  .inv-sec{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--accent);margin:18px 0 6px}
+  .inv-extra{display:flex;flex-direction:column;gap:6px}
+  .inv-extra-row{display:grid;grid-template-columns:minmax(84px,1fr) 86px minmax(140px,1.2fr) minmax(110px,1fr);gap:8px;align-items:center;border:1px solid var(--line);background:var(--panel);padding:8px 10px}
+  .inv-extra-name{font-size:12px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .inv-extra-input{background:#0E1012;border:1px solid var(--line-strong);color:var(--text);font-family:var(--mono);font-size:11px;padding:5px 7px;min-width:0;box-sizing:border-box;width:100%}
+  .inv-extra-input:focus{outline:1px solid var(--accent);border-color:var(--accent)}
+  .inv-search{background:#0E1012;border:1px solid var(--line-strong);color:var(--text);font-size:12px;padding:7px 10px;min-width:180px;flex:1 1 180px;box-sizing:border-box}
+  .inv-chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px}
+  .inv-cat{margin:14px 0;border:1px solid var(--line);background:var(--panel)}
+  .inv-cat-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0;padding:8px 12px;font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--accent);border-bottom:1px solid var(--line)}
+  .inv-cat-head span{font-size:10px;color:var(--dim);letter-spacing:0}
+  .inv-rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:0}
+  .inv-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border-top:1px solid var(--line)}
+  .inv-row:first-child{border-top:0}
+  .inv-name{font-size:12px;color:#C9D2DC;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .inv-qty{width:92px;flex:0 0 auto;background:#0E1012;border:1px solid var(--line-strong);color:var(--text);font-family:var(--mono);font-size:12px;padding:5px 8px;box-sizing:border-box}
+  .inv-row.is-unset .inv-name{color:var(--dim)}
+  .inv-qty.is-unset{border-style:dashed;color:var(--dim)}
+  .inv-qty.is-unset::placeholder{color:#6B7280}
+  .inv-qty:focus{outline:1px solid var(--accent);border-color:var(--accent)}
   .view-placeholder{margin:48px 0;padding:28px 16px;border:1px dashed var(--line-strong);background:var(--panel);
     color:var(--dim);font-family:var(--mono);font-size:13px;letter-spacing:.08em;text-align:center}
   .update-btn{margin-left:auto;background:transparent;border:1px solid var(--line-strong);color:var(--accent);
@@ -501,6 +537,12 @@
   @media (max-width:679px){
     .box-toggle{margin-left:0}
     .site-nav{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch}
+    .inv-extra-row{grid-template-columns:1fr 1fr}
+    .inv-extra-row .inv-extra-name{grid-column:1 / -1}
+    .inv-search{flex:none;width:100%;min-width:0}
+    .inv-bar{align-items:stretch}
+    .inv-file-label{flex-wrap:wrap}
+    .inv-rows{grid-template-columns:1fr}
     .boxbar{gap:6px;padding:8px 10px}
     .box-modal-box,.plan-modal-box{width:100vw!important;max-width:100vw!important;height:100vh;max-height:100vh!important;border:0!important;border-radius:0!important;padding:16px!important}
     .box-checkgrid{grid-template-columns:repeat(2,minmax(0,1fr));max-height:none}
@@ -6185,6 +6227,15 @@
   var charQuery = "";           // 全角色页搜索
   var charStar = "all";         // 星级筛选
   var charClass = "all";        // 职业筛选
+  var INV_STORE_KEY = "ef_inventory_data";
+  var BOX_EXTRA_KEY = "ef_box_extra";
+  var invTab = "box";           // 库存页当前 Tab：box / res
+  var invCat = "all";           // 资源分类筛选
+  var invQuery = "";            // 资源搜索
+  var invDraft = null;
+  var invLoaded = false;
+  var boxExtra = null;
+  var boxExtraLoaded = false;
   var compIndex = {};   // compId -> { comp, archName }
   var charIndex = {};   // 干员名 -> characters[] 条目（唯一来源）
   var charByFile = {};  // 干员 file -> characters[] 条目
@@ -6340,12 +6391,14 @@
         });
       }
     }
+    else if (state.view === "inventory") renderInventory();
   }
   function refreshPlanUI() {
     updateBoxBars();
     $$(".char-plan-check").forEach(function (cb) {
       cb.checked = planFiles.indexOf(cb.getAttribute("data-file")) >= 0;
     });
+    if (state.view === "inventory") renderInventory();
   }
 
   /* ---------- 我的 Box 弹窗 ---------- */
@@ -6918,7 +6971,10 @@
       }
       return;
     }
-    switchView(target, function () { document.title = NAV_DOC_TITLES[target] || TITLE; }, key);
+    switchView(target, function () {
+      document.title = NAV_DOC_TITLES[target] || TITLE;
+      if (target === "inventory") renderInventory();
+    }, key);
   }
 
   function goHome() {
@@ -7020,6 +7076,260 @@
             '</tr>';
         }).join("") +
       '</tbody></table></div>';
+  }
+
+  /* ---------- BOX & 库存（view-inventory）---------- */
+  var INVENTORY_CATEGORIES = [
+    { id: "ore", name: "原矿", items: [
+      { id: "ore_originium", name: "源石矿" }, { id: "ore_purple", name: "紫晶矿" },
+      { id: "ore_blue", name: "蓝铁矿" }, { id: "ore_copper", name: "赤铜矿" }, { id: "ore_stone", name: "石料" } ] },
+    { id: "craft", name: "基建加工品", items: [
+      { id: "craft_shard", name: "源石碎片" }, { id: "craft_shell", name: "晶体外壳" },
+      { id: "craft_fiber", name: "高晶纤维" }, { id: "craft_steel", name: "钢制零件" }, { id: "craft_precision", name: "精密零件" } ] },
+    { id: "battery", name: "电池", items: [
+      { id: "bat_low", name: "低容电池" }, { id: "bat_mid", name: "中容电池" },
+      { id: "bat_high", name: "高容电池" }, { id: "bat_originium", name: "源石电池" } ] },
+    { id: "gear", name: "装备原件", items: [
+      { id: "gear_equip", name: "装备原件" }, { id: "gear_weapon", name: "武器原件" },
+      { id: "gear_armor", name: "护甲原件" }, { id: "gear_part", name: "配件原件" } ] },
+    { id: "bottle", name: "瓶类消耗品", items: [
+      { id: "bottle_originium", name: "源石溶液" }, { id: "bottle_stable", name: "稳定溶液" },
+      { id: "bottle_boost", name: "强化溶液" }, { id: "bottle_heal", name: "治疗喷剂" } ] },
+    { id: "plant", name: "植物采集物", items: [
+      { id: "plant_redleaf", name: "红矛叶" }, { id: "plant_bitter", name: "苦叶" },
+      { id: "plant_sweetroot", name: "甜根" }, { id: "plant_fungus", name: "荧光菌" } ] },
+    { id: "currency", name: "货币券类", items: [
+      { id: "cur_valley", name: "谷地券" }, { id: "cur_wuling", name: "武陵券" },
+      { id: "cur_credit", name: "信用点" }, { id: "cur_dispatch", name: "调度券" } ] },
+    { id: "growth", name: "养成素材", items: [
+      { id: "grow_exp", name: "干员经验" }, { id: "grow_skill", name: "技能手册" },
+      { id: "grow_break", name: "突破晶体" }, { id: "grow_matrix", name: "基质培养皿" } ] }
+  ];
+  function setInvStatus(which, msg) {
+    var el = document.getElementById(which === "box" ? "inv-box-status" : "inv-res-status");
+    if (el) el.textContent = msg || "";
+  }
+  function invReadStore() {
+    var raw = {};
+    try { raw = JSON.parse(localStorage.getItem(INV_STORE_KEY) || "{}"); } catch (e) { raw = {}; }
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) raw = {};
+    var draft = {};
+    INVENTORY_CATEGORIES.forEach(function (cat) {
+      cat.items.forEach(function (it) {
+        var v = raw[it.id];
+        draft[it.id] = (typeof v === "number" && isFinite(v) && v >= 0) ? v : null;
+      });
+    });
+    invDraft = draft; invLoaded = true;
+  }
+  function ensureInvDraft() { if (!invLoaded || !invDraft) invReadStore(); }
+  function invValue(id) { ensureInvDraft(); return invDraft[id] === undefined ? null : invDraft[id]; }
+  function inventoryObject() {
+    ensureInvDraft();
+    var out = {};
+    INVENTORY_CATEGORIES.forEach(function (cat) {
+      cat.items.forEach(function (it) { out[it.id] = invDraft[it.id] === undefined ? null : invDraft[it.id]; });
+    });
+    return out;
+  }
+  function saveInventory() {
+    var obj = inventoryObject();
+    try { localStorage.setItem(INV_STORE_KEY, JSON.stringify(obj)); } catch (e) {}
+    var setN = 0, total = 0;
+    Object.keys(obj).forEach(function (k) { total++; if (obj[k] !== null) setN++; });
+    setInvStatus("res", "已保存库存：已录入 " + setN + " 项，未录入 " + (total - setN) + " 项（ef_inventory_data）");
+    showToast("已保存库存");
+  }
+  function ensureBoxExtra() {
+    if (boxExtraLoaded && boxExtra) return;
+    var raw = {};
+    try { raw = JSON.parse(localStorage.getItem(BOX_EXTRA_KEY) || "{}"); } catch (e) { raw = {}; }
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) raw = {};
+    boxExtra = raw; boxExtraLoaded = true;
+  }
+  function extraOf(file) {
+    ensureBoxExtra();
+    var e = boxExtra[file];
+    return (e && typeof e === "object") ? e : {};
+  }
+  function saveBoxExtra() {
+    ensureBoxExtra();
+    try { localStorage.setItem(BOX_EXTRA_KEY, JSON.stringify(boxExtra)); } catch (e) {}
+  }
+  function updateInvQty(t) {
+    ensureInvDraft();
+    var id = t.getAttribute("data-inv-id");
+    var raw = t.value.trim();
+    var num = null;
+    if (raw !== "") {
+      var n = Number(raw);
+      if (isFinite(n) && n >= 0) num = n; else { t.value = ""; raw = ""; }
+    }
+    invDraft[id] = raw === "" ? null : num;
+    t.classList.toggle("is-unset", raw === "");
+    var row = t.closest(".inv-row");
+    if (row) row.classList.toggle("is-unset", raw === "");
+  }
+  function saveExtraField(t) {
+    var f = t.getAttribute("data-extra-file");
+    var field = t.getAttribute("data-extra-field");
+    if (!f || !field) return;
+    ensureBoxExtra();
+    if (!boxExtra[f] || typeof boxExtra[f] !== "object") boxExtra[f] = {};
+    boxExtra[f][field] = t.value;
+    saveBoxExtra();
+  }
+  function applyInventoryFilter() {
+    var root = document.getElementById("view-inventory");
+    if (!root) return;
+    $$("[data-inv-cat-btn]", root).forEach(function (b) {
+      var on = b.getAttribute("data-inv-cat-btn") === invCat;
+      b.classList.toggle("is-active", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    var anyShown = false;
+    $$(".inv-cat", root).forEach(function (sec) {
+      var catOn = invCat === "all" || sec.getAttribute("data-inv-cat") === invCat;
+      var any = false;
+      $$(".inv-row", sec).forEach(function (row) {
+        var name = (row.getAttribute("data-inv-name") || "").toLowerCase();
+        var match = catOn && (!invQuery || name.indexOf(invQuery) >= 0);
+        row.hidden = !match;
+        if (match) any = true;
+      });
+      sec.hidden = !(catOn && any);
+      if (catOn && any) anyShown = true;
+    });
+    var emptyEl = document.getElementById("inv-empty");
+    if (emptyEl) emptyEl.hidden = anyShown;
+  }
+  function renderInventory() {
+    var view = document.getElementById("view-inventory");
+    if (!view || !state.data) return;
+    ensureInvDraft(); ensureBoxExtra();
+    var chars = state.data.characters || [];
+    var ownedChars = chars.filter(function (ch) { return isOwnedFile(ch.file); });
+    var boxPane = '<div class="inv-pane" data-inv-pane="box"' + (invTab === "box" ? "" : " hidden") + '>' +
+      '<p class="box-guide">勾选你已拥有的干员（36 名），即时保存到 localStorage（endfield_owned_ops）；已选角色可在下方填写等级、基质解锁状态、武器练度（ef_box_extra）。</p>' +
+      '<div class="inv-box-grid">' + chars.map(function (ch) {
+        var own = isOwnedFile(ch.file);
+        return '<label class="' + (own ? "is-owned" : "") + '"><input type="checkbox" class="inv-box-check" data-file="' + esc(ch.file) +
+          '"' + (own ? " checked" : "") + '>' + esc(ch.name) + '</label>';
+      }).join("") + '</div>' +
+      '<div class="inv-bar inv-paste-row"><textarea id="inv-box-paste" rows="2" placeholder="粘贴名单导入：干员名用逗号或换行分隔"></textarea>' +
+        '<button class="btn-ghost" type="button" data-inv-action="paste">按名单勾选</button></div>' +
+      '<div class="inv-bar">' +
+        '<label class="inv-file-label">文件导入<input type="file" id="inv-box-file" accept=".json,.txt,.csv"></label>' +
+        '<button class="btn-ghost" type="button" data-inv-action="export-box">导出 Box</button>' +
+        '<button class="btn-ghost" type="button" data-inv-action="clear-box">清空</button>' +
+        '<button class="btn-ghost" type="button" data-inv-action="plan">养成计划 (' + planFiles.length + ')</button>' +
+      '</div>' +
+      '<p class="box-status" id="inv-box-status"></p>' +
+      '<div class="inv-sec">已选角色养成字段（ef_box_extra）</div>' +
+      (ownedChars.length ? '<div class="inv-extra">' + ownedChars.map(function (ch) {
+        var ex = extraOf(ch.file);
+        return '<div class="inv-extra-row" data-extra-row="' + esc(ch.file) + '">' +
+          '<span class="inv-extra-name">' + esc(ch.name) + '</span>' +
+          '<input type="number" min="0" max="90" class="inv-extra-input" data-extra-file="' + esc(ch.file) + '" data-extra-field="level" value="' + esc(ex.level || "") + '" placeholder="等级" aria-label="' + esc(ch.name) + ' 等级">' +
+          '<input type="text" class="inv-extra-input" data-extra-file="' + esc(ch.file) + '" data-extra-field="matrix" value="' + esc(ex.matrix || "") + '" placeholder="基质解锁状态（未解锁/部分/已解锁）" aria-label="' + esc(ch.name) + ' 基质解锁状态">' +
+          '<input type="text" class="inv-extra-input" data-extra-file="' + esc(ch.file) + '" data-extra-field="weapon" value="' + esc(ex.weapon || "") + '" placeholder="武器练度" aria-label="' + esc(ch.name) + ' 武器练度">' +
+        '</div>';
+      }).join("") + '</div>' : '<p class="plan-note">还没有勾选角色；先在上方勾选，或使用粘贴/文件导入。</p>') +
+    '</div>';
+    var resPane = '<div class="inv-pane" data-inv-pane="res"' + (invTab === "res" ? "" : " hidden") + '>' +
+      '<div class="inv-bar">' +
+        '<input id="inv-search" class="inv-search" type="search" placeholder="搜索资源名称…" aria-label="搜索资源名称" value="' + esc(invQuery) + '">' +
+        '<button class="btn-ghost" type="button" data-inv-action="save">批量保存</button>' +
+        '<button class="btn-ghost" type="button" data-inv-action="export-inv">导出库存 JSON</button>' +
+        '<label class="inv-file-label">导入库存 JSON<input type="file" id="inv-import-inv" accept=".json"></label>' +
+      '</div>' +
+      '<p class="plan-note">空 = 未录入（灰色，null）；填 0 = 数量 0。数据存 localStorage（ef_inventory_data）。</p>' +
+      '<div class="inv-chips">' + [["all", "全部"]].concat(INVENTORY_CATEGORIES.map(function (c) { return [c.id, c.name]; })).map(function (c) {
+        return '<button class="chip' + (invCat === c[0] ? " is-active" : "") + '" type="button" data-inv-cat-btn="' + c[0] +
+          '" aria-pressed="' + (invCat === c[0] ? "true" : "false") + '">' + esc(c[1]) + '</button>';
+      }).join("") + '</div>' +
+      '<div class="inv-cats">' + INVENTORY_CATEGORIES.map(function (cat) {
+        return '<section class="inv-cat" data-inv-cat="' + cat.id + '">' +
+          '<h3 class="inv-cat-head">' + esc(cat.name) + '<span>' + cat.items.length + ' 项</span></h3>' +
+          '<div class="inv-rows">' + cat.items.map(function (it) {
+            var v = invValue(it.id);
+            var unset = v === null;
+            return '<div class="inv-row' + (unset ? " is-unset" : "") + '" data-inv-id="' + it.id + '" data-inv-cat="' + cat.id +
+              '" data-inv-name="' + esc(it.name) + '">' +
+              '<span class="inv-name">' + esc(it.name) + '</span>' +
+              '<input class="inv-qty' + (unset ? " is-unset" : "") + '" type="number" min="0" step="1" inputmode="numeric" data-inv-id="' + it.id +
+              '" value="' + (unset ? "" : esc(String(v))) + '" placeholder="未录入" aria-label="' + esc(it.name) + ' 数量">' +
+            '</div>';
+          }).join("") + '</div></section>';
+      }).join("") + '</div>' +
+      '<p id="inv-empty" class="plan-note" hidden>没有匹配的资源。</p>' +
+      '<p class="box-status" id="inv-res-status"></p>' +
+    '</div>';
+    view.innerHTML = '<div class="inv-head"><h2>BOX &amp; 库存</h2><span class="arch-en">BOX &amp; INVENTORY</span></div>' +
+      '<div class="inv-tabs" role="tablist" aria-label="BOX 与库存页签">' +
+        '<button class="inv-tab' + (invTab === "box" ? " is-active" : "") + '" type="button" role="tab" aria-selected="' + (invTab === "box" ? "true" : "false") + '" data-inv-tab="box">BOX 设置</button>' +
+        '<button class="inv-tab' + (invTab === "res" ? " is-active" : "") + '" type="button" role="tab" aria-selected="' + (invTab === "res" ? "true" : "false") + '" data-inv-tab="res">资源库存</button>' +
+      '</div>' + boxPane + resPane;
+    applyInventoryFilter();
+  }
+  function handleInventoryBoxFile(file) {
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      var tokens = parseBoxText(reader.result || "");
+      var m = matchNamesToFiles(tokens);
+      if (!m.files.length) { setInvStatus("box", "未识别到本站干员，请检查格式或改用手动勾选"); return; }
+      ownedFiles = m.files; saveOwned(); renderInventory();
+      setInvStatus("box", "已从文件导入 " + m.files.length + " 名干员，忽略 " + m.ignored + " 个未识别项");
+    };
+    reader.onerror = function () { setInvStatus("box", "文件读取失败，请重试或改用手动勾选"); };
+    reader.readAsText(file, "utf-8");
+  }
+  function pasteInventoryBoxNames() {
+    var ta = document.getElementById("inv-box-paste");
+    var tokens = parseBoxText(ta ? ta.value : "");
+    if (!tokens.length) { setInvStatus("box", "请先粘贴干员名单（逗号或换行分隔）"); return; }
+    var m = matchNamesToFiles(tokens);
+    if (!m.files.length) { setInvStatus("box", "未识别到本站干员，请检查格式或改用手动勾选"); return; }
+    ownedFiles = ownedFiles.slice();
+    m.files.forEach(function (f) { if (ownedFiles.indexOf(f) < 0) ownedFiles.push(f); });
+    saveOwned(); renderInventory();
+    setInvStatus("box", "已匹配 " + m.files.length + " 名干员，Box 已更新（忽略 " + m.ignored + " 项）");
+  }
+  function importInventoryText(text) {
+    try {
+      var j = JSON.parse(text);
+      var obj = (j && typeof j === "object" && j.items && typeof j.items === "object") ? j.items : j;
+      if (!obj || typeof obj !== "object" || Array.isArray(obj)) throw new Error("bad");
+      ensureInvDraft();
+      var setN = 0;
+      INVENTORY_CATEGORIES.forEach(function (cat) {
+        cat.items.forEach(function (it) {
+          var v = Object.prototype.hasOwnProperty.call(obj, it.id) ? obj[it.id] : null;
+          if (typeof v === "number" && isFinite(v) && v >= 0) { invDraft[it.id] = v; setN++; }
+          else invDraft[it.id] = null;
+        });
+      });
+      invLoaded = true;
+      try { localStorage.setItem(INV_STORE_KEY, JSON.stringify(inventoryObject())); } catch (e) {}
+      renderInventory();
+      setInvStatus("res", "已导入库存 JSON：已录入 " + setN + " 项，其余为未录入");
+    } catch (e) {
+      setInvStatus("res", "库存 JSON 解析失败，请检查文件格式");
+    }
+  }
+  function exportInventory() {
+    var payload = { version: (state.data && state.data.version) || "1.7", exportedAt: new Date().toISOString(), items: inventoryObject() };
+    try {
+      var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url; a.download = "endfield-inventory.json"; a.style.display = "none";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    } catch (e) {}
+    showToast("已导出库存（endfield-inventory.json）");
+    setInvStatus("res", "已导出库存（endfield-inventory.json）");
   }
 
   /* ---------- 全部角色页 ---------- */
@@ -7342,6 +7652,20 @@
     if (!t || !t.closest) return;
     var navItem = t.closest("#site-nav [data-nav]");
     if (navItem) { openNavItem(navItem); return; }
+    var invTabBtn = t.closest("[data-inv-tab]");
+    if (invTabBtn) { invTab = invTabBtn.getAttribute("data-inv-tab"); renderInventory(); return; }
+    var invCatBtn = t.closest("[data-inv-cat-btn]");
+    if (invCatBtn) { invCat = invCatBtn.getAttribute("data-inv-cat-btn"); applyInventoryFilter(); return; }
+    var invBtn = t.closest("[data-inv-action]");
+    if (invBtn) {
+      var ia = invBtn.getAttribute("data-inv-action");
+      if (ia === "paste") { pasteInventoryBoxNames(); return; }
+      if (ia === "export-box") { exportBox(); setInvStatus("box", "已导出 Box（endfield-box.json）"); return; }
+      if (ia === "clear-box") { ownedFiles = []; saveOwned(); renderInventory(); setInvStatus("box", "已清空 Box"); return; }
+      if (ia === "plan") { renderPlanModal(); return; }
+      if (ia === "save") { saveInventory(); return; }
+      if (ia === "export-inv") { exportInventory(); return; }
+    }
     var wp = t.closest("[data-weapon]");
     if (wp) { openWeaponModal(wp.getAttribute("data-weapon")); return; }
     var arch = t.closest("[data-goto-arch]");
@@ -7409,6 +7733,26 @@
       handleBoxFile(t.files && t.files[0]);
       return;
     }
+    if (t.id === "inv-box-file") { handleInventoryBoxFile(t.files && t.files[0]); return; }
+    if (t.id === "inv-import-inv") {
+      var f = t.files && t.files[0];
+      if (f) {
+        var ir = new FileReader();
+        ir.onload = function () { importInventoryText(ir.result || ""); };
+        ir.onerror = function () { setInvStatus("res", "库存文件读取失败"); };
+        ir.readAsText(f, "utf-8");
+      }
+      return;
+    }
+    if (t.classList && t.classList.contains("inv-box-check")) {
+      var ifile = t.getAttribute("data-file");
+      ownedFiles = ownedFiles.filter(function (x) { return x !== ifile; });
+      if (t.checked) ownedFiles.push(ifile);
+      saveOwned(); renderInventory();
+      setInvStatus("box", "已更新 Box（endfield_owned_ops）");
+      return;
+    }
+    if (t.classList && t.classList.contains("inv-extra-input")) { saveExtraField(t); return; }
     if (t.id === "only-owned") { onlyOwned = !!t.checked; applyCharFilter(charFilter); return; }
     if (t.classList && t.classList.contains("box-grid-check")) {
       var f = t.getAttribute("data-file");
@@ -7455,7 +7799,11 @@
 
   document.addEventListener("input", function (ev) {
     var t = ev.target;
-    if (t && t.classList && t.classList.contains("plan-have")) updatePlanGaps();
+    if (!t) return;
+    if (t.classList && t.classList.contains("plan-have")) updatePlanGaps();
+    if (t.classList && t.classList.contains("inv-qty")) updateInvQty(t);
+    if (t.id === "inv-search") { invQuery = t.value.trim().toLowerCase(); applyInventoryFilter(); }
+    if (t.classList && t.classList.contains("inv-extra-input")) saveExtraField(t);
   });
 
   document.addEventListener("keydown", function (ev) {
@@ -7544,6 +7892,8 @@
       if (still) openArch(state.arch.id); else goHome();
     } else if (state.view === "chars") {
       openChars();
+    } else if (state.view === "inventory") {
+      renderInventory();
     }
   }
 

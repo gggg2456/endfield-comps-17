@@ -50,10 +50,19 @@ launcher.py                 Windows 便携启动器源码
 
 ---
 
+## BOX & 库存页（view-inventory）
+
+- 入口：顶部导航「BOX & 库存」。页内两个页签：**BOX 设置**、**资源库存**（数据不写回 comps.json，全部 localStorage）。
+- **BOX 设置**（页面常驻版，复用原弹窗能力）：36 人手动勾选、粘贴名单导入、`.json/.txt/.csv` 文件导入、导出 `endfield-box.json`、清空、养成计划入口；存储 `endfield_owned_ops` / `endfield_plan_ops`。
+- 已选角色可填写 **等级 / 基质解锁状态 / 武器练度**，存储 `localStorage["ef_box_extra"]`（`{[file]:{level,matrix,weapon}}`）。
+- **资源库存**：JS 常量 `INVENTORY_CATEGORIES` 定义八大分类（原矿、基建加工品、电池、装备原件、瓶类消耗品、植物采集物、货币券类、养成素材，共 34 项）；每项「名称 + 数量输入框」；空 = 未录入（灰色，null），填 0 = 数量 0（正常显示）。
+- 功能：搜索资源名、分类筛选、批量保存（`localStorage["ef_inventory_data"]`，`{itemId: number|null}`）、导出 `endfield-inventory.json`、导入库存 JSON（兼容 `{items:{...}}` 与直接映射）。
+- 375px：页签/输入/行不撑宽；沿用站点深色直角风格。
+
 ## 顶部导航
 
 - 头部全局导航 7 项：首页｜配队归档｜基建蓝图库｜矿点地图｜BOX & 库存｜体检中心｜搜索候选。
-- 首页 → `view-home`；配队归档 → 复用 `view-home`/`view-arch`（流派卡与详情）；其余 5 项对应 `view-blueprints`、`view-oremap`、`view-inventory`、`view-healthcheck`、`view-candidates`，当前仅占位文字「功能开发中」，不读 JSON、无业务逻辑。
+- 首页 → `view-home`；配队归档 → 复用 `view-home`/`view-arch`（流派卡与详情）；`BOX & 库存` → `view-inventory` 已实现 BOX 设置/资源库存页；其余 4 项 `view-blueprints`、`view-oremap`、`view-healthcheck`、`view-candidates` 仍仅占位文字「功能开发中」。
 - 切换由 `switchView` 统一处理：仅当前视图可见、滚动到顶部、当前导航高亮；PC 横向排列，手机端 `flex-wrap:nowrap + overflow-x:auto` 可横向滚动不撑宽。原有 home / arch / chars 路由与渲染保持不变。
 
 ## 页面结构
@@ -225,8 +234,8 @@ python tools/download_icons.py --verify
 ```bash
 python tools/verify_data.py        # 数据 / 引用 / 单源 / 快照一致性 → RESULT PASS
 python tools/inline_data.py --check
-python tools/smoke_cdp.py          # Edge 无头 CDP：95 项
-python tools/make_report.py        # 回填 P0-EXEC.yml（85 行 P0）/ P1-TARGETS.yml（10 项）
+python tools/smoke_cdp.py          # Edge 无头 CDP：96 项
+python tools/make_report.py        # 回填 P0-EXEC.yml（86 行 P0）/ P1-TARGETS.yml（10 项）
 ```
 
 覆盖：首页/详情/全角色/海报/武器弹窗、新配队、更新按钮三态（loading/最新/有更新/拉取失败）、本地优先与回退、

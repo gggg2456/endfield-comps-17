@@ -443,6 +443,7 @@ def run_checks(env, only):
     do("P0-09", "干员卡片三段式布局", p0_09)
 
     def p0_13():
+        cdp.wait_for("[...document.images].every(i => i.complete && i.naturalWidth > 0)", 8)
         d = cdp.jsjson("""
           const imgs = [...document.images];
           const bad = imgs.filter(i => !(i.complete && i.naturalWidth > 0)).map(i => i.getAttribute('src'));
@@ -2938,6 +2939,248 @@ def run_checks(env, only):
             "/".join(nav["labels"]), "/".join(d["visible"][0] for _, d in steps), arc["active"], arc["cards"],
             homeNav, archNav["active"], backNav, charsNav, mob["overflow"], mob["wrap"], mob["overflowX"])
     do("P0-84", "顶部 7 入口导航与 5 个占位视图：切换/隐藏/回顶/高亮/375px 横向滚动", p0_84)
+
+    def p0_85():
+        cdp.js("['endfield_owned_ops','ef_box_extra','ef_inventory_data','endfield_plan_ops'].forEach(function(k){ localStorage.removeItem(k); }); return 1;")
+        cdp.send("Page.reload", {"ignoreCache": True})
+        cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
+        cdp.js("""
+          const b = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim() === 'BOX & 库存');
+          b.click(); return 1;""")
+        okOpen = cdp.wait_for("!document.getElementById('view-inventory').hidden && document.querySelectorAll('#view-inventory .inv-tab').length === 2", 8)
+        tabs = cdp.jsjson("""
+          const v = document.getElementById('view-inventory');
+          return { tabs: [...v.querySelectorAll('.inv-tab')].map(b => b.textContent.trim()),
+                   active: ([...v.querySelectorAll('.inv-tab.is-active')].map(b => b.textContent.trim())[0] || ''),
+                   boxHidden: v.querySelector('[data-inv-pane="box"]').hidden,
+                   resHidden: v.querySelector('[data-inv-pane="res"]').hidden,
+                   boxChecks: v.querySelectorAll('.inv-box-check').length,
+                   extraRows: v.querySelectorAll('.inv-extra-row').length,
+                   heads: [...v.querySelectorAll('.inv-tab')].map(b => b.getAttribute('role')),
+                   catNames: [...v.querySelectorAll('.inv-cat-head')].map(h => h.childNodes[0].textContent.trim()),
+                   rowCount: v.querySelectorAll('.inv-row').length,
+                   unsetRows: v.querySelectorAll('.inv-row.is-unset').length };""")
+        # 页面级手动勾选
+        cdp.js("""
+          ['ArgentFlow', 'Mimino'].forEach(function (f) {
+            const cb = document.querySelector('#view-inventory .inv-box-check[data-file=\"' + f + '\"]');
+            if (cb) cb.click();
+          });
+          return 1;""")
+        cdp.pump(0.2)
+        own1 = cdp.jsjson("""
+          return { owned: localStorage.getItem('endfield_owned_ops'),
+                   rows: document.querySelectorAll('#view-inventory .inv-extra-row').length,
+                   files: [...document.querySelectorAll('#view-inventory .inv-extra-row')].map(r => r.getAttribute('data-extra-row')) };""")
+        # 养成字段（等级 / 基质解锁 / 武器练度）
+        cdp.js("""
+          const vals = { level: '80', matrix: '已解锁', weapon: '精锻3' };
+          Object.keys(vals).forEach(function (field) {
+            const inp = document.querySelector('#view-inventory .inv-extra-input[data-extra-file=\"ArgentFlow\"][data-extra-field=\"' + field + '\"]');
+            if (inp) { inp.value = vals[field]; inp.dispatchEvent(new Event('input', {bubbles: true})); }
+          });
+          return 1;""")
+        extra = cdp.js("return localStorage.getItem('ef_box_extra') || '';")
+        # 粘贴导入
+        cdp.js("""
+          document.getElementById('inv-box-paste').value = '陈千语\\n米米诺';
+          document.querySelector('#view-inventory [data-inv-action=\"paste\"]').click();
+          return 1;""")
+        okPaste = cdp.wait_for("(() => { const el = document.getElementById('inv-box-status'); return el && el.textContent.indexOf('已匹配') >= 0; })()", 6)
+        paste = cdp.jsjson("""
+          return { status: (document.getElementById('inv-box-status') || {}).textContent || '',
+                   owned: JSON.parse(localStorage.getItem('endfield_owned_ops') || '[]'),
+                   rows: document.querySelectorAll('#view-inventory .inv-extra-row').length };""")
+        # 页面级文件导入
+        cdp.js("""
+          const inp = document.getElementById('inv-box-file');
+          const dt = new DataTransfer();
+          dt.items.add(new File([JSON.stringify({names: ['明河', '米米诺']})], 'box.json', {type: 'application/json'}));
+          inp.files = dt.files;
+          inp.dispatchEvent(new Event('change', {bubbles: true}));
+          return 1;""")
+        okFile = cdp.wait_for("(() => { const el = document.getElementById('inv-box-status'); return el && el.textContent.indexOf('已从文件导入') >= 0; })()", 6)
+        fileSt = cdp.jsjson("""
+          return { status: (document.getElementById('inv-box-status') || {}).textContent || '',
+                   owned: JSON.parse(localStorage.getItem('endfield_owned_ops') || '[]') };""")
+        # 养成计划入口
+        cdp.js("document.querySelector('#view-inventory [data-inv-action=\"plan\"]').click(); return 1;")
+        okPlan = cdp.wait_for("!document.getElementById('plan-modal').hidden", 6)
+        cdp.js("document.querySelector('#plan-modal [data-close]').click(); return 1;")
+        # 切到资源库存
+        cdp.js("document.querySelector('#view-inventory .inv-tab[data-inv-tab=\"res\"]').click(); return 1;")
+        time.sleep(0.25)
+        res = cdp.jsjson("""
+          const v = document.getElementById('view-inventory');
+          return { boxHidden: v.querySelector('[data-inv-pane="box"]').hidden, resHidden: v.querySelector('[data-inv-pane="res"]').hidden,
+                   active: ([...v.querySelectorAll('.inv-tab.is-active')].map(b => b.textContent.trim())[0] || ''),
+                   catNames: [...v.querySelectorAll('.inv-cat-head')].map(h => h.childNodes[0].textContent.trim()),
+                   chips: [...v.querySelectorAll('[data-inv-cat-btn]')].map(b => b.textContent.trim()),
+                   rowCount: v.querySelectorAll('.inv-row').length,
+                   unset: v.querySelectorAll('.inv-row.is-unset').length,
+                   inputsEmpty: [...v.querySelectorAll('.inv-qty')].every(i => i.value === '') };""")
+        # 数量：null / 0 区分 + 批量保存
+        cdp.js("""
+          const rows = [...document.querySelectorAll('#view-inventory .inv-row')];
+          function setVal(i, val) {
+            const inp = rows[i].querySelector('.inv-qty');
+            inp.value = val; inp.dispatchEvent(new Event('input', {bubbles: true}));
+          }
+          setVal(0, '12'); setVal(1, '0');
+          return { aUnset: rows[0].classList.contains('is-unset'), bUnset: rows[1].classList.contains('is-unset'),
+                   cUnset: rows[2].classList.contains('is-unset'), aVal: rows[0].querySelector('.inv-qty').value, bVal: rows[1].querySelector('.inv-qty').value };""")
+        cdp.js("document.querySelector('#view-inventory [data-inv-action=\"save\"]').click(); return 1;")
+        saved = cdp.jsjson("""
+          const data = JSON.parse(localStorage.getItem('ef_inventory_data') || '{}');
+          return { status: (document.getElementById('inv-res-status') || {}).textContent || '',
+                   a: data['ore_originium'], b: data['ore_purple'], c: data['ore_blue'], keys: Object.keys(data).length };""")
+        # 搜索
+        cdp.js("const s=document.getElementById('inv-search'); s.value='源石'; s.dispatchEvent(new Event('input',{bubbles:true})); return 1;")
+        search = cdp.jsjson("""
+          const vis = [...document.querySelectorAll('#view-inventory .inv-row')].filter(r => !r.hidden);
+          return { n: vis.length, ok: vis.every(r => r.getAttribute('data-inv-name').indexOf('源石') >= 0),
+                   cats: [...document.querySelectorAll('#view-inventory .inv-cat')].filter(s => !s.hidden).map(s => s.getAttribute('data-inv-cat')) };""")
+        cdp.js("const s=document.getElementById('inv-search'); s.value=''; s.dispatchEvent(new Event('input',{bubbles:true})); return 1;")
+        # 分类筛选
+        cdp.js("""
+          const b = [...document.querySelectorAll('#view-inventory [data-inv-cat-btn]')].find(x => x.textContent.trim() === '电池');
+          b.click(); return 1;""")
+        catf = cdp.jsjson("""
+          const vis = [...document.querySelectorAll('#view-inventory .inv-cat')].filter(s => !s.hidden).map(s => s.getAttribute('data-inv-cat'));
+          const active = [...document.querySelectorAll('#view-inventory [data-inv-cat-btn].is-active')].map(b => b.textContent.trim());
+          return { cats: vis, active };""")
+        cdp.js("""
+          const b = [...document.querySelectorAll('#view-inventory [data-inv-cat-btn]')].find(x => x.textContent.trim() === '全部');
+          b.click(); return 1;""")
+        # 导出库存 JSON
+        cdp.js("""
+          const RealBlob = window.Blob;
+          window.__invBlob = null; window.__invDl = '';
+          window.Blob = function (parts, opts) { window.__invBlob = parts; return new RealBlob(parts, opts); };
+          URL.createObjectURL = function () { return 'blob:inv'; };
+          HTMLAnchorElement.prototype.click = function () { window.__invDl = this.getAttribute('download') || ''; };
+          document.querySelector('#view-inventory [data-inv-action=\"export-inv\"]').click();
+          return 1;""")
+        okExp = cdp.wait_for("window.__invDl === 'endfield-inventory.json' && !!window.__invBlob", 6)
+        exp = cdp.jsjson("""
+          const text = window.__invBlob ? window.__invBlob[0] : '{}';
+          let j = {}; try { j = JSON.parse(text); } catch (e) {}
+          return { name: window.__invDl, a: (j.items || {})['ore_originium'], b: (j.items || {})['ore_purple'] };""")
+        # 导入库存 JSON
+        cdp.js("""
+          const inp = document.getElementById('inv-import-inv');
+          const dt = new DataTransfer();
+          dt.items.add(new File([JSON.stringify({items: {ore_originium: 7, bat_low: 0}})], 'inv.json', {type: 'application/json'}));
+          inp.files = dt.files;
+          inp.dispatchEvent(new Event('change', {bubbles: true}));
+          return 1;""")
+        okImp = cdp.wait_for("(() => { const el = document.getElementById('inv-res-status'); return el && el.textContent.indexOf('已导入库存 JSON') >= 0; })()", 6)
+        imp = cdp.jsjson("""
+          const data = JSON.parse(localStorage.getItem('ef_inventory_data') || '{}');
+          const rows = [...document.querySelectorAll('#view-inventory .inv-row')];
+          const get = id => rows.find(r => r.getAttribute('data-inv-id') === id);
+          return { status: (document.getElementById('inv-res-status') || {}).textContent || '',
+                   a: data['ore_originium'], b: data['bat_low'], c: data['ore_purple'],
+                   aVal: get('ore_originium').querySelector('.inv-qty').value, bVal: get('bat_low').querySelector('.inv-qty').value,
+                   bUnset: get('bat_low').classList.contains('is-unset'), cUnset: get('ore_purple').classList.contains('is-unset') };""")
+        # 375px 不撑宽
+        cdp.send("Emulation.setDeviceMetricsOverride", {"width": 375, "height": 812, "deviceScaleFactor": 2, "mobile": True})
+        time.sleep(0.4)
+        mob = cdp.jsjson("""
+          return { overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+                   tabsRight: Math.max(...[...document.querySelectorAll('#view-inventory .inv-tab')].map(b => b.getBoundingClientRect().right)) };""")
+        cdp.send("Emulation.setDeviceMetricsOverride", {"width": 1440, "height": 900, "deviceScaleFactor": 1, "mobile": False})
+        time.sleep(0.3)
+        # 刷新后持久化：再进 BOX & 库存 → 资源库存 + BOX 字段
+        cdp.send("Page.reload", {"ignoreCache": True})
+        cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
+        cdp.js("""
+          const b = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim() === 'BOX & 库存');
+          b.click(); return 1;""")
+        cdp.wait_for("!document.getElementById('view-inventory').hidden && document.querySelectorAll('#view-inventory .inv-tab').length === 2", 8)
+        cdp.js("document.querySelector('#view-inventory .inv-tab[data-inv-tab=\"res\"]').click(); return 1;")
+        time.sleep(0.2)
+        after = cdp.jsjson("""
+          const rows = [...document.querySelectorAll('#view-inventory .inv-row')];
+          const get = id => rows.find(r => r.getAttribute('data-inv-id') === id);
+          return { a: get('ore_originium').querySelector('.inv-qty').value,
+                   b: get('bat_low').querySelector('.inv-qty').value,
+                   cEmpty: get('ore_purple').querySelector('.inv-qty').value === '',
+                   cUnset: get('ore_purple').classList.contains('is-unset') };""")
+        cdp.js("document.querySelector('#view-inventory .inv-tab[data-inv-tab=\"box\"]').click(); return 1;")
+        time.sleep(0.2)
+        boxAfter = cdp.jsjson("""
+          const inp = document.querySelector('#view-inventory .inv-extra-input[data-extra-file=\"ArgentFlow\"][data-extra-field=\"level\"]');
+          return { owned: JSON.parse(localStorage.getItem('endfield_owned_ops') || '[]'), level: inp ? inp.value : '', rows: document.querySelectorAll('#view-inventory .inv-extra-row').length };""")
+        cdp.js("['endfield_owned_ops','ef_box_extra','ef_inventory_data','endfield_plan_ops'].forEach(function(k){ localStorage.removeItem(k); }); return 1;")
+        cdp.send("Page.reload", {"ignoreCache": True})
+        cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
+        cats_ok = res["catNames"] == ["原矿", "基建加工品", "电池", "装备原件", "瓶类消耗品", "植物采集物", "货币券类", "养成素材"]
+        ok = (okOpen
+              and tabs["tabs"] == ["BOX 设置", "资源库存"]
+              and tabs["active"] == "BOX 设置"
+              and not tabs["boxHidden"]
+              and tabs["resHidden"]
+              and tabs["boxChecks"] == 36
+              and tabs["extraRows"] == 0
+              and tabs["catNames"] == ["原矿", "基建加工品", "电池", "装备原件", "瓶类消耗品", "植物采集物", "货币券类", "养成素材"]
+              and tabs["rowCount"] == 34
+              and tabs["unsetRows"] == 34
+              and own1["owned"] == '["ArgentFlow","Mimino"]'
+              and own1["rows"] == 2
+              and sorted(own1["files"]) == ["ArgentFlow", "Mimino"]
+              and json.loads(extra or "{}").get("ArgentFlow") == {"level": "80", "matrix": "已解锁", "weapon": "精锻3"}
+              and okPaste
+              and "已匹配 2 名干员" in paste["status"]
+              and len(paste["owned"]) == 3
+              and paste["rows"] == 3
+              and okFile
+              and fileSt["status"] == "已从文件导入 2 名干员，忽略 0 个未识别项"
+              and fileSt["owned"] == ["ArgentFlow", "Mimino"]
+              and okPlan
+              and res["boxHidden"] and not res["resHidden"]
+              and not res["resHidden"]
+              and res["active"] == "资源库存"
+              and cats_ok
+              and res["chips"] == ["全部", "原矿", "基建加工品", "电池", "装备原件", "瓶类消耗品", "植物采集物", "货币券类", "养成素材"]
+              and res["rowCount"] == 34
+              and res["unset"] == 34
+              and res["inputsEmpty"]
+              and saved["a"] == 12
+              and saved["b"] == 0
+              and saved["c"] is None
+              and "已保存库存" in saved["status"]
+              and saved["keys"] == 34
+              and search["n"] > 0
+              and search["ok"]
+              and catf["cats"] == ["battery"]
+              and catf["active"] == ["电池"]
+              and okExp
+              and exp["name"] == "endfield-inventory.json"
+              and exp["a"] == 12
+              and exp["b"] == 0
+              and okImp
+              and "已导入库存 JSON" in imp["status"]
+              and imp["a"] == 7
+              and imp["b"] == 0
+              and imp["c"] is None
+              and imp["aVal"] == "7"
+              and imp["bVal"] == "0"
+              and not imp["bUnset"]
+              and imp["cUnset"]
+              and mob["overflow"] <= 1
+              and mob["tabsRight"] <= 376
+              and after["a"] == "7"
+              and after["b"] == "0"
+              and after["cEmpty"]
+              and after["cUnset"]
+              and set(boxAfter["owned"]) == {"ArgentFlow", "Mimino"}
+              and boxAfter["level"] == "80"
+              and boxAfter["rows"] == 2)
+        return ok, "页签=%s；BOX 36 勾选/粘贴/文件导入(%s)/养成字段 ef_box_extra=%s/养成计划弹窗=%s；资源 8 类 34 行、全未录入灰度=%d；保存(12/0/null)=%s/%s/%s；搜索命中 %d；分类=%s；导出 %s(12/0)；导入(7/0/null)=%s/%s/%s；刷新持久化=%s/%s；375px 溢出=%d" % (
+            "/".join(tabs["tabs"]), fileSt["status"], extra, okPlan, res["unset"], saved["a"], saved["b"], saved["c"],
+            search["n"], "/".join(catf["cats"]), exp["name"], imp["a"], imp["b"], imp["c"], after["a"], after["b"], mob["overflow"])
+    do("P0-85", "BOX & 库存页：BOX 设置（页面级勾选/粘贴/文件/导出/清空/养成字段）+ 资源库存（8 类/搜索/筛选/保存/导入导出）", p0_85)
 
 
 # ---------------------------------------------------------------- file:// / 静态
