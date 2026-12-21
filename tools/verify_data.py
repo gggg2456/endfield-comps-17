@@ -23,11 +23,12 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPORT = os.path.join(ROOT, "verify-out", "data-report.json")
-EXPECT = {"archetypes": 6, "sub_comps": 15, "characters": 36, "unique_icons": 36}
+EXPECT = {"archetypes": 6, "sub_comps": 19, "characters": 36, "unique_icons": 36}
 PNG_W, PNG_H = 228, 282
 HEX = re.compile(r"^#[0-9A-Fa-f]{6}$")
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 BUCKETS = ("signature", "battlepass", "transition", "other")
+DUAL_VARIANTS = {"明河", "洁尔佩塔", "米米诺", "小刻", "洛茜", "别礼", "汤汤", "祀", "提弗洛斯"}
 
 errors = []
 warns = []
@@ -222,6 +223,38 @@ def check_characters(data, weapons):
             err(w + " %s 有装备但缺 equipmentSource" % nm)
         for piece in eq:
             check_gear_piece(piece, w + " " + nm)
+            if piece.get("name") in weapons:
+                err(w + " %s 装备槽混入武器名: %s" % (nm, piece.get("name")))
+            if piece.get("name") == "通用散件":
+                err(w + " %s 出现假名「通用散件」" % nm)
+        # equipmentVariants：每套 4 个 part；双方案干员至少 2 套
+        ev = ch.get("equipmentVariants")
+        if eq:
+            if not isinstance(ev, list) or not ev:
+                err(w + " %s 缺少 equipmentVariants（单方案也要转单元素数组）" % nm)
+            else:
+                defs = 0
+                for vi, var in enumerate(ev):
+                    if not isinstance(var, dict) or not (var.get("label") or "").strip():
+                        err(w + " %s variants[%d] 缺 label" % (nm, vi)); continue
+                    if not isinstance(var.get("isDefault"), bool):
+                        err(w + " %s variants[%d].isDefault 必须布尔" % (nm, vi))
+                    if var.get("isDefault"): defs += 1
+                    items = var.get("items")
+                    if not isinstance(items, list) or len(items) != 4 or any(x.get("kind") != "part" for x in items):
+                        err(w + " %s variants[%d] 必须正好 4 个 part" % (nm, vi)); continue
+                    for piece in items:
+                        check_gear_piece(piece, w + " " + nm + " variant")
+                        if piece.get("name") in weapons:
+                            err(w + " %s variants[%d] 装备槽混入武器名: %s" % (nm, vi, piece.get("name")))
+                        if piece.get("name") == "通用散件":
+                            err(w + " %s variants[%d] 出现假名「通用散件」" % (nm, vi))
+                if defs != 1:
+                    err(w + " %s variants 必须正好 1 个 isDefault" % nm)
+                if nm in DUAL_VARIANTS and len(ev) < 2:
+                    err(w + " %s 必补多方案，实际 only %d 套" % (nm, len(ev)))
+                if nm not in DUAL_VARIANTS and len(ev) != 1:
+                    err(w + " %s 单方案应只有 1 套，实际 %d 套" % (nm, len(ev)))
         # 武器桶：只放武器名，且必须在 weapons{} 中定义
         wp = ch.get("weapons")
         if not isinstance(wp, dict) or sorted(wp) != sorted(BUCKETS):
@@ -440,6 +473,8 @@ def main():
             err("%s.season 必须是字符串" % cc)
         if not isinstance(obj.get("tiers"), list):
             err("%s.tiers 必须是数组" % cc)
+        if not isinstance(obj.get("pvUrl"), str):
+            err("%s.pvUrl 必须是字符串（可为空，页面走搜索兜底）" % cc)
 
     stats.update({
         "archetypes": len(archetypes),

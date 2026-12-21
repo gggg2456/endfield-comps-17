@@ -3,6 +3,10 @@
   "lastUpdated": "2026-12-20",
   "changelog": [
     {
+      "date": "2026-12-21",
+      "text": "按 B站/NGA/TapTap/小黑盒 1.7 攻略替换六流派全部配队（火队补祀）；新增装备多方案切换 equipmentVariants；补武器基质；我的 Box 支持文件导入/导出/粘贴名单与示例预览；全角色页搜索与星级/职业筛选；危机合约卡片改跳 PV。"
+    },
+    {
       "date": "2026-12-20",
       "text": "按最新配装补全六流派干员装备与武器基质；新增「我的 Box」、养成计划、横版速览图、武器外链与排轴工具外链。"
     },
@@ -48,7 +52,7 @@
       "mainComp": {
         "id": "physical-main",
         "name": "明河弭弗物理队",
-        "tagline": "高难攻坚/轮椅轴：明河 + 弭弗 + 陈千语 + 洁尔佩塔/骏卫",
+        "tagline": "高难攻坚：明河 + 弭弗 + 陈千语 + 洁尔佩塔/骏卫/黎风",
         "ops": [
           {
             "ref": "明河"
@@ -68,37 +72,14 @@
           }
         ],
         "notes": [
-          "B站当前最主流的物理队：明河、弭弗、陈千语三人固定，第四人按需求选择。",
-          "洁尔佩塔版本操作最无脑，连携能补上第 4 层破防，循环非常流畅；追求极限伤害可以换骏卫或黎风。"
+          "第四人首选洁尔佩塔：操作最无脑，连携补第 4 层破防，循环流畅；追求极限伤害可换骏卫或黎风。",
+          "已淘汰「明河 + 米米诺 + 诀 + 狼卫」旧主方案（启动约 250SP、卡手）。"
         ],
-        "source": "社区 1.7 配队（B站 / NGA / 社区攻略 · 用户整理）"
+        "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理"
       },
       "subComps": [
         {
           "id": "physical-sub-a",
-          "name": "纯物理传统队",
-          "tagline": "弭弗 + 明河 + 骏卫 + 陈千语",
-          "ops": [
-            {
-              "ref": "弭弗"
-            },
-            {
-              "ref": "明河"
-            },
-            {
-              "ref": "骏卫"
-            },
-            {
-              "ref": "陈千语"
-            }
-          ],
-          "notes": [
-            "纯物理传统猛击循环。"
-          ],
-          "source": "社区 1.7 配队（B站 / NGA / 社区攻略 · 用户整理）"
-        },
-        {
-          "id": "physical-sub-b",
           "name": "物理特化队",
           "tagline": "弭弗 + 明河 + 米米诺 + 骏卫",
           "ops": [
@@ -118,11 +99,11 @@
           "notes": [
             "物理特化：米米诺提供物理增伤与庇护。"
           ],
-          "source": "社区 1.7 配队（B站 / NGA / 社区攻略 · 用户整理）"
+          "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理"
         },
         {
-          "id": "physical-sub-c1",
-          "name": "开荒/萌新队",
+          "id": "physical-sub-b",
+          "name": "开荒队",
           "tagline": "管理员 + 陈千语 + 米米诺 + 骏卫",
           "ops": [
             {
@@ -141,10 +122,10 @@
           "notes": [
             "开荒/萌新向：米米诺活动赠送，适合物理角色不齐的玩家。"
           ],
-          "source": "社区 1.7 配队（B站 / NGA / 社区攻略 · 用户整理）"
+          "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理"
         },
         {
-          "id": "physical-sub-c2",
+          "id": "physical-sub-c",
           "name": "物理碎冰队",
           "tagline": "阿列什 + 陈千语 + 埃特拉 + 管理员",
           "ops": [
@@ -162,9 +143,9 @@
             }
           ],
           "notes": [
-            "开荒/萌新向的另一套：利用冻结与碎冰。"
+            "碎冰向：利用冻结与碎冰机制。"
           ],
-          "source": "社区 1.7 配队（B站 / NGA / 社区攻略 · 用户整理）"
+          "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理"
         }
       ]
     },
@@ -176,7 +157,7 @@
       "mainComp": {
         "id": "natura-main",
         "name": "提弗洛斯自然队",
-        "tagline": "自然超限：提弗洛斯 + 小刻 + 诀（意志模式）+ 梨诺",
+        "tagline": "自然超限：提弗洛斯 + 小刻 + 诀（意形态）+ 梨诺",
         "ops": [
           {
             "ref": "提弗洛斯"
@@ -192,10 +173,10 @@
           }
         ],
         "notes": [
-          "小刻是当前自然队的绝对核心，能高频触发自然爆发并回技力；诀按意志模式。",
-          "核心循环：梨诺战技 → 诀战技/连携 → 小刻连携 → 小刻战技 → 提弗洛斯战技/连携。"
+          "循环：梨诺战技 → 诀战技/连携 → 小刻连携 → 小刻战技 → 梨诺连携 → 提弗洛斯战技/连携。",
+          "替换：梨诺 → 艾尔黛拉，诀 → 洁尔佩塔。"
         ],
-        "source": "社区 1.7 配队（B站 / NGA / 社区攻略 · 用户整理）"
+        "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理"
       },
       "subComps": [
         {
@@ -219,7 +200,7 @@
           "notes": [
             "自然增幅向：适合没有抽到小刻或诀的玩家。"
           ],
-          "source": "社区 1.7 配队（B站 / NGA / 社区攻略 · 用户整理）"
+          "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理"
         },
         {
           "id": "natura-sub-b",
@@ -242,7 +223,7 @@
           "notes": [
             "没有提弗洛斯时的主 C 选择。"
           ],
-          "source": "社区 1.7 配队（B站 / NGA / 社区攻略 · 用户整理）"
+          "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理"
         }
       ]
     },
@@ -270,16 +251,39 @@
           }
         ],
         "notes": [
-          "别礼核心，诀按意形态。",
+          "无诀用萤石，无汤汤用赛希。",
           "避免用祀的 Inksoul，战斗更偏向近战追击打断。"
         ],
-        "source": "社区 1.7 配队（B站 / NGA / 社区攻略 · 用户整理）"
+        "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理"
       },
       "subComps": [
         {
           "id": "cryo-sub-a",
+          "name": "祀主C冰队",
+          "tagline": "祀 + 诀 + 伊冯 + 赛希",
+          "ops": [
+            {
+              "ref": "祀"
+            },
+            {
+              "ref": "诀"
+            },
+            {
+              "ref": "伊冯"
+            },
+            {
+              "ref": "赛希"
+            }
+          ],
+          "notes": [
+            "祀主 C 向。"
+          ],
+          "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理"
+        },
+        {
+          "id": "cryo-sub-b",
           "name": "别汤赛佩",
-          "tagline": "经典循环：别礼 + 汤汤 + 赛希 + 佩丽卡",
+          "tagline": "别礼 + 汤汤 + 赛希 + 佩丽卡",
           "ops": [
             {
               "ref": "别礼"
@@ -297,12 +301,12 @@
           "notes": [
             "「别汤赛佩」4+4 轴，循环自洽。"
           ],
-          "source": "社区 1.7 配队（B站 / NGA / 社区攻略 · 用户整理）"
+          "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理"
         },
         {
-          "id": "cryo-sub-b",
-          "name": "伊冯碎冰队",
-          "tagline": "竞速碎冰：伊冯 + 洁尔佩塔 + 埃特拉 + 管理员",
+          "id": "cryo-sub-c",
+          "name": "竞速碎冰队",
+          "tagline": "伊冯 + 洁尔佩塔 + 埃特拉 + 管理员",
           "ops": [
             {
               "ref": "伊冯"
@@ -320,7 +324,7 @@
           "notes": [
             "当前版本竞速强势的碎冰队。"
           ],
-          "source": "社区 1.7 配队（B站 / NGA / 社区攻略 · 用户整理）"
+          "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理"
         }
       ]
     },
@@ -332,49 +336,49 @@
       "mainComp": {
         "id": "electric-main",
         "name": "庄方宜电队",
-        "tagline": "庄方宜核心：庄方宜 + 佩丽卡 + 梨诺 + 弧光",
+        "tagline": "庄方宜 + 梨诺 + 佩丽卡 + 弧光",
         "ops": [
           {
             "ref": "庄方宜"
           },
           {
-            "ref": "佩丽卡"
+            "ref": "梨诺"
           },
           {
-            "ref": "梨诺"
+            "ref": "佩丽卡"
           },
           {
             "ref": "弧光"
           }
         ],
         "notes": [
-          "庄方宜和佩丽卡是绑定关系，弧光提供关键的技力恢复和电磁附着；四号位也可用补位。"
+          "手法：梨诺战技 → 庄方宜大招 → 梨诺大招 → 庄方宜强化战技 → 弧光大招+连携 → 庄方宜强化战技 → 佩丽卡大招 → 重击连携。"
         ],
-        "source": "社区 1.7 配队（B站 / NGA / 社区攻略 · 用户整理）"
+        "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理"
       },
       "subComps": [
         {
           "id": "electric-sub-a",
           "name": "庄方宜带诀",
-          "tagline": "高难变种：庄方宜 + 佩丽卡 + 弧光 + 诀",
+          "tagline": "庄方宜 + 梨诺 + 佩丽卡 + 诀（SP吃紧需控轴）",
           "ops": [
             {
               "ref": "庄方宜"
             },
             {
-              "ref": "佩丽卡"
+              "ref": "梨诺"
             },
             {
-              "ref": "弧光"
+              "ref": "佩丽卡"
             },
             {
               "ref": "诀"
             }
           ],
           "notes": [
-            "带诀提升上限。"
+            "SP 吃紧，需要控轴。"
           ],
-          "source": "社区 1.7 配队（B站 / NGA / 社区攻略 · 用户整理）"
+          "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理"
         },
         {
           "id": "electric-sub-b",
@@ -397,7 +401,7 @@
           "notes": [
             "没有庄方宜时的低成本路线。"
           ],
-          "source": "社区 1.7 配队（B站 / NGA / 社区攻略 · 用户整理）"
+          "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理"
         }
       ]
     },
@@ -405,59 +409,107 @@
       "id": "heat",
       "name": "火队",
       "nameEn": "HEAT",
-      "tagline": "围绕莱万汀构建，稳定提供灼热附着与增伤拐",
+      "tagline": "围绕莱万汀与祀构建，稳定提供灼热附着与增伤拐",
       "mainComp": {
         "id": "heat-main",
-        "name": "莱万汀火队",
-        "tagline": "经典火队：莱万汀 + 狼卫 + 秋栗 + 安塔尔",
+        "name": "莱万汀祀火队",
+        "tagline": "莱万汀 + 祀 + 诀 + 卡缪（或狼卫）",
         "ops": [
           {
             "ref": "莱万汀"
           },
           {
-            "ref": "狼卫"
+            "ref": "祀"
           },
           {
-            "ref": "秋栗"
+            "ref": "诀"
           },
           {
-            "ref": "安塔尔"
+            "ref": "卡缪",
+            "alternatives": [
+              "狼卫"
+            ]
           }
         ],
         "notes": [
-          "经典火队组合。"
+          "重点替换旧卡缪轴：祀入队；四号位卡缪（或狼卫）。"
         ],
-        "source": "社区 1.7 配队（B站 / NGA / 社区攻略 · 用户整理）"
+        "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理"
       },
       "subComps": [
         {
           "id": "heat-sub-a",
-          "name": "雷火剑",
-          "tagline": "雷火剑变体：莱万汀 + 佩丽卡 + 洁尔佩塔 + 补位",
+          "name": "平民祀火",
+          "tagline": "莱万汀 + 祀 + 安塔尔 + 秋栗",
           "ops": [
             {
               "ref": "莱万汀"
             },
             {
-              "ref": "佩丽卡"
+              "ref": "祀"
+            },
+            {
+              "ref": "安塔尔"
+            },
+            {
+              "ref": "秋栗"
+            }
+          ],
+          "notes": [
+            "平民祀火。"
+          ],
+          "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理"
+        },
+        {
+          "id": "heat-sub-b",
+          "name": "高难火队",
+          "tagline": "莱万汀 + 祀 + 洁尔佩塔 + 诀",
+          "ops": [
+            {
+              "ref": "莱万汀"
+            },
+            {
+              "ref": "祀"
             },
             {
               "ref": "洁尔佩塔"
             },
             {
-              "kind": "flex",
-              "name": "补位"
+              "ref": "诀"
             }
           ],
           "notes": [
-            "利用佩丽卡将火附着转导电，让莱万汀吃导电增伤。"
+            "高难向。"
           ],
-          "source": "社区 1.7 配队（B站 / NGA / 社区攻略 · 用户整理）"
+          "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理"
         },
         {
-          "id": "heat-sub-b",
-          "name": "卡缪热启动",
-          "tagline": "卡缪热启动：莱万汀 + 卡缪 + 狼卫 + 艾尔黛拉",
+          "id": "heat-sub-c",
+          "name": "祀主C火队",
+          "tagline": "祀 + 诀 + 卡缪 + 梨诺",
+          "ops": [
+            {
+              "ref": "祀"
+            },
+            {
+              "ref": "诀"
+            },
+            {
+              "ref": "卡缪"
+            },
+            {
+              "ref": "梨诺"
+            }
+          ],
+          "notes": [
+            "祀主 C 向。"
+          ],
+          "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理"
+        },
+        {
+          "id": "heat-sub-d",
+          "name": "冷启动备选",
+          "tagline": "莱万汀 + 卡缪 + 狼卫 + 艾尔黛拉",
           "ops": [
             {
               "ref": "莱万汀"
@@ -473,9 +525,9 @@
             }
           ],
           "notes": [
-            "把狼卫换成卡缪，热启动爆发更高。"
+            "冷启动备选。"
           ],
-          "source": "社区 1.7 配队（B站 / NGA / 社区攻略 · 用户整理）"
+          "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理"
         }
       ]
     },
@@ -487,7 +539,7 @@
       "mainComp": {
         "id": "rossi-main",
         "name": "洛茜混伤队",
-        "tagline": "高配混伤：洛茜 + 洁尔佩塔 + 佩丽卡 + 汤汤/狼卫",
+        "tagline": "高配混伤：洛茜 + 洁尔佩塔 + 佩丽卡 + 汤汤",
         "ops": [
           {
             "ref": "洛茜"
@@ -499,22 +551,42 @@
             "ref": "佩丽卡"
           },
           {
-            "ref": "汤汤",
-            "alternatives": [
-              "狼卫"
-            ]
+            "ref": "汤汤"
           }
         ],
         "notes": [
           "洁尔佩塔提供高额法术脆弱和聚怪，佩丽卡稳定挂附着，是当前综合最强的混伤体系之一。"
         ],
-        "source": "社区 1.7 配队（B站 / NGA / 社区攻略 · 用户整理）"
+        "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理"
       },
       "subComps": [
         {
-          "id": "rossi-sub-a1",
-          "name": "物理混伤·明河诀",
-          "tagline": "洛茜 + 明河 + 诀 + 洁尔佩塔",
+          "id": "rossi-sub-a",
+          "name": "洛茜卡缪队",
+          "tagline": "洛茜 + 卡缪 + 洁尔佩塔 + 诀",
+          "ops": [
+            {
+              "ref": "洛茜"
+            },
+            {
+              "ref": "卡缪"
+            },
+            {
+              "ref": "洁尔佩塔"
+            },
+            {
+              "ref": "诀"
+            }
+          ],
+          "notes": [
+            "副方案 A。"
+          ],
+          "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理"
+        },
+        {
+          "id": "rossi-sub-b",
+          "name": "洛茜明河队",
+          "tagline": "洛茜 + 明河 + 佩丽卡 + 洁尔佩塔",
           "ops": [
             {
               "ref": "洛茜"
@@ -523,21 +595,21 @@
               "ref": "明河"
             },
             {
-              "ref": "诀"
+              "ref": "佩丽卡"
             },
             {
               "ref": "洁尔佩塔"
             }
           ],
           "notes": [
-            "物理混伤向方案之一。"
+            "副方案 B。"
           ],
-          "source": "社区 1.7 配队（B站 / NGA / 社区攻略 · 用户整理）"
+          "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理"
         },
         {
-          "id": "rossi-sub-a2",
-          "name": "物理混伤·管理员",
-          "tagline": "洛茜 + 管理员 + 陈千语 + 佩丽卡",
+          "id": "rossi-sub-c",
+          "name": "洛茜萌新队",
+          "tagline": "洛茜 + 管理员 + 陈千语 + 佩丽卡/昼雪",
           "ops": [
             {
               "ref": "洛茜"
@@ -549,24 +621,50 @@
               "ref": "陈千语"
             },
             {
-              "ref": "佩丽卡"
+              "ref": "佩丽卡",
+              "alternatives": [
+                "昼雪"
+              ]
             }
           ],
           "notes": [
-            "物理混伤向方案之二。"
+            "萌新向：四号位佩丽卡或昼雪。"
           ],
-          "source": "社区 1.7 配队（B站 / NGA / 社区攻略 · 用户整理）"
+          "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理"
         },
         {
-          "id": "rossi-sub-b",
-          "name": "物理碎冰队",
-          "tagline": "洛茜 + 阿列什（钓鱼）+ 管理员 + 埃特拉/陈千语",
+          "id": "rossi-sub-d",
+          "name": "洛茜回坑队",
+          "tagline": "洛茜 + 明河 + 佩丽卡 + 安塔尔",
           "ops": [
             {
               "ref": "洛茜"
             },
             {
-              "ref": "阿列什"
+              "ref": "明河"
+            },
+            {
+              "ref": "佩丽卡"
+            },
+            {
+              "ref": "安塔尔"
+            }
+          ],
+          "notes": [
+            "回坑向。"
+          ],
+          "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理"
+        },
+        {
+          "id": "rossi-sub-e",
+          "name": "洛茜碎冰队",
+          "tagline": "洛茜 + 大潘 + 管理员 + 埃特拉/陈千语",
+          "ops": [
+            {
+              "ref": "洛茜"
+            },
+            {
+              "ref": "大潘"
             },
             {
               "ref": "管理员"
@@ -579,9 +677,9 @@
             }
           ],
           "notes": [
-            "物理碎冰：钓鱼即阿列什（社区称呼）；四号位埃特拉或陈千语。"
+            "碎冰向：四号位埃特拉或陈千语。"
           ],
-          "source": "社区 1.7 配队（B站 / NGA / 社区攻略 · 用户整理）"
+          "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理"
         }
       ]
     }
@@ -611,7 +709,7 @@
       "substitute": "以游戏内为准",
       "keyMaterial": "以游戏内为准",
       "comps": [
-        "自然队·主方案",
+        "自然队·提弗洛斯自然队",
         "自然队·泛用自然队"
       ],
       "weapons": {
@@ -631,37 +729,109 @@
         {
           "name": "拓荒增重钢甲",
           "icon": "https://endfield.wiki.gg/images/Frontiers_HVY_Steel_Plate.png",
+          "iconLocal": "images/items/item_b31263c619.png",
           "level": 70,
-          "kind": "part",
-          "iconLocal": "images/items/item_b31263c619.png"
+          "kind": "part"
         },
         {
           "name": "拓荒增重手甲",
           "icon": "https://endfield.wiki.gg/images/Frontiers_HVY_Gauntlets.png",
+          "iconLocal": "images/items/item_8279276ea1.png",
           "level": 70,
-          "kind": "part",
-          "iconLocal": "images/items/item_8279276ea1.png"
+          "kind": "part"
         },
         {
           "name": "拓荒多层钢板",
           "icon": "https://endfield.wiki.gg/images/Frontiers_Composite_RHA.png",
+          "iconLocal": "images/items/item_8189b1fda8.png",
           "level": 70,
-          "kind": "part",
-          "iconLocal": "images/items/item_8189b1fda8.png"
+          "kind": "part"
         },
         {
           "name": "涉渊白刃",
           "icon": "https://endfield.wiki.gg/images/Rift_Trekker_Silver_Blade.png",
+          "iconLocal": "images/items/item_c9782e5a6c.png",
           "level": 70,
-          "kind": "part",
-          "iconLocal": "images/items/item_c9782e5a6c.png"
+          "kind": "part"
         }
       ],
-      "equipmentSource": "用户提供 1.7 配装（B站 / 社区整理）",
+      "equipmentSource": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理",
       "note": "另有「拓荒套 3 + 涉渊散件」与「动火套 3 + 旧锋散件」两种方案。",
       "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Kay.png",
       "avatarLocal": "images/characters/Kay.png",
-      "tag": ""
+      "tag": "",
+      "equipmentVariants": [
+        {
+          "label": "主推方案",
+          "isDefault": true,
+          "items": [
+            {
+              "name": "拓荒增重钢甲",
+              "icon": "https://endfield.wiki.gg/images/Frontiers_HVY_Steel_Plate.png",
+              "iconLocal": "images/items/item_b31263c619.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "拓荒增重手甲",
+              "icon": "https://endfield.wiki.gg/images/Frontiers_HVY_Gauntlets.png",
+              "iconLocal": "images/items/item_8279276ea1.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "拓荒多层钢板",
+              "icon": "https://endfield.wiki.gg/images/Frontiers_Composite_RHA.png",
+              "iconLocal": "images/items/item_8189b1fda8.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "涉渊白刃",
+              "icon": "https://endfield.wiki.gg/images/Rift_Trekker_Silver_Blade.png",
+              "iconLocal": "images/items/item_c9782e5a6c.png",
+              "level": 70,
+              "kind": "part"
+            }
+          ],
+          "note": "3拓荒+1涉渊"
+        },
+        {
+          "label": "备选方案",
+          "isDefault": false,
+          "items": [
+            {
+              "name": "动火用外骨骼",
+              "icon": "https://endfield.wiki.gg/images/Hot_Work_Exoskeleton_%28Formula%29.png",
+              "iconLocal": "images/items/item_c5f84bea60.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "动火用手甲",
+              "icon": "https://endfield.wiki.gg/images/Hot_Work_Gauntlets.png",
+              "iconLocal": "images/items/item_e127aafb38.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "动火用测温镜",
+              "icon": "https://endfield.wiki.gg/images/Hot_Work_Pyrometer.png",
+              "iconLocal": "images/items/item_e99a7e86b7.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "旧锋装甲",
+              "icon": "https://endfield.wiki.gg/images/Grizzled_Edge_Armor.png",
+              "iconLocal": "images/items/item_3b2d22cab0.png",
+              "level": 70,
+              "kind": "part"
+            }
+          ],
+          "note": "3动火+1旧锋"
+        }
+      ]
     },
     {
       "name": "米米诺",
@@ -690,7 +860,7 @@
       "keyMaterial": "红矛叶×84",
       "comps": [
         "物理队·物理特化队",
-        "物理队·开荒/萌新队"
+        "物理队·开荒队"
       ],
       "weapons": {
         "signature": [
@@ -702,38 +872,110 @@
       },
       "equipment": [
         {
-          "name": "点剑轻装甲",
-          "icon": "https://endfield.wiki.gg/images/Swordmancer_Light_Armor.png",
+          "name": "长息装甲",
+          "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_Armor.png",
+          "iconLocal": "images/items/item_a83372bc94.png",
           "level": 70,
-          "kind": "part",
-          "iconLocal": "images/items/item_ea42671fe4.png"
+          "kind": "part"
         },
         {
           "name": "长息重手甲",
           "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_HVY_Gauntlets.png",
+          "iconLocal": "images/items/item_459b25a13f.png",
           "level": 70,
-          "kind": "part",
-          "iconLocal": "images/items/item_459b25a13f.png"
+          "kind": "part"
         },
         {
           "name": "长息重护板",
           "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_Heavy_Slab.png",
+          "iconLocal": "images/items/item_a0d77dd346.png",
           "level": 70,
-          "kind": "part",
-          "iconLocal": "images/items/item_a0d77dd346.png"
+          "kind": "part"
         },
         {
-          "name": "长息重护板",
-          "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_Heavy_Slab.png",
+          "name": "长息加固板",
+          "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_Bracing_Slab.png",
+          "iconLocal": "images/items/item_74312f8e86.png",
           "level": 70,
-          "kind": "part",
-          "iconLocal": "images/items/item_a0d77dd346.png"
+          "kind": "part"
         }
       ],
-      "equipmentSource": "用户提供 1.7 配装（B站 / 社区整理）",
+      "equipmentSource": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理",
       "note": "社区另有「长息轻护甲 + 长息护手 + 长息加固板×2」；充能不够时把一件加固板换成长息重护板。",
       "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Mimino.png",
-      "avatarLocal": "images/characters/Mimino.png"
+      "avatarLocal": "images/characters/Mimino.png",
+      "equipmentVariants": [
+        {
+          "label": "主推方案",
+          "isDefault": true,
+          "items": [
+            {
+              "name": "长息装甲",
+              "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_Armor.png",
+              "iconLocal": "images/items/item_a83372bc94.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "长息重手甲",
+              "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_HVY_Gauntlets.png",
+              "iconLocal": "images/items/item_459b25a13f.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "长息重护板",
+              "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_Heavy_Slab.png",
+              "iconLocal": "images/items/item_a0d77dd346.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "长息加固板",
+              "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_Bracing_Slab.png",
+              "iconLocal": "images/items/item_74312f8e86.png",
+              "level": 70,
+              "kind": "part"
+            }
+          ],
+          "note": "长息套"
+        },
+        {
+          "label": "备选方案",
+          "isDefault": false,
+          "items": [
+            {
+              "name": "生物辅助胸甲",
+              "icon": "https://endfield.wiki.gg/images/LYNX_Cuirass.png",
+              "iconLocal": "images/items/item_5977a58521.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "生物辅助手甲",
+              "icon": "https://endfield.wiki.gg/images/LYNX_Gauntlets.png",
+              "iconLocal": "images/items/item_3511721d43.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "生物辅助护板",
+              "icon": "https://endfield.wiki.gg/images/LYNX_Slab.png",
+              "iconLocal": "images/items/item_c396e325c3.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "生物辅助接驳器",
+              "icon": "https://endfield.wiki.gg/images/LYNX_Connector.png",
+              "iconLocal": "images/items/item_ea4d0bc869.png",
+              "level": 70,
+              "kind": "part"
+            }
+          ],
+          "note": "4生物辅助"
+        }
+      ]
     },
     {
       "name": "洛茜",
@@ -760,10 +1002,12 @@
       "substitute": "以游戏内为准",
       "keyMaterial": "以游戏内为准",
       "comps": [
-        "洛茜混伤队·主方案",
-        "洛茜混伤队·物理混伤·明河诀",
-        "洛茜混伤队·物理混伤·管理员",
-        "洛茜混伤队·物理碎冰队"
+        "洛茜混伤队·洛茜混伤队",
+        "洛茜混伤队·洛茜卡缪队",
+        "洛茜混伤队·洛茜明河队",
+        "洛茜混伤队·洛茜萌新队",
+        "洛茜混伤队·洛茜回坑队",
+        "洛茜混伤队·洛茜碎冰队"
       ],
       "weapons": {
         "signature": [
@@ -777,9 +1021,9 @@
       },
       "equipment": [
         {
-          "name": "警用护甲",
+          "name": "M.I.警用护甲",
           "icon": "https://endfield.wiki.gg/images/MI_Security_Armor.png",
-          "iconLocal": "images/items/item_5e26ffef1c.png",
+          "iconLocal": "images/items/item_0367a652a0.png",
           "level": 70,
           "kind": "part"
         },
@@ -805,11 +1049,83 @@
           "kind": "part"
         }
       ],
-      "equipmentSource": "用户提供 1.7 配装（B站 / 社区整理）",
+      "equipmentSource": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理",
       "note": "主控定位，第 4 件按生存/输出环境选。",
       "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Rossi.png",
       "avatarLocal": "images/characters/Rossi.png",
-      "tag": ""
+      "tag": "",
+      "equipmentVariants": [
+        {
+          "label": "主推方案",
+          "isDefault": true,
+          "items": [
+            {
+              "name": "M.I.警用护甲",
+              "icon": "https://endfield.wiki.gg/images/MI_Security_Armor.png",
+              "iconLocal": "images/items/item_0367a652a0.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "M.I.警用手套",
+              "icon": "https://endfield.wiki.gg/images/MI_Security_Gloves.png",
+              "iconLocal": "images/items/item_bcda43c093.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "M.I.警用瞄具",
+              "icon": "https://endfield.wiki.gg/images/MI_Security_Scope.png",
+              "iconLocal": "images/items/item_171663c3af.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "纾难识别牌",
+              "icon": "https://endfield.wiki.gg/images/Redeemer_Tag.png",
+              "iconLocal": "images/items/item_a777b27213.png",
+              "level": 70,
+              "kind": "part"
+            }
+          ],
+          "note": "3警用+1纾难"
+        },
+        {
+          "label": "备选方案",
+          "isDefault": false,
+          "items": [
+            {
+              "name": "M.I.警用护甲",
+              "icon": "https://endfield.wiki.gg/images/MI_Security_Armor.png",
+              "iconLocal": "images/items/item_0367a652a0.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "M.I.警用手套",
+              "icon": "https://endfield.wiki.gg/images/MI_Security_Gloves.png",
+              "iconLocal": "images/items/item_bcda43c093.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "M.I.警用瞄具",
+              "icon": "https://endfield.wiki.gg/images/MI_Security_Scope.png",
+              "iconLocal": "images/items/item_171663c3af.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "生物辅助护板",
+              "icon": "https://endfield.wiki.gg/images/LYNX_Slab.png",
+              "iconLocal": "images/items/item_c396e325c3.png",
+              "level": 70,
+              "kind": "part"
+            }
+          ],
+          "note": "3警用+1生物辅助"
+        }
+      ]
     },
     {
       "name": "洁尔佩塔",
@@ -840,12 +1156,13 @@
       "substitute": "以游戏内为准",
       "keyMaterial": "以游戏内为准",
       "comps": [
-        "物理队·主方案",
+        "物理队·明河弭弗物理队",
         "自然队·泛用自然队",
-        "冰队·伊冯碎冰队",
-        "火队·雷火剑",
-        "洛茜混伤队·主方案",
-        "洛茜混伤队·物理混伤·明河诀"
+        "冰队·竞速碎冰队",
+        "火队·高难火队",
+        "洛茜混伤队·洛茜混伤队",
+        "洛茜混伤队·洛茜卡缪队",
+        "洛茜混伤队·洛茜明河队"
       ],
       "weapons": {
         "signature": [
@@ -859,9 +1176,9 @@
       },
       "equipment": [
         {
-          "name": "点剑轻装甲",
-          "icon": "https://endfield.wiki.gg/images/Swordmancer_Light_Armor.png",
-          "iconLocal": "images/items/item_ea42671fe4.png",
+          "name": "长息装甲",
+          "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_Armor.png",
+          "iconLocal": "images/items/item_a83372bc94.png",
           "level": 70,
           "kind": "part"
         },
@@ -880,18 +1197,90 @@
           "kind": "part"
         },
         {
-          "name": "长息重护板",
-          "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_Heavy_Slab.png",
-          "iconLocal": "images/items/item_a0d77dd346.png",
+          "name": "长息加固板",
+          "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_Bracing_Slab.png",
+          "iconLocal": "images/items/item_74312f8e86.png",
           "level": 70,
           "kind": "part"
         }
       ],
-      "equipmentSource": "用户提供 1.7 配装（B站 / 社区整理）",
+      "equipmentSource": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理",
       "note": "按队伍需求选。",
       "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Gilberta.png",
       "avatarLocal": "images/characters/Gilberta.png",
-      "tag": ""
+      "tag": "",
+      "equipmentVariants": [
+        {
+          "label": "主推方案",
+          "isDefault": true,
+          "items": [
+            {
+              "name": "长息装甲",
+              "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_Armor.png",
+              "iconLocal": "images/items/item_a83372bc94.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "长息重手甲",
+              "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_HVY_Gauntlets.png",
+              "iconLocal": "images/items/item_459b25a13f.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "长息重护板",
+              "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_Heavy_Slab.png",
+              "iconLocal": "images/items/item_a0d77dd346.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "长息加固板",
+              "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_Bracing_Slab.png",
+              "iconLocal": "images/items/item_74312f8e86.png",
+              "level": 70,
+              "kind": "part"
+            }
+          ],
+          "note": "4长息"
+        },
+        {
+          "label": "备选方案",
+          "isDefault": false,
+          "items": [
+            {
+              "name": "点剑轻装甲",
+              "icon": "https://endfield.wiki.gg/images/Swordmancer_Light_Armor.png",
+              "iconLocal": "images/items/item_ea42671fe4.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "点剑战术手甲",
+              "icon": "https://endfield.wiki.gg/images/Swordmancer_TAC_Gauntlets.png",
+              "iconLocal": "images/items/item_db0d0a4b15.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "点剑微型滤芯",
+              "icon": "https://endfield.wiki.gg/images/Swordmancer_Micro_Filter.png",
+              "iconLocal": "images/items/item_9af1bff2c9.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "长息重护板",
+              "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_Heavy_Slab.png",
+              "iconLocal": "images/items/item_a0d77dd346.png",
+              "level": 70,
+              "kind": "part"
+            }
+          ],
+          "note": "3点剑+1长息"
+        }
+      ]
     },
     {
       "name": "管理员",
@@ -919,11 +1308,11 @@
       "substitute": "以游戏内为准",
       "keyMaterial": "以游戏内为准",
       "comps": [
-        "物理队·开荒/萌新队",
+        "物理队·开荒队",
         "物理队·物理碎冰队",
-        "冰队·伊冯碎冰队",
-        "洛茜混伤队·物理混伤·管理员",
-        "洛茜混伤队·物理碎冰队"
+        "冰队·竞速碎冰队",
+        "洛茜混伤队·洛茜萌新队",
+        "洛茜混伤队·洛茜碎冰队"
       ],
       "weapons": {
         "signature": [],
@@ -969,7 +1358,44 @@
       "note": "按流派选。　武器「显赫声名」：基质表原写作「显赫声明」，以 wiki 条目 Eminent Repute 的 cnname（显赫声名）为准；GameKee 上另有一个「显赫声明」页，数据一致，已合并，不再保留异写。",
       "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/EndministratorFemale.png",
       "avatarLocal": "images/characters/EndministratorFemale.png",
-      "tag": ""
+      "tag": "",
+      "equipmentVariants": [
+        {
+          "label": "主推方案",
+          "isDefault": true,
+          "items": [
+            {
+              "name": "点剑轻装甲",
+              "icon": "https://endfield.wiki.gg/images/Swordmancer_Light_Armor.png",
+              "iconLocal": "images/items/item_ea42671fe4.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "点剑战术手甲",
+              "icon": "https://endfield.wiki.gg/images/Swordmancer_TAC_Gauntlets.png",
+              "iconLocal": "images/items/item_db0d0a4b15.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "点剑战术手套",
+              "icon": "https://endfield.wiki.gg/images/Swordmancer_TAC_Gloves.png",
+              "iconLocal": "images/items/item_09960300cb.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "点剑微型滤芯",
+              "icon": "https://endfield.wiki.gg/images/Swordmancer_Micro_Filter.png",
+              "iconLocal": "images/items/item_9af1bff2c9.png",
+              "level": 70,
+              "kind": "part"
+            }
+          ],
+          "note": "主流配装"
+        }
+      ]
     },
     {
       "name": "陈千语",
@@ -996,12 +1422,11 @@
       "substitute": "以游戏内为准",
       "keyMaterial": "以游戏内为准",
       "comps": [
-        "物理队·主方案",
-        "物理队·纯物理传统队",
-        "物理队·开荒/萌新队",
+        "物理队·明河弭弗物理队",
+        "物理队·开荒队",
         "物理队·物理碎冰队",
-        "洛茜混伤队·物理混伤·管理员",
-        "洛茜混伤队·物理碎冰队"
+        "洛茜混伤队·洛茜萌新队",
+        "洛茜混伤队·洛茜碎冰队"
       ],
       "weapons": {
         "signature": [
@@ -1047,7 +1472,44 @@
       "note": "物理队常见搭配。",
       "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/ChenQianyu.png",
       "avatarLocal": "images/characters/ChenQianyu.png",
-      "tag": ""
+      "tag": "",
+      "equipmentVariants": [
+        {
+          "label": "主推方案",
+          "isDefault": true,
+          "items": [
+            {
+              "name": "50式应龙重甲",
+              "icon": "https://endfield.wiki.gg/images/Type_50_Yinglung_Heavy_Armor_%28Formula%29.png",
+              "iconLocal": "images/items/item_0e12e241fa.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "点剑战术手甲",
+              "icon": "https://endfield.wiki.gg/images/Swordmancer_TAC_Gauntlets.png",
+              "iconLocal": "images/items/item_db0d0a4b15.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "点剑轻装甲",
+              "icon": "https://endfield.wiki.gg/images/Swordmancer_Light_Armor.png",
+              "iconLocal": "images/items/item_ea42671fe4.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "点剑战术手套",
+              "icon": "https://endfield.wiki.gg/images/Swordmancer_TAC_Gloves.png",
+              "iconLocal": "images/items/item_09960300cb.png",
+              "level": 70,
+              "kind": "part"
+            }
+          ],
+          "note": "主流配装"
+        }
+      ]
     },
     {
       "name": "明河",
@@ -1074,10 +1536,10 @@
       "substitute": "以游戏内为准",
       "keyMaterial": "以游戏内为准",
       "comps": [
-        "物理队·主方案",
-        "物理队·纯物理传统队",
+        "物理队·明河弭弗物理队",
         "物理队·物理特化队",
-        "洛茜混伤队·物理混伤·明河诀"
+        "洛茜混伤队·洛茜明河队",
+        "洛茜混伤队·洛茜回坑队"
       ],
       "weapons": {
         "signature": [
@@ -1094,37 +1556,109 @@
         {
           "name": "脉冲式轻甲",
           "icon": "https://endfield.wiki.gg/images/Pulser_Labs_Light_Armor.png",
+          "iconLocal": "images/items/item_b4c8c7cabb.png",
           "level": 70,
-          "kind": "part",
-          "iconLocal": "images/items/item_b4c8c7cabb.png"
+          "kind": "part"
         },
         {
           "name": "脉冲式轻护手",
           "icon": "https://endfield.wiki.gg/images/Pulser_Labs_Light_Gauntlets.png",
+          "iconLocal": "images/items/item_0f2930f617.png",
           "level": 70,
-          "kind": "part",
-          "iconLocal": "images/items/item_0f2930f617.png"
+          "kind": "part"
         },
         {
           "name": "脉冲式护甲板",
           "icon": "https://endfield.wiki.gg/images/Pulser_Labs_Armor_Slab.png",
+          "iconLocal": "images/items/item_977e20a35f.png",
           "level": 70,
-          "kind": "part",
-          "iconLocal": "images/items/item_977e20a35f.png"
+          "kind": "part"
         },
         {
           "name": "生物辅助护板",
           "icon": "https://endfield.wiki.gg/images/LYNX_Slab.png",
+          "iconLocal": "images/items/item_c396e325c3.png",
           "level": 70,
-          "kind": "part",
-          "iconLocal": "images/items/item_c396e325c3.png"
+          "kind": "part"
         }
       ],
-      "equipmentSource": "用户提供 1.7 配装（B站 / 社区整理）",
+      "equipmentSource": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理",
       "note": "辅助位可换「动火用三件套 + 长息散件」。",
       "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/ArgentFlow.png",
       "avatarLocal": "images/characters/ArgentFlow.png",
-      "tag": ""
+      "tag": "",
+      "equipmentVariants": [
+        {
+          "label": "主推方案",
+          "isDefault": true,
+          "items": [
+            {
+              "name": "脉冲式轻甲",
+              "icon": "https://endfield.wiki.gg/images/Pulser_Labs_Light_Armor.png",
+              "iconLocal": "images/items/item_b4c8c7cabb.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "脉冲式轻护手",
+              "icon": "https://endfield.wiki.gg/images/Pulser_Labs_Light_Gauntlets.png",
+              "iconLocal": "images/items/item_0f2930f617.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "脉冲式护甲板",
+              "icon": "https://endfield.wiki.gg/images/Pulser_Labs_Armor_Slab.png",
+              "iconLocal": "images/items/item_977e20a35f.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "生物辅助护板",
+              "icon": "https://endfield.wiki.gg/images/LYNX_Slab.png",
+              "iconLocal": "images/items/item_c396e325c3.png",
+              "level": 70,
+              "kind": "part"
+            }
+          ],
+          "note": "脉冲套（主流配装）"
+        },
+        {
+          "label": "备选方案",
+          "isDefault": false,
+          "items": [
+            {
+              "name": "动火用外骨骼",
+              "icon": "https://endfield.wiki.gg/images/Hot_Work_Exoskeleton_%28Formula%29.png",
+              "iconLocal": "images/items/item_c5f84bea60.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "动火用手甲",
+              "icon": "https://endfield.wiki.gg/images/Hot_Work_Gauntlets.png",
+              "iconLocal": "images/items/item_e127aafb38.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "动火用测温镜",
+              "icon": "https://endfield.wiki.gg/images/Hot_Work_Pyrometer.png",
+              "iconLocal": "images/items/item_e99a7e86b7.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "动火用隔温板",
+              "icon": "https://endfield.wiki.gg/images/Hot_Work_Insulation_Slab_%28Formula%29.png",
+              "iconLocal": "images/items/item_1b32615523.png",
+              "level": 70,
+              "kind": "part"
+            }
+          ],
+          "note": "动火散件"
+        }
+      ]
     },
     {
       "name": "诀",
@@ -1135,6 +1669,7 @@
         "natura",
         "cryo",
         "electric",
+        "heat",
         "rossi-mix"
       ],
       "rarity": "6",
@@ -1154,11 +1689,15 @@
       "substitute": "备选：噗切娜 / 萤石",
       "keyMaterial": "以游戏内为准",
       "comps": [
-        "自然队·主方案",
+        "自然队·提弗洛斯自然队",
         "自然队·泛用自然队",
-        "冰队·主方案",
+        "冰队·别礼冰队",
+        "冰队·祀主C冰队",
         "电队·庄方宜带诀",
-        "洛茜混伤队·物理混伤·明河诀"
+        "火队·莱万汀祀火队",
+        "火队·高难火队",
+        "火队·祀主C火队",
+        "洛茜混伤队·洛茜卡缪队"
       ],
       "weapons": {
         "signature": [
@@ -1202,7 +1741,44 @@
       "note": "冰队/意形态，堆充能或辅助能力。",
       "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Arcane.png",
       "avatarLocal": "images/characters/Arcane.png",
-      "tag": ""
+      "tag": "",
+      "equipmentVariants": [
+        {
+          "label": "主推方案",
+          "isDefault": true,
+          "items": [
+            {
+              "name": "长息重手甲",
+              "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_HVY_Gauntlets.png",
+              "iconLocal": "images/items/item_459b25a13f.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "长息重护板",
+              "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_Heavy_Slab.png",
+              "iconLocal": "images/items/item_a0d77dd346.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "长息装甲",
+              "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_Armor.png",
+              "iconLocal": "images/items/item_a83372bc94.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "长息加固板",
+              "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_Bracing_Slab.png",
+              "iconLocal": "images/items/item_74312f8e86.png",
+              "level": 70,
+              "kind": "part"
+            }
+          ],
+          "note": "主流配装"
+        }
+      ]
     },
     {
       "name": "狼卫",
@@ -1210,8 +1786,7 @@
       "element": "heat",
       "archetype": "火队",
       "archIds": [
-        "heat",
-        "rossi-mix"
+        "heat"
       ],
       "rarity": "5",
       "class": "术师",
@@ -1229,9 +1804,8 @@
       "substitute": "以游戏内为准",
       "keyMaterial": "以游戏内为准",
       "comps": [
-        "火队·主方案",
-        "火队·卡缪热启动",
-        "洛茜混伤队·主方案"
+        "火队·莱万汀祀火队",
+        "火队·冷启动备选"
       ],
       "weapons": {
         "signature": [],
@@ -1276,7 +1850,44 @@
       "note": "发挥燃烧辅助能力的伤害向配装。",
       "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Wulfgard.png",
       "avatarLocal": "images/characters/Wulfgard.png",
-      "tag": ""
+      "tag": "",
+      "equipmentVariants": [
+        {
+          "label": "主推方案",
+          "isDefault": true,
+          "items": [
+            {
+              "name": "动火用外骨骼",
+              "icon": "https://endfield.wiki.gg/images/Hot_Work_Exoskeleton_%28Formula%29.png",
+              "level": 70,
+              "kind": "part",
+              "iconLocal": "images/items/item_c5f84bea60.png"
+            },
+            {
+              "name": "动火用手甲",
+              "icon": "https://endfield.wiki.gg/images/Hot_Work_Gauntlets.png",
+              "level": 70,
+              "kind": "part",
+              "iconLocal": "images/items/item_e127aafb38.png"
+            },
+            {
+              "name": "动火用测温镜",
+              "icon": "https://endfield.wiki.gg/images/Hot_Work_Pyrometer.png",
+              "level": 70,
+              "kind": "part",
+              "iconLocal": "images/items/item_e99a7e86b7.png"
+            },
+            {
+              "name": "动火用测温镜",
+              "icon": "https://endfield.wiki.gg/images/Hot_Work_Pyrometer.png",
+              "level": 70,
+              "kind": "part",
+              "iconLocal": "images/items/item_e99a7e86b7.png"
+            }
+          ],
+          "note": "主流配装"
+        }
+      ]
     },
     {
       "name": "提弗洛斯",
@@ -1302,7 +1913,7 @@
       "substitute": "以游戏内为准",
       "keyMaterial": "以游戏内为准",
       "comps": [
-        "自然队·主方案",
+        "自然队·提弗洛斯自然队",
         "自然队·自然增幅队"
       ],
       "weapons": {
@@ -1324,13 +1935,6 @@
           "kind": "part"
         },
         {
-          "name": "长息加固板",
-          "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_Bracing_Slab.png",
-          "iconLocal": "images/items/item_74312f8e86.png",
-          "level": 70,
-          "kind": "part"
-        },
-        {
           "name": "涉渊轻甲",
           "icon": "https://endfield.wiki.gg/images/Rift_Trekker_Light_Armor.png",
           "iconLocal": "images/items/item_de963d0827.png",
@@ -1343,13 +1947,92 @@
           "iconLocal": "images/items/item_247e43afb2.png",
           "level": 70,
           "kind": "part"
+        },
+        {
+          "name": "涉渊手套",
+          "icon": "https://endfield.wiki.gg/images/Rift_Trekker_Hands.png",
+          "iconLocal": "images/items/item_2c7dabd42a.png",
+          "level": 70,
+          "kind": "part"
         }
       ],
-      "equipmentSource": "用户提供 1.7 配装（B站 / 社区整理）",
+      "equipmentSource": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理",
       "note": "低潜能推荐涉渊重手甲，高潜能仍推荐主能力护板。",
       "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Typhoeus.png",
       "avatarLocal": "images/characters/Typhoeus.png",
-      "tag": ""
+      "tag": "",
+      "equipmentVariants": [
+        {
+          "label": "主推方案",
+          "isDefault": true,
+          "items": [
+            {
+              "name": "涉渊重手甲",
+              "icon": "https://endfield.wiki.gg/images/Rift_Trekker_HVY_Gauntlets.png",
+              "iconLocal": "images/items/item_2caf79c8d9.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "涉渊轻甲",
+              "icon": "https://endfield.wiki.gg/images/Rift_Trekker_Light_Armor.png",
+              "iconLocal": "images/items/item_de963d0827.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "涉渊护甲板",
+              "icon": "https://endfield.wiki.gg/images/Rift_Trekker_Armor_Slab.png",
+              "iconLocal": "images/items/item_247e43afb2.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "涉渊手套",
+              "icon": "https://endfield.wiki.gg/images/Rift_Trekker_Hands.png",
+              "iconLocal": "images/items/item_2c7dabd42a.png",
+              "level": 70,
+              "kind": "part"
+            }
+          ],
+          "note": "涉渊重手甲（低潜）"
+        },
+        {
+          "label": "备选方案",
+          "isDefault": false,
+          "items": [
+            {
+              "name": "长息加固板",
+              "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_Bracing_Slab.png",
+              "iconLocal": "images/items/item_74312f8e86.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "涉渊轻甲",
+              "icon": "https://endfield.wiki.gg/images/Rift_Trekker_Light_Armor.png",
+              "iconLocal": "images/items/item_de963d0827.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "涉渊护甲板",
+              "icon": "https://endfield.wiki.gg/images/Rift_Trekker_Armor_Slab.png",
+              "iconLocal": "images/items/item_247e43afb2.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "涉渊手套",
+              "icon": "https://endfield.wiki.gg/images/Rift_Trekker_Hands.png",
+              "iconLocal": "images/items/item_2c7dabd42a.png",
+              "level": 70,
+              "kind": "part"
+            }
+          ],
+          "note": "主能力护板（高潜）"
+        }
+      ]
     },
     {
       "name": "莱万汀",
@@ -1375,9 +2058,10 @@
       "substitute": "以游戏内为准",
       "keyMaterial": "以游戏内为准",
       "comps": [
-        "火队·主方案",
-        "火队·雷火剑",
-        "火队·卡缪热启动"
+        "火队·莱万汀祀火队",
+        "火队·平民祀火",
+        "火队·高难火队",
+        "火队·冷启动备选"
       ],
       "weapons": {
         "signature": [
@@ -1425,7 +2109,44 @@
       "note": "变体：「动火用外骨骼 + 动火用手甲 + 动火用测温镜×2」。",
       "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Laevatain.png",
       "avatarLocal": "images/characters/Laevatain.png",
-      "tag": ""
+      "tag": "",
+      "equipmentVariants": [
+        {
+          "label": "主推方案",
+          "isDefault": true,
+          "items": [
+            {
+              "name": "落潮轻甲",
+              "icon": "https://endfield.wiki.gg/images/Tide_Fall_Light_Armor.png",
+              "level": 70,
+              "kind": "part",
+              "iconLocal": "images/items/item_04d28fd96b.png"
+            },
+            {
+              "name": "动火用手甲",
+              "icon": "https://endfield.wiki.gg/images/Hot_Work_Gauntlets.png",
+              "level": 70,
+              "kind": "part",
+              "iconLocal": "images/items/item_e127aafb38.png"
+            },
+            {
+              "name": "动火用测温镜",
+              "icon": "https://endfield.wiki.gg/images/Hot_Work_Pyrometer.png",
+              "level": 70,
+              "kind": "part",
+              "iconLocal": "images/items/item_e99a7e86b7.png"
+            },
+            {
+              "name": "动火用测温镜",
+              "icon": "https://endfield.wiki.gg/images/Hot_Work_Pyrometer.png",
+              "level": 70,
+              "kind": "part",
+              "iconLocal": "images/items/item_e99a7e86b7.png"
+            }
+          ],
+          "note": "主流配装"
+        }
+      ]
     },
     {
       "name": "卡缪",
@@ -1433,7 +2154,8 @@
       "element": "heat",
       "archetype": "火队",
       "archIds": [
-        "heat"
+        "heat",
+        "rossi-mix"
       ],
       "rarity": "6",
       "class": "先锋",
@@ -1452,7 +2174,10 @@
       "substitute": "以游戏内为准",
       "keyMaterial": "以游戏内为准",
       "comps": [
-        "火队·卡缪热启动"
+        "火队·莱万汀祀火队",
+        "火队·祀主C火队",
+        "火队·冷启动备选",
+        "洛茜混伤队·洛茜卡缪队"
       ],
       "weapons": {
         "signature": [],
@@ -1498,7 +2223,44 @@
       "note": "与另一名先锋错开：对方带拓荒则自己带长息。",
       "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Camille.png",
       "avatarLocal": "images/characters/Camille.png",
-      "tag": ""
+      "tag": "",
+      "equipmentVariants": [
+        {
+          "label": "主推方案",
+          "isDefault": true,
+          "items": [
+            {
+              "name": "拓荒护服",
+              "icon": "https://endfield.wiki.gg/images/Frontiers_Protection_Suit.png",
+              "level": 70,
+              "kind": "part",
+              "iconLocal": "images/items/item_17c0482e1d.png"
+            },
+            {
+              "name": "拓荒纤维手套·壹型",
+              "icon": "https://endfield.wiki.gg/images/Frontiers_Fiber_Gloves_T1.png",
+              "level": 70,
+              "kind": "part",
+              "iconLocal": "images/items/item_dbb3acc87b.png"
+            },
+            {
+              "name": "拓荒增量供氧栓",
+              "icon": "https://endfield.wiki.gg/images/Frontiers_Extra_O2_Tube.png",
+              "level": 70,
+              "kind": "part",
+              "iconLocal": "images/items/item_dd60d359b0.png"
+            },
+            {
+              "name": "纾难印章",
+              "icon": "https://endfield.wiki.gg/images/Redeemer_Seal.png",
+              "level": 70,
+              "kind": "part",
+              "iconLocal": "images/items/item_d909b277de.png"
+            }
+          ],
+          "note": "主流配装"
+        }
+      ]
     },
     {
       "name": "汤汤",
@@ -1525,9 +2287,9 @@
       "substitute": "以游戏内为准",
       "keyMaterial": "以游戏内为准",
       "comps": [
-        "冰队·主方案",
+        "冰队·别礼冰队",
         "冰队·别汤赛佩",
-        "洛茜混伤队·主方案"
+        "洛茜混伤队·洛茜混伤队"
       ],
       "weapons": {
         "signature": [],
@@ -1554,25 +2316,97 @@
           "kind": "part"
         },
         {
-          "name": "碾骨手套",
-          "icon": "https://endfield.wiki.gg/images/Bonekrusha_Gloves.png",
-          "iconLocal": "images/items/item_fd4bda46a2.png",
+          "name": "碾骨小雕像",
+          "icon": "https://endfield.wiki.gg/images/Bonekrusha_Figurine.png",
+          "iconLocal": "images/items/item_142161f6ff.png",
           "level": 70,
           "kind": "part"
         },
         {
-          "name": "清波定位仪",
-          "icon": "https://endfield.wiki.gg/images/Qingbo_Positioning_Kit.png",
-          "iconLocal": "images/items/item_49c001b686.png",
+          "name": "碾骨小雕像",
+          "icon": "https://endfield.wiki.gg/images/Bonekrusha_Figurine.png",
+          "iconLocal": "images/items/item_142161f6ff.png",
           "level": 70,
           "kind": "part"
         }
       ],
-      "equipmentSource": "用户提供 1.7 配装（B站 / 社区整理）",
+      "equipmentSource": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理",
       "note": "追求输出用碾骨套；需要减连携冷却用清波套。",
       "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Tangtang.png",
       "avatarLocal": "images/characters/Tangtang.png",
-      "tag": ""
+      "tag": "",
+      "equipmentVariants": [
+        {
+          "label": "主推方案",
+          "isDefault": true,
+          "items": [
+            {
+              "name": "碾骨重护甲·贰型",
+              "icon": "https://endfield.wiki.gg/images/Bonekrusha_Heavy_Armor_T2.png",
+              "iconLocal": "images/items/item_fbd17af546.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "碾骨腕带",
+              "icon": "https://endfield.wiki.gg/images/Bonekrusha_Wristband.png",
+              "iconLocal": "images/items/item_9f1289efe4.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "碾骨小雕像",
+              "icon": "https://endfield.wiki.gg/images/Bonekrusha_Figurine.png",
+              "iconLocal": "images/items/item_142161f6ff.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "碾骨小雕像",
+              "icon": "https://endfield.wiki.gg/images/Bonekrusha_Figurine.png",
+              "iconLocal": "images/items/item_142161f6ff.png",
+              "level": 70,
+              "kind": "part"
+            }
+          ],
+          "note": "碾骨套"
+        },
+        {
+          "label": "备选方案",
+          "isDefault": false,
+          "items": [
+            {
+              "name": "清波重甲",
+              "icon": "https://endfield.wiki.gg/images/Qingbo_Heavy_Armor.png",
+              "iconLocal": "images/items/item_eeda8f71c6.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "清波护手",
+              "icon": "https://endfield.wiki.gg/images/Qingbo_Gloves.png",
+              "iconLocal": "images/items/item_a4ef165432.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "清波定位仪",
+              "icon": "https://endfield.wiki.gg/images/Qingbo_Positioning_Kit.png",
+              "iconLocal": "images/items/item_49c001b686.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "清波水罐",
+              "icon": "https://endfield.wiki.gg/images/Qingbo_Cask.png",
+              "iconLocal": "images/items/item_630ba4c78b.png",
+              "level": 70,
+              "kind": "part"
+            }
+          ],
+          "note": "清波套"
+        }
+      ]
     },
     {
       "name": "梨诺",
@@ -1581,7 +2415,8 @@
       "archetype": "自然队",
       "archIds": [
         "natura",
-        "electric"
+        "electric",
+        "heat"
       ],
       "rarity": "6",
       "class": "辅助",
@@ -1599,9 +2434,11 @@
       "substitute": "以游戏内为准",
       "keyMaterial": "以游戏内为准",
       "comps": [
-        "自然队·主方案",
-        "电队·主方案",
-        "电队·艾维文娜电队"
+        "自然队·提弗洛斯自然队",
+        "电队·庄方宜电队",
+        "电队·庄方宜带诀",
+        "电队·艾维文娜电队",
+        "火队·祀主C火队"
       ],
       "weapons": {
         "signature": [],
@@ -1646,7 +2483,44 @@
       "note": "通用辅助用长息套；需要奶量用生物套。长息效果不与队伍其他长息叠加。",
       "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Liino.png",
       "avatarLocal": "images/characters/Liino.png",
-      "tag": ""
+      "tag": "",
+      "equipmentVariants": [
+        {
+          "label": "主推方案",
+          "isDefault": true,
+          "items": [
+            {
+              "name": "长息装甲",
+              "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_Armor.png",
+              "iconLocal": "images/items/item_a83372bc94.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "长息重手甲",
+              "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_HVY_Gauntlets.png",
+              "iconLocal": "images/items/item_459b25a13f.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "长息重护板",
+              "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_Heavy_Slab.png",
+              "iconLocal": "images/items/item_a0d77dd346.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "长息加固板",
+              "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_Bracing_Slab.png",
+              "iconLocal": "images/items/item_74312f8e86.png",
+              "level": 70,
+              "kind": "part"
+            }
+          ],
+          "note": "主流配装"
+        }
+      ]
     },
     {
       "name": "伊冯",
@@ -1675,7 +2549,8 @@
       "keyMaterial": "以游戏内为准",
       "comps": [
         "自然队·泛用自然队",
-        "冰队·伊冯碎冰队"
+        "冰队·祀主C冰队",
+        "冰队·竞速碎冰队"
       ],
       "weapons": {
         "signature": [
@@ -1721,7 +2596,44 @@
       "note": "充能吃紧时可把插板换成充能散件。",
       "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Yvonne.png",
       "avatarLocal": "images/characters/Yvonne.png",
-      "tag": ""
+      "tag": "",
+      "equipmentVariants": [
+        {
+          "label": "主推方案",
+          "isDefault": true,
+          "items": [
+            {
+              "name": "动火用外骨骼",
+              "icon": "https://endfield.wiki.gg/images/Hot_Work_Exoskeleton_%28Formula%29.png",
+              "iconLocal": "images/items/item_c5f84bea60.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "动火用手甲",
+              "icon": "https://endfield.wiki.gg/images/Hot_Work_Gauntlets.png",
+              "iconLocal": "images/items/item_e127aafb38.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "动火用测温镜",
+              "icon": "https://endfield.wiki.gg/images/Hot_Work_Pyrometer.png",
+              "iconLocal": "images/items/item_e99a7e86b7.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "动火用测温镜",
+              "icon": "https://endfield.wiki.gg/images/Hot_Work_Pyrometer.png",
+              "iconLocal": "images/items/item_e99a7e86b7.png",
+              "level": 70,
+              "kind": "part"
+            }
+          ],
+          "note": "主流配装"
+        }
+      ]
     },
     {
       "name": "噗切娜",
@@ -1792,7 +2704,44 @@
       "note": "长息套全队仅生效一套，队伍已有长息时改生物辅助套。",
       "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Purrchena.png",
       "avatarLocal": "images/characters/Purrchena.png",
-      "tag": ""
+      "tag": "",
+      "equipmentVariants": [
+        {
+          "label": "主推方案",
+          "isDefault": true,
+          "items": [
+            {
+              "name": "拓荒护甲",
+              "icon": "https://endfield.wiki.gg/images/Frontiers_Armor.png",
+              "iconLocal": "images/items/item_3e5b80e1b9.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "拓荒减重护手",
+              "icon": "https://endfield.wiki.gg/images/Frontiers_LITE_Gloves.png",
+              "iconLocal": "images/items/item_ecbd21f91e.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "长息护手",
+              "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_Gloves.png",
+              "iconLocal": "images/items/item_88ba9ae070.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "长息重护板",
+              "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_Heavy_Slab.png",
+              "iconLocal": "images/items/item_a0d77dd346.png",
+              "level": 70,
+              "kind": "part"
+            }
+          ],
+          "note": "主流配装"
+        }
+      ]
     },
     {
       "name": "萤石",
@@ -1863,7 +2812,44 @@
       "note": "备选：拓荒 + 碾骨甲。",
       "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Fluorite.png",
       "avatarLocal": "images/characters/Fluorite.png",
-      "tag": ""
+      "tag": "",
+      "equipmentVariants": [
+        {
+          "label": "主推方案",
+          "isDefault": true,
+          "items": [
+            {
+              "name": "蚀电屏蔽背心",
+              "icon": "https://endfield.wiki.gg/images/Mordvolt_Insulation_Vest.png",
+              "iconLocal": "images/items/item_4cf51e113b.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "蚀电屏蔽手套",
+              "icon": "https://endfield.wiki.gg/images/Mordvolt_Insulation_Gloves.png",
+              "iconLocal": "images/items/item_a2d7f19ff5.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "蚀电屏蔽扳手",
+              "icon": "https://endfield.wiki.gg/images/Mordvolt_Insulation_Wrench.png",
+              "iconLocal": "images/items/item_985b4ef50c.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "矿场传动轮",
+              "icon": "https://endfield.wiki.gg/images/Miner_Drive_Wheel.png",
+              "iconLocal": "images/items/item_55f1471bf5.png",
+              "level": 70,
+              "kind": "part"
+            }
+          ],
+          "note": "主流配装"
+        }
+      ]
     },
     {
       "name": "别礼",
@@ -1889,7 +2875,7 @@
       "substitute": "以游戏内为准",
       "keyMaterial": "以游戏内为准",
       "comps": [
-        "冰队·主方案",
+        "冰队·别礼冰队",
         "冰队·别汤赛佩"
       ],
       "weapons": {
@@ -1911,13 +2897,6 @@
           "kind": "part"
         },
         {
-          "name": "点剑重装甲",
-          "icon": "https://endfield.wiki.gg/images/Swordmancer_Heavy_Armor.png",
-          "iconLocal": "images/items/item_befa962787.png",
-          "level": 70,
-          "kind": "part"
-        },
-        {
           "name": "潮涌手甲",
           "icon": "https://endfield.wiki.gg/images/Tide_Surge_Gauntlets.png",
           "iconLocal": "images/items/item_f760c79729.png",
@@ -1930,13 +2909,92 @@
           "iconLocal": "images/items/item_74312f8e86.png",
           "level": 70,
           "kind": "part"
+        },
+        {
+          "name": "长息重护板",
+          "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_Heavy_Slab.png",
+          "iconLocal": "images/items/item_a0d77dd346.png",
+          "level": 70,
+          "kind": "part"
         }
       ],
-      "equipmentSource": "用户提供 1.7 配装（B站 / 社区整理）",
+      "equipmentSource": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理",
       "note": "另有拓荒护甲 + 潮涌手甲 + 悬河供氧栓×2 的连携增伤向配法。",
       "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/LastRite.png",
       "avatarLocal": "images/characters/LastRite.png",
-      "tag": ""
+      "tag": "",
+      "equipmentVariants": [
+        {
+          "label": "主推方案",
+          "isDefault": true,
+          "items": [
+            {
+              "name": "点剑轻装甲",
+              "icon": "https://endfield.wiki.gg/images/Swordmancer_Light_Armor.png",
+              "iconLocal": "images/items/item_ea42671fe4.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "潮涌手甲",
+              "icon": "https://endfield.wiki.gg/images/Tide_Surge_Gauntlets.png",
+              "iconLocal": "images/items/item_f760c79729.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "长息加固板",
+              "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_Bracing_Slab.png",
+              "iconLocal": "images/items/item_74312f8e86.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "长息重护板",
+              "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_Heavy_Slab.png",
+              "iconLocal": "images/items/item_a0d77dd346.png",
+              "level": 70,
+              "kind": "part"
+            }
+          ],
+          "note": "点剑+潮涌"
+        },
+        {
+          "label": "备选方案",
+          "isDefault": false,
+          "items": [
+            {
+              "name": "拓荒护甲",
+              "icon": "https://endfield.wiki.gg/images/Frontiers_Armor.png",
+              "iconLocal": "images/items/item_3e5b80e1b9.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "潮涌手甲",
+              "icon": "https://endfield.wiki.gg/images/Tide_Surge_Gauntlets.png",
+              "iconLocal": "images/items/item_f760c79729.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "悬河供氧栓",
+              "icon": "https://endfield.wiki.gg/images/Hanging_River_O2_Tube_%28Formula%29.png",
+              "iconLocal": "images/items/item_68cc155ff6.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "悬河供氧栓",
+              "icon": "https://endfield.wiki.gg/images/Hanging_River_O2_Tube_%28Formula%29.png",
+              "iconLocal": "images/items/item_68cc155ff6.png",
+              "level": 70,
+              "kind": "part"
+            }
+          ],
+          "note": "拓荒+潮涌手甲+悬河供氧栓×2"
+        }
+      ]
     },
     {
       "name": "祀",
@@ -1944,7 +3002,8 @@
       "element": "cryo",
       "archetype": "冰队",
       "archIds": [
-        "cryo"
+        "cryo",
+        "heat"
       ],
       "rarity": "6",
       "class": "辅助",
@@ -1963,7 +3022,12 @@
       "substitute": "以游戏内为准",
       "keyMaterial": "以游戏内为准",
       "comps": [
-        "冰队·主方案"
+        "冰队·别礼冰队",
+        "冰队·祀主C冰队",
+        "火队·莱万汀祀火队",
+        "火队·平民祀火",
+        "火队·高难火队",
+        "火队·祀主C火队"
       ],
       "weapons": {
         "signature": [
@@ -1977,16 +3041,16 @@
       },
       "equipment": [
         {
-          "name": "应龙重甲",
-          "icon": "https://endfield.wiki.gg/images/Type_50_Yinglung_Heavy_Armor.png",
-          "iconLocal": "images/items/item_5c95ea75c2.png",
+          "name": "50式应龙重甲",
+          "icon": "https://endfield.wiki.gg/images/Type_50_Yinglung_Heavy_Armor_%28Formula%29.png",
+          "iconLocal": "images/items/item_0e12e241fa.png",
           "level": 70,
           "kind": "part"
         },
         {
-          "name": "应龙护手",
+          "name": "50式应龙护手",
           "icon": "https://endfield.wiki.gg/images/Type_50_Yinglung_Gloves.png",
-          "iconLocal": "images/items/item_dab43cbe99.png",
+          "iconLocal": "images/items/item_6870a280c7.png",
           "level": 70,
           "kind": "part"
         },
@@ -1998,18 +3062,90 @@
           "kind": "part"
         },
         {
-          "name": "悠久传承",
-          "icon": "https://endfield.wiki.gg/images/Long_Heritage_icon.png",
-          "iconLocal": "images/items/item_bea1c3a34d.png",
+          "name": "纾难印章",
+          "icon": "https://endfield.wiki.gg/images/Redeemer_Seal.png",
+          "iconLocal": "images/items/item_d909b277de.png",
           "level": 70,
           "kind": "part"
         }
       ],
-      "equipmentSource": "用户提供 1.7 配装（B站 / 社区整理）",
+      "equipmentSource": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理",
       "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Si.png",
       "avatarLocal": "images/characters/Si.png",
       "tag": "",
-      "note": ""
+      "note": "",
+      "equipmentVariants": [
+        {
+          "label": "主推方案",
+          "isDefault": true,
+          "items": [
+            {
+              "name": "50式应龙重甲",
+              "icon": "https://endfield.wiki.gg/images/Type_50_Yinglung_Heavy_Armor_%28Formula%29.png",
+              "iconLocal": "images/items/item_0e12e241fa.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "50式应龙护手",
+              "icon": "https://endfield.wiki.gg/images/Type_50_Yinglung_Gloves.png",
+              "iconLocal": "images/items/item_6870a280c7.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "50式应龙信标",
+              "icon": "https://endfield.wiki.gg/images/Type_50_Yinglung_Beacon.png",
+              "iconLocal": "images/items/item_64d40f2547.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "纾难印章",
+              "icon": "https://endfield.wiki.gg/images/Redeemer_Seal.png",
+              "iconLocal": "images/items/item_d909b277de.png",
+              "level": 70,
+              "kind": "part"
+            }
+          ],
+          "note": "应龙3件+纾难印章"
+        },
+        {
+          "label": "备选方案",
+          "isDefault": false,
+          "items": [
+            {
+              "name": "50式应龙重甲",
+              "icon": "https://endfield.wiki.gg/images/Type_50_Yinglung_Heavy_Armor_%28Formula%29.png",
+              "iconLocal": "images/items/item_0e12e241fa.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "50式应龙护手",
+              "icon": "https://endfield.wiki.gg/images/Type_50_Yinglung_Gloves.png",
+              "iconLocal": "images/items/item_6870a280c7.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "50式应龙信标",
+              "icon": "https://endfield.wiki.gg/images/Type_50_Yinglung_Beacon.png",
+              "iconLocal": "images/items/item_64d40f2547.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "长息加固板",
+              "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_Bracing_Slab.png",
+              "iconLocal": "images/items/item_74312f8e86.png",
+              "level": 70,
+              "kind": "part"
+            }
+          ],
+          "note": "应龙3件+长息散件"
+        }
+      ]
     },
     {
       "name": "庄方宜",
@@ -2035,7 +3171,7 @@
       "substitute": "以游戏内为准",
       "keyMaterial": "以游戏内为准",
       "comps": [
-        "电队·主方案",
+        "电队·庄方宜电队",
         "电队·庄方宜带诀"
       ],
       "weapons": {
@@ -2083,7 +3219,44 @@
       "note": "需要充能时把插板换成充能部件。",
       "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/ZhuangFangyi.png",
       "avatarLocal": "images/characters/ZhuangFangyi.png",
-      "tag": ""
+      "tag": "",
+      "equipmentVariants": [
+        {
+          "label": "主推方案",
+          "isDefault": true,
+          "items": [
+            {
+              "name": "壤流轻甲",
+              "icon": "https://endfield.wiki.gg/images/Xiranflow_Light_Armor.png",
+              "iconLocal": "images/items/item_7119d4561c.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "壤流护手",
+              "icon": "https://endfield.wiki.gg/images/Xiranflow_Gloves.png",
+              "iconLocal": "images/items/item_1d673d1689.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "壤流短棍",
+              "icon": "https://endfield.wiki.gg/images/Xiranflow_Baton.png",
+              "iconLocal": "images/items/item_340e81c2b7.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "长息加固板",
+              "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_Bracing_Slab.png",
+              "iconLocal": "images/items/item_74312f8e86.png",
+              "level": 70,
+              "kind": "part"
+            }
+          ],
+          "note": "主流配装"
+        }
+      ]
     },
     {
       "name": "佩丽卡",
@@ -2093,7 +3266,6 @@
       "archIds": [
         "cryo",
         "electric",
-        "heat",
         "rossi-mix"
       ],
       "rarity": "5",
@@ -2113,12 +3285,13 @@
       "keyMaterial": "以游戏内为准",
       "comps": [
         "冰队·别汤赛佩",
-        "电队·主方案",
+        "电队·庄方宜电队",
         "电队·庄方宜带诀",
         "电队·艾维文娜电队",
-        "火队·雷火剑",
-        "洛茜混伤队·主方案",
-        "洛茜混伤队·物理混伤·管理员"
+        "洛茜混伤队·洛茜混伤队",
+        "洛茜混伤队·洛茜明河队",
+        "洛茜混伤队·洛茜萌新队",
+        "洛茜混伤队·洛茜回坑队"
       ],
       "weapons": {
         "signature": [
@@ -2162,7 +3335,44 @@
       "note": "也可按队伍需要带动火/脉冲，纯堆源石技艺时两套镜像等价。",
       "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Perlica.png",
       "avatarLocal": "images/characters/Perlica.png",
-      "tag": ""
+      "tag": "",
+      "equipmentVariants": [
+        {
+          "label": "主推方案",
+          "isDefault": true,
+          "items": [
+            {
+              "name": "脉冲式干扰服",
+              "icon": "https://endfield.wiki.gg/images/Pulser_Labs_Disruptor_Suit.png",
+              "iconLocal": "images/items/item_f350a9f335.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "脉冲式手套",
+              "icon": "https://endfield.wiki.gg/images/Pulser_Labs_Gloves.png",
+              "iconLocal": "images/items/item_651534851d.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "清波重甲",
+              "icon": "https://endfield.wiki.gg/images/Qingbo_Heavy_Armor.png",
+              "iconLocal": "images/items/item_eeda8f71c6.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "脉冲式轻甲",
+              "icon": "https://endfield.wiki.gg/images/Pulser_Labs_Light_Armor.png",
+              "iconLocal": "images/items/item_b4c8c7cabb.png",
+              "level": 70,
+              "kind": "part"
+            }
+          ],
+          "note": "主流配装"
+        }
+      ]
     },
     {
       "name": "秋栗",
@@ -2189,7 +3399,7 @@
       "substitute": "以游戏内为准",
       "keyMaterial": "以游戏内为准",
       "comps": [
-        "火队·主方案"
+        "火队·平民祀火"
       ],
       "weapons": {
         "signature": [],
@@ -2234,7 +3444,44 @@
       "note": "核心是凑齐 3 件拓荒套效果，第 4 件用长息护手补属性。（原资料写作「拓荒增量供养拴」，已按 wiki 条目名更正）",
       "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Akekuri.png",
       "avatarLocal": "images/characters/Akekuri.png",
-      "tag": ""
+      "tag": "",
+      "equipmentVariants": [
+        {
+          "label": "主推方案",
+          "isDefault": true,
+          "items": [
+            {
+              "name": "拓荒护甲·贰型",
+              "icon": "https://endfield.wiki.gg/images/Frontiers_Armor_T2.png",
+              "level": 70,
+              "kind": "part",
+              "iconLocal": "images/items/item_21764dc095.png"
+            },
+            {
+              "name": "长息护手·壹型",
+              "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_Gloves_T1_%28Formula%29.png",
+              "level": 70,
+              "kind": "part",
+              "iconLocal": "images/items/item_ca9137451b.png"
+            },
+            {
+              "name": "拓荒增量供氧栓",
+              "icon": "https://endfield.wiki.gg/images/Frontiers_Extra_O2_Tube.png",
+              "level": 70,
+              "kind": "part",
+              "iconLocal": "images/items/item_dd60d359b0.png"
+            },
+            {
+              "name": "拓荒增量供氧栓",
+              "icon": "https://endfield.wiki.gg/images/Frontiers_Extra_O2_Tube.png",
+              "level": 70,
+              "kind": "part",
+              "iconLocal": "images/items/item_dd60d359b0.png"
+            }
+          ],
+          "note": "主流配装"
+        }
+      ]
     },
     {
       "name": "安塔尔",
@@ -2242,7 +3489,8 @@
       "element": "electric",
       "archetype": "火队",
       "archIds": [
-        "heat"
+        "heat",
+        "rossi-mix"
       ],
       "rarity": "4",
       "class": "辅助",
@@ -2260,7 +3508,8 @@
       "substitute": "以游戏内为准",
       "keyMaterial": "以游戏内为准",
       "comps": [
-        "火队·主方案"
+        "火队·平民祀火",
+        "洛茜混伤队·洛茜回坑队"
       ],
       "weapons": {
         "signature": [],
@@ -2304,15 +3553,52 @@
       "note": "火队辅助配置。",
       "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Antal.png",
       "avatarLocal": "images/characters/Antal.png",
-      "tag": ""
+      "tag": "",
+      "equipmentVariants": [
+        {
+          "label": "主推方案",
+          "isDefault": true,
+          "items": [
+            {
+              "name": "长息装甲",
+              "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_Armor.png",
+              "iconLocal": "images/items/item_a83372bc94.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "长息重手甲",
+              "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_HVY_Gauntlets.png",
+              "iconLocal": "images/items/item_459b25a13f.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "长息重护板",
+              "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_Heavy_Slab.png",
+              "iconLocal": "images/items/item_a0d77dd346.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "长息加固板",
+              "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_Bracing_Slab.png",
+              "iconLocal": "images/items/item_74312f8e86.png",
+              "level": 70,
+              "kind": "part"
+            }
+          ],
+          "note": "主流配装"
+        }
+      ]
     },
     {
       "name": "昼雪",
       "file": "Snowshine",
       "element": "cryo",
-      "archetype": "冰队",
+      "archetype": "洛茜混伤队",
       "archIds": [
-        "cryo"
+        "rossi-mix"
       ],
       "rarity": "5",
       "class": "重装",
@@ -2330,7 +3616,9 @@
       "obtain": "常驻寻访",
       "substitute": "可替代：佩丽卡",
       "keyMaterial": "以游戏内为准",
-      "comps": [],
+      "comps": [
+        "洛茜混伤队·洛茜萌新队"
+      ],
       "weapons": {
         "signature": [
           "大雷斑"
@@ -2375,7 +3663,44 @@
       "note": "集成轻型套偏输出；天灾防护套偏生存与终结技循环。",
       "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Snowshine.png",
       "avatarLocal": "images/characters/Snowshine.png",
-      "tag": ""
+      "tag": "",
+      "equipmentVariants": [
+        {
+          "label": "主推方案",
+          "isDefault": true,
+          "items": [
+            {
+              "name": "集成化轻甲",
+              "icon": "https://endfield.wiki.gg/images/AIC_Light_Armor.png",
+              "iconLocal": "images/items/item_8fa46ae8a4.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "集成化战术手套",
+              "icon": "https://endfield.wiki.gg/images/AIC_Tactical_Gloves.png",
+              "iconLocal": "images/items/item_19ec36e471.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "集成化合金板",
+              "icon": "https://endfield.wiki.gg/images/AIC_Alloy_Plate.png",
+              "iconLocal": "images/items/item_8afddcd577.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "天灾防护净芯",
+              "icon": "https://endfield.wiki.gg/images/Catastrophe_Gauze_Cartridge.png",
+              "iconLocal": "images/items/item_c92960e9e4.png",
+              "level": 70,
+              "kind": "part"
+            }
+          ],
+          "note": "主流配装"
+        }
+      ]
     },
     {
       "name": "余烬",
@@ -2447,7 +3772,44 @@
       "note": "增伤带长息套，打失衡可点剑套，求稳用生物辅助套。",
       "tag": "",
       "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Ember.png",
-      "avatarLocal": "images/characters/Ember.png"
+      "avatarLocal": "images/characters/Ember.png",
+      "equipmentVariants": [
+        {
+          "label": "主推方案",
+          "isDefault": true,
+          "items": [
+            {
+              "name": "点剑轻装甲",
+              "icon": "https://endfield.wiki.gg/images/Swordmancer_Light_Armor.png",
+              "iconLocal": "images/items/item_ea42671fe4.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "动火用手甲",
+              "icon": "https://endfield.wiki.gg/images/Hot_Work_Gauntlets.png",
+              "iconLocal": "images/items/item_e127aafb38.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "生物辅助胸甲",
+              "icon": "https://endfield.wiki.gg/images/LYNX_Cuirass.png",
+              "iconLocal": "images/items/item_5977a58521.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "生物辅助手甲",
+              "icon": "https://endfield.wiki.gg/images/LYNX_Gauntlets.png",
+              "iconLocal": "images/items/item_3511721d43.png",
+              "level": 70,
+              "kind": "part"
+            }
+          ],
+          "note": "主流配装"
+        }
+      ]
     },
     {
       "name": "骏卫",
@@ -2473,10 +3835,9 @@
       "substitute": "以游戏内为准",
       "keyMaterial": "以游戏内为准",
       "comps": [
-        "物理队·主方案",
-        "物理队·纯物理传统队",
+        "物理队·明河弭弗物理队",
         "物理队·物理特化队",
-        "物理队·开荒/萌新队"
+        "物理队·开荒队"
       ],
       "weapons": {
         "signature": [
@@ -2522,7 +3883,44 @@
       "note": "1.7 版本获得了最适配的拓荒套。",
       "tag": "",
       "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Pogranichnik.png",
-      "avatarLocal": "images/characters/Pogranichnik.png"
+      "avatarLocal": "images/characters/Pogranichnik.png",
+      "equipmentVariants": [
+        {
+          "label": "主推方案",
+          "isDefault": true,
+          "items": [
+            {
+              "name": "拓荒护甲",
+              "icon": "https://endfield.wiki.gg/images/Frontiers_Armor.png",
+              "iconLocal": "images/items/item_3e5b80e1b9.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "拓荒减重护手",
+              "icon": "https://endfield.wiki.gg/images/Frontiers_LITE_Gloves.png",
+              "iconLocal": "images/items/item_ecbd21f91e.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "拓荒供氧栓",
+              "icon": "https://endfield.wiki.gg/images/Frontiers_O2_Tube.png",
+              "iconLocal": "images/items/item_a199bd0c42.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "拓荒分析仪",
+              "icon": "https://endfield.wiki.gg/images/Frontiers_Analyzer.png",
+              "iconLocal": "images/items/item_f5974c3755.png",
+              "level": 70,
+              "kind": "part"
+            }
+          ],
+          "note": "主流配装"
+        }
+      ]
     },
     {
       "name": "黎风",
@@ -2549,7 +3947,7 @@
       "substitute": "以游戏内为准",
       "keyMaterial": "以游戏内为准",
       "comps": [
-        "物理队·主方案"
+        "物理队·明河弭弗物理队"
       ],
       "weapons": {
         "signature": [
@@ -2595,7 +3993,44 @@
       "tag": "",
       "note": "",
       "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Lifeng.png",
-      "avatarLocal": "images/characters/Lifeng.png"
+      "avatarLocal": "images/characters/Lifeng.png",
+      "equipmentVariants": [
+        {
+          "label": "主推方案",
+          "isDefault": true,
+          "items": [
+            {
+              "name": "长息装甲",
+              "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_Armor.png",
+              "iconLocal": "images/items/item_a83372bc94.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "长息重手甲",
+              "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_HVY_Gauntlets.png",
+              "iconLocal": "images/items/item_459b25a13f.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "长息重护板",
+              "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_Heavy_Slab.png",
+              "iconLocal": "images/items/item_a0d77dd346.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "长息重护板",
+              "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_Heavy_Slab.png",
+              "iconLocal": "images/items/item_a0d77dd346.png",
+              "level": 70,
+              "kind": "part"
+            }
+          ],
+          "note": "主流配装"
+        }
+      ]
     },
     {
       "name": "弭弗",
@@ -2621,8 +4056,7 @@
       "substitute": "以游戏内为准",
       "keyMaterial": "以游戏内为准",
       "comps": [
-        "物理队·主方案",
-        "物理队·纯物理传统队",
+        "物理队·明河弭弗物理队",
         "物理队·物理特化队"
       ],
       "weapons": {
@@ -2670,7 +4104,44 @@
       "note": "物理队配置。",
       "tag": "",
       "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/MiFu.png",
-      "avatarLocal": "images/characters/MiFu.png"
+      "avatarLocal": "images/characters/MiFu.png",
+      "equipmentVariants": [
+        {
+          "label": "主推方案",
+          "isDefault": true,
+          "items": [
+            {
+              "name": "旧锋装甲",
+              "icon": "https://endfield.wiki.gg/images/Grizzled_Edge_Armor.png",
+              "level": 70,
+              "kind": "part",
+              "iconLocal": "images/items/item_3b2d22cab0.png"
+            },
+            {
+              "name": "旧锋手甲",
+              "icon": "https://endfield.wiki.gg/images/Grizzled_Edge_Gauntlets.png",
+              "level": 70,
+              "kind": "part",
+              "iconLocal": "images/items/item_7dc4a2905d.png"
+            },
+            {
+              "name": "旧锋刺刃",
+              "icon": "https://endfield.wiki.gg/images/Grizzled_Edge_Push_Knife.png",
+              "level": 70,
+              "kind": "part",
+              "iconLocal": "images/items/item_e22764f258.png"
+            },
+            {
+              "name": "点剑定位信标",
+              "icon": "https://endfield.wiki.gg/images/Swordmancer_NAV_Beacon_%28Formula%29.png",
+              "level": 70,
+              "kind": "part",
+              "iconLocal": "images/items/item_0463410c68.png"
+            }
+          ],
+          "note": "主流配装"
+        }
+      ]
     },
     {
       "name": "赛希",
@@ -2699,6 +4170,7 @@
       "keyMaterial": "以游戏内为准",
       "comps": [
         "自然队·自然增幅队",
+        "冰队·祀主C冰队",
         "冰队·别汤赛佩"
       ],
       "weapons": {
@@ -2745,7 +4217,44 @@
       "tag": "",
       "note": "",
       "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Xaihi.png",
-      "avatarLocal": "images/characters/Xaihi.png"
+      "avatarLocal": "images/characters/Xaihi.png",
+      "equipmentVariants": [
+        {
+          "label": "主推方案",
+          "isDefault": true,
+          "items": [
+            {
+              "name": "50式应龙重甲·壹型",
+              "icon": "https://endfield.wiki.gg/images/Type_50_Yinglung_Heavy_Armor_T1.png",
+              "iconLocal": "images/items/item_346e7501bf.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "点剑战术手甲",
+              "icon": "https://endfield.wiki.gg/images/Swordmancer_TAC_Gauntlets.png",
+              "iconLocal": "images/items/item_db0d0a4b15.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "应龙护手",
+              "icon": "https://endfield.wiki.gg/images/Type_50_Yinglung_Gloves.png",
+              "iconLocal": "images/items/item_dab43cbe99.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "50式应龙信标",
+              "icon": "https://endfield.wiki.gg/images/Type_50_Yinglung_Beacon.png",
+              "iconLocal": "images/items/item_64d40f2547.png",
+              "level": 70,
+              "kind": "part"
+            }
+          ],
+          "note": "主流配装"
+        }
+      ]
     },
     {
       "name": "艾维文娜",
@@ -2815,15 +4324,52 @@
       "tag": "",
       "note": "",
       "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Avywenna.png",
-      "avatarLocal": "images/characters/Avywenna.png"
+      "avatarLocal": "images/characters/Avywenna.png",
+      "equipmentVariants": [
+        {
+          "label": "主推方案",
+          "isDefault": true,
+          "items": [
+            {
+              "name": "轻超域护手",
+              "icon": "https://endfield.wiki.gg/images/%C3%86thertech_Gloves.png",
+              "iconLocal": "images/items/item_746bd2c5a2.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "碾骨披巾",
+              "icon": "https://endfield.wiki.gg/images/Bonekrusha_Poncho.png",
+              "iconLocal": "images/items/item_1759a82943.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "碾骨重护甲",
+              "icon": "https://endfield.wiki.gg/images/Bonekrusha_Heavy_Armor.png",
+              "iconLocal": "images/items/item_ed0b7386f8.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "碾骨腕带",
+              "icon": "https://endfield.wiki.gg/images/Bonekrusha_Wristband.png",
+              "iconLocal": "images/items/item_9f1289efe4.png",
+              "level": 70,
+              "kind": "part"
+            }
+          ],
+          "note": "主流配装"
+        }
+      ]
     },
     {
       "name": "大潘",
       "file": "DaPan",
       "element": "physical",
-      "archetype": "物理队",
+      "archetype": "洛茜混伤队",
       "archIds": [
-        "physical"
+        "rossi-mix"
       ],
       "rarity": "5",
       "class": "突击",
@@ -2841,7 +4387,9 @@
       "obtain": "常驻寻访",
       "substitute": "以游戏内为准",
       "keyMaterial": "以游戏内为准",
-      "comps": [],
+      "comps": [
+        "洛茜混伤队·洛茜碎冰队"
+      ],
       "weapons": {
         "signature": [],
         "battlepass": [],
@@ -2884,7 +4432,44 @@
       "tag": "",
       "note": "",
       "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/DaPan.png",
-      "avatarLocal": "images/characters/DaPan.png"
+      "avatarLocal": "images/characters/DaPan.png",
+      "equipmentVariants": [
+        {
+          "label": "主推方案",
+          "isDefault": true,
+          "items": [
+            {
+              "name": "点剑轻装甲",
+              "icon": "https://endfield.wiki.gg/images/Swordmancer_Light_Armor.png",
+              "iconLocal": "images/items/item_ea42671fe4.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "生物辅助手甲",
+              "icon": "https://endfield.wiki.gg/images/LYNX_Gauntlets.png",
+              "iconLocal": "images/items/item_3511721d43.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "点剑战术手套",
+              "icon": "https://endfield.wiki.gg/images/Swordmancer_TAC_Gloves.png",
+              "iconLocal": "images/items/item_09960300cb.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "点剑微型滤芯",
+              "icon": "https://endfield.wiki.gg/images/Swordmancer_Micro_Filter.png",
+              "iconLocal": "images/items/item_9af1bff2c9.png",
+              "level": 70,
+              "kind": "part"
+            }
+          ],
+          "note": "主流配装"
+        }
+      ]
     },
     {
       "name": "卡契尔",
@@ -2925,7 +4510,8 @@
       "tag": "",
       "note": "",
       "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Catcher.png",
-      "avatarLocal": "images/characters/Catcher.png"
+      "avatarLocal": "images/characters/Catcher.png",
+      "equipmentVariants": []
     },
     {
       "name": "弧光",
@@ -2951,8 +4537,7 @@
       "substitute": "以游戏内为准",
       "keyMaterial": "以游戏内为准",
       "comps": [
-        "电队·主方案",
-        "电队·庄方宜带诀",
+        "电队·庄方宜电队",
         "电队·艾维文娜电队"
       ],
       "weapons": {
@@ -2997,7 +4582,44 @@
       "tag": "",
       "note": "以充能与辅助为主，武器固定热熔切割器。",
       "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Arclight.png",
-      "avatarLocal": "images/characters/Arclight.png"
+      "avatarLocal": "images/characters/Arclight.png",
+      "equipmentVariants": [
+        {
+          "label": "主推方案",
+          "isDefault": true,
+          "items": [
+            {
+              "name": "拓荒护甲·叁型",
+              "icon": "https://endfield.wiki.gg/images/Frontiers_Armor_T3.png",
+              "iconLocal": "images/items/item_7915b16877.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "长息护手",
+              "icon": "https://endfield.wiki.gg/images/Eternal_Xiranite_Gloves.png",
+              "iconLocal": "images/items/item_88ba9ae070.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "拓荒减重护手",
+              "icon": "https://endfield.wiki.gg/images/Frontiers_LITE_Gloves.png",
+              "iconLocal": "images/items/item_ecbd21f91e.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "拓荒供氧栓",
+              "icon": "https://endfield.wiki.gg/images/Frontiers_O2_Tube.png",
+              "iconLocal": "images/items/item_a199bd0c42.png",
+              "level": 70,
+              "kind": "part"
+            }
+          ],
+          "note": "主流配装"
+        }
+      ]
     },
     {
       "name": "埃特拉",
@@ -3027,8 +4649,8 @@
       "keyMaterial": "以游戏内为准",
       "comps": [
         "物理队·物理碎冰队",
-        "冰队·伊冯碎冰队",
-        "洛茜混伤队·物理碎冰队"
+        "冰队·竞速碎冰队",
+        "洛茜混伤队·洛茜碎冰队"
       ],
       "weapons": {
         "signature": [],
@@ -3072,7 +4694,44 @@
       "tag": "",
       "note": "打满充能可稳定 3 战技 1 连携放大招；另有应龙套玩法。",
       "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Estella.png",
-      "avatarLocal": "images/characters/Estella.png"
+      "avatarLocal": "images/characters/Estella.png",
+      "equipmentVariants": [
+        {
+          "label": "主推方案",
+          "isDefault": true,
+          "items": [
+            {
+              "name": "50式应龙轻甲",
+              "icon": "https://endfield.wiki.gg/images/Type_50_Yinglung_Light_Armor_%28Formula%29.png",
+              "iconLocal": "images/items/item_5ac63ebe32.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "生物辅助手甲",
+              "icon": "https://endfield.wiki.gg/images/LYNX_Gauntlets.png",
+              "iconLocal": "images/items/item_3511721d43.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "应龙护手",
+              "icon": "https://endfield.wiki.gg/images/Type_50_Yinglung_Gloves.png",
+              "iconLocal": "images/items/item_dab43cbe99.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "50式应龙信标",
+              "icon": "https://endfield.wiki.gg/images/Type_50_Yinglung_Beacon.png",
+              "iconLocal": "images/items/item_64d40f2547.png",
+              "level": 70,
+              "kind": "part"
+            }
+          ],
+          "note": "主流配装"
+        }
+      ]
     },
     {
       "name": "阿列什",
@@ -3080,8 +4739,7 @@
       "element": "cryo",
       "archetype": "物理队",
       "archIds": [
-        "physical",
-        "rossi-mix"
+        "physical"
       ],
       "rarity": "5",
       "class": "先锋",
@@ -3099,8 +4757,7 @@
       "substitute": "以游戏内为准",
       "keyMaterial": "以游戏内为准",
       "comps": [
-        "物理队·物理碎冰队",
-        "洛茜混伤队·物理碎冰队"
+        "物理队·物理碎冰队"
       ],
       "weapons": {
         "signature": [],
@@ -3144,7 +4801,44 @@
       "tag": "",
       "note": "社区称呼「钓鱼」，配装为满级钓鱼 + 拓荒充能甲 + 长息手 + 拓荒供氧栓×2。",
       "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Alesh.png",
-      "avatarLocal": "images/characters/Alesh.png"
+      "avatarLocal": "images/characters/Alesh.png",
+      "equipmentVariants": [
+        {
+          "label": "主推方案",
+          "isDefault": true,
+          "items": [
+            {
+              "name": "脉冲式干扰服",
+              "icon": "https://endfield.wiki.gg/images/Pulser_Labs_Disruptor_Suit.png",
+              "iconLocal": "images/items/item_f350a9f335.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "脉冲式手套",
+              "icon": "https://endfield.wiki.gg/images/Pulser_Labs_Gloves.png",
+              "iconLocal": "images/items/item_651534851d.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "拓荒护甲",
+              "icon": "https://endfield.wiki.gg/images/Frontiers_Armor.png",
+              "iconLocal": "images/items/item_3e5b80e1b9.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "拓荒供氧栓",
+              "icon": "https://endfield.wiki.gg/images/Frontiers_O2_Tube.png",
+              "iconLocal": "images/items/item_a199bd0c42.png",
+              "level": 70,
+              "kind": "part"
+            }
+          ],
+          "note": "主流配装"
+        }
+      ]
     },
     {
       "name": "艾尔黛拉",
@@ -3171,7 +4865,7 @@
       "substitute": "以游戏内为准",
       "keyMaterial": "以游戏内为准",
       "comps": [
-        "火队·卡缪热启动"
+        "火队·冷启动备选"
       ],
       "weapons": {
         "signature": [
@@ -3215,7 +4909,44 @@
       "tag": "",
       "note": "开服时期的过渡推荐。",
       "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Ardelia.png",
-      "avatarLocal": "images/characters/Ardelia.png"
+      "avatarLocal": "images/characters/Ardelia.png",
+      "equipmentVariants": [
+        {
+          "label": "主推方案",
+          "isDefault": true,
+          "items": [
+            {
+              "name": "天灾防护重甲",
+              "icon": "https://endfield.wiki.gg/images/Catastrophe_Heavy_Armor.png",
+              "iconLocal": "images/items/item_8ef78fb5a3.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "天灾防护手套",
+              "icon": "https://endfield.wiki.gg/images/Catastrophe_Gloves.png",
+              "iconLocal": "images/items/item_ff18ae7d88.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "天灾防护滤芯",
+              "icon": "https://endfield.wiki.gg/images/Catastrophe_Filter.png",
+              "iconLocal": "images/items/item_a22971f5c0.png",
+              "level": 70,
+              "kind": "part"
+            },
+            {
+              "name": "蚀电防护背心",
+              "icon": "https://endfield.wiki.gg/images/Mordvolt_Resistant_Vest.png",
+              "iconLocal": "images/items/item_55768f02a5.png",
+              "level": 70,
+              "kind": "part"
+            }
+          ],
+          "note": "主流配装"
+        }
+      ]
     }
   ],
   "weapons": {
@@ -3334,7 +5065,7 @@
       "iconLocal": "images/items/item_9b29f412ba.png",
       "stats": {
         "base": "敏捷提升",
-        "sub": "终结技效率提升",
+        "sub": "终结技充能效率提升",
         "skill": "效益"
       },
       "farmLocations": [
@@ -3695,13 +5426,32 @@
       "name": "赤缨",
       "icon": "https://endfield.wiki.gg/images/Amaranthine_Tassel_icon.png",
       "iconLocal": "images/items/item_ac03ccece5.png",
-      "farmLocations": []
+      "farmLocations": [
+        "枢纽区",
+        "源石研究园",
+        "藏剑谷"
+      ],
+      "stats": {
+        "base": "力量提升",
+        "sub": "攻击提升",
+        "skill": "巧技"
+      }
     },
     "幻想苦痛": {
       "name": "幻想苦痛",
       "icon": "https://endfield.wiki.gg/images/Phantom_Pain_icon.png",
       "iconLocal": "images/items/item_a441d20175.png",
-      "farmLocations": []
+      "farmLocations": [
+        "枢纽区",
+        "矿脉源区",
+        "清波寨",
+        "试验园区"
+      ],
+      "stats": {
+        "base": "力量提升",
+        "sub": "源石技艺强度提升",
+        "skill": "压制"
+      }
     },
     "典范": {
       "name": "典范",
@@ -3769,11 +5519,13 @@
   "endfieldCC": {
     "active": false,
     "season": "",
-    "tiers": []
+    "tiers": [],
+    "pvUrl": ""
   },
   "arknightsCC": {
     "active": false,
     "season": "",
-    "tiers": []
+    "tiers": [],
+    "pvUrl": ""
   }
 }

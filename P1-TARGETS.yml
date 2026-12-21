@@ -12,13 +12,13 @@ targets:
     name: "首屏 DCL 在预算内"
     target: "<500ms"
     method: "navigation timing"
-    measured: "DCL=26ms loadEnd=28ms（预算 <500ms）"
+    measured: "DCL=19ms loadEnd=20ms（预算 <500ms）"
     result: pass
   - id: P1-03
     name: "静态资源总量可控"
     target: "<4MB"
     method: "images/** + vendor/** + index.html + comps.json 字节求和"
-    measured: "173 个文件共 3.65 MB（含 36 头像 + 物品图标 + html2canvas，预算 4MB）"
+    measured: "178 个文件共 3.87 MB（含 36 头像 + 物品图标 + html2canvas，预算 4MB）"
     result: pass
   - id: P1-04
     name: "键盘可达且焦点环可见"
@@ -42,13 +42,13 @@ targets:
     name: "无障碍语义齐全"
     target: "aria-expanded/aria-controls/alt/lang 全有"
     method: "DOM 属性统计"
-    measured: "sub-head=4 targets=4 img缺alt=0 lang=zh-CN"
+    measured: "sub-head=3 targets=3 img缺alt=0 lang=zh-CN"
     result: pass
   - id: P1-08
     name: "数据缺字段时降级不崩"
     target: "6 卡正常、出现「装备待补」占位槽、无崩溃"
     method: "临时目录放删字段副本"
-    measured: "缺字段副本：卡片=6 装备待补槽=3 武器待补=3 面板=True 崩溃=False"
+    measured: "缺字段副本：卡片=6 装备待补槽=2 武器待补=2 面板=True 崩溃=False"
     result: pass
   - id: P1-09
     name: "320px 极窄仍不溢出"
@@ -60,5 +60,5 @@ targets:
     name: "展开时页面不跳动"
     target: "scrollY 与点击处位置 Δ≤1px"
     method: "展开前后 rect 对比"
-    measured: "展开前后 scrollY 0→0，卡顶 1750→1750"
+    measured: "展开前后 scrollY 0→0，卡顶 1802→1802"
     result: pass

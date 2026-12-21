@@ -124,8 +124,13 @@ def collect(data):
     items = []
     wm = data.get("weapons") or {}
     for ch in data.get("characters") or []:
+        seen_p = set()
+        for var in ch.get("equipmentVariants") or []:
+            for piece in var.get("items") or []:
+                if piece.get("name") and id(piece) not in seen_p:
+                    seen_p.add(id(piece)); items.append((piece["name"], "gear", piece))
         for piece in ch.get("equipment") or []:
-            if piece.get("name") and piece.get("kind") != "set":
+            if piece.get("name") and piece.get("kind") != "set" and id(piece) not in seen_p:
                 items.append((piece["name"], "gear", piece))
         for bucket in ("signature", "battlepass", "transition", "other"):
             for nm in (ch.get("weapons") or {}).get(bucket) or []:
