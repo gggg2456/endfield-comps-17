@@ -59,6 +59,14 @@ launcher.py                 Windows 便携启动器源码
 - 功能：搜索资源名、分类筛选、批量保存（`localStorage["ef_inventory_data"]`，`{itemId: number|null}`）、导出 `endfield-inventory.json`、导入库存 JSON（兼容 `{items:{...}}` 与直接映射）。
 - 375px：页签/输入/行不撑宽；沿用站点深色直角风格。
 
+## 体检中心（view-healthcheck）
+
+- 入口：顶部导航「体检中心」。内置常量 `HEALTH_CHARACTERS`（13 名角色 + 适配武器）与 `HEALTH_MATRIX_LIST`（14 条基质，字段 `id / name / weapon / slot / statList / materialCost / verifyStatus / note`）；`materialCost` 的 `id` 全部取自库存资源常量 `INVENTORY_CATEGORIES`（升级/刻印消耗），显示名统一 `invNameById()` 解析。
+- 角色联动：角色下拉选择后自动带出适配武器基质并显示「已选角色 / 适配武器 / 自动带出 N 条」；支持武器、部位（主槽/技能槽/副槽）、核验状态筛选 + 关键词搜索。
+- 汇总区：词条预览（当前筛选所有词条）+ 消耗材料汇总（材料 / 需求 / 当前库存 / 缺口）；库存读取 `localStorage["ef_inventory_data"]`，未录入显示「未录入」并按 0 计缺口。
+- 视图：卡片视图 / 表格视图切换；点击卡片/表格行/详情打开 `#health-modal`，展示全部属性、升级/刻印逐项消耗与库存缺口、备注；单条导出 `hm-xxx-matrix.json`。
+- 预留：工具栏「导入基质（预留）」与详情「一键扣除库存（预留）」均为禁用占位；搜索候选视图仍为「功能开发中」。
+
 ## 矿点地图（view-oremap）
 
 - 入口：顶部导航「矿点地图」。内置常量 `ORE_POINT_LIST`（10 条），字段：`id / name / region / resource / refreshCycle / note / verifyStatus`；`resource` 为库存资源 ID 数组（如 `ore_originium`），显示名称通过库存常量 `INVENTORY_CATEGORIES` 解析，保证与 `BOX & 库存` 的资源 ID 对齐。
@@ -80,7 +88,7 @@ launcher.py                 Windows 便携启动器源码
 ## 顶部导航
 
 - 头部全局导航 7 项：首页｜配队归档｜基建蓝图库｜矿点地图｜BOX & 库存｜体检中心｜搜索候选。
-- 首页 → `view-home`；配队归档 → 复用 `view-home`/`view-arch`（流派卡与详情）；`基建蓝图库` → `view-blueprints` 已实现卡片/表格蓝图库；`矿点地图` → `view-oremap` 已实现矿点列表/点位/详情；`BOX & 库存` → `view-inventory` 已实现 BOX 设置/资源库存页；`view-healthcheck`、`view-candidates` 仍仅占位文字「功能开发中」。
+- 首页 → `view-home`；配队归档 → 复用 `view-home`/`view-arch`（流派卡与详情）；`基建蓝图库` → `view-blueprints` 已实现卡片/表格蓝图库；`矿点地图` → `view-oremap` 已实现矿点列表/点位/详情；`BOX & 库存` → `view-inventory` 已实现 BOX 设置/资源库存页；`体检中心` → `view-healthcheck` 已实现角色基质适配/汇总/缺口；`view-candidates` 仍仅占位文字「功能开发中」。
 - 切换由 `switchView` 统一处理：仅当前视图可见、滚动到顶部、当前导航高亮；PC 横向排列，手机端 `flex-wrap:nowrap + overflow-x:auto` 可横向滚动不撑宽。原有 home / arch / chars 路由与渲染保持不变。
 
 ## 页面结构
@@ -252,8 +260,8 @@ python tools/download_icons.py --verify
 ```bash
 python tools/verify_data.py        # 数据 / 引用 / 单源 / 快照一致性 → RESULT PASS
 python tools/inline_data.py --check
-python tools/smoke_cdp.py          # Edge 无头 CDP：98 项
-python tools/make_report.py        # 回填 P0-EXEC.yml（88 行 P0）/ P1-TARGETS.yml（10 项）
+python tools/smoke_cdp.py          # Edge 无头 CDP：99 项
+python tools/make_report.py        # 回填 P0-EXEC.yml（89 行 P0）/ P1-TARGETS.yml（10 项）
 ```
 
 覆盖：首页/详情/全角色/海报/武器弹窗、新配队、更新按钮三态（loading/最新/有更新/拉取失败）、本地优先与回退、

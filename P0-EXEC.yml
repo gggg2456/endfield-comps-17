@@ -1,6 +1,6 @@
 version: 1
-summary: { total: 88, passed: 88, failed: 0 }
-note: "终末地 1.7 配队手册 · 2026-12-21T18:49:18 实测（Edg/149.0.4022.69 · CDP headless，85.9s）；本文件 88 行，全量 98 项 98/98 通过（P1 见 P1-TARGETS.yml）"
+summary: { total: 89, passed: 89, failed: 0 }
+note: "终末地 1.7 配队手册 · 2026-12-21T19:53:10 实测（Edg/149.0.4022.69 · CDP headless，87.8s）；本文件 89 行，全量 99 项 99/99 通过（P1 见 P1-TARGETS.yml）"
 checks:
   - id: P0-01
     assert: "骨架文件与头像/物品目录齐全"
@@ -138,7 +138,7 @@ checks:
     assert: "file:// 双击直开走内置快照"
     run: "python tools/smoke_cdp.py --only P0-22"
     expect: "卡片=6、data-source=snapshot"
-    measured: "PASS — file:// 直开：卡片=6，data-ready=True，data-source=snapshot=True，DOM 334078 B"
+    measured: "PASS — file:// 直开：卡片=6，data-ready=True，data-source=snapshot=True，DOM 355480 B"
     result: pass
   - id: P0-23
     assert: "无外部运行时依赖"
@@ -528,5 +528,11 @@ checks:
     assert: "矿点地图：列表+点位标记、筛选、详情、单条导出、库存 ID 对齐、375px"
     run: "python tools/smoke_cdp.py --only P0-87"
     expect: "ORE_POINT_LIST 10 条；区域/资源/周期/关键词筛选正确；详情含产出/刷新/备注/核验；导出 op-001-orepoint.json（7 字段，resource=库存 ID）；预留导入/回填 disabled；体检/候选仍占位；375px 溢出 0"
-    measured: "PASS — 列表/标记=10/10；筛选 四号谷地=3、源石矿=3、每周一=2、露头=2；op-001 产出=源石矿/石料、导出字段=7、resource=ore_originium/ore_stone；预留导入=True；体检/候选=功能开发中；375px 溢出=0 行=1 弹窗宽=335"
+    measured: "PASS — 列表/标记=10/10；筛选 四号谷地=3、源石矿=3、每周一=2、露头=2；op-001 产出=源石矿/石料、导出字段=7、resource=ore_originium/ore_stone；预留导入=True；体检/候选=体检已实现；375px 溢出=0 行=1 弹窗宽=335"
+    result: pass
+  - id: P0-88
+    assert: "体检中心：角色联动基质、词条/消耗汇总+库存缺口、筛选/视图、详情、导出、预留、375px"
+    run: "python tools/smoke_cdp.py --only P0-88"
+    expect: "HEALTH_CHARACTERS 13 人+HEALTH_MATRIX_LIST 14 条；明河→2 条唤月基质；汇总 源石矿 200/100/100、钢 40/40/0、谷地券 200/0/200、培养皿 4/未录入/4；详情成本/备注/扣除 disabled；导出 hm-001-matrix.json；候选占位；375px 溢出 0"
+    measured: "PASS — 基质/卡片=14、明河=唤月·主基质/唤月·技能基质（已选角色：明河 · 适配武器：唤月 / 聚合工业 / 白夜新）；汇总 gaps 源石矿=200/100/100、钢=0、谷地券=200、培养皿=未录入/4/4；表格=14 行；详情成本 4 条；导出=hm-001-matrix.json 字段=8 costIds=ore_originium,craft_steel,cur_valley,grow_matrix；预留导入=True；候选=功能开发中；375px 溢出=0 弹窗宽=335"
     result: pass

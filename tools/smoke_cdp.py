@@ -3370,7 +3370,7 @@ def run_checks(env, only):
               and imp["disabled"]
               and "预留" in imp["text"]
               and "矿点地图" in other["ore"] and "功能开发中" not in other["ore"]
-              and other["health"] == "功能开发中" and other["cand"] == "功能开发中"
+              and other["cand"] == "功能开发中"
               and mob["overflow"] <= 1
               and mob["cols"] == 1
               and mobT["overflow"] <= 1
@@ -3509,16 +3509,198 @@ def run_checks(env, only):
               and exp["id"] == "op-001" and exp["region"] == "四号谷地" and exp["resource"] == ["ore_originium", "ore_stone"]
               and exp["cycle"] == "每日 04:00" and exp["status"] == "complete" and exp["note"] and exp["modalHidden"]
               and imp["dis"] and "预留" in imp["t"]
-              and other["health"] == other["cand"] == "功能开发中"
+              and "体检中心" in other["health"] and "功能开发中" not in other["health"]
+              and other["cand"] == "功能开发中"
               and mob["overflow"] <= 1 and mob["rowCols"] == 1 and mob["boardRight"] <= 376
               and okMobModal and mobModal["w"] <= 375 and mobModal["overflow"] <= 1)
         return ok, "列表/标记=%d/%d；筛选 四号谷地=%d、源石矿=%d、每周一=%d、露头=%d；op-001 产出=%s/%s、导出字段=%d、resource=%s；预留导入=%s；体检/候选=%s；375px 溢出=%d 行=%d 弹窗宽=%d" % (
             d0["rows"], d0["markers"], len(vregion), len(vres), len(vcyc), len(vkw),
             d0["first"]["chips"][0]["t"] if d0["first"] and d0["first"]["chips"] else "",
             d0["first"]["chips"][1]["t"] if d0["first"] and len(d0["first"]["chips"]) > 1 else "",
-            len(exp["keys"]), "/".join(exp["resource"]), imp["dis"], other["health"],
+            len(exp["keys"]), "/".join(exp["resource"]), imp["dis"], ("体检已实现" if "功能开发中" not in other["health"] else other["health"][:10]),
             mob["overflow"], mob["rowCols"], mobModal["w"])
     do("P0-87", "矿点地图：列表+点位标记、区域/资源/周期/关键词筛选、详情弹窗、单条导出 JSON、库存 ID 对齐、375px", p0_87)
+
+    def p0_88():
+        cdp.js("localStorage.setItem('ef_inventory_data', JSON.stringify({ore_originium: 100, craft_steel: 40, cur_valley: 0})); return 1;")
+        cdp.send("Page.reload", {"ignoreCache": True})
+        cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
+        cdp.js("""
+          const b = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim() === '体检中心');
+          b.click(); return 1;""")
+        okOpen = cdp.wait_for("!document.getElementById('view-healthcheck').hidden && document.querySelectorAll('#view-healthcheck .hc-card').length === 14", 8)
+        d0 = cdp.jsjson("""
+          const v = document.getElementById('view-healthcheck');
+          const cards = [...v.querySelectorAll('.hc-card')];
+          const first = cards[0];
+          const rows = [...v.querySelectorAll('.hc-cost-table tbody tr')].map(tr => ({ id: (tr.querySelector('code') || {}).textContent || '',
+            need: tr.children[1] ? tr.children[1].textContent : '', inv: tr.children[2] ? tr.children[2].textContent : '', gap: tr.children[3] ? tr.children[3].textContent : '' }));
+          return { cards: cards.length,
+                   viewBtns: [...v.querySelectorAll('[data-hc-view]')].map(b => ({ t: b.textContent.trim(), on: b.classList.contains('is-active') })),
+                   charOpts: [...v.querySelectorAll('#hc-filter-character option')].map(o => o.value),
+                   weaponOpts: [...v.querySelectorAll('#hc-filter-weapon option')].map(o => o.value),
+                   slotOpts: [...v.querySelectorAll('#hc-filter-slot option')].map(o => o.value),
+                   statusOpts: [...v.querySelectorAll('#hc-filter-status option')].map(o => ({ v: o.value, t: o.textContent.trim() })),
+                   count: (document.getElementById('hc-count') || {}).textContent || '',
+                   importBtn: (() => { const b = v.querySelector('[data-hc-action="import"]'); return b ? { dis: b.disabled, t: b.textContent.trim() } : null; })(),
+                   summaryText: (document.getElementById('hc-summary') || {}).textContent || '',
+                   sumRows: rows.length,
+                   first: first ? { name: (first.querySelector('h3') || {}).textContent || '',
+                                    meta: (first.querySelector('.hc-meta') || {}).textContent || '',
+                                    tags: [...first.querySelectorAll('.bp-tag')].map(t => t.textContent.trim()),
+                                    stats: [...first.querySelectorAll('.hc-stat')].map(t => t.textContent.trim()),
+                                    actions: [...first.querySelectorAll('.bp-actions button')].map(b => b.textContent.trim()) } : null };""")
+        def pick(sel, val):
+            cdp.js("const el=document.querySelector(%s); el.value=%s; el.dispatchEvent(new Event('change',{bubbles:true})); return 1;" % (json.dumps(sel), json.dumps(val, ensure_ascii=False)))
+        def names():
+            return cdp.jsjson("return [...document.querySelectorAll('#view-healthcheck .hc-card h3')].map(e => e.textContent.trim());")
+        def summary_rows():
+            return cdp.jsjson("""
+              return [...document.querySelectorAll('#view-healthcheck .hc-cost-table tbody tr')].map(tr => ({
+                id: (tr.querySelector('code') || {}).textContent || '', need: tr.children[1].textContent,
+                inv: tr.children[2].textContent, gap: tr.children[3].textContent }));""")
+        # 角色选择 → 自动带出适配武器基质
+        pick("#hc-filter-character", "明河")
+        ch = cdp.jsjson("""
+          return { names: [...document.querySelectorAll('#view-healthcheck .hc-card h3')].map(e => e.textContent.trim()),
+                   hint: (document.querySelector('#view-healthcheck .hc-hint') || {}).textContent || '',
+                   count: (document.getElementById('hc-count') || {}).textContent || '' };""")
+        rows = summary_rows()
+        rowmap = {r["id"]: r for r in rows}
+        # 其它筛选
+        pick("#hc-filter-character", "all")
+        pick("#hc-filter-weapon", "唤月"); vweapon = names(); pick("#hc-filter-weapon", "all")
+        pick("#hc-filter-slot", "副槽"); vslot = names(); pick("#hc-filter-slot", "all")
+        pick("#hc-filter-status", "pending"); vstatus = names(); pick("#hc-filter-status", "all")
+        cdp.js("const el=document.getElementById('hc-search'); el.value='巧技'; el.dispatchEvent(new Event('input',{bubbles:true})); return 1;")
+        vkw = names()
+        cdp.js("const el=document.getElementById('hc-search'); el.value=''; el.dispatchEvent(new Event('input',{bubbles:true})); return 1;")
+        pick("#hc-filter-character", "明河")
+        cdp.js("const el=document.getElementById('hc-search'); el.value='技能'; el.dispatchEvent(new Event('input',{bubbles:true})); return 1;")
+        vcombo = names()
+        cdp.js("const el=document.getElementById('hc-search'); el.value=''; el.dispatchEvent(new Event('input',{bubbles:true})); return 1;")
+        pick("#hc-filter-character", "all")
+        # 表格视图
+        cdp.js("document.querySelector('#view-healthcheck [data-hc-view=\"table\"]').click(); return 1;")
+        table = cdp.jsjson("""
+          const v = document.getElementById('view-healthcheck');
+          return { rows: v.querySelectorAll('.hc-table tbody tr').length, cards: v.querySelectorAll('.hc-card').length,
+                   heads: [...v.querySelectorAll('.hc-table th')].map(h => h.textContent.trim()),
+                   active: ([...v.querySelectorAll('[data-hc-view].is-active')].map(b => b.textContent.trim())[0] || ''),
+                   exp: v.querySelectorAll('.hc-table [data-hc-export]').length };""")
+        cdp.js("document.querySelector('#view-healthcheck [data-hc-view=\"card\"]').click(); return 1;")
+        cdp.pump(0.15)
+        # 详情弹窗（明河 → 第一条 hm-001）
+        pick("#hc-filter-character", "明河")
+        cdp.js("document.querySelector('#view-healthcheck .hc-card').click(); return 1;")
+        okModal = cdp.wait_for("!document.getElementById('health-modal').hidden", 6)
+        modal = cdp.jsjson("""
+          const m = document.getElementById('health-modal');
+          return { title: (document.getElementById('health-title') || {}).textContent || '',
+                   text: m.textContent,
+                   tags: [...m.querySelectorAll('.bp-tag')].map(t => t.textContent.trim()),
+                   stats: [...m.querySelectorAll('.hc-stat')].map(t => t.textContent.trim()),
+                   costs: [...m.querySelectorAll('.hc-cost-list li')].map(li => li.textContent.trim()),
+                   note: (m.querySelector('.hc-note') || {}).textContent || '',
+                   dis: [...m.querySelectorAll('button[disabled]')].map(b => b.textContent.trim()),
+                   exp: m.querySelectorAll('[data-hc-export]').length };""")
+        cdp.js("document.querySelector('#health-modal [data-close]').click(); return 1;")
+        closed = cdp.wait_for("document.getElementById('health-modal').hidden", 4)
+        # 单条导出
+        cdp.js("""
+          const RealBlob = window.Blob;
+          window.__hcBlob = null; window.__hcDl = '';
+          window.Blob = function (parts, opts) { window.__hcBlob = parts; return new RealBlob(parts, opts); };
+          URL.createObjectURL = function () { return 'blob:hc'; };
+          HTMLAnchorElement.prototype.click = function () { window.__hcDl = this.getAttribute('download') || ''; };
+          document.querySelector('#view-healthcheck .hc-card [data-hc-export]').click();
+          return 1;""")
+        okExp = cdp.wait_for("window.__hcDl === 'hm-001-matrix.json' && !!window.__hcBlob", 6)
+        exp = cdp.jsjson("""
+          const text = window.__hcBlob ? window.__hcBlob[0] : '{}';
+          let j = {}; try { j = JSON.parse(text); } catch (e) {}
+          return { name: window.__hcDl, keys: Object.keys(j).sort(), id: j.id, nameField: j.name, weapon: j.weapon,
+                   slot: j.slot, stats: j.statList, costs: j.materialCost, status: j.verifyStatus, note: j.note,
+                   modalHidden: document.getElementById('health-modal').hidden };""")
+        imp = cdp.jsjson("""
+          const b = document.querySelector('#view-healthcheck [data-hc-action="import"]');
+          return { dis: b ? b.disabled : false, t: b ? b.textContent.trim() : '' };""")
+        cand = cdp.js("return document.getElementById('view-candidates').textContent.trim();")
+        # 375px
+        cdp.send("Emulation.setDeviceMetricsOverride", {"width": 375, "height": 812, "deviceScaleFactor": 2, "mobile": True})
+        time.sleep(0.4)
+        mob = cdp.jsjson("""
+          const v = document.getElementById('view-healthcheck');
+          const grid = v.querySelector('.hc-grid');
+          return { overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+                   cols: grid ? getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length : 0,
+                   toolbarRight: Math.max(...[...v.querySelectorAll('.hc-toolbar select, .hc-search, .hc-toolbar button')].map(e => e.getBoundingClientRect().right)) };""")
+        cdp.js("document.querySelector('#view-healthcheck .hc-card').click(); return 1;")
+        okMobModal = cdp.wait_for("!document.getElementById('health-modal').hidden", 6)
+        mobModal = cdp.jsjson("""
+          const m = document.getElementById('health-modal');
+          return { w: Math.round(m.querySelector('.modal-box').getBoundingClientRect().width),
+                   overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth };""")
+        cdp.js("document.querySelector('#health-modal [data-close]').click(); return 1;")
+        cdp.send("Emulation.setDeviceMetricsOverride", {"width": 1440, "height": 900, "deviceScaleFactor": 1, "mobile": False})
+        time.sleep(0.3)
+        cdp.js("""
+          const b = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim() === '首页');
+          b.click(); return 1;""")
+        time.sleep(0.25)
+        cdp.js("localStorage.removeItem('ef_inventory_data'); return 1;")
+        cdp.send("Page.reload", {"ignoreCache": True})
+        cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
+        inv_ids = {"ore_originium", "ore_purple", "ore_blue", "ore_copper", "ore_stone", "craft_shard", "craft_shell", "craft_fiber",
+                   "craft_steel", "craft_precision", "cur_valley", "cur_wuling", "cur_credit", "cur_dispatch", "grow_exp", "grow_skill",
+                   "grow_break", "grow_matrix"}
+        cost_ids = [c.get("id") for c in (exp.get("costs") or [])]
+        ok = (okOpen and d0["cards"] == 14 and d0["viewBtns"] == [{"t": "卡片视图", "on": True}, {"t": "表格视图", "on": False}]
+              and d0["charOpts"] == ["all", "明河", "弭弗", "陈千语", "洁尔佩塔", "小刻", "别礼", "祀", "莱万汀", "洛茜", "庄方宜", "提弗洛斯", "骏卫", "艾尔黛拉"]
+              and d0["weaponOpts"] == ["all", "唤月", "赤缨", "甜美交易", "赫拉芬格", "玉中身", "熔铸火焰", "狼之绯", "孤舟", "寒夜幽影", "不知归", "沧溟星梦"]
+              and d0["slotOpts"] == ["all", "主槽", "技能槽", "副槽"]
+              and [x["v"] for x in d0["statusOpts"]] == ["all", "pending", "partial", "complete"]
+              and [x["t"] for x in d0["statusOpts"]] == ["全部核验状态", "待核验", "部分核验", "已核验"]
+              and d0["count"] == "共 14 条基质" and d0["sumRows"] >= 5
+              and "词条预览" in d0["summaryText"] and "消耗材料汇总" in d0["summaryText"]
+              and "选择角色后自动带出" in d0["summaryText"]
+              and d0["importBtn"] and d0["importBtn"]["dis"] and "预留" in d0["importBtn"]["t"]
+              and d0["first"] and d0["first"]["name"] == "唤月·主基质" and "唤月" in d0["first"]["meta"]
+              and d0["first"]["tags"] == ["主槽", "已核验"] and d0["first"]["stats"] == ["力量提升", "攻击提升", "巧技"]
+              and d0["first"]["actions"] == ["查看详情", "导出 JSON"]
+              and ch["names"] == ["唤月·主基质", "唤月·技能基质"] and "已选角色：明河" in ch["hint"]
+              and "唤月 / 聚合工业 / 白夜新星" in ch["hint"] and "自动带出 2 条基质" in ch["hint"] and ch["count"] == "共 2 条基质"
+              and rowmap.get("ore_originium") == {"id": "ore_originium", "need": "200", "inv": "100", "gap": "100"}
+              and rowmap.get("craft_steel") == {"id": "craft_steel", "need": "40", "inv": "40", "gap": "0"}
+              and rowmap.get("cur_valley") == {"id": "cur_valley", "need": "200", "inv": "0", "gap": "200"}
+              and rowmap.get("grow_matrix") == {"id": "grow_matrix", "need": "4", "inv": "未录入", "gap": "4"}
+              and sorted(vweapon) == sorted(["唤月·主基质", "唤月·技能基质"])
+              and len(vslot) == 2 and len(vstatus) == 3
+              and sorted(vkw) == sorted(["唤月·主基质", "赤缨·主基质"])
+              and vcombo == ["唤月·技能基质"]
+              and table["rows"] == 14 and table["cards"] == 0 and table["exp"] == 14
+              and table["heads"] == ["名称", "武器", "部位", "词条", "核验状态", "操作"] and table["active"] == "表格视图"
+              and okModal and modal["title"] == "唤月·主基质" and "武器：唤月" in modal["text"] and "主槽" in modal["text"]
+              and "力量提升" in modal["stats"] and "攻击提升" in modal["stats"] and "巧技" in modal["stats"]
+              and any("源石矿" in x and "ore_originium" in x and "需求 120" in x and "库存 100" in x and "20" in x for x in modal["costs"])
+              and any("谷地券" in x and "cur_valley" in x and "需求 200" in x and "库存 0" in x for x in modal["costs"])
+              and "主属性强化" in modal["note"] and "一键扣除库存（预留）" in modal["dis"] and modal["exp"] == 1 and closed
+              and okExp and exp["name"] == "hm-001-matrix.json"
+              and exp["keys"] == sorted(["id", "name", "weapon", "slot", "statList", "materialCost", "verifyStatus", "note"])
+              and exp["id"] == "hm-001" and exp["weapon"] == "唤月" and exp["slot"] == "主槽" and len(exp["stats"] or []) == 3
+              and exp["status"] == "complete" and exp["note"] and exp["modalHidden"]
+              and cost_ids and set(cost_ids) <= inv_ids
+              and imp["dis"] and "预留" in imp["t"] and cand == "功能开发中"
+              and mob["overflow"] <= 1 and mob["cols"] == 1 and mob["toolbarRight"] <= 376
+              and okMobModal and mobModal["w"] <= 375 and mobModal["overflow"] <= 1)
+        return ok, "基质/卡片=%d、明河=%s（%s）；汇总 gaps 源石矿=%s/%s/%s、钢=%s、谷地券=%s、培养皿=%s/%s/%s；表格=%d 行；详情成本 %d 条；导出=%s 字段=%d costIds=%s；预留导入=%s；候选=%s；375px 溢出=%d 弹窗宽=%d" % (
+            d0["cards"], "/".join(ch["names"]), ch["hint"][:30],
+            rowmap.get("ore_originium", {}).get("need"), rowmap.get("ore_originium", {}).get("inv"), rowmap.get("ore_originium", {}).get("gap"),
+            rowmap.get("craft_steel", {}).get("gap"), rowmap.get("cur_valley", {}).get("gap"),
+            rowmap.get("grow_matrix", {}).get("inv"), rowmap.get("grow_matrix", {}).get("need"), rowmap.get("grow_matrix", {}).get("gap"),
+            table["rows"], len(modal["costs"]), exp["name"], len(exp["keys"]), ",".join(cost_ids), imp["dis"], cand,
+            mob["overflow"], mobModal["w"])
+    do("P0-88", "体检中心：常量角色/基质、角色联动自动带出、词条与消耗汇总+库存缺口、筛选/视图切换、详情、导出、库存预留、375px", p0_88)
 
 
 # ---------------------------------------------------------------- file:// / 静态

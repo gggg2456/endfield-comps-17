@@ -300,6 +300,43 @@
   .nav-item:hover{border-color:var(--accent);color:var(--accent)}
   .nav-item.is-active{border-color:var(--accent);color:var(--accent);background:rgba(232,255,89,.06)}
   .nav-item:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .hc-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 14px}
+  .hc-toolbar select{background:#0E1012;border:1px solid var(--line-strong);color:var(--text);font-size:11px;padding:6px 8px;font-family:var(--mono);box-sizing:border-box;max-width:100%}
+  .hc-search{background:#0E1012;border:1px solid var(--line-strong);color:var(--text);font-size:12px;padding:7px 10px;flex:1 1 180px;min-width:150px;box-sizing:border-box}
+  .hc-count{font-family:var(--mono);font-size:11px;color:var(--dim);margin-left:auto}
+  .hc-summary{border:1px solid var(--line);background:var(--panel);padding:12px;margin:0 0 14px}
+  .hc-hint{font-size:12px;color:#C3CBD4;line-height:1.6;margin:0 0 8px}
+  .hc-hint b{color:var(--accent);font-weight:600}
+  .hc-sec{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--accent);margin:10px 0 5px}
+  .hc-stats{display:flex;flex-wrap:wrap;gap:5px}
+  .hc-stat{display:inline-block;font-family:var(--mono);font-size:10px;border:1px solid var(--line-strong);padding:2px 6px;color:#C9D2DC;white-space:nowrap}
+  .hc-cost-wrap{overflow-x:auto}
+  .hc-cost-table{width:100%;border-collapse:collapse;font-size:12px;min-width:360px}
+  .hc-cost-table th{text-align:left;font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--muted);font-weight:400;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+  .hc-cost-table td{padding:6px 8px;border-bottom:1px solid #1B1F24;color:#C9D2DC}
+  .hc-cost-table .gap-bad{color:#F0A58F}
+  .hc-cost-table .gap-ok{color:#A8E6C0}
+  .hc-cost-table code{font-family:var(--mono);font-size:10px;color:var(--dim)}
+  .hc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+  .hc-card{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);background:var(--panel);padding:14px;cursor:pointer;min-width:0}
+  .hc-card:hover{border-color:var(--accent)}
+  .hc-card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .hc-card h3{font-size:15px;line-height:1.35;margin:0}
+  .hc-meta{font-size:11px;color:var(--dim);line-height:1.6}
+  .hc-note{font-size:12px;color:#C3CBD4;line-height:1.55;margin:0}
+  .hc-table-wrap{overflow-x:auto;border:1px solid var(--line);background:var(--panel)}
+  .hc-table{width:100%;border-collapse:collapse;font-size:12px;min-width:660px}
+  .hc-table th{text-align:left;font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--muted);font-weight:400;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+  .hc-table td{padding:8px 10px;border-bottom:1px solid #1B1F24;color:#C9D2DC;vertical-align:middle}
+  .hc-table tbody tr{cursor:pointer}
+  .hc-table tbody tr:hover{background:rgba(232,255,89,.04)}
+  .hc-empty{margin:24px 0;padding:22px;border:1px dashed var(--line-strong);color:var(--dim);text-align:center;font-size:12px}
+  .hc-detail-meta{font-size:12px;color:#C3CBD4;line-height:1.7;margin:8px 0 4px}
+  .hc-cost-list{margin:4px 0 0;padding:0;list-style:none;border:1px solid var(--line);background:var(--panel)}
+  .hc-cost-list li{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:7px 10px;border-top:1px solid #1B1F24;font-size:12px;color:#C9D2DC}
+  .hc-cost-list li:first-child{border-top:0}
+  .hc-cost-list code{font-family:var(--mono);font-size:10px;color:var(--dim)}
+  .hc-phase{font-family:var(--mono);font-size:10px;color:var(--muted);min-width:32px}
   .ore-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 14px}
   .ore-toolbar select{background:#0E1012;border:1px solid var(--line-strong);color:var(--text);font-size:11px;padding:6px 8px;font-family:var(--mono);box-sizing:border-box}
   .ore-search{background:#0E1012;border:1px solid var(--line-strong);color:var(--text);font-size:12px;padding:7px 10px;flex:1 1 200px;min-width:160px;box-sizing:border-box}
@@ -606,6 +643,11 @@
   @media (max-width:679px){
     .box-toggle{margin-left:0}
     .site-nav{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch}
+    .hc-toolbar{align-items:stretch}
+    .hc-toolbar select,.hc-search{flex:1 1 100%;width:100%;min-width:0;max-width:100%}
+    .hc-count{margin-left:0}
+    .hc-grid{grid-template-columns:1fr}
+    .hc-cost-wrap{overflow-x:auto}
     .ore-toolbar{align-items:stretch}
     .ore-toolbar select,.ore-search{flex:1 1 100%;width:100%;min-width:0}
     .ore-count{margin-left:0}
@@ -747,6 +789,7 @@
 <div class="modal" id="plan-modal" role="dialog" aria-modal="true" aria-labelledby="plan-modal-title" hidden></div>
 <div class="modal" id="blueprint-modal" role="dialog" aria-modal="true" aria-labelledby="blueprint-title" hidden></div>
 <div class="modal" id="ore-modal" role="dialog" aria-modal="true" aria-labelledby="ore-title" hidden></div>
+<div class="modal" id="health-modal" role="dialog" aria-modal="true" aria-labelledby="health-title" hidden></div>
 <div id="poster-stage" class="poster-stage" aria-hidden="true"></div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
@@ -7058,6 +7101,7 @@
       if (target === "inventory") renderInventory();
       if (target === "blueprints") renderBlueprints();
       if (target === "oremap") renderOreMap();
+      if (target === "healthcheck") renderHealthcheck();
     }, key);
   }
 
@@ -7437,6 +7481,210 @@ var BLUEPRINT_LIST = [
       setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
     } catch (e) {}
     showToast("已导出矿点 JSON（" + o.id + "-orepoint.json）");
+  }
+
+  /* ---------- 体检中心（view-healthcheck）---------- */
+  var HEALTH_CHARACTERS = [
+    { name: "明河", weapons: ["唤月", "聚合工业", "白夜新星"] },
+    { name: "弭弗", weapons: ["赤缨", "幻想苦痛", "典范"] },
+    { name: "陈千语", weapons: ["扶摇", "光荣记忆"] },
+    { name: "洁尔佩塔", weapons: ["使命必达", "作品：蚀迹"] },
+    { name: "小刻", weapons: ["甜美交易", "突击流星", "灯火使命", "J.E.T."] },
+    { name: "别礼", weapons: ["赫拉芬格", "破碎君王"] },
+    { name: "祀", weapons: ["玉中身", "悠久传承"] },
+    { name: "莱万汀", weapons: ["熔铸火焰", "黯色火炬", "白夜新星", "十二问"] },
+    { name: "洛茜", weapons: ["狼之绯", "光荣记忆"] },
+    { name: "庄方宜", weapons: ["孤舟", "雾中微光", "遗忘"] },
+    { name: "提弗洛斯", weapons: ["寒夜幽影", "苦难的尽头"] },
+    { name: "骏卫", weapons: ["不知归", "热熔切割器"] },
+    { name: "艾尔黛拉", weapons: ["沧溟星梦"] },
+  ];
+  var HEALTH_MATRIX_LIST = [
+    { id: "hm-001", name: "唤月·主基质", weapon: "唤月", slot: "主槽", statList: ["力量提升", "攻击提升", "巧技"], materialCost: [{ phase: "升级", id: "ore_originium", qty: 120 }, { phase: "升级", id: "craft_steel", qty: 40 }, { phase: "刻印", id: "cur_valley", qty: 200 }, { phase: "刻印", id: "grow_matrix", qty: 4 }], verifyStatus: "complete", note: "主属性强化，优先刻印主词条；库存不足时先补源石矿。" },
+    { id: "hm-002", name: "唤月·技能基质", weapon: "唤月", slot: "技能槽", statList: ["力量提升", "源石技艺强度提升", "附术"], materialCost: [{ phase: "升级", id: "ore_originium", qty: 80 }, { phase: "升级", id: "craft_precision", qty: 20 }, { phase: "刻印", id: "cur_credit", qty: 150 }, { phase: "刻印", id: "grow_skill", qty: 6 }], verifyStatus: "partial", note: "技能词条向，适合术师/混伤配装；附术词条需实战复核。" },
+    { id: "hm-003", name: "赤缨·主基质", weapon: "赤缨", slot: "主槽", statList: ["力量提升", "攻击提升", "巧技"], materialCost: [{ phase: "升级", id: "ore_blue", qty: 100 }, { phase: "升级", id: "craft_steel", qty: 30 }, { phase: "刻印", id: "cur_wuling", qty: 180 }, { phase: "刻印", id: "grow_matrix", qty: 4 }], verifyStatus: "complete", note: "弭弗专武主基质，攻击/巧技优先。" },
+    { id: "hm-004", name: "赤缨·副基质", weapon: "赤缨", slot: "副槽", statList: ["意志提升", "攻击提升", "流转"], materialCost: [{ phase: "升级", id: "ore_copper", qty: 80 }, { phase: "升级", id: "craft_shell", qty: 24 }, { phase: "刻印", id: "cur_dispatch", qty: 120 }, { phase: "刻印", id: "grow_break", qty: 3 }], verifyStatus: "pending", note: "副槽冷却向，待社区进一步验证。" },
+    { id: "hm-005", name: "甜美交易·主基质", weapon: "甜美交易", slot: "主槽", statList: ["敏捷提升", "攻击提升", "效益"], materialCost: [{ phase: "升级", id: "ore_purple", qty: 90 }, { phase: "升级", id: "craft_fiber", qty: 30 }, { phase: "刻印", id: "cur_valley", qty: 160 }, { phase: "刻印", id: "grow_exp", qty: 8 }], verifyStatus: "partial", note: "小刻专武基质，效益词条对循环有影响。" },
+    { id: "hm-006", name: "赫拉芬格·主基质", weapon: "赫拉芬格", slot: "主槽", statList: ["力量提升", "攻击提升", "迸发"], materialCost: [{ phase: "升级", id: "ore_originium", qty: 100 }, { phase: "升级", id: "craft_precision", qty: 18 }, { phase: "刻印", id: "cur_valley", qty: 160 }, { phase: "刻印", id: "grow_matrix", qty: 4 }], verifyStatus: "complete", note: "别礼专武基质，迸发词条优先。" },
+    { id: "hm-007", name: "玉中身·主基质", weapon: "玉中身", slot: "主槽", statList: ["智识提升", "源石技艺强度提升", "附术"], materialCost: [{ phase: "升级", id: "ore_purple", qty: 100 }, { phase: "升级", id: "craft_fiber", qty: 28 }, { phase: "刻印", id: "cur_wuling", qty: 180 }, { phase: "刻印", id: "grow_skill", qty: 6 }], verifyStatus: "partial", note: "祀专武基质，源石技艺/附术向。" },
+    { id: "hm-008", name: "熔铸火焰·主基质", weapon: "熔铸火焰", slot: "主槽", statList: ["智识提升", "攻击提升", "夜幕"], materialCost: [{ phase: "升级", id: "ore_copper", qty: 90 }, { phase: "升级", id: "craft_steel", qty: 36 }, { phase: "刻印", id: "cur_valley", qty: 180 }, { phase: "刻印", id: "grow_break", qty: 3 }], verifyStatus: "complete", note: "莱万汀专武基质，夜幕词条优先。" },
+    { id: "hm-009", name: "狼之绯·主基质", weapon: "狼之绯", slot: "主槽", statList: ["敏捷提升", "灼热伤害提升", "流转"], materialCost: [{ phase: "升级", id: "ore_originium", qty: 90 }, { phase: "升级", id: "craft_precision", qty: 22 }, { phase: "刻印", id: "cur_wuling", qty: 200 }, { phase: "刻印", id: "grow_matrix", qty: 5 }], verifyStatus: "pending", note: "洛茜专武基质，灼热伤害词条待复核。" },
+    { id: "hm-010", name: "孤舟·主基质", weapon: "孤舟", slot: "主槽", statList: ["智识提升", "源石技艺强度提升", "迸发"], materialCost: [{ phase: "升级", id: "ore_blue", qty: 100 }, { phase: "升级", id: "craft_fiber", qty: 30 }, { phase: "刻印", id: "cur_valley", qty: 180 }, { phase: "刻印", id: "grow_skill", qty: 6 }], verifyStatus: "complete", note: "庄方宜专武基质，迸发词条优先。" },
+    { id: "hm-011", name: "孤舟·副基质", weapon: "孤舟", slot: "副槽", statList: ["意志提升", "攻击提升", "流转"], materialCost: [{ phase: "升级", id: "ore_stone", qty: 70 }, { phase: "升级", id: "craft_shell", qty: 20 }, { phase: "刻印", id: "cur_dispatch", qty: 120 }, { phase: "刻印", id: "grow_exp", qty: 6 }], verifyStatus: "pending", note: "副槽回转向，待实战验证。" },
+    { id: "hm-012", name: "寒夜幽影·主基质", weapon: "寒夜幽影", slot: "主槽", statList: ["智识提升", "攻击提升", "附术"], materialCost: [{ phase: "升级", id: "ore_purple", qty: 90 }, { phase: "升级", id: "craft_steel", qty: 28 }, { phase: "刻印", id: "cur_valley", qty: 160 }, { phase: "刻印", id: "grow_break", qty: 3 }], verifyStatus: "partial", note: "提弗洛斯专武基质，附术词条需控轴。" },
+    { id: "hm-013", name: "不知归·主基质", weapon: "不知归", slot: "主槽", statList: ["力量提升", "攻击提升", "效益"], materialCost: [{ phase: "升级", id: "ore_originium", qty: 90 }, { phase: "升级", id: "craft_steel", qty: 32 }, { phase: "刻印", id: "cur_wuling", qty: 180 }, { phase: "刻印", id: "grow_matrix", qty: 4 }], verifyStatus: "complete", note: "骏卫专武基质，效益词条优先。" },
+    { id: "hm-014", name: "沧溟星梦·主基质", weapon: "沧溟星梦", slot: "主槽", statList: ["意志提升", "生命提升", "医疗"], materialCost: [{ phase: "升级", id: "ore_stone", qty: 80 }, { phase: "升级", id: "craft_shell", qty: 24 }, { phase: "刻印", id: "cur_credit", qty: 150 }, { phase: "刻印", id: "grow_exp", qty: 8 }], verifyStatus: "partial", note: "艾尔黛拉专武基质，医疗词条向。" },
+  ];
+  var HC_STATUS = { pending: { label: "待核验", cls: "pending" }, partial: { label: "部分核验", cls: "partial" }, complete: { label: "已核验", cls: "complete" } };
+  var hcView = "card";
+  var hcFilters = { character: "all", weapon: "all", slot: "all", status: "all", query: "" };
+  function hcStatus(s) { return HC_STATUS[s] || { label: s || "待核验", cls: "pending" }; }
+  function hcUnique(key) {
+    var out = [];
+    HEALTH_MATRIX_LIST.forEach(function (m) { if (out.indexOf(m[key]) < 0) out.push(m[key]); });
+    return out;
+  }
+  function hcChar(name) {
+    return HEALTH_CHARACTERS.filter(function (c) { return c.name === name; })[0] || null;
+  }
+  function hcSelectOptions(id, label, values, cur, labelFor) {
+    return '<select id="' + id + '" aria-label="' + label + '">' +
+      '<option value="all">' + label + '</option>' +
+      values.map(function (v) { return '<option value="' + esc(v) + '"' + (v === cur ? " selected" : "") + '>' + esc(labelFor ? labelFor(v) : v) + '</option>'; }).join("") +
+      '</select>';
+  }
+  function hcFiltered() {
+    var q = (hcFilters.query || "").trim().toLowerCase();
+    var ch = hcFilters.character !== "all" ? hcChar(hcFilters.character) : null;
+    return HEALTH_MATRIX_LIST.filter(function (m) {
+      if (ch && ch.weapons.indexOf(m.weapon) < 0) return false;
+      if (hcFilters.weapon !== "all" && m.weapon !== hcFilters.weapon) return false;
+      if (hcFilters.slot !== "all" && m.slot !== hcFilters.slot) return false;
+      if (hcFilters.status !== "all" && m.verifyStatus !== hcFilters.status) return false;
+      if (q) {
+        var hay = (m.name + " " + m.weapon + " " + m.slot + " " + (m.statList || []).join(" ") + " " + (m.note || "")).toLowerCase();
+        if (hay.indexOf(q) < 0) return false;
+      }
+      return true;
+    });
+  }
+  function hcCostSummary(list) {
+    var totals = {};
+    list.forEach(function (m) {
+      (m.materialCost || []).forEach(function (c) { totals[c.id] = (totals[c.id] || 0) + c.qty; });
+    });
+    return totals;
+  }
+  function hcDiff(id, need) {
+    var inv = invValue(id);
+    var have = inv === null ? 0 : inv;
+    return { inv: inv, have: have, gap: Math.max(0, need - have) };
+  }
+  function hcGapCell(diff) {
+    return '<span class="' + (diff.gap > 0 ? "gap-bad" : "gap-ok") + '">' + diff.gap + '</span>';
+  }
+  function renderHealthcheck() {
+    var view = document.getElementById("view-healthcheck");
+    if (!view) return;
+    view.innerHTML = '<div class="inv-head"><h2>体检中心</h2><span class="arch-en">HEALTH CHECK</span></div>' +
+      '<div class="hc-toolbar">' +
+        '<div class="bp-seg" role="group" aria-label="视图切换">' +
+          '<button class="bp-view-btn' + (hcView === "card" ? " is-active" : "") + '" type="button" data-hc-view="card" aria-pressed="' + (hcView === "card" ? "true" : "false") + '">卡片视图</button>' +
+          '<button class="bp-view-btn' + (hcView === "table" ? " is-active" : "") + '" type="button" data-hc-view="table" aria-pressed="' + (hcView === "table" ? "true" : "false") + '">表格视图</button>' +
+        '</div>' +
+        hcSelectOptions("hc-filter-character", "全部角色", HEALTH_CHARACTERS.map(function (c) { return c.name; }), hcFilters.character) +
+        hcSelectOptions("hc-filter-weapon", "全部武器", hcUnique("weapon"), hcFilters.weapon) +
+        hcSelectOptions("hc-filter-slot", "全部部位", hcUnique("slot"), hcFilters.slot) +
+        hcSelectOptions("hc-filter-status", "全部核验状态", ["pending", "partial", "complete"], hcFilters.status, function (v) { return hcStatus(v).label; }) +
+        '<input id="hc-search" class="hc-search" type="search" placeholder="搜索基质名称 / 武器 / 词条…" aria-label="搜索基质" value="' + esc(hcFilters.query) + '">' +
+        '<button class="btn-ghost" type="button" data-hc-action="import" disabled title="后续开放导入入口">导入基质（预留）</button>' +
+        '<span id="hc-count" class="hc-count"></span>' +
+      '</div>' +
+      '<div id="hc-summary" class="hc-summary"></div>' +
+      '<div id="hc-list"></div>';
+    renderHealthcheckList();
+  }
+  function renderHealthcheckList() {
+    var list = hcFiltered();
+    var countEl = document.getElementById("hc-count");
+    if (countEl) countEl.textContent = "共 " + list.length + " 条基质";
+    var sumEl = document.getElementById("hc-summary");
+    if (sumEl) {
+      var ch = hcFilters.character !== "all" ? hcChar(hcFilters.character) : null;
+      var hint = ch
+        ? '<p class="hc-hint"><b>已选角色：' + esc(ch.name) + '</b> · 适配武器：' + esc(ch.weapons.join(" / ")) + ' → 自动带出 <b>' + list.length + '</b> 条基质</p>'
+        : '<p class="hc-hint">选择角色后自动带出适配武器基质；当前显示筛选结果 <b>' + list.length + '</b> 条。</p>';
+      var statSet = [];
+      list.forEach(function (m) { (m.statList || []).forEach(function (s) { if (statSet.indexOf(s) < 0) statSet.push(s); }); });
+      var totals = hcCostSummary(list);
+      var costRows = Object.keys(totals).map(function (id) {
+        var need = totals[id];
+        var diff = hcDiff(id, need);
+        return '<tr><td>' + esc(invNameById(id)) + ' <code>' + esc(id) + '</code></td><td>' + need + '</td><td>' +
+          (diff.inv === null ? '<span style="color:var(--dim)">未录入</span>' : diff.inv) + '</td><td>' + hcGapCell(diff) + '</td></tr>';
+      }).join("");
+      sumEl.innerHTML = hint +
+        '<div class="hc-sec">词条预览（当前筛选 ' + list.length + ' 条基质）</div>' +
+        '<div class="hc-stats">' + (statSet.length ? statSet.map(function (s) { return '<span class="hc-stat">' + esc(s) + '</span>'; }).join("") : '<span class="plan-note">暂无词条</span>') + '</div>' +
+        '<div class="hc-sec">消耗材料汇总（升级 / 刻印合计）</div>' +
+        (costRows
+          ? '<div class="hc-cost-wrap"><table class="hc-cost-table"><thead><tr><th>材料</th><th>需求</th><th>当前库存</th><th>缺口</th></tr></thead><tbody>' + costRows + '</tbody></table></div>'
+          : '<p class="hc-note">当前筛选没有需要消耗的材料。</p>');
+    }
+    var box = document.getElementById("hc-list");
+    if (!box) return;
+    if (!list.length) { box.innerHTML = '<p class="hc-empty">没有符合条件的基质。</p>'; return; }
+    if (hcView === "table") {
+      box.innerHTML = '<div class="hc-table-wrap"><table class="hc-table"><thead><tr>' +
+        '<th>名称</th><th>武器</th><th>部位</th><th>词条</th><th>核验状态</th><th>操作</th></tr></thead><tbody>' +
+        list.map(function (m) {
+          var st = hcStatus(m.verifyStatus);
+          return '<tr data-hc-open="' + esc(m.id) + '"><td>' + esc(m.name) + '</td><td>' + esc(m.weapon) + '</td><td>' + esc(m.slot) + '</td>' +
+            '<td><div class="hc-stats">' + (m.statList || []).map(function (s) { return '<span class="hc-stat">' + esc(s) + '</span>'; }).join("") + '</div></td>' +
+            '<td><span class="bp-tag status-' + st.cls + '">' + esc(st.label) + '</span></td>' +
+            '<td><button class="btn-ghost" type="button" data-hc-open-btn="' + esc(m.id) + '">详情</button> ' +
+            '<button class="btn-ghost" type="button" data-hc-export="' + esc(m.id) + '">导出 JSON</button></td></tr>';
+        }).join("") + '</tbody></table></div>';
+      return;
+    }
+    box.innerHTML = '<div class="hc-grid">' + list.map(function (m) {
+      var st = hcStatus(m.verifyStatus);
+      return '<article class="hc-card" data-hc-open="' + esc(m.id) + '" tabindex="0" role="button" aria-label="查看基质详情：' + esc(m.name) + '">' +
+        '<h3>' + esc(m.name) + '</h3>' +
+        '<div class="hc-meta">武器：' + esc(m.weapon) + ' · 部位：' + esc(m.slot) + '</div>' +
+        '<div class="bp-tags"><span class="bp-tag type">' + esc(m.slot) + '</span><span class="bp-tag status-' + st.cls + '">' + esc(st.label) + '</span></div>' +
+        '<div class="hc-stats">' + (m.statList || []).map(function (s) { return '<span class="hc-stat">' + esc(s) + '</span>'; }).join("") + '</div>' +
+        '<p class="hc-note">' + esc(m.note || "") + '</p>' +
+        '<div class="bp-actions"><button class="btn-ghost" type="button" data-hc-open-btn="' + esc(m.id) + '">查看详情</button>' +
+        '<button class="btn-ghost" type="button" data-hc-export="' + esc(m.id) + '">导出 JSON</button></div>' +
+        '</article>';
+    }).join("") + '</div>';
+  }
+  function findHealthMatrix(id) {
+    return HEALTH_MATRIX_LIST.filter(function (m) { return m.id === id; })[0] || null;
+  }
+  function openHealthModal(id) {
+    var m = findHealthMatrix(id);
+    if (!m) return;
+    var el = document.getElementById("health-modal");
+    if (!el) return;
+    var st = hcStatus(m.verifyStatus);
+    var grouped = {};
+    (m.materialCost || []).forEach(function (c) {
+      (grouped[c.phase] = grouped[c.phase] || []).push(c);
+    });
+    var costHTML = Object.keys(grouped).map(function (phase) {
+      return grouped[phase].map(function (c) {
+        var diff = hcDiff(c.id, c.qty);
+        return '<li><span><span class="hc-phase">' + esc(phase) + '</span> ' + esc(invNameById(c.id)) + ' <code>' + esc(c.id) + '</code></span>' +
+          '<span>需求 ' + c.qty + ' · 库存 ' + (diff.inv === null ? "未录入" : diff.inv) + ' · 缺口 ' + hcGapCell(diff) + '</span></li>';
+      }).join("");
+    }).join("");
+    el.innerHTML = '<div class="modal-box hc-modal-box">' +
+      '<button class="modal-close" type="button" data-close="health-modal">关闭</button>' +
+      '<h3 id="health-title">' + esc(m.name) + '</h3>' +
+      '<div class="bp-tags"><span class="bp-tag type">' + esc(m.slot) + '</span><span class="bp-tag status-' + st.cls + '">' + esc(st.label) + '</span></div>' +
+      '<div class="hc-detail-meta">武器：' + esc(m.weapon) + ' · 部位：' + esc(m.slot) + ' · 核验：' + esc(st.label) + '</div>' +
+      '<div class="bp-sec">全部属性 / 词条</div><div class="hc-stats">' + (m.statList || []).map(function (s) { return '<span class="hc-stat">' + esc(s) + '</span>'; }).join("") + '</div>' +
+      '<div class="bp-sec">消耗清单与库存缺口</div><ul class="hc-cost-list">' + (costHTML || '<li><span>消耗待确认</span><span>—</span></li>') + '</ul>' +
+      '<div class="bp-sec">备注</div><p class="hc-note">' + esc(m.note || "暂无备注") + '</p>' +
+      '<div class="bp-actions"><button class="btn-ghost" type="button" data-hc-export="' + esc(m.id) + '">导出 JSON</button>' +
+      '<button class="btn-ghost" type="button" disabled title="后续开放：一键扣除 ef_inventory_data 对应材料">一键扣除库存（预留）</button></div>' +
+      '</div>';
+    el.hidden = false;
+  }
+  function exportHealthJson(id) {
+    var m = findHealthMatrix(id);
+    if (!m) return;
+    try {
+      var blob = new Blob([JSON.stringify(m, null, 2)], { type: "application/json" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url; a.download = m.id + "-matrix.json"; a.style.display = "none";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    } catch (e) {}
+    showToast("已导出基质 JSON（" + m.id + "-matrix.json）");
   }
 
   /* ---------- BOX & 库存（view-inventory）---------- */
@@ -8017,6 +8265,12 @@ var BLUEPRINT_LIST = [
     if (invTabBtn) { invTab = invTabBtn.getAttribute("data-inv-tab"); renderInventory(); return; }
     var invCatBtn = t.closest("[data-inv-cat-btn]");
     if (invCatBtn) { invCat = invCatBtn.getAttribute("data-inv-cat-btn"); applyInventoryFilter(); return; }
+    var hcExport = t.closest("[data-hc-export]");
+    if (hcExport) { exportHealthJson(hcExport.getAttribute("data-hc-export")); return; }
+    var hcViewBtn = t.closest("[data-hc-view]");
+    if (hcViewBtn) { hcView = hcViewBtn.getAttribute("data-hc-view"); renderHealthcheck(); return; }
+    var hcOpen = t.closest("[data-hc-open]");
+    if (hcOpen) { openHealthModal(hcOpen.getAttribute("data-hc-open")); return; }
     var oreExport = t.closest("[data-ore-export]");
     if (oreExport) { exportOreJson(oreExport.getAttribute("data-ore-export")); return; }
     var oreOpen = t.closest("[data-ore-open]");
@@ -8108,6 +8362,10 @@ var BLUEPRINT_LIST = [
       handleBoxFile(t.files && t.files[0]);
       return;
     }
+    if (t.id === "hc-filter-character") { hcFilters.character = t.value; renderHealthcheckList(); return; }
+    if (t.id === "hc-filter-weapon") { hcFilters.weapon = t.value; renderHealthcheckList(); return; }
+    if (t.id === "hc-filter-slot") { hcFilters.slot = t.value; renderHealthcheckList(); return; }
+    if (t.id === "hc-filter-status") { hcFilters.status = t.value; renderHealthcheckList(); return; }
     if (t.id === "ore-filter-region") { oreFilters.region = t.value; renderOreList(); return; }
     if (t.id === "ore-filter-resource") { oreFilters.resource = t.value; renderOreList(); return; }
     if (t.id === "ore-filter-cycle") { oreFilters.cycle = t.value; renderOreList(); return; }
@@ -8186,12 +8444,13 @@ var BLUEPRINT_LIST = [
     if (t.id === "inv-search") { invQuery = t.value.trim().toLowerCase(); applyInventoryFilter(); }
     if (t.id === "bp-search") { bpFilters.query = t.value; renderBlueprintsList(); }
     if (t.id === "ore-search") { oreFilters.query = t.value; renderOreList(); }
+    if (t.id === "hc-search") { hcFilters.query = t.value; renderHealthcheckList(); }
     if (t.classList && t.classList.contains("inv-extra-input")) saveExtraField(t);
   });
 
   document.addEventListener("keydown", function (ev) {
     if (ev.key === "Escape") {
-      closeModal("poster-modal"); closeModal("weapon-modal"); closeModal("box-modal"); closeModal("plan-modal"); closeModal("blueprint-modal"); closeModal("ore-modal");
+      closeModal("poster-modal"); closeModal("weapon-modal"); closeModal("box-modal"); closeModal("plan-modal"); closeModal("blueprint-modal"); closeModal("ore-modal"); closeModal("health-modal");
       return;
     }
     var t = ev.target;
@@ -8202,6 +8461,10 @@ var BLUEPRINT_LIST = [
     if (t && t.closest && t.closest(".ore-row") && (ev.key === "Enter" || ev.key === " ")) {
       ev.preventDefault();
       openOreModal(t.closest(".ore-row").getAttribute("data-ore-open"));
+    }
+    if (t && t.closest && t.closest(".hc-card") && (ev.key === "Enter" || ev.key === " ")) {
+      ev.preventDefault();
+      openHealthModal(t.closest(".hc-card").getAttribute("data-hc-open"));
     }
   });
 
@@ -8291,6 +8554,8 @@ var BLUEPRINT_LIST = [
       renderBlueprints();
     } else if (state.view === "oremap") {
       renderOreMap();
+    } else if (state.view === "healthcheck") {
+      renderHealthcheck();
     }
   }
 
