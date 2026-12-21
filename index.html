@@ -300,6 +300,44 @@
   .nav-item:hover{border-color:var(--accent);color:var(--accent)}
   .nav-item.is-active{border-color:var(--accent);color:var(--accent);background:rgba(232,255,89,.06)}
   .nav-item:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .bp-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}
+  .bp-seg{display:inline-flex;border:1px solid var(--line-strong)}
+  .bp-view-btn{background:transparent;border:0;color:var(--muted);font-family:var(--mono);font-size:11px;padding:7px 11px;cursor:pointer;white-space:nowrap}
+  .bp-view-btn.is-active{background:rgba(232,255,89,.08);color:var(--accent)}
+  .bp-view-btn:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  .bp-toolbar select{background:#0E1012;border:1px solid var(--line-strong);color:var(--text);font-size:11px;padding:6px 8px;font-family:var(--mono);box-sizing:border-box}
+  .bp-search{background:#0E1012;border:1px solid var(--line-strong);color:var(--text);font-size:12px;padding:7px 10px;flex:1 1 200px;min-width:160px;box-sizing:border-box}
+  .bp-count{font-family:var(--mono);font-size:11px;color:var(--dim);margin-left:auto}
+  .bp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+  .bp-card{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);background:var(--panel);padding:14px;cursor:pointer;min-width:0}
+  .bp-card:hover{border-color:var(--accent)}
+  .bp-card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .bp-card-top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+  .bp-card h3{font-size:15px;line-height:1.35;margin:0;min-width:0}
+  .bp-version{font-family:var(--mono);font-size:10px;color:var(--dim);white-space:nowrap}
+  .bp-meta{font-size:11px;color:var(--dim)}
+  .bp-tags{display:flex;flex-wrap:wrap;gap:6px}
+  .bp-tag{display:inline-block;font-family:var(--mono);font-size:10px;border:1px solid var(--line-strong);padding:2px 6px;color:#C3CBD4;white-space:nowrap}
+  .bp-tag.type{color:var(--text)}
+  .bp-tag.status-complete{border-color:#7BCF9B;color:#A8E6C0}
+  .bp-tag.status-partial{border-color:#E0B45E;color:#F0CE8A}
+  .bp-tag.status-pending{border-color:#6C7784;color:#AEB8C3}
+  .bp-note{font-size:12px;color:#C3CBD4;line-height:1.55;margin:0}
+  .bp-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+  .bp-table-wrap{overflow-x:auto;border:1px solid var(--line);background:var(--panel)}
+  .bp-table{width:100%;border-collapse:collapse;font-size:12px;min-width:640px}
+  .bp-table th{text-align:left;font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--muted);font-weight:400;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+  .bp-table td{padding:8px 10px;border-bottom:1px solid #1B1F24;color:#C9D2DC;vertical-align:middle}
+  .bp-table tbody tr{cursor:pointer}
+  .bp-table tbody tr:hover{background:rgba(232,255,89,.04)}
+  .bp-empty{margin:24px 0;padding:22px;border:1px dashed var(--line-strong);color:var(--dim);text-align:center;font-size:12px}
+  .bp-detail-meta{font-size:12px;color:#C3CBD4;line-height:1.7;margin:8px 0 4px}
+  .bp-sec{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--accent);margin:14px 0 4px}
+  .bp-materials{margin:4px 0 0;padding:0;list-style:none;border:1px solid var(--line);background:var(--panel)}
+  .bp-materials li{display:flex;justify-content:space-between;gap:10px;padding:7px 10px;border-top:1px solid #1B1F24;font-size:12px;color:#C9D2DC}
+  .bp-materials li:first-child{border-top:0}
+  .bp-source{margin:4px 0 0;font-size:12px}
+  .bp-source a{color:var(--accent);text-decoration:none;border-bottom:1px dotted var(--accent)}
   .inv-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 12px}
   .inv-head h2{font-size:22px;line-height:1.2}
   .inv-tabs{display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:16px}
@@ -537,6 +575,11 @@
   @media (max-width:679px){
     .box-toggle{margin-left:0}
     .site-nav{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch}
+    .bp-toolbar{align-items:stretch}
+    .bp-toolbar select,.bp-search{flex:1 1 100%;width:100%;min-width:0}
+    .bp-count{margin-left:0}
+    .bp-grid{grid-template-columns:1fr}
+    .bp-actions .btn-ghost{flex:1 1 auto}
     .inv-extra-row{grid-template-columns:1fr 1fr}
     .inv-extra-row .inv-extra-name{grid-column:1 / -1}
     .inv-search{flex:none;width:100%;min-width:0}
@@ -665,6 +708,7 @@
 <div class="modal" id="weapon-modal" role="dialog" aria-modal="true" aria-labelledby="weapon-title" hidden></div>
 <div class="modal" id="box-modal" role="dialog" aria-modal="true" aria-labelledby="box-modal-title" hidden></div>
 <div class="modal" id="plan-modal" role="dialog" aria-modal="true" aria-labelledby="plan-modal-title" hidden></div>
+<div class="modal" id="blueprint-modal" role="dialog" aria-modal="true" aria-labelledby="blueprint-title" hidden></div>
 <div id="poster-stage" class="poster-stage" aria-hidden="true"></div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
@@ -6974,6 +7018,7 @@
     switchView(target, function () {
       document.title = NAV_DOC_TITLES[target] || TITLE;
       if (target === "inventory") renderInventory();
+      if (target === "blueprints") renderBlueprints();
     }, key);
   }
 
@@ -7076,6 +7121,135 @@
             '</tr>';
         }).join("") +
       '</tbody></table></div>';
+  }
+
+  /* ---------- 基建蓝图库（view-blueprints）---------- */
+var BLUEPRINT_LIST = [
+    { id: "bp-001", name: "333 源石碎片满速产线", author: "社区整理组", version: "1.7", type: "高配", sourceVideo: "https://search.bilibili.com/all?keyword=%E7%BB%88%E6%9C%AB%E5%9C%B0%201.7%20%E6%BA%90%E7%9F%B3%E7%A2%8E%E7%89%87%20333%20%E4%BA%A7%E7%BA%BF", materialList: [{ name: "源石矿", qty: 120 }, { name: "钢制零件", qty: 40 }, { name: "源石碎片", qty: 20 }], note: "三班倒供电，稳定 333 产量；需先解锁二级传送带。", verifyStatus: "complete" },
+    { id: "bp-002", name: "新手起步：自动化零件小线", author: "阿岚", version: "1.7", type: "新手起步", sourceVideo: "https://search.bilibili.com/all?keyword=%E7%BB%88%E6%9C%AB%E5%9C%B0%201.7%20%E6%96%B0%E6%89%8B%20%E8%87%AA%E5%8A%A8%E5%8C%96%20%E9%9B%B6%E4%BB%B6%20%E4%BA%A7%E7%BA%BF", materialList: [{ name: "源石矿", qty: 30 }, { name: "钢制零件", qty: 12 }, { name: "源石碎片", qty: 6 }], note: "占地小，手动补料也能跑，适合刚开基建。", verifyStatus: "partial" },
+    { id: "bp-003", name: "过渡：双路晶体外壳产线", author: "北岛", version: "1.7", type: "过渡", sourceVideo: "https://search.bilibili.com/all?keyword=%E7%BB%88%E6%9C%AB%E5%9C%B0%201.7%20%E6%99%B6%E4%BD%93%E5%A4%96%E5%A3%B3%20%E5%8F%8C%E8%B7%AF%20%E4%BA%A7%E7%BA%BF", materialList: [{ name: "紫晶矿", qty: 60 }, { name: "高晶纤维", qty: 24 }, { name: "晶体外壳", qty: 12 }], note: "双路并联，可按需停一路，便于扩产。", verifyStatus: "pending" },
+    { id: "bp-004", name: "高配：武陵券自动产线", author: "社区整理组", version: "1.7", type: "高配", sourceVideo: "https://search.bilibili.com/all?keyword=%E7%BB%88%E6%9C%AB%E5%9C%B0%201.7%20%E6%AD%A6%E9%99%B5%E5%88%B8%20%E8%87%AA%E5%8A%A8%E4%BA%A7%E7%BA%BF", materialList: [{ name: "源石矿", qty: 200 }, { name: "紫晶矿", qty: 80 }, { name: "钢制零件", qty: 60 }, { name: "精密零件", qty: 30 }], note: "持续产出武陵券，注意留出检修通道。", verifyStatus: "complete" },
+    { id: "bp-005", name: "1.7 低耗电池产线", author: "阿岚", version: "1.7", type: "过渡", sourceVideo: "https://search.bilibili.com/all?keyword=%E7%BB%88%E6%9C%AB%E5%9C%B0%201.7%20%E7%94%B5%E6%B1%A0%20%E4%BD%8E%E8%80%97%20%E4%BA%A7%E7%BA%BF", materialList: [{ name: "源石矿", qty: 50 }, { name: "晶体外壳", qty: 20 }, { name: "源石碎片", qty: 10 }], note: "耗电较低，适合白天挂机。", verifyStatus: "partial" },
+    { id: "bp-006", name: "1.6 经典源石矿循环（参考）", author: "老K", version: "1.6", type: "过渡", sourceVideo: "https://search.bilibili.com/all?keyword=%E7%BB%88%E6%9C%AB%E5%9C%B0%201.6%20%E6%BA%90%E7%9F%B3%E7%9F%BF%20%E5%BE%AA%E7%8E%AF", materialList: [{ name: "源石矿", qty: 90 }, { name: "石料", qty: 40 }], note: "1.6 旧版布局，仅作参考，升级 1.7 后需复核传送带。", verifyStatus: "pending" },
+    { id: "bp-007", name: "新手起步：种植采集小循环", author: "北岛", version: "1.7", type: "新手起步", sourceVideo: "https://search.bilibili.com/all?keyword=%E7%BB%88%E6%9C%AB%E5%9C%B0%201.7%20%E7%A7%8D%E6%A4%8D%20%E9%87%87%E9%9B%86%20%E5%BE%AA%E7%8E%AF", materialList: [{ name: "红矛叶", qty: 12 }, { name: "苦叶", qty: 8 }, { name: "甜根", qty: 6 }], note: "无需供电的采集小循环，可放在基地角落。", verifyStatus: "partial" },
+    { id: "bp-008", name: "高配：装备原件全自动线", author: "老K", version: "1.7", type: "高配", sourceVideo: "https://search.bilibili.com/all?keyword=%E7%BB%88%E6%9C%AB%E5%9C%B0%201.7%20%E8%A3%85%E5%A4%87%E5%8E%9F%E4%BB%B6%20%E5%85%A8%E8%87%AA%E5%8A%A8%20%E4%BA%A7%E7%BA%BF", materialList: [{ name: "钢制零件", qty: 80 }, { name: "精密零件", qty: 40 }, { name: "装备原件", qty: 16 }], note: "满速运行需要稳定供电；建议预留缓冲仓。", verifyStatus: "complete" },
+  ];
+  var BP_TYPES = ["新手起步", "过渡", "高配"];
+  var BP_STATUS = { pending: { label: "待核验", cls: "pending" }, partial: { label: "部分核验", cls: "partial" }, complete: { label: "已核验", cls: "complete" } };
+  var bpView = "card";
+  var bpFilters = { version: "all", type: "all", author: "all", query: "" };
+  function bpStatus(s) { return BP_STATUS[s] || { label: s || "待核验", cls: "pending" }; }
+  function bpUnique(key) {
+    var out = [];
+    BLUEPRINT_LIST.forEach(function (b) { if (out.indexOf(b[key]) < 0) out.push(b[key]); });
+    return out;
+  }
+  function bpSelectOptions(id, label, values, cur) {
+    return '<select id="' + id + '" aria-label="' + label + '">' +
+      '<option value="all">' + label + '</option>' +
+      values.map(function (v) { return '<option value="' + esc(v) + '"' + (v === cur ? " selected" : "") + '>' + esc(v) + '</option>'; }).join("") +
+      '</select>';
+  }
+  function bpFiltered() {
+    var q = (bpFilters.query || "").trim().toLowerCase();
+    return BLUEPRINT_LIST.filter(function (b) {
+      if (bpFilters.version !== "all" && b.version !== bpFilters.version) return false;
+      if (bpFilters.type !== "all" && b.type !== bpFilters.type) return false;
+      if (bpFilters.author !== "all" && b.author !== bpFilters.author) return false;
+      if (q && (b.name + " " + b.author + " " + b.note + " " + b.type).toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    });
+  }
+  function bpTags(b) {
+    var st = bpStatus(b.verifyStatus);
+    return '<div class="bp-tags"><span class="bp-tag type">' + esc(b.type) + '</span>' +
+      '<span class="bp-tag status-' + st.cls + '">' + esc(st.label) + '</span></div>';
+  }
+  function renderBlueprints() {
+    var view = document.getElementById("view-blueprints");
+    if (!view) return;
+    view.innerHTML = '<div class="inv-head"><h2>基建蓝图库</h2><span class="arch-en">BLUEPRINTS</span></div>' +
+      '<div class="bp-toolbar">' +
+        '<div class="bp-seg" role="group" aria-label="视图切换">' +
+          '<button class="bp-view-btn' + (bpView === "card" ? " is-active" : "") + '" type="button" data-bp-view="card" aria-pressed="' + (bpView === "card" ? "true" : "false") + '">卡片视图</button>' +
+          '<button class="bp-view-btn' + (bpView === "table" ? " is-active" : "") + '" type="button" data-bp-view="table" aria-pressed="' + (bpView === "table" ? "true" : "false") + '">表格视图</button>' +
+        '</div>' +
+        bpSelectOptions("bp-filter-version", "全部版本", bpUnique("version"), bpFilters.version) +
+        bpSelectOptions("bp-filter-type", "全部类型", BP_TYPES, bpFilters.type) +
+        bpSelectOptions("bp-filter-author", "全部作者", bpUnique("author"), bpFilters.author) +
+        '<input id="bp-search" class="bp-search" type="search" placeholder="搜索蓝图名称 / 作者 / 备注…" aria-label="搜索蓝图" value="' + esc(bpFilters.query) + '">' +
+        '<button class="btn-ghost" type="button" data-bp-action="import" disabled title="后续开放导入入口">导入蓝图（预留）</button>' +
+        '<span id="bp-count" class="bp-count"></span>' +
+      '</div>' +
+      '<div id="bp-content"></div>';
+    renderBlueprintsList();
+  }
+  function renderBlueprintsList() {
+    var box = document.getElementById("bp-content");
+    if (!box) return;
+    var list = bpFiltered();
+    var countEl = document.getElementById("bp-count");
+    if (countEl) countEl.textContent = "共 " + list.length + " 条蓝图";
+    if (!list.length) { box.innerHTML = '<p class="bp-empty">没有符合条件的蓝图。</p>'; return; }
+    if (bpView === "table") {
+      box.innerHTML = '<div class="bp-table-wrap"><table class="bp-table"><thead><tr>' +
+        '<th>名称</th><th>作者</th><th>版本</th><th>类型</th><th>核验状态</th><th>操作</th></tr></thead><tbody>' +
+        list.map(function (b) {
+          var st = bpStatus(b.verifyStatus);
+          return '<tr data-bp-open="' + esc(b.id) + '"><td>' + esc(b.name) + '</td><td>' + esc(b.author) + '</td><td>' + esc(b.version) +
+            '</td><td><span class="bp-tag type">' + esc(b.type) + '</span></td><td><span class="bp-tag status-' + st.cls + '">' + esc(st.label) + '</span></td>' +
+            '<td><button class="btn-ghost" type="button" data-bp-open-btn="' + esc(b.id) + '">详情</button> ' +
+            '<button class="btn-ghost" type="button" data-bp-export="' + esc(b.id) + '">导出 JSON</button></td></tr>';
+        }).join("") + '</tbody></table></div>';
+      return;
+    }
+    box.innerHTML = '<div class="bp-grid">' + list.map(function (b) {
+      return '<article class="bp-card" data-bp-open="' + esc(b.id) + '" tabindex="0" role="button" aria-label="查看蓝图详情：' + esc(b.name) + '">' +
+        '<div class="bp-card-top"><h3>' + esc(b.name) + '</h3><span class="bp-version">v' + esc(b.version) + '</span></div>' +
+        '<div class="bp-meta">作者：' + esc(b.author) + '</div>' + bpTags(b) +
+        '<p class="bp-note">' + esc(b.note) + '</p>' +
+        '<div class="bp-actions"><button class="btn-ghost" type="button" data-bp-open-btn="' + esc(b.id) + '">查看详情</button>' +
+        '<button class="btn-ghost" type="button" data-bp-export="' + esc(b.id) + '">导出 JSON</button></div>' +
+        '</article>';
+    }).join("") + '</div>';
+  }
+  function findBlueprint(id) {
+    return BLUEPRINT_LIST.filter(function (b) { return b.id === id; })[0] || null;
+  }
+  function openBlueprintModal(id) {
+    var bp = findBlueprint(id);
+    if (!bp) return;
+    var m = document.getElementById("blueprint-modal");
+    if (!m) return;
+    var st = bpStatus(bp.verifyStatus);
+    var mats = (bp.materialList || []).map(function (x) {
+      return '<li><span>' + esc(x.name) + '</span><span>× ' + esc(String(x.qty)) + '</span></li>';
+    }).join("");
+    m.innerHTML = '<div class="modal-box bp-modal-box">' +
+      '<button class="modal-close" type="button" data-close="blueprint-modal">关闭</button>' +
+      '<h3 id="blueprint-title">' + esc(bp.name) + '</h3>' +
+      bpTags(bp) +
+      '<div class="bp-detail-meta">作者：' + esc(bp.author) + ' · 版本：' + esc(bp.version) + ' · 类型：' + esc(bp.type) + ' · 核验：' + esc(st.label) + '</div>' +
+      '<div class="bp-sec">来源视频</div>' +
+      '<p class="bp-source"><a href="' + esc(bp.sourceVideo) + '" target="_blank" rel="noopener noreferrer">查看来源视频（B站搜索）</a></p>' +
+      '<div class="bp-sec">材料清单</div><ul class="bp-materials">' + (mats || '<li><span>材料待确认</span><span>—</span></li>') + '</ul>' +
+      '<div class="bp-sec">备注</div><p class="bp-note">' + esc(bp.note) + '</p>' +
+      '<div class="bp-actions"><button class="btn-ghost" type="button" data-bp-export="' + esc(bp.id) + '">导出 JSON</button></div>' +
+      '</div>';
+    m.hidden = false;
+  }
+  function exportBlueprintJson(id) {
+    var bp = findBlueprint(id);
+    if (!bp) return;
+    try {
+      var blob = new Blob([JSON.stringify(bp, null, 2)], { type: "application/json" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url; a.download = bp.id + "-blueprint.json"; a.style.display = "none";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    } catch (e) {}
+    showToast("已导出蓝图 JSON（" + bp.id + "-blueprint.json）");
   }
 
   /* ---------- BOX & 库存（view-inventory）---------- */
@@ -7656,6 +7830,16 @@
     if (invTabBtn) { invTab = invTabBtn.getAttribute("data-inv-tab"); renderInventory(); return; }
     var invCatBtn = t.closest("[data-inv-cat-btn]");
     if (invCatBtn) { invCat = invCatBtn.getAttribute("data-inv-cat-btn"); applyInventoryFilter(); return; }
+    var bpExport = t.closest("[data-bp-export]");
+    if (bpExport) { exportBlueprintJson(bpExport.getAttribute("data-bp-export")); return; }
+    var bpViewBtn = t.closest("[data-bp-view]");
+    if (bpViewBtn) {
+      bpView = bpViewBtn.getAttribute("data-bp-view");
+      renderBlueprints();
+      return;
+    }
+    var bpOpen = t.closest("[data-bp-open]");
+    if (bpOpen) { openBlueprintModal(bpOpen.getAttribute("data-bp-open")); return; }
     var invBtn = t.closest("[data-inv-action]");
     if (invBtn) {
       var ia = invBtn.getAttribute("data-inv-action");
@@ -7733,6 +7917,9 @@
       handleBoxFile(t.files && t.files[0]);
       return;
     }
+    if (t.id === "bp-filter-version") { bpFilters.version = t.value; renderBlueprintsList(); return; }
+    if (t.id === "bp-filter-type") { bpFilters.type = t.value; renderBlueprintsList(); return; }
+    if (t.id === "bp-filter-author") { bpFilters.author = t.value; renderBlueprintsList(); return; }
     if (t.id === "inv-box-file") { handleInventoryBoxFile(t.files && t.files[0]); return; }
     if (t.id === "inv-import-inv") {
       var f = t.files && t.files[0];
@@ -7803,12 +7990,19 @@
     if (t.classList && t.classList.contains("plan-have")) updatePlanGaps();
     if (t.classList && t.classList.contains("inv-qty")) updateInvQty(t);
     if (t.id === "inv-search") { invQuery = t.value.trim().toLowerCase(); applyInventoryFilter(); }
+    if (t.id === "bp-search") { bpFilters.query = t.value; renderBlueprintsList(); }
     if (t.classList && t.classList.contains("inv-extra-input")) saveExtraField(t);
   });
 
   document.addEventListener("keydown", function (ev) {
     if (ev.key === "Escape") {
-      closeModal("poster-modal"); closeModal("weapon-modal"); closeModal("box-modal"); closeModal("plan-modal");
+      closeModal("poster-modal"); closeModal("weapon-modal"); closeModal("box-modal"); closeModal("plan-modal"); closeModal("blueprint-modal");
+      return;
+    }
+    var t = ev.target;
+    if (t && t.closest && t.closest(".bp-card") && (ev.key === "Enter" || ev.key === " ")) {
+      ev.preventDefault();
+      openBlueprintModal(t.closest(".bp-card").getAttribute("data-bp-open"));
     }
   });
 
@@ -7894,6 +8088,8 @@
       openChars();
     } else if (state.view === "inventory") {
       renderInventory();
+    } else if (state.view === "blueprints") {
+      renderBlueprints();
     }
   }
 

@@ -3182,6 +3182,208 @@ def run_checks(env, only):
             search["n"], "/".join(catf["cats"]), exp["name"], imp["a"], imp["b"], imp["c"], after["a"], after["b"], mob["overflow"])
     do("P0-85", "BOX & 库存页：BOX 设置（页面级勾选/粘贴/文件/导出/清空/养成字段）+ 资源库存（8 类/搜索/筛选/保存/导入导出）", p0_85)
 
+    def p0_86():
+        _ensure_home()
+        cdp.js("""
+          const b = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim() === '基建蓝图库');
+          b.click(); return 1;""")
+        okOpen = cdp.wait_for("!document.getElementById('view-blueprints').hidden && document.querySelectorAll('#view-blueprints .bp-card').length === 8", 8)
+        d0 = cdp.jsjson("""
+          const v = document.getElementById('view-blueprints');
+          const cards = [...v.querySelectorAll('.bp-card')];
+          const first = cards[0];
+          return { btns: [...v.querySelectorAll('[data-bp-view]')].map(b => ({ t: b.textContent.trim(), on: b.classList.contains('is-active') })),
+                   viewBtns: v.querySelectorAll('[data-bp-view]').length,
+                   verOpts: [...v.querySelectorAll('#bp-filter-version option')].map(o => o.value),
+                   typeOpts: [...v.querySelectorAll('#bp-filter-type option')].map(o => o.textContent.trim()),
+                   authorOpts: [...v.querySelectorAll('#bp-filter-author option')].map(o => o.value),
+                   count: (document.getElementById('bp-count') || {}).textContent || '',
+                   importBtn: (() => { const b = v.querySelector('[data-bp-action="import"]'); return b ? { t: b.textContent.trim(), dis: b.disabled } : null; })(),
+                   cards: cards.length,
+                   first: first ? { name: (first.querySelector('h3') || {}).textContent || '',
+                                    meta: (first.querySelector('.bp-meta') || {}).textContent || '',
+                                    tags: [...first.querySelectorAll('.bp-tag')].map(t => t.textContent.trim()),
+                                    actions: [...first.querySelectorAll('.bp-actions button')].map(b => b.textContent.trim()) } : null,
+                   table: v.querySelectorAll('table').length };""")
+        # 筛选：版本
+        def pick(sel, val):
+            cdp.js("const el=document.querySelector(%s); el.value=%s; el.dispatchEvent(new Event('change',{bubbles:true})); return 1;" % (json.dumps(sel), json.dumps(val, ensure_ascii=False)))
+        def visible_names():
+            return cdp.jsjson("return [...document.querySelectorAll('#view-blueprints .bp-card')].map(c => (c.querySelector('h3')||{}).textContent||'');")
+        pick("#bp-filter-version", "1.6"); v16 = visible_names(); pick("#bp-filter-version", "all")
+        pick("#bp-filter-type", "高配"); vtype = visible_names(); pick("#bp-filter-type", "all")
+        pick("#bp-filter-author", "阿岚"); vauthor = visible_names(); pick("#bp-filter-author", "all")
+        cdp.js("const el=document.getElementById('bp-search'); el.value='电池'; el.dispatchEvent(new Event('input',{bubbles:true})); return 1;")
+        vkw = visible_names()
+        cdp.js("const el=document.getElementById('bp-search'); el.value=''; el.dispatchEvent(new Event('input',{bubbles:true})); return 1;")
+        pick("#bp-filter-version", "1.7"); pick("#bp-filter-type", "新手起步"); vcombo = visible_names()
+        pick("#bp-filter-version", "all"); pick("#bp-filter-type", "all")
+        # 表格视图
+        cdp.js("document.querySelector('#view-blueprints [data-bp-view=\"table\"]').click(); return 1;")
+        table = cdp.jsjson("""
+          const v = document.getElementById('view-blueprints');
+          return { table: v.querySelectorAll('table').length, rows: v.querySelectorAll('table tbody tr').length,
+                   heads: [...v.querySelectorAll('table th')].map(h => h.textContent.trim()),
+                   cards: v.querySelectorAll('.bp-card').length,
+                   active: ([...v.querySelectorAll('[data-bp-view].is-active')].map(b => b.textContent.trim())[0] || ''),
+                   expBtns: v.querySelectorAll('table [data-bp-export]').length };""")
+        cdp.js("document.querySelector('#view-blueprints [data-bp-view=\"card\"]').click(); return 1;")
+        cdp.pump(0.15)
+        # 详情弹窗
+        cdp.js("document.querySelector('#view-blueprints .bp-card').click(); return 1;")
+        okModal = cdp.wait_for("!document.getElementById('blueprint-modal').hidden", 6)
+        modal = cdp.jsjson("""
+          const m = document.getElementById('blueprint-modal');
+          const a = m.querySelector('.bp-source a');
+          return { title: (document.getElementById('blueprint-title') || {}).textContent || '',
+                   text: m.textContent,
+                   tags: [...m.querySelectorAll('.bp-tag')].map(t => t.textContent.trim()),
+                   href: a ? a.getAttribute('href') : '', target: a ? a.getAttribute('target') : '',
+                   rel: a ? a.getAttribute('rel') : '',
+                   mats: [...m.querySelectorAll('.bp-materials li')].map(li => li.textContent.trim()),
+                   note: (m.querySelector('.bp-note') || {}).textContent || '',
+                   exp: m.querySelectorAll('[data-bp-export]').length };""")
+        cdp.js("document.querySelector('#blueprint-modal [data-close]').click(); return 1;")
+        closed = cdp.wait_for("document.getElementById('blueprint-modal').hidden", 4)
+        # 单条导出
+        cdp.js("""
+          const RealBlob = window.Blob;
+          window.__bpBlob = null; window.__bpDl = '';
+          window.Blob = function (parts, opts) { window.__bpBlob = parts; return new RealBlob(parts, opts); };
+          URL.createObjectURL = function () { return 'blob:bp'; };
+          HTMLAnchorElement.prototype.click = function () { window.__bpDl = this.getAttribute('download') || ''; };
+          document.querySelector('#view-blueprints .bp-card [data-bp-export]').click();
+          return 1;""")
+        okExp = cdp.wait_for("window.__bpDl === 'bp-001-blueprint.json' && !!window.__bpBlob", 6)
+        exp = cdp.jsjson("""
+          const text = window.__bpBlob ? window.__bpBlob[0] : '{}';
+          let j = {}; try { j = JSON.parse(text); } catch (e) {}
+          return { name: window.__bpDl, keys: Object.keys(j).sort(), id: j.id, nameField: j.name, author: j.author,
+                   version: j.version, type: j.type, source: j.sourceVideo, mats: (j.materialList || []).length,
+                   note: j.note, status: j.verifyStatus,
+                   modalStillHidden: document.getElementById('blueprint-modal').hidden };""")
+        # 预留导入入口
+        imp = cdp.jsjson("""
+          const b = document.querySelector('#view-blueprints [data-bp-action="import"]');
+          return { exists: !!b, disabled: b ? b.disabled : false, text: b ? b.textContent.trim() : '' };""")
+        # 其它占位视图不受影响
+        cdp.js("""
+          const b = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim() === '矿点地图');
+          b.click(); return 1;""")
+        cdp.wait_for("!document.getElementById('view-oremap').hidden", 6)
+        other = cdp.jsjson("""
+          const v = document.getElementById('view-oremap');
+          const h = document.getElementById('view-healthcheck');
+          const c = document.getElementById('view-candidates');
+          return { ore: v.textContent.trim(), health: h.textContent.trim(), cand: c.textContent.trim() };""")
+        cdp.js("""
+          const b = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim() === '基建蓝图库');
+          b.click(); return 1;""")
+        time.sleep(0.3)
+        # 375px 卡片单列 / 弹窗 / 表格容器横滚不撑宽
+        cdp.send("Emulation.setDeviceMetricsOverride", {"width": 375, "height": 812, "deviceScaleFactor": 2, "mobile": True})
+        time.sleep(0.4)
+        mob = cdp.jsjson("""
+          const v = document.getElementById('view-blueprints');
+          const grid = v.querySelector('.bp-grid');
+          const cols = grid ? getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length : 0;
+          return { overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+                   cols, gridW: grid ? Math.round(grid.getBoundingClientRect().width) : 0 };""")
+        cdp.js("document.querySelector('#view-blueprints [data-bp-view=\"table\"]').click(); return 1;")
+        time.sleep(0.25)
+        mobT = cdp.jsjson("""
+          const v = document.getElementById('view-blueprints');
+          const w = v.querySelector('.bp-table-wrap');
+          return { overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+                   wrap: !!w, wrapScroll: w ? w.scrollWidth : 0, wrapClient: w ? w.clientWidth : 0,
+                   cols: getComputedStyle(v.querySelector('.bp-table')).minWidth };""")
+        cdp.js("document.querySelector('#view-blueprints .bp-table tbody tr').click(); return 1;")
+        okMobModal = cdp.wait_for("!document.getElementById('blueprint-modal').hidden", 6)
+        mobModal = cdp.jsjson("""
+          const m = document.getElementById('blueprint-modal');
+          const box = m.querySelector('.modal-box');
+          return { w: Math.round(box.getBoundingClientRect().width),
+                   overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth };""")
+        cdp.js("document.querySelector('#blueprint-modal [data-close]').click(); return 1;")
+        cdp.js("document.querySelector('#view-blueprints [data-bp-view=\"card\"]').click(); return 1;")
+        cdp.send("Emulation.setDeviceMetricsOverride", {"width": 1440, "height": 900, "deviceScaleFactor": 1, "mobile": False})
+        time.sleep(0.3)
+        cdp.js("""
+          const b = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim() === '首页');
+          b.click(); return 1;""")
+        time.sleep(0.25)
+        ok = (okOpen
+              and d0["btns"] == [{"t": "卡片视图", "on": True}, {"t": "表格视图", "on": False}]
+              and d0["viewBtns"] == 2
+              and d0["verOpts"] == ["all", "1.7", "1.6"]
+              and d0["typeOpts"] == ["全部类型", "新手起步", "过渡", "高配"]
+              and d0["authorOpts"] == ["all", "社区整理组", "阿岚", "北岛", "老K"]
+              and d0["count"] == "共 8 条蓝图"
+              and d0["cards"] == 8
+              and d0["table"] == 0
+              and d0["first"]
+              and d0["first"]["name"] == "333 源石碎片满速产线"
+              and "作者：社区整理组" in d0["first"]["meta"]
+              and d0["first"]["tags"] == ["高配", "已核验"]
+              and d0["first"]["actions"] == ["查看详情", "导出 JSON"]
+              and d0["importBtn"]
+              and d0["importBtn"]["dis"]
+              and "导入" in d0["importBtn"]["t"]
+              and v16 == ["1.6 经典源石矿循环（参考）"]
+              and len(vtype) == 3
+              and len(vtype) == 3 and "333 源石碎片满速产线" in vtype and "高配：武陵券自动产线" in vtype and "高配：装备原件全自动线" in vtype
+              and len(vauthor) == 2
+              and vkw == ["1.7 低耗电池产线"]
+              and len(vcombo) == 2
+              and table["table"] == 1
+              and table["rows"] == 8
+              and table["cards"] == 0
+              and table["expBtns"] == 8
+              and table["heads"] == ["名称", "作者", "版本", "类型", "核验状态", "操作"]
+              and table["active"] == "表格视图"
+              and okModal
+              and modal["title"] == "333 源石碎片满速产线"
+              and "社区整理组" in modal["text"]
+              and "1.7" in modal["text"]
+              and modal["tags"] == ["高配", "已核验"]
+              and modal["href"].startswith("https://search.bilibili.com/")
+              and modal["target"] == "_blank"
+              and "noopener" in modal["rel"]
+              and "源石矿" in "".join(modal["mats"])
+              and "120" in "".join(modal["mats"])
+              and "三班倒供电" in modal["note"]
+              and modal["exp"] == 1
+              and closed
+              and okExp
+              and exp["name"] == "bp-001-blueprint.json"
+              and exp["keys"] == sorted(["id", "name", "author", "version", "type", "sourceVideo", "materialList", "note", "verifyStatus"])
+              and exp["id"] == "bp-001"
+              and exp["author"] == "社区整理组"
+              and exp["version"] == "1.7"
+              and exp["type"] == "高配"
+              and exp["source"].startswith("https://")
+              and exp["mats"] == 3
+              and exp["status"] == "complete"
+              and exp["note"]
+              and exp["modalStillHidden"]
+              and imp["exists"]
+              and imp["disabled"]
+              and "预留" in imp["text"]
+              and other["ore"] == other["health"] == other["cand"] == "功能开发中"
+              and mob["overflow"] <= 1
+              and mob["cols"] == 1
+              and mobT["overflow"] <= 1
+              and mobT["wrap"]
+              and mobT["wrapScroll"] > mobT["wrapClient"]
+              and okMobModal
+              and mobModal["w"] <= 375
+              and mobModal["overflow"] <= 1)
+        return ok, "卡片/表格=%d/%d 行；筛选 1.6=%s、高配=%d、阿岚=%d、电池=%s、1.7+新手=%d；详情标签=%s、来源=%s、材料=%d；导出=%s 字段=%d；预留导入 disabled=%s；占位视图=%s；375px 卡片列=%d 溢出=%d 弹窗宽=%d" % (
+            table["rows"], table["rows"], "/".join(v16), len(vtype), len(vauthor), "/".join(vkw), len(vcombo),
+            "/".join(modal["tags"]), modal["href"].split("/")[2], len(modal["mats"]), exp["name"], len(exp["keys"]),
+            imp["disabled"], other["ore"], mob["cols"], mob["overflow"], mobModal["w"])
+    do("P0-86", "基建蓝图库：卡片/表格切换、筛选、详情弹窗、单条导出 JSON、预留导入、375px 适配", p0_86)
+
 
 # ---------------------------------------------------------------- file:// / 静态
 def file_url_check():

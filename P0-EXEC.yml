@@ -1,6 +1,6 @@
 version: 1
-summary: { total: 86, passed: 86, failed: 0 }
-note: "终末地 1.7 配队手册 · 2026-12-21T18:36:09 实测（Edg/149.0.4022.69 · CDP headless，80.9s）；本文件 86 行，全量 96 项 96/96 通过（P1 见 P1-TARGETS.yml）"
+summary: { total: 87, passed: 87, failed: 0 }
+note: "终末地 1.7 配队手册 · 2026-12-21T18:43:02 实测（Edg/149.0.4022.69 · CDP headless，83.5s）；本文件 87 行，全量 97 项 97/97 通过（P1 见 P1-TARGETS.yml）"
 checks:
   - id: P0-01
     assert: "骨架文件与头像/物品目录齐全"
@@ -138,7 +138,7 @@ checks:
     assert: "file:// 双击直开走内置快照"
     run: "python tools/smoke_cdp.py --only P0-22"
     expect: "卡片=6、data-source=snapshot"
-    measured: "PASS — file:// 直开：卡片=6，data-ready=True，data-source=snapshot=True，DOM 304848 B"
+    measured: "PASS — file:// 直开：卡片=6，data-ready=True，data-source=snapshot=True，DOM 320224 B"
     result: pass
   - id: P0-23
     assert: "无外部运行时依赖"
@@ -517,4 +517,10 @@ checks:
     run: "python tools/smoke_cdp.py --only P0-85"
     expect: "两页签；页面级勾选/粘贴/文件导入/导出/清空/养成计划与 ef_box_extra 字段；资源 8 类 34 行、null/0 区分、搜索/分类/批量保存/导入导出 JSON、刷新持久化；375px 溢出 0"
     measured: "PASS — 页签=BOX 设置/资源库存；BOX 36 勾选/粘贴/文件导入(已从文件导入 2 名干员，忽略 0 个未识别项)/养成字段 ef_box_extra={\"ArgentFlow\":{\"level\":\"80\",\"matrix\":\"已解锁\",\"weapon\":\"精锻3\"}}/养成计划弹窗=True；资源 8 类 34 行、全未录入灰度=34；保存(12/0/null)=12/0/None；搜索命中 4；分类=battery；导出 endfield-inventory.json(12/0)；导入(7/0/null)=7/0/None；刷新持久化=7/0；375px 溢出=0"
+    result: pass
+  - id: P0-86
+    assert: "基建蓝图库：卡片/表格切换、筛选、详情弹窗、单条导出 JSON、预留导入、375px 适配"
+    run: "python tools/smoke_cdp.py --only P0-86"
+    expect: "BLUEPRINT_LIST 8 条；视图切换、版本/类型/作者/关键词筛选、详情弹窗含来源/材料/备注、导出 bp-001-blueprint.json（9 字段）、预留导入 disabled、375px 溢出 0"
+    measured: "PASS — 卡片/表格=8/8 行；筛选 1.6=1.6 经典源石矿循环（参考）、高配=3、阿岚=2、电池=1.7 低耗电池产线、1.7+新手=2；详情标签=高配/已核验、来源=search.bilibili.com、材料=3；导出=bp-001-blueprint.json 字段=9；预留导入 disabled=True；占位视图=功能开发中；375px 卡片列=1 溢出=0 弹窗宽=335"
     result: pass

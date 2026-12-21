@@ -59,10 +59,20 @@ launcher.py                 Windows 便携启动器源码
 - 功能：搜索资源名、分类筛选、批量保存（`localStorage["ef_inventory_data"]`，`{itemId: number|null}`）、导出 `endfield-inventory.json`、导入库存 JSON（兼容 `{items:{...}}` 与直接映射）。
 - 375px：页签/输入/行不撑宽；沿用站点深色直角风格。
 
+## 基建蓝图库（view-blueprints）
+
+- 入口：顶部导航「基建蓝图库」。卡片视图 / 表格视图切换（工具栏按钮）；卡片与表格共享同一筛选结果。
+- 内置常量 `BLUEPRINT_LIST`（8 条），字段：`id / name / author / version / type / sourceVideo / materialList / note / verifyStatus`；`type` ∈ 新手起步 / 过渡 / 高配；`verifyStatus` ∈ pending / partial / complete（显示 待核验 / 部分核验 / 已核验）。
+- 筛选：版本、类型、作者下拉 + 关键词搜索（名称/作者/备注/类型）。
+- 卡片展示名称、作者、类型标签、核验状态标签；点击卡片/表格行/「查看详情」打开 `#blueprint-modal`：全部信息、来源视频外链（新窗口）、材料清单（名称 × 数量）、备注。
+- 每条蓝图支持「导出 JSON」→ 下载 `bp-xxx-blueprint.json`（完整 9 字段）；工具栏含禁用占位按钮「导入蓝图（预留）」，导入功能后续开放。
+- 375px：卡片单列、表格在 `.bp-table-wrap` 内横向滚动不撑宽；沿用深色风格。
+- 其它占位视图 `view-oremap / view-healthcheck / view-candidates` 仍仅「功能开发中」。
+
 ## 顶部导航
 
 - 头部全局导航 7 项：首页｜配队归档｜基建蓝图库｜矿点地图｜BOX & 库存｜体检中心｜搜索候选。
-- 首页 → `view-home`；配队归档 → 复用 `view-home`/`view-arch`（流派卡与详情）；`BOX & 库存` → `view-inventory` 已实现 BOX 设置/资源库存页；其余 4 项 `view-blueprints`、`view-oremap`、`view-healthcheck`、`view-candidates` 仍仅占位文字「功能开发中」。
+- 首页 → `view-home`；配队归档 → 复用 `view-home`/`view-arch`（流派卡与详情）；`基建蓝图库` → `view-blueprints` 已实现卡片/表格蓝图库；`BOX & 库存` → `view-inventory` 已实现 BOX 设置/资源库存页；`view-oremap`、`view-healthcheck`、`view-candidates` 仍仅占位文字「功能开发中」。
 - 切换由 `switchView` 统一处理：仅当前视图可见、滚动到顶部、当前导航高亮；PC 横向排列，手机端 `flex-wrap:nowrap + overflow-x:auto` 可横向滚动不撑宽。原有 home / arch / chars 路由与渲染保持不变。
 
 ## 页面结构
@@ -234,8 +244,8 @@ python tools/download_icons.py --verify
 ```bash
 python tools/verify_data.py        # 数据 / 引用 / 单源 / 快照一致性 → RESULT PASS
 python tools/inline_data.py --check
-python tools/smoke_cdp.py          # Edge 无头 CDP：96 项
-python tools/make_report.py        # 回填 P0-EXEC.yml（86 行 P0）/ P1-TARGETS.yml（10 项）
+python tools/smoke_cdp.py          # Edge 无头 CDP：97 项
+python tools/make_report.py        # 回填 P0-EXEC.yml（87 行 P0）/ P1-TARGETS.yml（10 项）
 ```
 
 覆盖：首页/详情/全角色/海报/武器弹窗、新配队、更新按钮三态（loading/最新/有更新/拉取失败）、本地优先与回退、
