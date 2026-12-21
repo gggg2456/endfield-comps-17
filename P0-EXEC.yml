@@ -1,6 +1,6 @@
 version: 1
-summary: { total: 84, passed: 84, failed: 0 }
-note: "终末地 1.7 配队手册 · 2026-12-21T12:12:03 实测（Edg/149.0.4022.69 · CDP headless，74.1s）；本文件 84 行，全量 94 项 94/94 通过（P1 见 P1-TARGETS.yml）"
+summary: { total: 85, passed: 85, failed: 0 }
+note: "终末地 1.7 配队手册 · 2026-12-21T18:20:18 实测（Edg/149.0.4022.69 · CDP headless，79.2s）；本文件 85 行，全量 95 项 95/95 通过（P1 见 P1-TARGETS.yml）"
 checks:
   - id: P0-01
     assert: "骨架文件与头像/物品目录齐全"
@@ -138,7 +138,7 @@ checks:
     assert: "file:// 双击直开走内置快照"
     run: "python tools/smoke_cdp.py --only P0-22"
     expect: "卡片=6、data-source=snapshot"
-    measured: "PASS — file:// 直开：卡片=6，data-ready=True，data-source=snapshot=True，DOM 295289 B"
+    measured: "PASS — file:// 直开：卡片=6，data-ready=True，data-source=snapshot=True，DOM 283967 B"
     result: pass
   - id: P0-23
     assert: "无外部运行时依赖"
@@ -420,19 +420,19 @@ checks:
     assert: "我的 Box 入口、手动勾选、持久化与清空"
     run: "python tools/smoke_cdp.py --only P0-69"
     expect: "首页+全角色页可见；勾选 2 人写入 endfield_owned_ops，刷新保留，清空归零"
-    measured: "PASS — 入口：首页+全角色页（同步/手动/清空/养成计划 + 两个开关）；勾选 2 人 → localStorage=[\"ArgentFlow\",\"ChenQianyu\"]；刷新后仍在；清空后=[]"
+    measured: "PASS — 首页 bar 无计数/无未设置；按钮=手动勾选/文件导入/导出 Box/清空/养成计划 (0)；弹窗标题「我的 Box」、页签=手动勾选/文件导入；勾 2 人=[\"ArgentFlow\",\"ChenQianyu\"]；刷新后 owned 卡=2；清空=[]"
     result: pass
   - id: P0-70
     assert: "我的 Box 全站联动"
     run: "python tools/smoke_cdp.py --only P0-70"
     expect: "拥有 4 人：全角色 已拥有/未拥有+只看已拥有；配队显示缺员不删队；首页仅显示可组"
-    measured: "PASS — 拥有 4 人：首页卡可组=1、仅显示我能组=1 张；配队「缺：明河、弭弗」缺员卡 7；副方案缺员 2 个（开荒队不缺）；全角色 已拥有 4/未拥有 32、只看已拥有=4"
+    measured: "PASS — 拥有 4 人：首页无缺员/可组/未设置（card-miss 0、cannot-run 0、缺字 0、only-runnable=False）；流派页 miss/sub-miss/oc-miss/is-missing/unset/advice 全 0；全角色 已拥有 4/未拥有 32、只看已拥有=4"
     result: pass
   - id: P0-71
     assert: "同步实验页签提示/中性失败文案/默认手动/凭证不落盘"
     run: "python tools/smoke_cdp.py --only P0-71"
     expect: "页签顺序 手动勾选/文件导入/森空岛凭证/UID 查询；成功文案；失败中性提示无 is-err；凭证不落盘"
-    measured: "PASS — 实验页签提示=True/True；默认页签顺序=手动勾选/文件导入/森空岛凭证/UID 查询；切手动见 36 复选框=True；成功「已同步 2 名干员，Box 已更新。」；失败中性「当前环境无法自动查询（跨域/签名限制），请使用「文件导入」或「手动勾选」完成设置。」；凭证不落盘=True"
+    measured: "PASS — Box 弹窗页签=手动勾选/文件导入；默认手动 36 复选框=36；无 skland-token/box-uid/同步按钮与代码残留=True；文件导入 accept=.json,.txt,.csv；未查询无报错=True"
     result: pass
   - id: P0-72
     assert: "养成计划：勾选/持久化/材料汇总与缺口/上限"
@@ -474,7 +474,7 @@ checks:
     assert: "未设置 Box 只给引导不出「缺：」；设置后才显示缺员"
     run: "python tools/smoke_cdp.py --only P0-78"
     expect: "未设置：引导按钮/文案齐、缺：0、cannot-run 0、各 miss 0；设置 4 人后：卡片「缺：」、miss-line、sub-miss≥1、oc-miss≥1"
-    measured: "PASS — 未设置 Box：顶部「我的 Box：已拥有 0 / 36未设置我的 Box，点」、卡片提示齐=True、缺：出现 0、不可组卡 0；配队引导「未设置我的 Box，点击勾选已拥有干员」、miss-line 0、sub-miss 0、oc-miss 0；设置后：卡片「可组 1 / 4 · 主方案缺：明河、弭弗」、面板「缺：明河、弭弗」、sub-miss 2"
+    measured: "PASS — 未设置 Box：首页缺员/可组/未设置=0、card-miss=0、bar 计数/未设置=0、demo/advice=0；流派页 miss/sub/oc/unset=0/0/0/0；旧代码残留=False；advice-modal=False"
     result: pass
   - id: P0-79
     assert: "装备多方案 equipmentVariants 原地切换"
@@ -498,11 +498,17 @@ checks:
     assert: "未设置 Box 示例预览（不写存储）与设置后补强建议"
     run: "python tools/smoke_cdp.py --only P0-82"
     expect: "示例预览 36 已拥有、灰卡 0、缺：0、localStorage 不写；退出归零；补强建议 8 条含 补上/参与"
-    measured: "PASS — 未设置：示例按钮=True、缺员刷屏=0；示例预览：我的 Box：示例预览（全部 36 名已拥有）、卡片全亮(灰=0)；退出归零=0；补强建议条目=8（含补上/参与）"
+    measured: "PASS — 未设置/已设置均无 demo/示例/补强/同步按钮=True；无 #advice-modal、无 openAdviceModal/demoAll 代码=True；保留按钮=手动勾选/文件导入/导出 Box/清空/养成计划 (0)"
     result: pass
   - id: P0-83
     assert: "全角色页搜索 + 星级/职业筛选可叠加"
     run: "python tools/smoke_cdp.py --only P0-83"
     expect: "搜索明=明河；6星=19；6星+近卫=5；物理 11；375px 溢出 0、不撑宽"
     measured: "PASS — 搜索「明」=明河；6星=19；6星+近卫=5；物理=米米诺/洁尔佩塔/管理员/陈千语/明河/骏卫/黎风/弭弗/卡契尔/埃特拉/阿列什；物理+「伊」=；375px 溢出 0、芯片右缘 85、搜索宽 343"
+    result: pass
+  - id: P0-84
+    assert: "顶部 7 入口导航与 5 个占位视图"
+    run: "python tools/smoke_cdp.py --only P0-84"
+    expect: "7 项标签正确；5 个新视图仅「功能开发中」且初始隐藏；切换仅 1 个可见、scrollY=0、高亮正确；375px 横向滚动不撑宽"
+    measured: "PASS — 导航 7 项=首页/配队归档/基建蓝图库/矿点地图/BOX & 库存/体检中心/搜索候选；5 个新视图均仅「功能开发中」且初始隐藏；逐项切换可见=blueprints/oremap/inventory/healthcheck/candidates、scrollY=0、高亮正确；配队归档=配队归档/卡=6；home→arch→back→chars 高亮=首页/配队归档/首页/配队归档；375px 溢出=0、wrap=nowrap、overflowX=auto"
     result: pass

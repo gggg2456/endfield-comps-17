@@ -288,15 +288,20 @@
   .eq-tab:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
   .box-paste-row{display:flex;flex-direction:column;gap:6px;margin-top:6px}
   .box-paste-row textarea{background:#0E1012;border:1px solid var(--line-strong);color:var(--text);font-size:12px;padding:8px 10px;width:100%;box-sizing:border-box}
-  .box-demo{color:#FFD9D0}
-  .advice-list{margin:8px 0 0;padding-left:18px;font-size:12px;line-height:1.9;color:#C9D2DC}
-  .advice-list b{color:var(--accent);font-weight:600}
   .char-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 14px}
   .char-search{background:#0E1012;border:1px solid var(--line-strong);color:var(--text);font-size:12px;padding:7px 10px;min-width:180px;flex:1 1 180px;box-sizing:border-box}
   .subchips{margin:0}
   a.cc-card{text-decoration:none;color:inherit;cursor:pointer}
   a.cc-card:hover{border-color:var(--accent)}
   a.cc-card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .site-nav{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);max-width:100%;overflow-x:auto}
+  .nav-item{background:transparent;border:1px solid var(--line-strong);color:#C3CBD4;font-family:var(--mono);font-size:12px;
+    letter-spacing:.02em;padding:6px 10px;cursor:pointer;white-space:nowrap;flex:0 0 auto}
+  .nav-item:hover{border-color:var(--accent);color:var(--accent)}
+  .nav-item.is-active{border-color:var(--accent);color:var(--accent);background:rgba(232,255,89,.06)}
+  .nav-item:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .view-placeholder{margin:48px 0;padding:28px 16px;border:1px dashed var(--line-strong);background:var(--panel);
+    color:var(--dim);font-family:var(--mono);font-size:13px;letter-spacing:.08em;text-align:center}
   .update-btn{margin-left:auto;background:transparent;border:1px solid var(--line-strong);color:var(--accent);
     font-family:var(--mono);font-size:11px;letter-spacing:.08em;padding:4px 10px;cursor:pointer;min-width:60px;text-align:center;
     transition:border-color 150ms ease,background-color 150ms ease}
@@ -426,24 +431,9 @@
   /* ---------- 我的 Box / 养成计划 ---------- */
   .boxbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:18px;padding:10px 12px;
     border:1px solid var(--line);background:var(--panel);font-size:12px;color:#C3CBD4}
-  .boxbar .box-count{font-family:var(--mono);font-size:11px;letter-spacing:.04em;color:var(--text);margin-right:4px}
-  .boxbar .box-count b{color:var(--accent);font-weight:700}
   .boxbar .box-sep{width:1px;height:16px;background:var(--line);margin:0 2px}
   .box-toggle{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#C3CBD4;cursor:pointer;margin-left:auto;user-select:none}
   .box-toggle input{accent-color:var(--accent);width:14px;height:14px;margin:0}
-  .box-unset{background:rgba(255,107,69,.1);border:1px dashed #FF6B45;color:#FFD9D0;font-size:11px;padding:4px 8px;cursor:pointer;font-family:var(--mono);letter-spacing:.02em}
-  .box-unset:hover{background:rgba(255,107,69,.18)}
-  .box-unset-note{margin:0 0 14px;padding:8px 10px;border:1px dashed #FF6B45;background:rgba(255,107,69,.08);color:#FFD9D0;font-size:12px}
-  .card.cannot-run{opacity:.5}
-  .card-miss{display:block;font-size:11px;color:#E0A08F;margin-top:4px;line-height:1.4}
-  .home-empty{border:1px dashed var(--line);padding:16px;color:var(--dim);font-size:13px;text-align:center}
-  .miss-line{margin:0 0 12px;padding:7px 10px;border-left:2px solid #FF6B45;background:#1A1413;color:#F0C9BE;font-size:12px}
-  .sub-miss{font-size:11px;color:#E0A08F;margin-left:4px}
-  .sub.has-missing{opacity:.72}
-  .opcard.is-missing{border-style:dashed}
-  .oc-miss{position:absolute;left:0;right:0;bottom:0;background:rgba(255,107,69,.9);color:#1a0f0c;
-    font-family:var(--mono);font-size:8px;text-align:center;letter-spacing:.06em;line-height:1.4}
-  .char-ava .oc-miss{display:none}
   .owned-tag{position:absolute;left:0;right:0;bottom:0;background:rgba(12,13,15,.82);color:#C3CBD4;
     font-family:var(--mono);font-size:8px;text-align:center;line-height:1.5;letter-spacing:.06em;pointer-events:none}
   .charcard.is-owned{border-left:2px solid var(--accent)}
@@ -459,7 +449,7 @@
   .box-tab.is-active{border-color:var(--accent);color:var(--accent)}
   .box-pane{display:flex;flex-direction:column;gap:10px}
   .box-pane label.field{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#C3CBD4}
-  .box-pane input[type=password],.box-pane input[type=text]{background:#0E1012;border:1px solid var(--line-strong);
+  .box-pane input[type=text]{background:#0E1012;border:1px solid var(--line-strong);
     color:var(--text);font-family:var(--mono);font-size:12px;padding:8px 10px;width:100%;box-sizing:border-box}
   .box-pane textarea{background:#0E1012;border:1px solid var(--line-strong);color:var(--text);font-size:12px;padding:8px 10px;width:100%;box-sizing:border-box}
   .box-guide{font-size:11px;color:var(--dim);line-height:1.7;margin:0;padding-left:10px;border-left:2px solid var(--line-strong)}
@@ -510,6 +500,7 @@
     border-top:1px solid var(--line);padding-top:6px}
   @media (max-width:679px){
     .box-toggle{margin-left:0}
+    .site-nav{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch}
     .boxbar{gap:6px;padding:8px 10px}
     .box-modal-box,.plan-modal-box{width:100vw!important;max-width:100vw!important;height:100vh;max-height:100vh!important;border:0!important;border-radius:0!important;padding:16px!important}
     .box-checkgrid{grid-template-columns:repeat(2,minmax(0,1fr));max-height:none}
@@ -568,6 +559,15 @@
     <span id="meta-source"></span>
     <button id="update-btn" class="update-btn" type="button" title="拉取最新的 comps.json">更新</button>
   </div>
+  <nav id="site-nav" class="site-nav" aria-label="主导航">
+    <button class="nav-item is-active" type="button" data-nav="home" data-view="home" aria-current="page">首页</button>
+    <button class="nav-item" type="button" data-nav="archive" data-view="home">配队归档</button>
+    <button class="nav-item" type="button" data-nav="blueprints" data-view="blueprints">基建蓝图库</button>
+    <button class="nav-item" type="button" data-nav="oremap" data-view="oremap">矿点地图</button>
+    <button class="nav-item" type="button" data-nav="inventory" data-view="inventory">BOX &amp; 库存</button>
+    <button class="nav-item" type="button" data-nav="healthcheck" data-view="healthcheck">体检中心</button>
+    <button class="nav-item" type="button" data-nav="candidates" data-view="candidates">搜索候选</button>
+  </nav>
 </header>
 
 <main id="main">
@@ -581,7 +581,6 @@
     <div class="grid" id="grid">
       <p class="loading">正在读取 comps.json…</p>
     </div>
-    <p id="home-empty" class="home-empty" hidden></p>
 
     <button id="open-chars" class="card chars-entry" type="button">
       <span class="card-en">ALL OPERATORS</span>
@@ -599,6 +598,22 @@
 
   <section id="view-chars" class="view" aria-label="全部角色" hidden></section>
 
+  <section id="view-blueprints" class="view" aria-label="基建蓝图库" hidden>
+    <p class="view-placeholder">功能开发中</p>
+  </section>
+  <section id="view-oremap" class="view" aria-label="矿点地图" hidden>
+    <p class="view-placeholder">功能开发中</p>
+  </section>
+  <section id="view-inventory" class="view" aria-label="BOX &amp; 库存" hidden>
+    <p class="view-placeholder">功能开发中</p>
+  </section>
+  <section id="view-healthcheck" class="view" aria-label="体检中心" hidden>
+    <p class="view-placeholder">功能开发中</p>
+  </section>
+  <section id="view-candidates" class="view" aria-label="搜索候选" hidden>
+    <p class="view-placeholder">功能开发中</p>
+  </section>
+
   <section id="boot-error" class="boot-error" hidden aria-live="polite"></section>
 
   <p id="status" class="sr-only" aria-live="polite"></p>
@@ -608,7 +623,6 @@
 <div class="modal" id="weapon-modal" role="dialog" aria-modal="true" aria-labelledby="weapon-title" hidden></div>
 <div class="modal" id="box-modal" role="dialog" aria-modal="true" aria-labelledby="box-modal-title" hidden></div>
 <div class="modal" id="plan-modal" role="dialog" aria-modal="true" aria-labelledby="plan-modal-title" hidden></div>
-<div class="modal" id="advice-modal" role="dialog" aria-modal="true" aria-labelledby="advice-modal-title" hidden></div>
 <div id="poster-stage" class="poster-stage" aria-hidden="true"></div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
@@ -6167,13 +6181,10 @@
   var MAX_PLAN = 12;
   var ownedFiles = [];   // 已拥有干员 file 数组（localStorage）
   var planFiles = [];    // 养成计划干员 file 数组（localStorage）
-  var onlyRunnable = false;
   var onlyOwned = false;
-  var demoAll = false;          // 示例预览：临时按全部 36 人已拥有展示（不写 localStorage）
   var charQuery = "";           // 全角色页搜索
   var charStar = "all";         // 星级筛选
   var charClass = "all";        // 职业筛选
-  var boxFilesSeen = [];        // 最近一次文件导入的未识别项数（仅用于提示）
   var compIndex = {};   // compId -> { comp, archName }
   var charIndex = {};   // 干员名 -> characters[] 条目（唯一来源）
   var charByFile = {};  // 干员 file -> characters[] 条目
@@ -6272,51 +6283,21 @@
   function savePlan() {
     try { localStorage.setItem(PLAN_KEY, JSON.stringify(planFiles)); } catch (e) {}
   }
-  function isOwnedFile(f) { return demoAll ? !!charByFile[f] : (!!f && ownedFiles.indexOf(f) >= 0); }
-  function boxIsSet() { return demoAll || ownedCount() > 0; }
-  function ownedCount() {
-    if (demoAll) return state.data ? (state.data.characters || []).length : 36;
-    var n = 0;
-    ownedFiles.forEach(function (f) { if (charByFile[f]) n++; });
-    return n;
-  }
+  function isOwnedFile(f) { return !!f && ownedFiles.indexOf(f) >= 0; }
   function opOwned(op) {
     if (!op || op.kind === "flex") return true;
     return isOwnedFile(op.file);
   }
-  // 一个配队是否可组：每个非补位干员位，ref 或任一备选已拥有即满足
-  function compMissing(comp) {
-    var miss = [];
-    ((comp && comp.ops) || []).forEach(function (raw) {
-      var op = resolveOp(raw);
-      if (op.kind === "flex") return;
-      if (isOwnedFile(op.file)) return;
-      var altOk = (op.alternatives || []).some(function (a) { return isOwnedFile(a.file); });
-      if (!altOk && miss.indexOf(op.name) < 0) miss.push(op.name);
-    });
-    return miss;
-  }
-  function compRunnable(comp) { return compMissing(comp).length === 0; }
   function boxBarHTML(variant) {
-    var total = state.data ? state.data.characters.length : 36;
-    var countHTML = demoAll
-      ? '<span class="box-count box-demo">我的 Box：示例预览（全部 ' + total + ' 名已拥有）</span>'
-      : '<span class="box-count">我的 Box：已拥有 <b data-box-count>' + ownedCount() + '</b> / ' + total + '</span>';
-    return countHTML +
-      (demoAll ? '<button class="btn-ghost" type="button" data-box-action="demo-exit">退出示例</button>' : "") +
-      ((!demoAll && !boxIsSet()) ? '<button class="box-unset" type="button" data-box-action="manual">未设置我的 Box，点击勾选已拥有干员</button>' : "") +
-      '<button class="btn-ghost" type="button" data-box-action="manual">手动勾选</button>' +
+    return '<button class="btn-ghost" type="button" data-box-action="manual">手动勾选</button>' +
       '<button class="btn-ghost" type="button" data-box-action="import">文件导入</button>' +
       '<button class="btn-ghost" type="button" data-box-action="export">导出 Box</button>' +
-      '<button class="btn-ghost" type="button" data-box-action="sync">同步角色</button>' +
       '<button class="btn-ghost" type="button" data-box-action="clear">清空</button>' +
-      ((!demoAll && !boxIsSet()) ? '<button class="btn-ghost" type="button" data-box-action="demo">查看全角色示例</button>' : "") +
-      ((boxIsSet() && !demoAll) ? '<button class="btn-ghost" type="button" data-box-action="advice">补强建议</button>' : "") +
       '<span class="box-sep"></span>' +
       '<button class="btn-ghost" type="button" data-box-action="plan">养成计划 (' + planFiles.length + ')</button>' +
-      (variant === "home"
-        ? '<label class="box-toggle"><input type="checkbox" id="only-runnable"' + (onlyRunnable ? ' checked' : '') + '> 仅显示我能组的队伍</label>'
-        : '<label class="box-toggle"><input type="checkbox" id="only-owned"' + (onlyOwned ? ' checked' : '') + '> 只看已拥有</label>');
+      (variant === "chars"
+        ? '<label class="box-toggle"><input type="checkbox" id="only-owned"' + (onlyOwned ? ' checked' : '') + '> 只看已拥有</label>'
+        : "");
   }
   function updateBoxBars() {
     var home = $("#box-bar-home");
@@ -6325,11 +6306,6 @@
     if (chars && !chars.hidden) {
       var b = chars.querySelector(".boxbar");
       if (b) b.innerHTML = boxBarHTML("chars");
-    }
-    var m = $("#box-modal");
-    if (m && !m.hidden) {
-      var t = $("#box-modal-title");
-      if (t) t.textContent = "我的 Box · 已拥有 " + ownedCount() + " / " + ((state.data && state.data.characters) || []).length;
     }
   }
   function refreshCharOwnershipDOM() {
@@ -6382,35 +6358,13 @@
   function renderBoxModal(tab) {
     var m = $("#box-modal");
     var chars = (state.data && state.data.characters) || [];
-    var tabs = [["manual", "手动勾选"], ["file", "文件导入"], ["skland", "森空岛凭证"], ["uid", "UID 查询"]];
+    var tabs = [["manual", "手动勾选"], ["file", "文件导入"]];
     var pane = "";
-    var SYNC_TOP = '<p class="box-guide box-sync-note">自动同步受跨域与接口签名限制，可能失败；失败属正常，请直接用手动勾选或文件导入。</p>' +
-      '<p class="box-guide box-sync-note">凭证仅存于当前会话内存，不写 localStorage。</p>';
     if (tab === "file") {
       pane = '<div class="box-pane">' +
         '<p class="box-guide">上传本地文件导入 Box（.json / .txt / .csv）。FileReader 本地读取，不发起网络请求。</p>' +
         '<label class="field">选择 Box 文件<input type="file" id="box-file" accept=".json,.txt,.csv"></label>' +
         '<p class="box-guide">JSON 会递归识别 name / cnName / charName / file / avatar / id 字段；TXT/CSV 按逗号、空格、换行分隔干员名。本站导出的 endfield-box.json 可直接再次导入。</p>' +
-        '<p class="box-status" id="box-status"></p></div>';
-    } else if (tab === "skland") {
-      pane = '<div class="box-pane">' + SYNC_TOP +
-        '<label class="field">森空岛凭证（data.content）' +
-          '<input type="password" id="skland-token" autocomplete="off" spellcheck="false" placeholder="粘贴凭证"></label>' +
-        '<p class="box-guide">获取：登录森空岛网页版 → 访问 ' +
-          '<a href="https://web-api.skland.com/account/info/hg" target="_blank" rel="noopener noreferrer">https://web-api.skland.com/account/info/hg</a>' +
-          ' → 复制返回的 <code>data.content</code> 字段内容 → 粘贴到上方。</p>' +
-        '<p class="box-warn">凭证含账户权限，勿在公共设备使用（可选实验功能）。</p>' +
-        '<button class="btn-ghost" type="button" data-box-action="do-skland">同步角色</button>' +
-        '<button class="btn-ghost" type="button" data-box-tab="manual">改用手动勾选</button>' +
-        '<button class="btn-ghost" type="button" data-box-tab="file">改用文件导入</button>' +
-        '<p class="box-status" id="box-status"></p></div>';
-    } else if (tab === "uid") {
-      pane = '<div class="box-pane">' + SYNC_TOP +
-        '<label class="field">UID<input type="text" id="box-uid" inputmode="numeric" autocomplete="off" placeholder="输入游戏 UID"></label>' +
-        '<p class="box-guide">通过公开的展示柜接口查询角色，展示柜角色可能不全（可选实验功能）。</p>' +
-        '<button class="btn-ghost" type="button" data-box-action="do-uid">按 UID 查询</button>' +
-        '<button class="btn-ghost" type="button" data-box-tab="manual">改用手动勾选</button>' +
-        '<button class="btn-ghost" type="button" data-box-tab="file">改用文件导入</button>' +
         '<p class="box-status" id="box-status"></p></div>';
     } else {
       pane = '<div class="box-pane">' +
@@ -6426,41 +6380,16 @@
     }
     m.innerHTML = '<div class="modal-box box-modal-box">' +
       '<button class="modal-close" type="button" data-close="box-modal">关闭</button>' +
-      '<h3 id="box-modal-title">我的 Box · 已拥有 ' + ownedCount() + ' / ' + chars.length + '</h3>' +
+      '<h3 id="box-modal-title">我的 Box</h3>' +
       '<div class="box-tabs">' + tabs.map(function (t) {
         return '<button class="box-tab' + (t[0] === tab ? " is-active" : "") + '" type="button" data-box-tab="' + t[0] + '">' + t[1] + '</button>';
       }).join("") + '</div>' + pane + '</div>';
   }
   function openBoxModal(tab) {
-    demoAll = false;
     renderBoxModal(tab || "manual");
     $("#box-modal").hidden = false;
   }
-  function matchOwnedFromNames(names) {
-    var files = [];
-    (names || []).forEach(function (nm) {
-      if (nm == null || nm === "") return;
-      var s = String(nm).trim();
-      var hit = charIndex[s] || charByFile[s];
-      if (!hit) {
-        var low = s.toLowerCase();
-        Object.keys(charByFile).some(function (f) {
-          if (f.toLowerCase() === low) { hit = charByFile[f]; return true; }
-          return false;
-        });
-        if (!hit) {
-          Object.keys(charIndex).some(function (cn) {
-            var ch = charIndex[cn];
-            if (ch.file.toLowerCase() === low || String(ch.name).toLowerCase() === low) { hit = ch; return true; }
-            return false;
-          });
-        }
-      }
-      if (hit && files.indexOf(hit.file) < 0) files.push(hit.file);
-    });
-    return files;
-  }
-  /* ---------- Box 文件导入 / 粘贴名单 / 导出 / 示例 / 补强建议 ---------- */
+  /* ---------- Box 文件导入 / 粘贴名单 / 导出 ---------- */
   function matchNamesToFiles(names) {
     var files = [], ignored = 0, seenTok = {};
     (names || []).forEach(function (raw) {
@@ -6524,7 +6453,6 @@
         setBoxStatus("未识别到本站干员，请检查格式或改用手动勾选", false);
         return;
       }
-      demoAll = false;
       ownedFiles = m.files; saveOwned(); refreshAfterOwned();
       setBoxStatus("已从文件导入 " + m.files.length + " 名干员，忽略 " + m.ignored + " 个未识别项", false);
     };
@@ -6537,7 +6465,6 @@
     if (!tokens.length) { setBoxStatus("请先粘贴干员名单（逗号或换行分隔）", false); return; }
     var m = matchNamesToFiles(tokens);
     if (!m.files.length) { setBoxStatus("未识别到本站干员，请检查格式或改用手动勾选", false); return; }
-    demoAll = false;
     ownedFiles = ownedFiles.slice();
     m.files.forEach(function (f) { if (ownedFiles.indexOf(f) < 0) ownedFiles.push(f); });
     saveOwned(); refreshAfterOwned();
@@ -6567,117 +6494,6 @@
     } catch (e) {}
     done();
   }
-  function openAdviceModal() {
-    var m = $("#advice-modal");
-    var comps = [];
-    (state.data.archetypes || []).forEach(function (a) {
-      [a.mainComp].concat(a.subComps || []).forEach(function (c) { comps.push(c); });
-    });
-    var freq = {}, unlock = {}, missingTeams = 0;
-    comps.forEach(function (c) {
-      var miss = compMissing(c);
-      if (!miss.length) return;
-      missingTeams++;
-      miss.forEach(function (n) {
-        freq[n] = (freq[n] || 0) + 1;
-        if (miss.length === 1) unlock[n] = (unlock[n] || 0) + 1;
-      });
-    });
-    var names = Object.keys(freq).sort(function (a, b) {
-      return (unlock[b] || 0) - (unlock[a] || 0) || freq[b] - freq[a] || a.localeCompare(b, "zh");
-    }).slice(0, 8);
-    var body;
-    if (!boxIsSet()) body = '<p class="box-guide">未设置我的 Box，请先手动勾选或导入已拥有干员。</p>';
-    else if (!names.length) body = '<p class="box-guide">当前 Box 已能组全部 ' + comps.length + ' 套队伍，无需补强。</p>';
-    else {
-      body = '<p class="box-guide">补上以下干员可改善缺员。按缺失干员统计（共 ' + comps.length + ' 套配队，当前 ' + missingTeams + ' 套有缺员）：只做规则统计，不编造强度评价。</p>' +
-        '<ul class="advice-list">' + names.map(function (n) {
-          var un = unlock[n] || 0;
-          return '<li><b>' + esc(n) + '</b>：' + (un > 0
-            ? '补上可解锁 ' + un + ' 套队伍'
-            : '参与 ' + freq[n] + ' 套缺员方案（需再补其他位）') + '</li>';
-        }).join("") + '</ul>';
-    }
-    m.innerHTML = '<div class="modal-box box-modal-box">' +
-      '<button class="modal-close" type="button" data-close="advice-modal">关闭</button>' +
-      '<h3 id="advice-modal-title">补强建议</h3>' + body + '</div>';
-    m.hidden = false;
-  }
-
-  var SKLAND_BINDING = "https://zonai.skland.com/api/v1/game/player/binding";
-  var SKLAND_CARD = "https://zonai.skland.com/api/v1/game/endfield/card/detail";
-  var ENKA_ENDPOINT = "https://enka.network/api/endfield/";
-  function syncSkland() {
-    var inp = $("#skland-token");
-    var token = (inp && inp.value || "").trim();
-    if (!token) { setBoxStatus("请先粘贴凭证；也可以直接使用「手动勾选」。", true); return; }
-    setBoxStatus("正在同步…", false);
-    var headers = { "cred": token, "platform": "3", "vName": "1.0.0" };
-    fetch(SKLAND_BINDING, { headers: headers, credentials: "omit" })
-      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
-      .then(function (j) {
-        if (!j || (j.code !== undefined && j.code !== 0)) throw new Error("bad");
-        var data = j.data || {};
-        var list = data.list || data.bindingList || data.items || [];
-        var ef = null;
-        (Array.isArray(list) ? list : []).forEach(function (it) {
-          var app = it.appCode || it.appId || it.gameCode || "";
-          if (!ef && /endfield/i.test(String(app))) ef = it;
-        });
-        ef = ef || (Array.isArray(list) ? list[0] : null);
-        if (!ef) throw new Error("no binding");
-        var roleId = ef.roleId || ef.uid || ef.defaultRoleId || "";
-        var serverId = ef.serverId || ef.channelMasterId || "";
-        var url = SKLAND_CARD + "?roleId=" + encodeURIComponent(roleId) + "&serverId=" + encodeURIComponent(serverId);
-        return fetch(url, { headers: headers, credentials: "omit" })
-          .then(function (r2) { if (!r2.ok) throw new Error("HTTP " + r2.status); return r2.json(); });
-      })
-      .then(function (j2) {
-        if (!j2 || (j2.code !== undefined && j2.code !== 0)) throw new Error("bad");
-        var d = j2.data || {};
-        var detail = d.detail || d;
-        var chars = detail.chars || detail.characters || detail.charList || detail.operators || [];
-        var names = [];
-        (Array.isArray(chars) ? chars : []).forEach(function (c) {
-          if (typeof c === "string") names.push(c);
-          else if (c) names.push(c.name || c.charName || c.displayName || c.cnName || c.id || c.charId || c.file || "");
-        });
-        var files = matchOwnedFromNames(names);
-        if (!files.length) throw new Error("no match");
-        ownedFiles = files; saveOwned(); refreshAfterOwned();
-        if (inp) inp.value = "";
-        setBoxStatus("已同步 " + files.length + " 名干员，Box 已更新。", false);
-      })
-      .catch(function () {
-        if (inp) inp.value = "";
-        setBoxStatus("当前环境无法自动查询（跨域/签名限制），请使用「文件导入」或「手动勾选」完成设置。", false);
-      });
-  }
-  function syncUid() {
-    var inp = $("#box-uid");
-    var uid = (inp && inp.value || "").trim();
-    if (!/^\d{5,}$/.test(uid)) { setBoxStatus("请输入正确的 UID", true); return; }
-    setBoxStatus("正在查询…", false);
-    fetch(ENKA_ENDPOINT + encodeURIComponent(uid))
-      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
-      .then(function (j) {
-        var d = (j && (j.playerInfo || j.profile || j)) || {};
-        var list = d.showAvatar || d.avatarList || d.characters || d.chars || [];
-        var names = [];
-        (Array.isArray(list) ? list : []).forEach(function (c) {
-          if (typeof c === "string") names.push(c);
-          else if (c) names.push(c.name || c.charName || c.displayName || c.id || c.avatarId || c.file || "");
-        });
-        var files = matchOwnedFromNames(names);
-        if (!files.length) throw new Error("no match");
-        ownedFiles = files; saveOwned(); refreshAfterOwned();
-        setBoxStatus("已同步 " + files.length + " 名干员，Box 已更新。（仅展示柜角色，可继续手动补齐）", false);
-      })
-      .catch(function () {
-        setBoxStatus("当前环境无法自动查询（跨域/签名限制），请使用「文件导入」或「手动勾选」完成设置。", false);
-      });
-  }
-
   /* ---------- 养成计划 ---------- */
   function planSummary() {
     var chars = planFiles.map(function (f) { return charByFile[f]; }).filter(Boolean);
@@ -6893,15 +6709,13 @@
         '<div class="oc-mid"><p class="tbd">自由位：按当期 boss 与练度补人</p></div>' +
         '<div class="oc-right"><p class="wempty">武器待补</p></div></div>';
     }
-    var missOp = boxIsSet() && !opOwned(op);
-    return '<div class="opcard' + (missOp ? ' is-missing' : '') + '" data-op="' + esc(op.name) + '">' +
+    return '<div class="opcard" data-op="' + esc(op.name) + '">' +
       '<div class="oc-left">' +
         '<span class="ava" data-el="' + esc(op.element || "physical") + '">' +
           '<img src="' + esc(relSrc(op.avatarLocal || op.avatar || "")) + '" alt="' + esc(op.name) +
           '" width="64" height="64" data-raw="' + esc(op.avatar || "") + '" data-stage="0">' +
           '<span class="op-fb" aria-hidden="true">' + esc(firstChar(op.name)) + '</span>' +
           (op.tag ? '<span class="ava-tag">' + esc(op.tag) + '</span>' : '') +
-          (missOp ? '<span class="oc-miss">缺</span>' : '') +
         '</span>' +
         '<span class="ava-name">' + esc(op.name) + '</span>' +
       '</div>' +
@@ -6963,12 +6777,6 @@
       '<button class="btn-ghost" type="button" data-poster="' + esc(comp.id) + '">生成一图流</button>' +
       '<button class="btn-ghost" type="button" data-poster-wide="' + esc(comp.id) + '">生成速览图</button></div>';
   }
-  function missingLineHTML(comp) {
-    if (!boxIsSet()) return "";
-    var miss = compMissing(comp);
-    return miss.length ? '<p class="miss-line">缺：' + esc(miss.join("、")) + '</p>' : "";
-  }
-
   function panelHTML(comp, tagText) {
     return '<article class="panel">' +
       '<div class="panel-head">' +
@@ -6976,7 +6784,6 @@
         '<h3 class="comp-name">' + esc(comp.name) + '</h3>' +
         '<span class="comp-tag">' + esc(comp.tagline || "") + '</span>' +
       '</div>' +
-      missingLineHTML(comp) +
       opCardsHTML(comp) +
       eqSourcesHTML(comp) +
       notesHTML(comp) +
@@ -6988,13 +6795,11 @@
 
   function subHTML(comp) {
     var bodyId = "sub-body-" + comp.id;
-    var miss = boxIsSet() ? compMissing(comp) : [];
-    return '<article class="sub' + (miss.length ? ' has-missing' : '') + '" data-sub="' + esc(comp.id) + '">' +
+    return '<article class="sub" data-sub="' + esc(comp.id) + '">' +
       '<button class="sub-head" type="button" aria-expanded="false" aria-controls="' + esc(bodyId) + '">' +
         '<span class="sub-top">' +
           '<span class="sub-name">' + esc(comp.name) + '</span>' +
           '<span class="sub-pos">' + esc(comp.tagline || "") + '</span>' +
-          (miss.length ? '<span class="sub-miss">缺：' + esc(miss.join("、")) + '</span>' : '') +
           '<span class="sub-chev" aria-hidden="true">＋</span>' +
         '</span>' +
         opRowHTML(comp.ops) +
@@ -7013,42 +6818,19 @@
     var list = state.data.archetypes || [];
     grid.innerHTML = list.map(function (a, i) {
       var n = (a.subComps || []).length;
-      var comps = [a.mainComp].concat(a.subComps || []);
-      var hasBox = boxIsSet();
-      var runnable = hasBox ? comps.filter(compRunnable).length : 0;
-      var miss = hasBox ? compMissing(a.mainComp) : [];
-      var missText = hasBox
-        ? ('可组 ' + runnable + ' / ' + comps.length + (miss.length ? ' · 主方案缺：' + miss.join("、") : ""))
-        : "未设置我的 Box，点击勾选已拥有干员";
-      return '<button class="card' + (hasBox && runnable === 0 ? ' cannot-run' : '') + '" type="button" data-arch="' + esc(a.id) +
-        '" data-runnable="' + runnable + '" style="--i:' + i + '" ' +
+      return '<button class="card" type="button" data-arch="' + esc(a.id) + '" style="--i:' + i + '" ' +
         'aria-label="' + esc(a.name + "：" + (a.tagline || "")) + '">' +
         '<span class="card-top"><span class="card-idx">' + String(i + 1).padStart(2, "0") + '</span>' +
         '<span class="card-en">' + esc(a.nameEn || "") + '</span></span>' +
         '<span class="card-name">' + esc(a.name) + '</span>' +
         '<span class="card-line">' + esc(a.tagline || "") + '</span>' +
-        '<span class="card-miss">' + esc(missText) + '</span>' +
         '<span class="card-foot"><span class="card-tag">' + (n ? "副方案 " + n : "仅主方案") + '</span>' +
         '<span class="card-go">查看方案 →</span></span>' +
         '</button>';
     }).join("");
-
-    var shown = 0;
-    var hasBox = boxIsSet();
     $$(".card[data-arch]", grid).forEach(function (btn) {
-      var runnable = parseInt(btn.getAttribute("data-runnable"), 10) || 0;
-      var hide = onlyRunnable && (!hasBox || runnable === 0);
-      btn.hidden = hide;
-      if (!hide) shown++;
       btn.addEventListener("click", function () { openArch(btn.dataset.arch); });
     });
-    var empty = $("#home-empty");
-    if (empty) {
-      empty.hidden = !(onlyRunnable && shown === 0);
-      empty.textContent = hasBox
-        ? "当前 Box 下没有可组的队伍；关闭「仅显示我能组的队伍」可查看全部流派。"
-        : "未设置我的 Box，点击勾选已拥有干员后再筛选。";
-    }
   }
 
   /* ---------- 详情页 ---------- */
@@ -7065,8 +6847,6 @@
           '<span class="arch-en">' + esc(a.nameEn || "") + '</span></div>' +
         '<p class="arch-sub">' + esc(a.tagline || "") + '</p>' +
       '</div>' +
-      (boxIsSet() ? "" : '<p class="box-unset-note">未设置我的 Box，点击勾选已拥有干员</p>') +
-      ((boxIsSet() && !demoAll) ? '<div class="arch-tools"><button class="btn-ghost" type="button" data-box-action="advice">补强建议</button></div>' : "") +
       panelHTML(a.mainComp, "主方案 MAIN") +
       '<div class="subs">' +
         '<div class="subs-head"><span>副方案</span><span class="line"></span>' +
@@ -7109,6 +6889,38 @@
     }
   }
 
+  var NAV_VIEWS = ["home", "arch", "chars", "blueprints", "oremap", "inventory", "healthcheck", "candidates"];
+  var NAV_FOR_VIEW = { home: "home", arch: "archive", chars: "archive", blueprints: "blueprints",
+    oremap: "oremap", inventory: "inventory", healthcheck: "healthcheck", candidates: "candidates" };
+  var NAV_DOC_TITLES = { home: TITLE, blueprints: "基建蓝图库 · 终末地 1.7", oremap: "矿点地图 · 终末地 1.7",
+    inventory: "BOX & 库存 · 终末地 1.7", healthcheck: "体检中心 · 终末地 1.7", candidates: "搜索候选 · 终末地 1.7" };
+  var currentNav = null;
+  function updateNav(key) {
+    currentNav = key || "home";
+    $$("#site-nav .nav-item").forEach(function (b) {
+      var on = b.getAttribute("data-nav") === currentNav;
+      b.classList.toggle("is-active", on);
+      if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+    });
+  }
+  function openNavItem(btn) {
+    var key = btn.getAttribute("data-nav");
+    var target = btn.getAttribute("data-view");
+    if (!target || NAV_VIEWS.indexOf(target) < 0) return;
+    if (target === "home") {
+      if (state.view === "home") {
+        renderHome();
+        window.scrollTo(0, 0);
+        updateNav(key);
+        document.title = TITLE;
+      } else {
+        switchView("home", function () { renderHome(); document.title = TITLE; }, key);
+      }
+      return;
+    }
+    switchView(target, function () { document.title = NAV_DOC_TITLES[target] || TITLE; }, key);
+  }
+
   function goHome() {
     switchView("home", function () {
       renderHome();
@@ -7116,8 +6928,9 @@
     });
   }
 
-  function switchView(next, after) {
-    if (state.view === next) { if (after) after(); return; }
+  function switchView(next, after, navKey) {
+    if (NAV_VIEWS.indexOf(next) < 0) return;
+    if (state.view === next) { updateNav(navKey || NAV_FOR_VIEW[next] || "home"); if (after) after(); return; }
     var cur = document.getElementById("view-" + state.view);
     var nxt = document.getElementById("view-" + next);
     if (!cur || !nxt) return;
@@ -7135,7 +6948,11 @@
     };
     var ms = fadeMs();
     if (ms === 0) swap(); else setTimeout(swap, ms);
-    $("#status").textContent = next === "home" ? "已返回流派总览" : "已进入流派详情";
+    updateNav(navKey || NAV_FOR_VIEW[next] || "home");
+    var STATUS = { home: "已返回流派总览", arch: "已进入流派详情", chars: "已进入全部角色",
+      blueprints: "已进入基建蓝图库", oremap: "已进入矿点地图", inventory: "已进入 BOX & 库存",
+      healthcheck: "已进入体检中心", candidates: "已进入搜索候选" };
+    $("#status").textContent = STATUS[next] || "";
   }
 
   /* ---------- 危机合约（外链官方 PV / 搜索兜底，不留死链） ---------- */
@@ -7523,6 +7340,8 @@
   document.addEventListener("click", function (ev) {
     var t = ev.target;
     if (!t || !t.closest) return;
+    var navItem = t.closest("#site-nav [data-nav]");
+    if (navItem) { openNavItem(navItem); return; }
     var wp = t.closest("[data-weapon]");
     if (wp) { openWeaponModal(wp.getAttribute("data-weapon")); return; }
     var arch = t.closest("[data-goto-arch]");
@@ -7534,16 +7353,11 @@
     var boxBtn = t.closest("[data-box-action]");
     if (boxBtn) {
       var act = boxBtn.getAttribute("data-box-action");
-      if (act === "sync") { openBoxModal("skland"); return; }
       if (act === "manual") { openBoxModal("manual"); return; }
       if (act === "import") { openBoxModal("file"); return; }
-      if (act === "export") { state.demoAll = false; demoAll = false; exportBox(); return; }
-      if (act === "advice") { openAdviceModal(); return; }
-      if (act === "demo") { demoAll = true; refreshAfterOwned(); showToast("示例预览：全部 36 名干员已拥有（不写入 Box）"); return; }
-      if (act === "demo-exit") { demoAll = false; refreshAfterOwned(); showToast("已退出示例预览"); return; }
+      if (act === "export") { exportBox(); return; }
       if (act === "plan") { renderPlanModal(); return; }
       if (act === "clear") {
-        demoAll = false;
         ownedFiles = []; saveOwned();
         refreshAfterOwned();
         var st = $("#box-status"); if (st) setBoxStatus("已清空我的 Box", false);
@@ -7551,8 +7365,6 @@
         return;
       }
       if (act === "paste") { pasteBoxNames(); return; }
-      if (act === "do-skland") { syncSkland(); return; }
-      if (act === "do-uid") { syncUid(); return; }
     }
     var eqTab = t.closest("[data-eq-tab]");
     if (eqTab) {
@@ -7586,16 +7398,8 @@
       return;
     }
     var close = t.closest("[data-close]");
-    if (close) {
-      var cid = close.getAttribute("data-close");
-      if (cid === "box-modal") { var ti = $("#skland-token"); if (ti) ti.value = ""; }
-      closeModal(cid);
-      return;
-    }
-    if (t.classList && t.classList.contains("modal")) {
-      if (t.id === "box-modal") { var ti2 = $("#skland-token"); if (ti2) ti2.value = ""; }
-      closeModal(t.id);
-    }
+    if (close) { closeModal(close.getAttribute("data-close")); return; }
+    if (t.classList && t.classList.contains("modal")) closeModal(t.id);
   });
 
   document.addEventListener("change", function (ev) {
@@ -7605,7 +7409,6 @@
       handleBoxFile(t.files && t.files[0]);
       return;
     }
-    if (t.id === "only-runnable") { onlyRunnable = !!t.checked; renderHome(); return; }
     if (t.id === "only-owned") { onlyOwned = !!t.checked; applyCharFilter(charFilter); return; }
     if (t.classList && t.classList.contains("box-grid-check")) {
       var f = t.getAttribute("data-file");
@@ -7653,12 +7456,10 @@
   document.addEventListener("input", function (ev) {
     var t = ev.target;
     if (t && t.classList && t.classList.contains("plan-have")) updatePlanGaps();
-    if (t && t.id === "skland-token") { /* 仅内存，input 事件不持久化 */ }
   });
 
   document.addEventListener("keydown", function (ev) {
     if (ev.key === "Escape") {
-      var ti = $("#skland-token"); if (ti) ti.value = "";
       closeModal("poster-modal"); closeModal("weapon-modal"); closeModal("box-modal"); closeModal("plan-modal");
     }
   });
@@ -7841,6 +7642,7 @@
   });
 
   loadStore();
+  updateNav("home");
   var ub = $("#update-btn");
   if (ub) ub.addEventListener("click", checkForUpdate);
   var ocBtn = $("#open-chars");

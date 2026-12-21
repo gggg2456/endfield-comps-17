@@ -12,13 +12,13 @@ targets:
     name: "首屏 DCL 在预算内"
     target: "<500ms"
     method: "navigation timing"
-    measured: "DCL=19ms loadEnd=20ms（预算 <500ms）"
+    measured: "DCL=21ms loadEnd=23ms（预算 <500ms）"
     result: pass
   - id: P1-03
     name: "静态资源总量可控"
     target: "<4MB"
     method: "images/** + vendor/** + index.html + comps.json 字节求和"
-    measured: "178 个文件共 3.87 MB（含 36 头像 + 物品图标 + html2canvas，预算 4MB）"
+    measured: "178 个文件共 3.85 MB（含 36 头像 + 物品图标 + html2canvas，预算 4MB）"
     result: pass
   - id: P1-04
     name: "键盘可达且焦点环可见"
@@ -36,7 +36,7 @@ targets:
     name: "移动端触控目标高度达标"
     target: "≥44px"
     method: "390px 下卡片 getBoundingClientRect"
-    measured: "390px 卡片高 222px（≥44 触控目标）"
+    measured: "390px 卡片高 202px（≥44 触控目标）"
     result: pass
   - id: P1-07
     name: "无障碍语义齐全"
@@ -60,5 +60,5 @@ targets:
     name: "展开时页面不跳动"
     target: "scrollY 与点击处位置 Δ≤1px"
     method: "展开前后 rect 对比"
-    measured: "展开前后 scrollY 0→0，卡顶 1802→1802"
+    measured: "展开前后 scrollY 0→0，卡顶 1806→1806"
     result: pass
