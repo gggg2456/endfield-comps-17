@@ -59,6 +59,14 @@ launcher.py                 Windows 便携启动器源码
 - 功能：搜索资源名、分类筛选、批量保存（`localStorage["ef_inventory_data"]`，`{itemId: number|null}`）、导出 `endfield-inventory.json`、导入库存 JSON（兼容 `{items:{...}}` 与直接映射）。
 - 375px：页签/输入/行不撑宽；沿用站点深色直角风格。
 
+## 矿点地图（view-oremap）
+
+- 入口：顶部导航「矿点地图」。内置常量 `ORE_POINT_LIST`（10 条），字段：`id / name / region / resource / refreshCycle / note / verifyStatus`；`resource` 为库存资源 ID 数组（如 `ore_originium`），显示名称通过库存常量 `INVENTORY_CATEGORIES` 解析，保证与 `BOX & 库存` 的资源 ID 对齐。
+- 筛选：区域、资源类型（按库存资源名）、刷新周期三个下拉 + 关键词搜索（名称/区域/备注/资源名）。
+- 展示：上方「简易点位标记」文字点位表（可点击），下方矿点列表；点列表行/标记/详情打开 `#ore-modal`，展示全部产出（名称 + 库存资源 ID）、刷新时间、备注、核验状态与库存联动说明。
+- 单条「导出 JSON」→ `op-xxx-orepoint.json`（完整 7 字段）；预留禁用按钮「导入矿点（预留）」与详情内「回填库存（预留）」。
+- 375px：工具栏全宽换行、列表单列、标记换行不撑宽；体检/候选视图仍为「功能开发中」。
+
 ## 基建蓝图库（view-blueprints）
 
 - 入口：顶部导航「基建蓝图库」。卡片视图 / 表格视图切换（工具栏按钮）；卡片与表格共享同一筛选结果。
@@ -72,7 +80,7 @@ launcher.py                 Windows 便携启动器源码
 ## 顶部导航
 
 - 头部全局导航 7 项：首页｜配队归档｜基建蓝图库｜矿点地图｜BOX & 库存｜体检中心｜搜索候选。
-- 首页 → `view-home`；配队归档 → 复用 `view-home`/`view-arch`（流派卡与详情）；`基建蓝图库` → `view-blueprints` 已实现卡片/表格蓝图库；`BOX & 库存` → `view-inventory` 已实现 BOX 设置/资源库存页；`view-oremap`、`view-healthcheck`、`view-candidates` 仍仅占位文字「功能开发中」。
+- 首页 → `view-home`；配队归档 → 复用 `view-home`/`view-arch`（流派卡与详情）；`基建蓝图库` → `view-blueprints` 已实现卡片/表格蓝图库；`矿点地图` → `view-oremap` 已实现矿点列表/点位/详情；`BOX & 库存` → `view-inventory` 已实现 BOX 设置/资源库存页；`view-healthcheck`、`view-candidates` 仍仅占位文字「功能开发中」。
 - 切换由 `switchView` 统一处理：仅当前视图可见、滚动到顶部、当前导航高亮；PC 横向排列，手机端 `flex-wrap:nowrap + overflow-x:auto` 可横向滚动不撑宽。原有 home / arch / chars 路由与渲染保持不变。
 
 ## 页面结构
@@ -244,8 +252,8 @@ python tools/download_icons.py --verify
 ```bash
 python tools/verify_data.py        # 数据 / 引用 / 单源 / 快照一致性 → RESULT PASS
 python tools/inline_data.py --check
-python tools/smoke_cdp.py          # Edge 无头 CDP：97 项
-python tools/make_report.py        # 回填 P0-EXEC.yml（87 行 P0）/ P1-TARGETS.yml（10 项）
+python tools/smoke_cdp.py          # Edge 无头 CDP：98 项
+python tools/make_report.py        # 回填 P0-EXEC.yml（88 行 P0）/ P1-TARGETS.yml（10 项）
 ```
 
 覆盖：首页/详情/全角色/海报/武器弹窗、新配队、更新按钮三态（loading/最新/有更新/拉取失败）、本地优先与回退、

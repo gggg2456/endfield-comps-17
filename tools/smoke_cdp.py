@@ -3369,7 +3369,8 @@ def run_checks(env, only):
               and imp["exists"]
               and imp["disabled"]
               and "预留" in imp["text"]
-              and other["ore"] == other["health"] == other["cand"] == "功能开发中"
+              and "矿点地图" in other["ore"] and "功能开发中" not in other["ore"]
+              and other["health"] == "功能开发中" and other["cand"] == "功能开发中"
               and mob["overflow"] <= 1
               and mob["cols"] == 1
               and mobT["overflow"] <= 1
@@ -3381,8 +3382,143 @@ def run_checks(env, only):
         return ok, "卡片/表格=%d/%d 行；筛选 1.6=%s、高配=%d、阿岚=%d、电池=%s、1.7+新手=%d；详情标签=%s、来源=%s、材料=%d；导出=%s 字段=%d；预留导入 disabled=%s；占位视图=%s；375px 卡片列=%d 溢出=%d 弹窗宽=%d" % (
             table["rows"], table["rows"], "/".join(v16), len(vtype), len(vauthor), "/".join(vkw), len(vcombo),
             "/".join(modal["tags"]), modal["href"].split("/")[2], len(modal["mats"]), exp["name"], len(exp["keys"]),
-            imp["disabled"], other["ore"], mob["cols"], mob["overflow"], mobModal["w"])
+            imp["disabled"], ("矿点已实现" if "功能开发中" not in other["ore"] else other["ore"][:10]), mob["cols"], mob["overflow"], mobModal["w"])
     do("P0-86", "基建蓝图库：卡片/表格切换、筛选、详情弹窗、单条导出 JSON、预留导入、375px 适配", p0_86)
+
+    def p0_87():
+        _ensure_home()
+        cdp.js("""
+          const b = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim() === '矿点地图');
+          b.click(); return 1;""")
+        okOpen = cdp.wait_for("!document.getElementById('view-oremap').hidden && document.querySelectorAll('#view-oremap .ore-row').length === 10", 8)
+        d0 = cdp.jsjson("""
+          const v = document.getElementById('view-oremap');
+          const rows = [...v.querySelectorAll('.ore-row')];
+          const first = rows[0];
+          return { rows: rows.length, markers: v.querySelectorAll('.ore-marker').length,
+                   regionOpts: [...v.querySelectorAll('#ore-filter-region option')].map(o => o.value),
+                   resOpts: [...v.querySelectorAll('#ore-filter-resource option')].map(o => ({ v: o.value, t: o.textContent.trim() })),
+                   cycleOpts: [...v.querySelectorAll('#ore-filter-cycle option')].map(o => o.value),
+                   count: (document.getElementById('ore-count') || {}).textContent || '',
+                   importBtn: (() => { const b = v.querySelector('[data-ore-action="import"]'); return b ? { dis: b.disabled, t: b.textContent.trim() } : null; })(),
+                   first: first ? { name: (first.querySelector('.ore-name') || {}).textContent.trim(),
+                                    sub: (first.querySelector('.ore-sub') || {}).textContent || '',
+                                    chips: [...first.querySelectorAll('.ore-chip')].map(c => ({ t: c.textContent.trim(), id: c.getAttribute('data-inv-id') })),
+                                    cycle: (first.querySelector('.ore-cycle') || {}).textContent || '',
+                                    tags: [...first.querySelectorAll('.bp-tag')].map(t => t.textContent.trim()),
+                                    actions: [...first.querySelectorAll('.ore-right button')].map(b => b.textContent.trim()) } : null,
+                   allChipIds: [...v.querySelectorAll('.ore-chip')].map(c => c.getAttribute('data-inv-id')) };""")
+        def pick(sel, val):
+            cdp.js("const el=document.querySelector(%s); el.value=%s; el.dispatchEvent(new Event('change',{bubbles:true})); return 1;" % (json.dumps(sel), json.dumps(val, ensure_ascii=False)))
+        def names():
+            return cdp.jsjson("return [...document.querySelectorAll('#view-oremap .ore-row .ore-name')].map(e => e.textContent.replace(/●/g, '').trim());")
+        pick("#ore-filter-region", "四号谷地"); vregion = names(); pick("#ore-filter-region", "all")
+        pick("#ore-filter-resource", "ore_originium"); vres = names(); pick("#ore-filter-resource", "all")
+        pick("#ore-filter-cycle", "每周一 04:00"); vcyc = names(); pick("#ore-filter-cycle", "all")
+        cdp.js("const el=document.getElementById('ore-search'); el.value='露头'; el.dispatchEvent(new Event('input',{bubbles:true})); return 1;")
+        vkw = names()
+        cdp.js("const el=document.getElementById('ore-search'); el.value=''; el.dispatchEvent(new Event('input',{bubbles:true})); return 1;")
+        # 简易点位标记 → 详情
+        cdp.js("document.querySelector('#view-oremap .ore-marker').click(); return 1;")
+        okModal = cdp.wait_for("!document.getElementById('ore-modal').hidden", 6)
+        modal = cdp.jsjson("""
+          const m = document.getElementById('ore-modal');
+          return { title: (document.getElementById('ore-title') || {}).textContent || '',
+                   text: m.textContent,
+                   mats: [...m.querySelectorAll('.ore-materials li')].map(li => li.textContent.trim()),
+                   note: (m.querySelector('.bp-note') || {}).textContent || '',
+                   dis: [...m.querySelectorAll('button[disabled]')].map(b => b.textContent.trim()),
+                   exp: m.querySelectorAll('[data-ore-export]').length };""")
+        cdp.js("document.querySelector('#ore-modal [data-close]').click(); return 1;")
+        closed = cdp.wait_for("document.getElementById('ore-modal').hidden", 4)
+        # 单条导出
+        cdp.js("""
+          const RealBlob = window.Blob;
+          window.__oreBlob = null; window.__oreDl = '';
+          window.Blob = function (parts, opts) { window.__oreBlob = parts; return new RealBlob(parts, opts); };
+          URL.createObjectURL = function () { return 'blob:ore'; };
+          HTMLAnchorElement.prototype.click = function () { window.__oreDl = this.getAttribute('download') || ''; };
+          document.querySelector('#view-oremap .ore-row [data-ore-export]').click();
+          return 1;""")
+        okExp = cdp.wait_for("window.__oreDl === 'op-001-orepoint.json' && !!window.__oreBlob", 6)
+        exp = cdp.jsjson("""
+          const text = window.__oreBlob ? window.__oreBlob[0] : '{}';
+          let j = {}; try { j = JSON.parse(text); } catch (e) {}
+          return { name: window.__oreDl, keys: Object.keys(j).sort(), id: j.id, nameField: j.name, region: j.region,
+                   resource: j.resource, cycle: j.refreshCycle, note: j.note, status: j.verifyStatus,
+                   modalHidden: document.getElementById('ore-modal').hidden };""")
+        imp = cdp.jsjson("""
+          const b = document.querySelector('#view-oremap [data-ore-action="import"]');
+          return { dis: b ? b.disabled : false, t: b ? b.textContent.trim() : '' };""")
+        # 体检 / 候选仍占位
+        cdp.js("""
+          const b = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim() === '体检中心');
+          b.click(); return 1;""")
+        cdp.wait_for("!document.getElementById('view-healthcheck').hidden", 6)
+        other = cdp.jsjson("""
+          return { health: document.getElementById('view-healthcheck').textContent.trim(),
+                   cand: document.getElementById('view-candidates').textContent.trim() };""")
+        cdp.js("""
+          const b = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim() === '矿点地图');
+          b.click(); return 1;""")
+        time.sleep(0.3)
+        # 375px
+        cdp.send("Emulation.setDeviceMetricsOverride", {"width": 375, "height": 812, "deviceScaleFactor": 2, "mobile": True})
+        time.sleep(0.4)
+        mob = cdp.jsjson("""
+          const v = document.getElementById('view-oremap');
+          const row = v.querySelector('.ore-row');
+          return { overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+                   rowCols: getComputedStyle(row).gridTemplateColumns.split(' ').filter(Boolean).length,
+                   boardRight: Math.round(v.querySelector('.ore-board').getBoundingClientRect().right) };""")
+        cdp.js("document.querySelector('#view-oremap .ore-row').click(); return 1;")
+        okMobModal = cdp.wait_for("!document.getElementById('ore-modal').hidden", 6)
+        mobModal = cdp.jsjson("""
+          const m = document.getElementById('ore-modal');
+          return { w: Math.round(m.querySelector('.modal-box').getBoundingClientRect().width),
+                   overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth };""")
+        cdp.js("document.querySelector('#ore-modal [data-close]').click(); return 1;")
+        cdp.send("Emulation.setDeviceMetricsOverride", {"width": 1440, "height": 900, "deviceScaleFactor": 1, "mobile": False})
+        time.sleep(0.3)
+        cdp.js("""
+          const b = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim() === '首页');
+          b.click(); return 1;""")
+        time.sleep(0.25)
+        inv_ids = {"ore_originium", "ore_purple", "ore_blue", "ore_copper", "ore_stone"}
+        ok = (okOpen and d0["rows"] == 10 and d0["markers"] == 10
+              and d0["regionOpts"] == ["all", "四号谷地", "武陵城", "清波寨", "矿脉源区", "试验园区", "供能高地"]
+              and d0["resOpts"] == [{"v": "all", "t": "全部资源"}, {"v": "ore_originium", "t": "源石矿"}, {"v": "ore_purple", "t": "紫晶矿"},
+                                    {"v": "ore_blue", "t": "蓝铁矿"}, {"v": "ore_copper", "t": "赤铜矿"}, {"v": "ore_stone", "t": "石料"}]
+              and d0["cycleOpts"] == ["all", "每日 04:00", "每周一 04:00", "采集后 24h"]
+              and d0["count"] == "共 10 个矿点"
+              and d0["importBtn"] and d0["importBtn"]["dis"] and "预留" in d0["importBtn"]["t"]
+              and d0["first"] and "谷地源石露头" in d0["first"]["name"] and "OP-001" in d0["first"]["sub"]
+              and d0["first"]["chips"] == [{"t": "源石矿", "id": "ore_originium"}, {"t": "石料", "id": "ore_stone"}]
+              and "每日 04:00" in d0["first"]["cycle"] and d0["first"]["tags"] == ["已核验"]
+              and d0["first"]["actions"] == ["详情", "导出 JSON"]
+              and set(d0["allChipIds"]) <= inv_ids
+              and sorted(vregion) == sorted(["谷地源石露头", "谷地紫晶矿脉", "谷地石料采掘场"])
+              and sorted(vres) == sorted(["谷地源石露头", "试验园区周边露头", "武陵城源石富矿"])
+              and len(vcyc) == 2 and set(vcyc) == {"矿脉源区深层矿", "武陵城源石富矿"}
+              and sorted(vkw) == sorted(["谷地源石露头", "试验园区周边露头"])
+              and okModal and modal["title"] == "谷地源石露头" and "四号谷地" in modal["text"] and "每日 04:00" in modal["text"]
+              and "源石矿" in "".join(modal["mats"]) and "ore_originium" in "".join(modal["mats"]) and "石料" in "".join(modal["mats"])
+              and "路边露头" in modal["note"] and "回填库存（预留）" in modal["dis"] and modal["exp"] == 1 and closed
+              and okExp and exp["name"] == "op-001-orepoint.json"
+              and exp["keys"] == sorted(["id", "name", "region", "resource", "refreshCycle", "note", "verifyStatus"])
+              and exp["id"] == "op-001" and exp["region"] == "四号谷地" and exp["resource"] == ["ore_originium", "ore_stone"]
+              and exp["cycle"] == "每日 04:00" and exp["status"] == "complete" and exp["note"] and exp["modalHidden"]
+              and imp["dis"] and "预留" in imp["t"]
+              and other["health"] == other["cand"] == "功能开发中"
+              and mob["overflow"] <= 1 and mob["rowCols"] == 1 and mob["boardRight"] <= 376
+              and okMobModal and mobModal["w"] <= 375 and mobModal["overflow"] <= 1)
+        return ok, "列表/标记=%d/%d；筛选 四号谷地=%d、源石矿=%d、每周一=%d、露头=%d；op-001 产出=%s/%s、导出字段=%d、resource=%s；预留导入=%s；体检/候选=%s；375px 溢出=%d 行=%d 弹窗宽=%d" % (
+            d0["rows"], d0["markers"], len(vregion), len(vres), len(vcyc), len(vkw),
+            d0["first"]["chips"][0]["t"] if d0["first"] and d0["first"]["chips"] else "",
+            d0["first"]["chips"][1]["t"] if d0["first"] and len(d0["first"]["chips"]) > 1 else "",
+            len(exp["keys"]), "/".join(exp["resource"]), imp["dis"], other["health"],
+            mob["overflow"], mob["rowCols"], mobModal["w"])
+    do("P0-87", "矿点地图：列表+点位标记、区域/资源/周期/关键词筛选、详情弹窗、单条导出 JSON、库存 ID 对齐、375px", p0_87)
 
 
 # ---------------------------------------------------------------- file:// / 静态

@@ -300,6 +300,37 @@
   .nav-item:hover{border-color:var(--accent);color:var(--accent)}
   .nav-item.is-active{border-color:var(--accent);color:var(--accent);background:rgba(232,255,89,.06)}
   .nav-item:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .ore-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 14px}
+  .ore-toolbar select{background:#0E1012;border:1px solid var(--line-strong);color:var(--text);font-size:11px;padding:6px 8px;font-family:var(--mono);box-sizing:border-box}
+  .ore-search{background:#0E1012;border:1px solid var(--line-strong);color:var(--text);font-size:12px;padding:7px 10px;flex:1 1 200px;min-width:160px;box-sizing:border-box}
+  .ore-count{font-family:var(--mono);font-size:11px;color:var(--dim);margin-left:auto}
+  .ore-board-wrap{border:1px solid var(--line);background:var(--panel);margin:8px 0 14px}
+  .ore-board-head{display:flex;justify-content:space-between;align-items:baseline;padding:8px 12px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--accent)}
+  .ore-board-head span{color:var(--dim);letter-spacing:0}
+  .ore-board{display:flex;flex-wrap:wrap;gap:8px;padding:10px 12px}
+  .ore-marker{display:inline-flex;align-items:center;gap:6px;background:#0E1012;border:1px solid var(--line-strong);color:#C9D2DC;font-size:11px;padding:5px 9px;cursor:pointer;white-space:nowrap;font-family:var(--mono)}
+  .ore-marker:hover{border-color:var(--accent);color:var(--accent)}
+  .ore-marker:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  .ore-pin{color:var(--accent);font-size:8px}
+  .ore-marker em{font-style:normal;color:var(--dim);font-family:var(--sans);font-size:11px}
+  .ore-list{display:flex;flex-direction:column;gap:8px}
+  .ore-row{display:grid;grid-template-columns:minmax(0,1.4fr) auto minmax(0,1fr) auto;gap:12px;align-items:center;border:1px solid var(--line);background:var(--panel);padding:11px 12px;cursor:pointer;min-width:0}
+  .ore-row:hover{border-color:var(--accent)}
+  .ore-row:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  .ore-main{display:flex;flex-direction:column;gap:4px;min-width:0}
+  .ore-name{font-size:14px;color:var(--text);display:flex;align-items:center;gap:6px;min-width:0}
+  .ore-name span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ore-sub{font-size:11px;color:var(--dim)}
+  .ore-res{display:flex;flex-wrap:wrap;gap:5px}
+  .ore-chip{display:inline-block;font-family:var(--mono);font-size:10px;border:1px solid var(--line-strong);padding:2px 6px;color:#C3CBD4;white-space:nowrap}
+  .ore-cycle{font-family:var(--mono);font-size:10px;color:var(--muted);white-space:nowrap}
+  .ore-right{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+  .ore-empty{margin:24px 0;padding:22px;border:1px dashed var(--line-strong);color:var(--dim);text-align:center;font-size:12px}
+  .ore-detail-meta{font-size:12px;color:#C3CBD4;line-height:1.7;margin:8px 0 4px}
+  .ore-materials{margin:4px 0 0;padding:0;list-style:none;border:1px solid var(--line);background:var(--panel)}
+  .ore-materials li{display:flex;justify-content:space-between;gap:10px;padding:7px 10px;border-top:1px solid #1B1F24;font-size:12px;color:#C9D2DC}
+  .ore-materials li:first-child{border-top:0}
+  .ore-materials code{font-family:var(--mono);font-size:10px;color:var(--dim)}
   .bp-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}
   .bp-seg{display:inline-flex;border:1px solid var(--line-strong)}
   .bp-view-btn{background:transparent;border:0;color:var(--muted);font-family:var(--mono);font-size:11px;padding:7px 11px;cursor:pointer;white-space:nowrap}
@@ -575,6 +606,12 @@
   @media (max-width:679px){
     .box-toggle{margin-left:0}
     .site-nav{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch}
+    .ore-toolbar{align-items:stretch}
+    .ore-toolbar select,.ore-search{flex:1 1 100%;width:100%;min-width:0}
+    .ore-count{margin-left:0}
+    .ore-row{grid-template-columns:1fr;gap:8px}
+    .ore-right{justify-content:flex-start}
+    .ore-board{gap:6px;padding:8px 10px}
     .bp-toolbar{align-items:stretch}
     .bp-toolbar select,.bp-search{flex:1 1 100%;width:100%;min-width:0}
     .bp-count{margin-left:0}
@@ -709,6 +746,7 @@
 <div class="modal" id="box-modal" role="dialog" aria-modal="true" aria-labelledby="box-modal-title" hidden></div>
 <div class="modal" id="plan-modal" role="dialog" aria-modal="true" aria-labelledby="plan-modal-title" hidden></div>
 <div class="modal" id="blueprint-modal" role="dialog" aria-modal="true" aria-labelledby="blueprint-title" hidden></div>
+<div class="modal" id="ore-modal" role="dialog" aria-modal="true" aria-labelledby="ore-title" hidden></div>
 <div id="poster-stage" class="poster-stage" aria-hidden="true"></div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
@@ -7019,6 +7057,7 @@
       document.title = NAV_DOC_TITLES[target] || TITLE;
       if (target === "inventory") renderInventory();
       if (target === "blueprints") renderBlueprints();
+      if (target === "oremap") renderOreMap();
     }, key);
   }
 
@@ -7250,6 +7289,154 @@ var BLUEPRINT_LIST = [
       setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
     } catch (e) {}
     showToast("已导出蓝图 JSON（" + bp.id + "-blueprint.json）");
+  }
+
+  /* ---------- 矿点地图（view-oremap）---------- */
+  var ORE_POINT_LIST = [
+    { id: "op-001", name: "谷地源石露头", region: "四号谷地", resource: ["ore_originium", "ore_stone"], refreshCycle: "每日 04:00", note: "路边露头，单人可采；建议带范围采集工具。", verifyStatus: "complete" },
+    { id: "op-002", name: "谷地紫晶矿脉", region: "四号谷地", resource: ["ore_purple", "ore_blue"], refreshCycle: "每日 04:00", note: "矿脉较分散，沿山壁走一圈。", verifyStatus: "partial" },
+    { id: "op-003", name: "武陵城郊铁矿点", region: "武陵城", resource: ["ore_blue", "ore_copper"], refreshCycle: "每日 04:00", note: "靠近传送点，适合日常顺手采。", verifyStatus: "complete" },
+    { id: "op-004", name: "清波寨铜矿群", region: "清波寨", resource: ["ore_copper", "ore_purple"], refreshCycle: "每日 04:00", note: "怪物较多，建议清怪后再采。", verifyStatus: "partial" },
+    { id: "op-005", name: "矿脉源区深层矿", region: "矿脉源区", resource: ["ore_blue", "ore_copper", "ore_stone"], refreshCycle: "每周一 04:00", note: "周常大矿点，刷新周期长。", verifyStatus: "pending" },
+    { id: "op-006", name: "试验园区周边露头", region: "试验园区", resource: ["ore_originium"], refreshCycle: "每日 04:00", note: "点位未完全核验，注意地形差。", verifyStatus: "pending" },
+    { id: "op-007", name: "供能高地晶簇", region: "供能高地", resource: ["ore_purple"], refreshCycle: "采集后 24h", note: "采集后按个人计时刷新。", verifyStatus: "partial" },
+    { id: "op-008", name: "谷地石料采掘场", region: "四号谷地", resource: ["ore_stone"], refreshCycle: "每日 04:00", note: "石料量大，适合基建前期。", verifyStatus: "complete" },
+    { id: "op-009", name: "武陵城源石富矿", region: "武陵城", resource: ["ore_originium", "ore_blue"], refreshCycle: "每周一 04:00", note: "周常富矿点。", verifyStatus: "partial" },
+    { id: "op-010", name: "清波寨晶矿小径", region: "清波寨", resource: ["ore_purple", "ore_stone"], refreshCycle: "采集后 24h", note: "点位待进一步核验。", verifyStatus: "pending" },
+  ];
+  var ORE_STATUS = { pending: { label: "待核验", cls: "pending" }, partial: { label: "部分核验", cls: "partial" }, complete: { label: "已核验", cls: "complete" } };
+  var oreFilters = { region: "all", resource: "all", cycle: "all", query: "" };
+  function oreStatus(s) { return ORE_STATUS[s] || { label: s || "待核验", cls: "pending" }; }
+  function invNameById(id) {
+    for (var i = 0; i < INVENTORY_CATEGORIES.length; i++) {
+      var cat = INVENTORY_CATEGORIES[i];
+      for (var j = 0; j < cat.items.length; j++) {
+        if (cat.items[j].id === id) return cat.items[j].name;
+      }
+    }
+    return id;
+  }
+  function oreUnique(key) {
+    var out = [];
+    ORE_POINT_LIST.forEach(function (o) { if (out.indexOf(o[key]) < 0) out.push(o[key]); });
+    return out;
+  }
+  function oreResourceIds() {
+    var used = {};
+    ORE_POINT_LIST.forEach(function (o) { (o.resource || []).forEach(function (id) { used[id] = 1; }); });
+    var out = [];
+    INVENTORY_CATEGORIES.forEach(function (cat) {
+      cat.items.forEach(function (it) { if (used[it.id] && out.indexOf(it.id) < 0) out.push(it.id); });
+    });
+    Object.keys(used).forEach(function (id) { if (out.indexOf(id) < 0) out.push(id); });
+    return out;
+  }
+  function oreSelectOptions(id, label, values, cur, labelFor) {
+    return '<select id="' + id + '" aria-label="' + label + '">' +
+      '<option value="all">' + label + '</option>' +
+      values.map(function (v) { return '<option value="' + esc(v) + '"' + (v === cur ? " selected" : "") + '>' + esc(labelFor ? labelFor(v) : v) + '</option>'; }).join("") +
+      '</select>';
+  }
+  function oreFiltered() {
+    var q = (oreFilters.query || "").trim().toLowerCase();
+    return ORE_POINT_LIST.filter(function (o) {
+      if (oreFilters.region !== "all" && o.region !== oreFilters.region) return false;
+      if (oreFilters.resource !== "all" && (o.resource || []).indexOf(oreFilters.resource) < 0) return false;
+      if (oreFilters.cycle !== "all" && o.refreshCycle !== oreFilters.cycle) return false;
+      if (q) {
+        var hay = (o.name + " " + o.region + " " + o.note + " " + (o.resource || []).map(invNameById).join(" ")).toLowerCase();
+        if (hay.indexOf(q) < 0) return false;
+      }
+      return true;
+    });
+  }
+  function oreResChips(o) {
+    return (o.resource || []).map(function (id) {
+      var nm = invNameById(id);
+      return '<span class="ore-chip" data-inv-id="' + esc(id) + '" title="' + esc(nm + "（" + id + "）") + '">' + esc(nm) + '</span>';
+    }).join("");
+  }
+  function renderOreMap() {
+    var view = document.getElementById("view-oremap");
+    if (!view) return;
+    view.innerHTML = '<div class="inv-head"><h2>矿点地图</h2><span class="arch-en">ORE MAP</span></div>' +
+      '<div class="ore-toolbar">' +
+        oreSelectOptions("ore-filter-region", "全部区域", oreUnique("region"), oreFilters.region) +
+        oreSelectOptions("ore-filter-resource", "全部资源", oreResourceIds(), oreFilters.resource, invNameById) +
+        oreSelectOptions("ore-filter-cycle", "全部刷新周期", oreUnique("refreshCycle"), oreFilters.cycle) +
+        '<input id="ore-search" class="ore-search" type="search" placeholder="搜索矿点名称 / 区域 / 备注…" aria-label="搜索矿点" value="' + esc(oreFilters.query) + '">' +
+        '<button class="btn-ghost" type="button" data-ore-action="import" disabled title="后续开放导入入口">导入矿点（预留）</button>' +
+        '<span id="ore-count" class="ore-count"></span>' +
+      '</div>' +
+      '<div class="ore-board-wrap"><div class="ore-board-head">简易点位标记 <span>文字点位表 · 点击定位到对应矿点详情</span></div><div id="ore-board" class="ore-board"></div></div>' +
+      '<div id="ore-list" class="ore-list"></div>';
+    renderOreList();
+  }
+  function renderOreList() {
+    var list = oreFiltered();
+    var countEl = document.getElementById("ore-count");
+    if (countEl) countEl.textContent = "共 " + list.length + " 个矿点";
+    var board = document.getElementById("ore-board");
+    if (board) {
+      board.innerHTML = list.length ? list.map(function (o) {
+        return '<button class="ore-marker" type="button" data-ore-open="' + esc(o.id) + '" title="' + esc(o.name) + '">' +
+          '<span class="ore-pin" aria-hidden="true">●</span>' + esc(o.id.toUpperCase()) + ' · ' + esc(o.name) +
+          ' <em>' + esc(o.region) + '</em></button>';
+      }).join("") : '<span class="plan-note">没有符合筛选的点位。</span>';
+    }
+    var box = document.getElementById("ore-list");
+    if (!box) return;
+    if (!list.length) { box.innerHTML = '<p class="ore-empty">没有符合条件的矿点。</p>'; return; }
+    box.innerHTML = list.map(function (o) {
+      var st = oreStatus(o.verifyStatus);
+      return '<article class="ore-row" data-ore-open="' + esc(o.id) + '" tabindex="0" role="button" aria-label="查看矿点详情：' + esc(o.name) + '">' +
+        '<div class="ore-main"><span class="ore-name"><span class="ore-pin" aria-hidden="true">●</span><span>' + esc(o.name) + '</span></span>' +
+          '<span class="ore-sub">' + esc(o.id.toUpperCase()) + ' · 区域：' + esc(o.region) + '</span></div>' +
+        '<div class="ore-res">' + oreResChips(o) + '</div>' +
+        '<span class="ore-cycle">刷新：' + esc(o.refreshCycle) + '</span>' +
+        '<div class="ore-right"><span class="bp-tag status-' + st.cls + '">' + esc(st.label) + '</span>' +
+          '<button class="btn-ghost" type="button" data-ore-open-btn="' + esc(o.id) + '">详情</button>' +
+          '<button class="btn-ghost" type="button" data-ore-export="' + esc(o.id) + '">导出 JSON</button></div>' +
+        '</article>';
+    }).join("");
+  }
+  function findOrePoint(id) {
+    return ORE_POINT_LIST.filter(function (o) { return o.id === id; })[0] || null;
+  }
+  function openOreModal(id) {
+    var o = findOrePoint(id);
+    if (!o) return;
+    var m = document.getElementById("ore-modal");
+    if (!m) return;
+    var st = oreStatus(o.verifyStatus);
+    var res = (o.resource || []).map(function (rid) {
+      return '<li><span>' + esc(invNameById(rid)) + ' <code>' + esc(rid) + '</code></span><span>库存资源 ID 已对齐</span></li>';
+    }).join("");
+    m.innerHTML = '<div class="modal-box ore-modal-box">' +
+      '<button class="modal-close" type="button" data-close="ore-modal">关闭</button>' +
+      '<h3 id="ore-title">' + esc(o.name) + '</h3>' +
+      '<div class="bp-tags"><span class="bp-tag status-' + st.cls + '">' + esc(st.label) + '</span><span class="bp-tag">' + esc(o.id.toUpperCase()) + '</span></div>' +
+      '<div class="ore-detail-meta">区域：' + esc(o.region) + ' · 刷新时间：' + esc(o.refreshCycle) + ' · 核验：' + esc(st.label) + '</div>' +
+      '<div class="bp-sec">全部产出</div><ul class="ore-materials">' + (res || '<li><span>产出待确认</span><span>—</span></li>') + '</ul>' +
+      '<div class="bp-sec">备注</div><p class="bp-note">' + esc(o.note) + '</p>' +
+      '<div class="bp-sec">库存联动</div><p class="bp-note">产出资源 ID 与「BOX & 库存」资源常量对齐（如 ore_originium = 源石矿），后续可一键回填采集数量到 ef_inventory_data。</p>' +
+      '<div class="bp-actions"><button class="btn-ghost" type="button" data-ore-export="' + esc(o.id) + '">导出 JSON</button>' +
+      '<button class="btn-ghost" type="button" disabled title="后续开放：按资源 ID 回填库存">回填库存（预留）</button></div>' +
+      '</div>';
+    m.hidden = false;
+  }
+  function exportOreJson(id) {
+    var o = findOrePoint(id);
+    if (!o) return;
+    try {
+      var blob = new Blob([JSON.stringify(o, null, 2)], { type: "application/json" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url; a.download = o.id + "-orepoint.json"; a.style.display = "none";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    } catch (e) {}
+    showToast("已导出矿点 JSON（" + o.id + "-orepoint.json）");
   }
 
   /* ---------- BOX & 库存（view-inventory）---------- */
@@ -7830,6 +8017,10 @@ var BLUEPRINT_LIST = [
     if (invTabBtn) { invTab = invTabBtn.getAttribute("data-inv-tab"); renderInventory(); return; }
     var invCatBtn = t.closest("[data-inv-cat-btn]");
     if (invCatBtn) { invCat = invCatBtn.getAttribute("data-inv-cat-btn"); applyInventoryFilter(); return; }
+    var oreExport = t.closest("[data-ore-export]");
+    if (oreExport) { exportOreJson(oreExport.getAttribute("data-ore-export")); return; }
+    var oreOpen = t.closest("[data-ore-open]");
+    if (oreOpen) { openOreModal(oreOpen.getAttribute("data-ore-open")); return; }
     var bpExport = t.closest("[data-bp-export]");
     if (bpExport) { exportBlueprintJson(bpExport.getAttribute("data-bp-export")); return; }
     var bpViewBtn = t.closest("[data-bp-view]");
@@ -7917,6 +8108,9 @@ var BLUEPRINT_LIST = [
       handleBoxFile(t.files && t.files[0]);
       return;
     }
+    if (t.id === "ore-filter-region") { oreFilters.region = t.value; renderOreList(); return; }
+    if (t.id === "ore-filter-resource") { oreFilters.resource = t.value; renderOreList(); return; }
+    if (t.id === "ore-filter-cycle") { oreFilters.cycle = t.value; renderOreList(); return; }
     if (t.id === "bp-filter-version") { bpFilters.version = t.value; renderBlueprintsList(); return; }
     if (t.id === "bp-filter-type") { bpFilters.type = t.value; renderBlueprintsList(); return; }
     if (t.id === "bp-filter-author") { bpFilters.author = t.value; renderBlueprintsList(); return; }
@@ -7991,18 +8185,23 @@ var BLUEPRINT_LIST = [
     if (t.classList && t.classList.contains("inv-qty")) updateInvQty(t);
     if (t.id === "inv-search") { invQuery = t.value.trim().toLowerCase(); applyInventoryFilter(); }
     if (t.id === "bp-search") { bpFilters.query = t.value; renderBlueprintsList(); }
+    if (t.id === "ore-search") { oreFilters.query = t.value; renderOreList(); }
     if (t.classList && t.classList.contains("inv-extra-input")) saveExtraField(t);
   });
 
   document.addEventListener("keydown", function (ev) {
     if (ev.key === "Escape") {
-      closeModal("poster-modal"); closeModal("weapon-modal"); closeModal("box-modal"); closeModal("plan-modal"); closeModal("blueprint-modal");
+      closeModal("poster-modal"); closeModal("weapon-modal"); closeModal("box-modal"); closeModal("plan-modal"); closeModal("blueprint-modal"); closeModal("ore-modal");
       return;
     }
     var t = ev.target;
     if (t && t.closest && t.closest(".bp-card") && (ev.key === "Enter" || ev.key === " ")) {
       ev.preventDefault();
       openBlueprintModal(t.closest(".bp-card").getAttribute("data-bp-open"));
+    }
+    if (t && t.closest && t.closest(".ore-row") && (ev.key === "Enter" || ev.key === " ")) {
+      ev.preventDefault();
+      openOreModal(t.closest(".ore-row").getAttribute("data-ore-open"));
     }
   });
 
@@ -8090,6 +8289,8 @@ var BLUEPRINT_LIST = [
       renderInventory();
     } else if (state.view === "blueprints") {
       renderBlueprints();
+    } else if (state.view === "oremap") {
+      renderOreMap();
     }
   }
 
