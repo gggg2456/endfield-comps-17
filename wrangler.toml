@@ -1,0 +1,3 @@
+name = "skland-proxy"
+main = "worker/skland-proxy.js"
+compatibility_date = "2026-12-01"

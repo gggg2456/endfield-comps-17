@@ -371,7 +371,8 @@
   .skland-panel h3{font-size:14px;margin:0 0 8px}
   .skland-kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px 12px;margin:6px 0 10px;font-size:12px;color:#C9D2DC}
   .skland-kv span{color:var(--dim)}
-  .skland-qr{min-height:180px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);background:#fff;margin:10px 0;padding:10px;box-sizing:border-box}
+  .skland-qr{display:flex;align-items:center;justify-content:center;border:1px dashed var(--line-strong);background:#0E1012;color:var(--dim);margin:10px 0;padding:10px;box-sizing:border-box;font-size:11px;min-height:44px}
+  .skland-qr:empty{display:none}
   .skland-qr img{width:200px;height:200px;max-width:100%;object-fit:contain;display:block}
   .inv-weapon-box{border:1px solid var(--line);background:var(--panel);padding:10px;margin:0 0 12px}
   .inv-weapon-box summary{cursor:pointer;font-family:var(--mono);font-size:11px;color:var(--accent);letter-spacing:.06em}
@@ -652,9 +653,21 @@
     .tool-links a{font-size:10px;padding:3px 6px}
   }
 
+  .box-format{font-size:11px;color:#C3CBD4;line-height:1.7;border:1px solid var(--line);background:#0E1012;padding:8px 10px;margin:8px 0}
+  .box-format code{font-family:var(--mono);color:var(--accent);font-size:10px}
+  .box-sim-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0;font-size:11px;color:#C3CBD4}
+  .box-sim-preview{font-size:11px;color:#C9D2DC;border:1px dashed var(--line-strong);background:#0E1012;padding:8px 10px;margin:8px 0;line-height:1.7}
+  .box-sim-preview b{color:var(--accent);font-family:var(--mono)}
+  .char-tag-filters .chip{font-size:10px}
   /* ---------- 管理员侧边栏 ---------- */
   body{padding-left:210px}
   .admin-sidebar{position:fixed;left:0;top:0;bottom:0;width:210px;z-index:60;background:#0E1012;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:16px 12px;box-sizing:border-box;overflow-y:auto}
+  .admin-sidebar .site-nav{display:flex;flex-direction:column;align-items:stretch;gap:4px;margin:0;padding:0;border:0;max-width:none;overflow:visible}
+  .admin-sidebar .nav-item{width:100%;text-align:left;white-space:normal;line-height:1.4}
+  .side-more{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}
+  .side-more summary{cursor:pointer;font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--dim);padding:4px 4px 6px}
+  .side-more .nav-item{font-size:11px;color:var(--dim)}
+  .side-more .nav-item em{font-style:normal;font-family:var(--mono);font-size:9px;color:#E0B45E;margin-left:4px}
   .side-brand{display:flex;flex-direction:column;gap:2px;padding:4px 6px 14px;border-bottom:1px solid var(--line);margin-bottom:10px}
   .side-brand b{font-family:var(--mono);font-size:14px;color:var(--accent);letter-spacing:.08em}
   .side-brand span{font-size:10px;color:var(--dim)}
@@ -750,17 +763,19 @@
 
 <aside id="admin-sidebar" class="admin-sidebar" aria-label="项目侧边栏">
   <div class="side-brand"><b>Endfield</b><span>管理员工作台</span></div>
-  <nav class="side-nav" aria-label="侧边栏导航">
-    <button class="side-item" type="button" data-side-target="home">首页</button>
-    <button class="side-item" type="button" data-side-target="comps">配队</button>
-    <button class="side-item" type="button" data-side-target="blueprints">基建蓝图库</button>
-    <button class="side-item" type="button" data-side-target="follow">蓝图关注</button>
-    <button class="side-item" type="button" data-side-target="oremap">矿点地图</button>
-    <button class="side-item" type="button" data-side-target="inventory">BOX &amp; 库存</button>
-    <div class="side-group">基建</div>
-    <button class="side-item side-sub" type="button" data-side-target="riic">基建排班</button>
+  <nav id="site-nav" class="site-nav" aria-label="主导航">
+    <button class="nav-item is-active" type="button" data-nav="home" data-view="home" aria-current="page">首页</button>
+    <button class="nav-item" type="button" data-nav="comps" data-view="comps">配队</button>
+    <button class="nav-item" type="button" data-nav="inventory" data-view="inventory">BOX &amp; 库存</button>
+    <details class="side-more">
+      <summary>更多 / 建设中</summary>
+      <button class="nav-item" type="button" data-nav="blueprints" data-view="blueprints">基建蓝图库 <em>暂无收录</em></button>
+      <button class="nav-item" type="button" data-nav="follow" data-view="follow">蓝图关注 <em>建设中</em></button>
+      <button class="nav-item" type="button" data-nav="oremap" data-view="oremap">矿点地图 <em>暂无收录</em></button>
+      <button class="nav-item" type="button" data-nav="riic" data-view="riic">基建排班 <em>建设中</em></button>
+      <button class="nav-item" type="button" data-nav="candidates" data-view="candidates">搜索候选 <em>建设中</em></button>
+    </details>
   </nav>
-  <div id="sidebar-account" class="side-account"></div>
 </aside>
 <header class="site-head">
   <div class="brand">
@@ -777,15 +792,7 @@
     <span id="meta-source"></span>
     <button id="update-btn" class="update-btn" type="button" title="拉取最新的 comps.json">更新</button>
   </div>
-  <nav id="site-nav" class="site-nav" aria-label="主导航">
-    <button class="nav-item is-active" type="button" data-nav="home" data-view="home" aria-current="page">首页</button>
-    <button class="nav-item" type="button" data-nav="comps" data-view="comps">配队</button>
-    <button class="nav-item" type="button" data-nav="blueprints" data-view="blueprints">基建蓝图库</button>
-    <button class="nav-item" type="button" data-nav="follow" data-view="follow">蓝图关注</button>
-    <button class="nav-item" type="button" data-nav="oremap" data-view="oremap">矿点地图</button>
-    <button class="nav-item" type="button" data-nav="inventory" data-view="inventory">BOX &amp; 库存</button>
-    <button class="nav-item" type="button" data-nav="candidates" data-view="candidates">搜索候选</button>
-  </nav>
+
 </header>
 
 <main id="main">
@@ -854,6 +861,7 @@
 <div class="modal" id="box-modal" role="dialog" aria-modal="true" aria-labelledby="box-modal-title" hidden></div>
 <div class="modal" id="plan-modal" role="dialog" aria-modal="true" aria-labelledby="plan-modal-title" hidden></div>
 <div class="modal" id="skland-modal" role="dialog" aria-modal="true" aria-labelledby="skland-title" hidden></div>
+<div class="modal" id="help-modal" role="dialog" aria-modal="true" aria-labelledby="help-title" hidden></div>
 <div class="modal" id="riic-roster-modal" role="dialog" aria-modal="true" aria-labelledby="riic-roster-title" hidden></div>
 <div class="modal" id="riic-prod-modal" role="dialog" aria-modal="true" aria-labelledby="riic-prod-title" hidden></div>
 <div class="modal" id="riic-gen-modal" role="dialog" aria-modal="true" aria-labelledby="riic-gen-title" hidden></div>
@@ -5828,7 +5836,17 @@
       "name": "唤月",
       "icon": "https://endfield.wiki.gg/images/Lunar_Calling_icon.png",
       "iconLocal": "images/items/item_f9bff85d47.png",
-      "farmLocations": []
+      "farmLocations": [
+        "应龙关",
+        "首墩",
+        "源石研究园",
+        "供能高地"
+      ],
+      "stats": {
+        "base": "意志提升",
+        "sub": "攻击提升",
+        "skill": "附术"
+      }
     },
     "聚合工业": {
       "name": "聚合工业",
@@ -6017,7 +6035,17 @@
       "name": "寒夜幽影",
       "icon": "https://endfield.wiki.gg/images/Umbra_of_Frigid_Eventide_icon.png",
       "iconLocal": "images/items/item_b9e92995ca.png",
-      "farmLocations": []
+      "farmLocations": [
+        "枢纽区",
+        "武陵城",
+        "藏剑谷",
+        "应龙关"
+      ],
+      "stats": {
+        "base": "敏捷提升",
+        "sub": "攻击提升",
+        "skill": "迸发"
+      }
     },
     "苦难的尽头": {
       "name": "苦难的尽头",
@@ -6029,7 +6057,18 @@
       "name": "甜美交易",
       "icon": "https://endfield.wiki.gg/images/Sweet_Deal_icon.png",
       "iconLocal": "images/items/item_220d570954.png",
-      "farmLocations": []
+      "farmLocations": [
+        "枢纽区",
+        "供能高地",
+        "首墩",
+        "试验园区",
+        "应龙关"
+      ],
+      "stats": {
+        "base": "力量提升",
+        "sub": "自然伤害提升",
+        "skill": "流转"
+      }
     },
     "J.E.T.": {
       "name": "J.E.T.",
@@ -6150,7 +6189,18 @@
       "name": "玉中身",
       "icon": "https://endfield.wiki.gg/images/Jade_Vessel_icon.png",
       "iconLocal": "images/items/item_0053f93678.png",
-      "farmLocations": []
+      "farmLocations": [
+        "应龙关",
+        "藏剑谷",
+        "枢纽区",
+        "源石研究园",
+        "矿脉源区"
+      ],
+      "stats": {
+        "base": "智识提升",
+        "sub": "寒冷伤害提升",
+        "skill": "效益"
+      }
     },
     "悠久传承": {
       "name": "悠久传承",
@@ -6162,7 +6212,16 @@
       "name": "孤舟",
       "icon": "https://endfield.wiki.gg/images/Lone_Barge_icon.png",
       "iconLocal": "images/items/item_6098d2a6dc.png",
-      "farmLocations": []
+      "farmLocations": [
+        "枢纽区",
+        "源石研究园",
+        "应龙关"
+      ],
+      "stats": {
+        "base": "意志提升",
+        "sub": "攻击提升",
+        "skill": "压制"
+      }
     },
     "雾中微光": {
       "name": "雾中微光",
@@ -6420,7 +6479,7 @@
   var ownedFiles = [];   // 已拥有干员 file 数组（localStorage）
   var ownedWeapons = []; // 已拥有武器名称数组（localStorage）
   var invWeaponQuery = "";
-  var sklandState = { sessionId: null, account: null, fields: {}, chars: [], weapons: [], preChars: null, preWeapons: null, qrTimer: null };
+  var sklandState = { sessionId: null, account: null, fields: {}, chars: [], weapons: [], preChars: null, preWeapons: null, qrTimer: null, ticket: "", device: "" };
   var planFiles = [];    // 角色计划干员 file 数组（localStorage）
   var onlyOwned = false;
   var charQuery = "";           // 全角色页搜索
@@ -6438,6 +6497,9 @@
   var weaponMap = {};   // 武器名 -> weapons{} 条目（唯一定义）
   var weaponIndex = {}; // 归一化武器名 -> { name, stats, locations, priority }
   var charFilter = "all";
+  var charTags = [];
+  var boxSim = false;
+  var simFiles = null;
 
   // 武器名比对：去空格、去标点、忽略大小写
   function normName(v) {
@@ -6559,6 +6621,39 @@
   function savePlan() {
     try { localStorage.setItem(PLAN_KEY, JSON.stringify(planFiles)); } catch (e) {}
   }
+  function downloadBoxSample() {
+    var chars = ((state.data && state.data.characters) || []).slice(0, 3);
+    var files = chars.map(function (c) { return c.file; }).filter(Boolean);
+    var names = chars.map(function (c) { return c.name; }).filter(Boolean);
+    var weapons = [];
+    chars.forEach(function (c) {
+      var sig = ((c.weapons || {}).signature || [])[0];
+      if (sig && weapons.indexOf(sig) < 0) weapons.push(sig);
+    });
+    var payload = { version: (state.data && state.data.version) || "1.7", exportedAt: new Date().toISOString(), owned: files, names: names, weapons: weapons };
+    try {
+      var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url; a.download = "endfield-box-sample.json"; a.style.display = "none";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    } catch (e) {}
+    showToast("已下载示例文件（endfield-box-sample.json）");
+  }
+  function openHelpModal() {
+    var m = document.getElementById("help-modal");
+    if (!m) return;
+    m.innerHTML = '<div class="modal-box help-modal-box">' +
+      '<button class="modal-close" type="button" data-close="help-modal">关闭</button>' +
+      '<h3 id="help-title">使用帮助</h3>' +
+      '<div class="bp-sec">1. 设置 Box 的 3 种方式</div><p class="plan-note">手动勾选（即时保存 localStorage）；文件导入（.json/.txt/.csv，可下载示例文件）；粘贴名单（逗号或换行）。森空岛同步仅在配置本站 Worker 代理时可用。</p>' +
+      '<div class="bp-sec">2. 装备备选切换</div><p class="plan-note">配队详情里干员装备支持多个方案，通过方案标签原地切换，不影响其他干员。</p>' +
+      '<div class="bp-sec">3. 武器弹窗内容</div><p class="plan-note">点击武器可查看基础/附加/技能属性、基质刷取地点与第三方外链；无数据时显示待确认/待补，不编造。</p>' +
+      '<div class="bp-sec">4. 生成分享图</div><p class="plan-note">配队详情可生成竖版一图流海报与横版速览图 PNG，失败时提供直接截屏兜底。</p>' +
+      '</div>';
+    m.hidden = false;
+  }
   function isOwnedFile(f) { return !!f && ownedFiles.indexOf(f) >= 0; }
   function opOwned(op) {
     if (!op || op.kind === "flex") return true;
@@ -6641,14 +6736,24 @@
     if (tab === "file") {
       pane = '<div class="box-pane">' +
         '<p class="box-guide">上传本地文件导入 Box（.json / .txt / .csv）。FileReader 本地读取，不发起网络请求。</p>' +
+        '<div class="box-format"><b>支持格式与字段示例</b><br>' +
+          '<code>.json</code>：<code>{"owned":["ArgentFlow"],"names":["明河"],"weapons":["唤月"]}</code>（owned 为角色 file，names 为中文名，weapons 为武器名，可只填其中一项）<br>' +
+          '<code>.txt</code>：逗号 / 空格 / 换行分隔干员名，例如 <code>明河, 弭弗, 陈千语</code><br>' +
+          '<code>.csv</code>：按逗号分隔干员名，首行可含表头。</div>' +
         '<label class="field">选择 Box 文件<input type="file" id="box-file" accept=".json,.txt,.csv"></label>' +
+        '<div class="bp-actions"><button class="btn-ghost" type="button" data-box-action="download-sample">下载示例文件</button></div>' +
         '<p class="box-guide">JSON 会递归识别 name / cnName / charName / file / avatar / id 字段；TXT/CSV 按逗号、空格、换行分隔干员名。本站导出的 endfield-box.json 可直接再次导入。</p>' +
         '<p class="box-status" id="box-status"></p></div>';
     } else {
       pane = '<div class="box-pane">' +
-        '<p class="box-guide">勾选你已拥有的干员（36 名），即时生效并保存在本机 localStorage（key：endfield_owned_ops）。</p>' +
+        '<p class="box-guide">' + (boxSim ? '模拟模式：临时勾选不会写入 localStorage；可组队伍与缺员实时预览，确认后点击「应用到我的 Box」。' : '勾选你已拥有的干员（36 名），即时生效并保存在本机 localStorage（key：endfield_owned_ops）。') + '</p>' +
+        '<div class="box-sim-bar"><label><input type="checkbox" id="box-sim-toggle"' + (boxSim ? ' checked' : '') + '> 模拟模式（不写 localStorage）</label>' +
+          '<button class="btn-ghost" type="button" data-box-action="sim-apply"' + (boxSim ? '' : ' disabled') + '>应用到我的 Box</button>' +
+          '<button class="btn-ghost" type="button" data-box-action="sim-exit"' + (boxSim ? '' : ' disabled') + '>退出模拟</button>' +
+          '<button class="btn-ghost" type="button" data-help-open="1">使用帮助</button></div>' +
+        '<div id="box-sim-preview" class="box-sim-preview"' + (boxSim ? '' : ' hidden') + '></div>' +
         '<div class="box-checkgrid">' + chars.map(function (ch) {
-          var own = isOwnedFile(ch.file);
+          var own = boxSim ? (simFiles || []).indexOf(ch.file) >= 0 : isOwnedFile(ch.file);
           return '<label class="' + (own ? 'is-owned' : '') + '"><input type="checkbox" class="box-grid-check" data-file="' +
             esc(ch.file) + '"' + (own ? ' checked' : '') + '>' + esc(ch.name) + '</label>';
         }).join("") + '</div>' +
@@ -6662,10 +6767,53 @@
       '<div class="box-tabs">' + tabs.map(function (t) {
         return '<button class="box-tab' + (t[0] === tab ? " is-active" : "") + '" type="button" data-box-tab="' + t[0] + '">' + t[1] + '</button>';
       }).join("") + '</div>' + pane + '</div>';
+    if (tab !== "file" && boxSim) renderBoxSimPreview();
   }
   function openBoxModal(tab) {
+    boxSim = false; simFiles = null;
     renderBoxModal(tab || "manual");
     $("#box-modal").hidden = false;
+  }
+  function renderBoxSimPreview() {
+    var box = document.getElementById("box-sim-preview");
+    if (!box) return;
+    if (!boxSim || !simFiles) { box.hidden = true; box.innerHTML = ""; return; }
+    var simSet = {};
+    simFiles.forEach(function (f) { simSet[f] = 1; });
+    var total = 0, ok = 0, missingAll = [];
+    (state.data.archetypes || []).forEach(function (a) {
+      [a.mainComp].concat(a.subComps || []).forEach(function (comp) {
+        if (!comp) return;
+        total++;
+        var miss = [];
+        (comp.ops || []).forEach(function (op) {
+          if (!op || op.kind === "flex") return;
+          var nm = op.ref || op.name || "";
+          var ch = charIndex[nm];
+          var f = ch ? ch.file : nm;
+          if (!simSet[f]) { if (miss.indexOf(nm) < 0) miss.push(nm); if (missingAll.indexOf(nm) < 0) missingAll.push(nm); }
+        });
+        if (!miss.length) ok++;
+      });
+    });
+    var misses = [];
+    (state.data.archetypes || []).forEach(function (a) {
+      [a.mainComp].concat(a.subComps || []).forEach(function (comp) {
+        if (!comp) return;
+        var miss = [];
+        (comp.ops || []).forEach(function (op) {
+          if (!op || op.kind === "flex") return;
+          var nm = op.ref || op.name || "";
+          var ch = charIndex[nm]; var f = ch ? ch.file : nm;
+          if (!simSet[f] && miss.indexOf(nm) < 0) miss.push(nm);
+        });
+        if (miss.length) misses.push(a.name + (comp === a.mainComp ? "·主" : "·副") + " 缺 " + miss.join("、"));
+      });
+    });
+    box.hidden = false;
+    box.innerHTML = '<b>模拟中（尚未写入我的 Box）</b><br>可组队伍：<b>' + ok + ' / ' + total + '</b> · 缺员干员：<b>' + missingAll.length + '</b> 人' +
+      (missingAll.length ? '（' + esc(missingAll.join("、")) + '）' : '') +
+      (misses.length ? '<br>' + misses.map(esc).join('<br>') : '<br>所有已选配队均可组成');
   }
   /* ---------- Box 文件导入 / 粘贴名单 / 导出 ---------- */
   function matchNamesToFiles(names) {
@@ -7148,7 +7296,8 @@
       '<h1>终末地 1.7 主流配队手册（社区整理版）</h1>' +
       '<p class="home-sub">静态网页｜无后端｜数据随打包构建更新</p>' +
       '<p class="home-meta">版本 1.7 · 构建更新时间：<code>' + esc(buildTime) + '</code></p>' +
-      '<p class="home-disclaimer">社区资料汇总，非官方结论，未核验内容标记待补/待确认</p></div>' +
+      '<p class="home-disclaimer">社区资料汇总，非官方结论，未核验内容标记待补/待确认</p>' +
+      '<div class="bp-actions"><button class="btn-ghost" type="button" data-help-open="1">使用帮助</button></div></div>' +
       '<div class="home-stats" id="home-stats">' +
         '<span>干员：<b>' + homeStat(chars.length) + '</b></span>' +
         '<span>武器：<b>' + homeStat(Object.keys(weapons).length) + '</b></span>' +
@@ -7168,9 +7317,9 @@
       }).join("") + '</div>' +
       '<h2 class="home-sec">快捷功能</h2><div class="home-quick" id="home-quick">' +
         '<button class="home-quick-card" type="button" data-home-go="comps"><b>配队归档</b><span>共 ' + esc(String(archs.length + subsN)) + ' 套方案</span></button>' +
-        '<button class="home-quick-card" type="button" data-home-go="blueprints"><b>基建蓝图库</b><span>已核验 ' + esc(homeStat(bpN)) + '</span></button>' +
-        '<button class="home-quick-card" type="button" data-home-go="follow"><b>蓝图关注</b><span>候选 ' + esc(homeStat(candN)) + '</span></button>' +
-        '<button class="home-quick-card" type="button" data-home-go="oremap"><b>矿点地图</b><span>矿点 ' + esc(homeStat(oreN)) + '</span></button>' +
+        '<button class="home-quick-card" type="button" data-home-go="blueprints"><b>基建蓝图库</b><span>' + (bpN ? ("已核验 " + bpN) : "暂无收录 / 建设中") + '</span></button>' +
+        '<button class="home-quick-card" type="button" data-home-go="follow"><b>蓝图关注</b><span>建设中</span></button>' +
+        '<button class="home-quick-card" type="button" data-home-go="oremap"><b>矿点地图</b><span>' + (oreN ? ("矿点 " + oreN) : "暂无收录 / 建设中") + '</span></button>' +
         '<button class="home-quick-card" type="button" data-home-go="inventory"><b>BOX &amp; 库存</b><span>已录入干员 ' + esc(String(ownedN)) + '</span></button>' +
         '<button class="home-quick-card is-disabled" type="button" disabled aria-disabled="true"><b>搜索候选</b><span>功能开发中</span></button></div>' +
       '<h2 class="home-sec">森空岛账号同步</h2><div id="home-skland">' + sklandPanelHTML() + '</div>' +
@@ -7271,6 +7420,7 @@
     switchView(target, function () {
       document.title = NAV_DOC_TITLES[target] || TITLE;
       if (target === "inventory") renderInventory();
+      if (target === "riic") renderRiic();
       if (target === "blueprints") renderBlueprints();
       if (target === "follow") renderFollow();
       if (target === "oremap") renderOreMap();
@@ -7432,7 +7582,7 @@
         bpSelectOptions("bp-filter-author", "全部作者", bpUnique("sourceAuthor"), bpFilters.author) +
         bpSelectOptions("bp-filter-status", "全部核验状态", ["pending", "partial", "complete"], bpFilters.status) +
         '<input id="bp-search" class="bp-search" type="search" placeholder="搜索标题 / 作者 / 蓝图码 / 简介…" aria-label="搜索蓝图" value="' + esc(bpFilters.query) + '">' +
-        '<button class="btn-ghost" type="button" data-bp-action="import" disabled title="正式库只收人工核对后的条目">导入蓝图（预留）</button>' +
+
         '<span id="bp-count" class="bp-count"></span>' +
       '</div>' +
       '<div id="bp-content"></div>';
@@ -7446,8 +7596,8 @@
     if (countEl) countEl.textContent = "共 " + list.length + " 条已核对蓝图";
     if (!list.length) {
       var msg = bpFilters.category === "新手开荒"
-        ? "新手蓝图待核对：暂无已打开原文核对的新手视频；请导入 blueprint_candidates.json 并在「蓝图关注」逐条核对后录入。"
-        : "暂无已核对的正式蓝图；所有条目必须人工打开原文核对后才可录入。产能待确认 / 占地待确认 / 设备数量待确认（原文未写时不编造）。";
+        ? "新手蓝图待核对：暂无已核对的公开新手视频（建设中）。"
+        : "暂无收录（建设中）；后续仅展示人工核对过的公开蓝图。产能待确认 / 占地待确认 / 设备数量待确认。";
       box.innerHTML = '<p class="bp-empty">' + esc(msg) + '</p>';
       return;
     }
@@ -7593,7 +7743,7 @@
         oreSelectOptions("ore-filter-resource", "全部资源", oreResourceIds(), oreFilters.resource, invNameById) +
         oreSelectOptions("ore-filter-cycle", "全部刷新周期", oreUnique("refreshCycle"), oreFilters.cycle) +
         '<input id="ore-search" class="ore-search" type="search" placeholder="搜索矿点名称 / 区域 / 备注…" aria-label="搜索矿点" value="' + esc(oreFilters.query) + '">' +
-        '<button class="btn-ghost" type="button" data-ore-action="import" disabled title="只收有真实来源的矿点">导入矿点（预留）</button>' +
+
         '<span id="ore-count" class="ore-count"></span>' +
       '</div>' +
       '<div class="ore-board-wrap"><div class="ore-board-head">简易点位标记 <span>文字点位表 · 仅显示已核实来源的矿点</span></div><div id="ore-board" class="ore-board"></div></div>' +
@@ -7810,7 +7960,7 @@
           '<option value="like"' + (followFilters.sort === "like" ? " selected" : "") + '>点赞</option>' +
           '<option value="favorite"' + (followFilters.sort === "favorite" ? " selected" : "") + '>收藏</option></select>' +
         '<input id="follow-search" type="search" placeholder="搜索标题 / UP 主 / 蓝图码…" aria-label="搜索候选" value="' + esc(followFilters.query) + '">' +
-        '<label class="follow-import-label">导入 blueprint_candidates.json<input type="file" id="follow-import" accept=".json"></label>' +
+        '<label class="follow-import-label">导入候选数据<input type="file" id="follow-import" accept=".json"></label>' +
         '<span id="follow-count" class="follow-count"></span>' +
       '</div>' +
       '<div class="bp-sec">候选区（pending，仅候选）</div><div class="follow-section" id="follow-candidate"></div>' +
@@ -7829,7 +7979,7 @@
       var box = document.getElementById("follow-" + key);
       if (!box) return;
       if (!groups[key].length) {
-        box.innerHTML = '<p class="follow-empty">' + (key === "candidate" ? "暂无候选；请导入抓取器生成的 blueprint_candidates.json。" : key === "checked" ? "暂无已核对条目。" : "暂无已排除条目。") + '</p>';
+        box.innerHTML = '<p class="follow-empty">' + (key === "candidate" ? "暂无收录（建设中）。" : key === "checked" ? "暂无已核对条目。" : "暂无已排除条目。") + '</p>';
       } else {
         box.innerHTML = groups[key].map(function (c) { return followCardHTML(c, key); }).join("");
       }
@@ -7965,7 +8115,10 @@
     if (emptyEl) emptyEl.hidden = anyShown;
   }
   /* ---------- 森空岛扫码同步（前端只调用后端代理，不直连 skland、不持久化凭证） ---------- */
-  var SKLAND_PROXY_BASE = (typeof window !== "undefined" && window.__SKLAND_PROXY_BASE__) || "/api/skland";
+  function sklandProxyBase() {
+    return (typeof window !== "undefined" && typeof window.__SKLAND_PROXY_BASE__ === "string" && window.__SKLAND_PROXY_BASE__.trim()) ? window.__SKLAND_PROXY_BASE__.trim() : "";
+  }
+  function sklandConfigured() { return !!sklandProxyBase(); }
   function sklandSetStatus(msg, isErr) {
     var el = document.getElementById("skland-status");
     if (!el) el = document.getElementById("inv-box-status");
@@ -7979,24 +8132,15 @@
     return null;
   }
   function sklandShow(v) { return (v === undefined || v === null || v === "") ? "未知" : String(v); }
-  function renderSidebarAccount() {
-    var el = document.getElementById("sidebar-account");
-    if (!el) return;
-    var a = sklandState.account;
-    if (a) {
-      el.innerHTML = '<div class="sa-name">' + esc(a.nickname || "角色信息暂不可用") + '</div>' +
-        '<div class="sa-state">已连接</div>' +
-        '<div class="bp-actions"><button class="btn-ghost" type="button" data-skland-action="resync">重新同步</button>' +
-        '<button class="btn-ghost" type="button" data-skland-action="disconnect">断开连接</button></div>';
-    } else {
-      el.innerHTML = '<div class="sa-state">未登录森空岛</div>' +
-        '<div class="bp-actions"><button class="btn-ghost" type="button" data-skland-action="login">登录账号</button></div>';
-    }
-  }
+  function renderSidebarAccount() {}
   function sklandPanelHTML() {
     var a = sklandState.account;
     var fixed = '<p class="plan-note">森空岛仅同步账号信息、干员与武器，材料、基质、资源库存暂不支持自动同步</p>';
     if (!a) {
+      if (!sklandConfigured()) {
+        return '<div class="skland-panel"><p class="plan-note">请使用 手动勾选 / 文件导入 / 粘贴名单导入 管理持有清单。</p>' +
+          '<p class="plan-note">森空岛同步未配置后端代理，相关入口已隐藏；森空岛仅同步账号信息、干员与武器，材料、基质、资源库存暂不支持自动同步。</p></div>';
+      }
       return '<div class="skland-panel"><div class="bp-actions"><button class="btn-ghost" type="button" data-skland-action="start">森空岛扫码导入角色&amp;武器</button></div>' + fixed + '</div>';
     }
     var f = sklandState.fields || {};
@@ -8053,7 +8197,7 @@
     opts = opts || {};
     var init = { method: opts.method || "GET", headers: { "Accept": "application/json" }, credentials: "omit" };
     if (opts.body !== undefined) { init.headers["Content-Type"] = "application/json"; init.body = JSON.stringify(opts.body); }
-    return fetch(SKLAND_PROXY_BASE + path, init).then(function (r) {
+    return fetch(sklandProxyBase() + path, init).then(function (r) {
       return r.text().then(function (txt) {
         var j = null; try { j = txt ? JSON.parse(txt) : null; } catch (e) {}
         if (!r.ok || !j || j.error) throw new Error((j && j.error) || ("接口异常（HTTP " + r.status + "）"));
@@ -8064,40 +8208,30 @@
   function openSklandModal() {
     var m = document.getElementById("skland-modal");
     if (!m) return;
+    if (!sklandConfigured()) {
+      m.innerHTML = '<div class="modal-box"><button class="modal-close" type="button" data-close="skland-modal">关闭</button><h3 id="skland-title">森空岛同步未配置</h3><p class="plan-note">当前无法自动同步，请使用手动勾选 / 文件导入；凭证仅提交给本站配置的代理，不在浏览器持久保存。</p></div>';
+      m.hidden = false; return;
+    }
     sklandStopPoll();
     m.innerHTML = '<div class="modal-box skland-modal-box">' +
       '<button class="modal-close" type="button" data-close="skland-modal">关闭</button>' +
       '<h3 id="skland-title">森空岛同步</h3>' +
-      '<p class="plan-note">非官方工具：森空岛仅同步账号信息、干员与武器，材料、基质、资源库存暂不支持自动同步；凭证只交给后端代理并留在服务端内存。</p>' +
-      '<label class="riic-row"><input type="checkbox" id="skland-terms"> 我已阅读并同意 <a href="#terms" onclick="return false">《服务条款》</a> 与 <a href="#privacy" onclick="return false">《隐私政策》</a></label>' +
+      '<p class="plan-note">非官方工具：仅同步账号信息、干员与武器；材料、基质、资源库存暂不支持自动同步。凭证仅提交给本站配置的代理，不在浏览器持久保存。</p>' +
       '<div class="bp-sec">扫码登录</div>' +
-      '<div id="skland-qr-wrap" class="skland-qr">请先勾选服务条款与隐私政策</div>' +
+      '<div id="skland-qr-wrap" class="skland-qr">点击「生成二维码」后在此显示（真实二维码）</div>' +
       '<p class="box-status" id="skland-status"></p>' +
-      '<div class="bp-actions"><button class="btn-ghost" type="button" data-skland-modal-action="qr" disabled>生成二维码</button>' +
+      '<div class="bp-actions"><button class="btn-ghost" type="button" data-skland-modal-action="qr">生成二维码</button>' +
       '<button class="btn-ghost" type="button" data-skland-modal-action="retry">刷新二维码</button></div>' +
-      '<div class="bp-sec">凭证导入（备选）</div>' +
+      '<div class="bp-sec">凭证导入（高级可选）</div>' +
       '<label class="riic-row">森空岛凭证（data.content）<input type="password" id="skland-cred" autocomplete="off" spellcheck="false" placeholder="粘贴凭证"></label>' +
-      '<p class="plan-note">凭证等同于登录权限；仅提交给后端代理换取会话，不写入 localStorage、URL、日志或分享快照。</p>' +
-      '<div class="bp-actions"><button class="btn-ghost" type="button" data-skland-modal-action="import-cred" disabled>导入凭证</button>' +
+      '<p class="plan-note">凭证等同于登录权限；仅提交给本站配置的代理，不在浏览器持久保存。</p>' +
+      '<div class="bp-actions"><button class="btn-ghost" type="button" data-skland-modal-action="import-cred">导入凭证</button>' +
       '<button class="btn-ghost" type="button" data-skland-modal-action="cancel">取消</button></div></div>';
     m.hidden = false;
   }
-  function sklandTermsOk() {
-    var cb = document.getElementById("skland-terms");
-    return !!(cb && cb.checked);
-  }
-  function sklandUpdateTermsButtons() {
-    var ok = sklandTermsOk();
-    var m = document.getElementById("skland-modal");
-    if (!m) return;
-    Array.prototype.forEach.call(m.querySelectorAll('[data-skland-modal-action="qr"],[data-skland-modal-action="import-cred"]'), function (b) { b.disabled = !ok; });
-    if (!ok) {
-      var wrap = document.getElementById("skland-qr-wrap");
-      if (wrap) wrap.textContent = "请先勾选服务条款与隐私政策";
-    }
-  }
+  function sklandTermsOk() { return true; }
+  function sklandUpdateTermsButtons() {}
   function sklandImportCred() {
-    if (!sklandTermsOk()) { sklandSetStatus("请先勾选服务条款与隐私政策", true); return; }
     var inp = document.getElementById("skland-cred");
     var cred = (inp && inp.value || "").trim();
     if (!cred) { sklandSetStatus("请粘贴森空岛凭证", true); return; }
@@ -8109,36 +8243,58 @@
     }).catch(function (e) { if (inp) inp.value = ""; sklandFail(e); });
   }
   function sklandStartQr() {
-    if (!sklandTermsOk()) { sklandSetStatus("请先勾选服务条款与隐私政策", true); return; }
+    if (!sklandConfigured()) { sklandSetStatus("当前无法自动同步，请使用手动勾选 / 文件导入", false); return; }
     sklandStopPoll();
     sklandState.sessionId = null;
     var wrap = document.getElementById("skland-qr-wrap");
     if (wrap) wrap.textContent = "正在生成二维码…";
     sklandSetStatus("正在生成二维码…", false);
-    sklandApi("/qr/start", { method: "POST", body: {} }).then(function (d) {
-      sklandState.sessionId = d.sessionId || d.session || "";
-      if (!sklandState.sessionId) throw new Error("后端未返回会话");
-      var src = d.qrDataUrl || d.qrImage || d.qrUrl || "";
+    sklandApi("/qr/create", { method: "POST", body: {} }).then(function (d) {
+      var ticket = d.ticket || "", qrUrl = d.qrUrl || d.qr_url || "", device = d.device || "";
+      if (!ticket || !qrUrl) throw new Error("扫码接口不支持");
+      sklandState.ticket = ticket; sklandState.device = device;
       wrap = document.getElementById("skland-qr-wrap");
-      if (wrap) wrap.innerHTML = src ? '<img id="skland-qr-img" src="' + esc(src) + '" alt="森空岛登录二维码">' : '<span>二维码待确认</span>';
-      sklandSetStatus("请使用森空岛 App 扫码授权", false);
-      sklandPollQr(sklandState.sessionId);
+      if (wrap) wrap.innerHTML = '<img id="skland-qr-img" src="' + esc(qrUrl) + '" alt="森空岛登录二维码">';
+      sklandSetStatus("请使用森空岛 App 扫码授权（等待扫码）", false);
+      sklandPollQr(ticket, device);
     }).catch(function (e) {
-      var msg = (e && e.message) || "";
-      if (/未配置|不支持|HTTP 503/.test(msg)) { sklandSetStatus("当前接口不支持扫码登录", true); }
-      else sklandFail(e);
+      var wrap2 = document.getElementById("skland-qr-wrap");
+      if (wrap2) wrap2.innerHTML = '<span>当前无法自动同步，请使用手动勾选 / 文件导入</span>';
+      sklandSetStatus("当前无法自动同步，请使用手动勾选 / 文件导入", false);
     });
   }
-  function sklandPollQr(sid) {
-    sklandApi("/qr/status?sessionId=" + encodeURIComponent(sid)).then(function (d) {
+  function sklandPollQr(ticket, device) {
+    sklandApi("/qr/check?ticket=" + encodeURIComponent(ticket) + "&device=" + encodeURIComponent(device)).then(function (d) {
       var modal = document.getElementById("skland-modal");
       if (!modal || modal.hidden) return;
       var st = String(d.status || "").toLowerCase();
-      if (st === "confirmed" || st === "success") { sklandComplete(sid); return; }
+      if (st === "confirmed") {
+        if (!d.scanCode) { sklandFail(new Error("缺少扫码确认码")); return; }
+        sklandSetStatus("已确认，正在换取会话…", false);
+        sklandApi("/auth/exchange", { method: "POST", body: { scanCode: d.scanCode } }).then(function (a) {
+          if (!a.sessionId) throw new Error("后端未返回会话");
+          return sklandApi("/box/fetch", { method: "POST", body: { sessionId: a.sessionId } }).then(function (box) {
+            if (box && typeof box === "object") { box.sessionId = box.sessionId || a.sessionId; }
+            sklandApplySyncData(box || {}, a.sessionId);
+          });
+        }).catch(function (e) { sklandFail(e); });
+        return;
+      }
       if (st === "scanned") sklandSetStatus("已扫码，请在森空岛 App 中确认授权", false);
-      else if (st === "expired") { sklandSetStatus("二维码已过期，请点击刷新二维码", true); return; }
-      else if (st === "failed" || st === "error") { sklandFail(new Error(d.message || "扫码失败")); return; }
-      sklandState.qrTimer = setTimeout(function () { sklandPollQr(sid); }, 2000);
+      else if (st === "expired") { sklandSetStatus("二维码已过期，请点击刷新二维码", false); var w = document.getElementById("skland-qr-wrap"); if (w) w.innerHTML = '<span>二维码已过期，请刷新</span>'; return; }
+      else if (st === "canceled") { sklandSetStatus("已取消扫码，请重新生成二维码", false); return; }
+      else if (st === "failed" || st === "error") { sklandSetStatus("当前无法自动同步，请使用手动勾选 / 文件导入", false); return; }
+      sklandState.qrTimer = setTimeout(function () { sklandPollQr(ticket, device); }, 2000);
+    }).catch(function (e) {
+      var wrap2 = document.getElementById("skland-qr-wrap");
+      if (wrap2) wrap2.innerHTML = '<span>当前无法自动同步，请使用手动勾选 / 文件导入</span>';
+      sklandSetStatus("当前无法自动同步，请使用手动勾选 / 文件导入", false);
+    });
+  }
+  function sklandComplete(sid) {
+    sklandSetStatus("授权成功，正在同步账号与持有清单…", false);
+    sklandApi("/sync", { method: "POST", body: { sessionId: sid } }).then(function (d) {
+      sklandApplySyncData(d, sid);
     }).catch(function (e) { sklandFail(e); });
   }
   function sklandApplySyncData(d, sid) {
@@ -8161,7 +8317,6 @@
       charactersTotal: cm.files.length,
       weaponsTotal: wm.names.length
     };
-    // 同步返回的干员详情/设施等级只保存到内存供编辑名单与设施卡显示，不参与效率计算
     (Array.isArray(d.operatorDetails) ? d.operatorDetails : []).forEach(function (op) {
       if (!op || !op.name) return;
       var ch = charIndex[op.name] || charByFile[op.name];
@@ -8195,8 +8350,11 @@
   }
   function sklandFail(e) {
     sklandStopPoll();
-    sklandSetStatus("同步失败：" + (e && e.message ? e.message : "接口异常") + "，原有 Box 数据未改动", true);
-    showToast("森空岛同步失败", "error");
+    var msg = (e && e.message) ? e.message : "";
+    var neutral = /HTTP 405|Method Not Allowed|未配置|不支持|404|502/.test(msg) || !msg;
+    sklandSetStatus(neutral ? "当前无法自动同步，请使用手动勾选 / 文件导入" : ("同步不可用：" + msg + "；原有 Box 数据未改动"), false);
+    var el = document.getElementById("skland-status");
+    if (el) el.classList.remove("is-err");
   }
   function clearSklandSync() {
     var sid = sklandState.sessionId;
@@ -8246,6 +8404,7 @@
         }).join("") + '</div></details>' +
       '<div class="inv-bar">' +
         '<label class="inv-file-label">文件导入<input type="file" id="inv-box-file" accept=".json,.txt,.csv"></label>' +
+        '<button class="btn-ghost" type="button" data-inv-action="download-sample">下载示例文件</button>' +
         '<button class="btn-ghost" type="button" data-inv-action="export-box">导出 Box</button>' +
         '<button class="btn-ghost" type="button" data-inv-action="clear-box">清空</button>' +
         '<button class="btn-ghost" type="button" data-inv-action="plan">角色计划 (' + planFiles.length + ')</button>' +
@@ -8385,7 +8544,7 @@
     return '<article class="charcard ' + (owned ? "is-owned" : "is-unowned") + '" data-name="' + esc(ch.name) +
       '" data-file="' + esc(ch.file || "") + '" data-rarity="' + esc(ch.rarity || "") + '" data-class="' + esc(ch.class || "") +
       '" data-new="' + (ch.isNew ? "1" : "0") +
-      '" data-archs="' + esc((ch.archIds || []).join(",")) + '" data-filters="' +
+      '" data-archs="' + esc((ch.archIds || []).join(",")) + '" data-tags="' + esc((ch.tags || []).join(",")) + '" data-filters="' +
       esc((ch.archIds || []).concat(ch.isNew ? ["new"] : []).join(",")) + '">' +
       '<button class="char-head" type="button" aria-expanded="false">' +
         '<span class="ava char-ava" data-el="' + esc(el) + '">' +
@@ -8426,6 +8585,14 @@
       '</article>';
   }
 
+  function allCharTags() {
+    var seen = {}, out = [];
+    ((state.data && state.data.characters) || []).forEach(function (c) {
+      (c.tags || []).forEach(function (t) { if (t && !seen[t]) { seen[t] = 1; out.push(t); } });
+    });
+    if (out.some(function (t) { return t.indexOf("附着") >= 0; }) && out.indexOf("挂附着") < 0) out.push("挂附着");
+    return out;
+  }
   function applyCharFilter(f) {
     if (f !== undefined) charFilter = f;
     var q = "";
@@ -8444,6 +8611,10 @@
       var on = b.getAttribute("data-class") === charClass;
       b.classList.toggle("is-active", on); b.setAttribute("aria-pressed", on ? "true" : "false");
     });
+    $$("#view-chars .chip[data-char-tag]").forEach(function (b) {
+      var on = charTags.indexOf(b.getAttribute("data-char-tag")) >= 0;
+      b.classList.toggle("is-active", on); b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
     $$("#view-chars .charcard").forEach(function (c) {
       var list = (c.getAttribute("data-filters") || "").split(",");
       var match = (charFilter === "all" || list.indexOf(charFilter) >= 0);
@@ -8451,6 +8622,10 @@
       if (charClass !== "all" && c.getAttribute("data-class") !== charClass) match = false;
       if (q && (c.getAttribute("data-name") || "").toLowerCase().indexOf(q) < 0) match = false;
       if (onlyOwned && !isOwnedFile(c.getAttribute("data-file"))) match = false;
+      if (charTags.length) {
+        var ctags = (c.getAttribute("data-tags") || "").split(",");
+        if (!charTags.some(function (t) { return t === "挂附着" ? ctags.some(function (x) { return x.indexOf("附着") >= 0; }) : ctags.indexOf(t) >= 0; })) match = false;
+      }
       c.hidden = !match;
     });
   }
@@ -8480,6 +8655,13 @@
           return '<button class="chip" type="button" data-class="' + f[0] + '" aria-pressed="false">' + f[1] + '</button>';
         }).join("") + '</nav>' +
       '</div>' +
+      '<nav class="chips subchips char-tag-filters" aria-label="功能标签筛选">' +
+        '<span class="char-notes">功能标签（可多选，任一命中；与其他筛选叠加）：</span>' +
+        allCharTags().map(function (tag) {
+          return '<button class="chip" type="button" data-char-tag="' + esc(tag) + '" aria-pressed="false">' + esc(tag) + '</button>';
+        }).join("") +
+        '<button class="chip" type="button" data-char-tag-clear="1">清除标签</button>' +
+      '</nav>' +
       '<div class="chars-grid" id="chars-grid">' + chars.map(charCardHTML).join("") + '</div>';
 
     wireIcons(view);
@@ -8507,7 +8689,7 @@
     });
     var si = $("#char-search", view);
     if (si) si.addEventListener("input", function () { charQuery = si.value; applyCharFilter(); });
-    charStar = "all"; charClass = "all"; charQuery = "";
+    charStar = "all"; charClass = "all"; charQuery = ""; charTags = [];
     applyCharFilter("all");
     switchView("chars");
     document.title = "全部角色 · 终末地 1.7 配队";
@@ -8567,6 +8749,7 @@
     var m = document.getElementById(id);
     if (!m) return;
     if (id === "skland-modal") sklandClearModalOnClose();
+    if (id === "box-modal") { boxSim = false; simFiles = null; }
     m.hidden = true;
     m.innerHTML = "";
   }
@@ -8771,6 +8954,16 @@
     }
     var bpOpen = t.closest("[data-bp-open]");
     if (bpOpen) { openBlueprintModal(bpOpen.getAttribute("data-bp-open")); return; }
+    var helpOpen = t.closest("[data-help-open]");
+    if (helpOpen) { openHelpModal(); return; }
+    var charTagBtn = t.closest("[data-char-tag]");
+    if (charTagBtn) {
+      var tg = charTagBtn.getAttribute("data-char-tag");
+      var idx = charTags.indexOf(tg);
+      if (idx >= 0) charTags.splice(idx, 1); else charTags.push(tg);
+      applyCharFilter(); return;
+    }
+    if (t.closest("[data-char-tag-clear]")) { charTags = []; applyCharFilter(); return; }
     var sideTarget = t.closest("[data-side-target]");
     if (sideTarget) {
       var stv = sideTarget.getAttribute("data-side-target");
@@ -8809,6 +9002,7 @@
     if (invBtn) {
       var ia = invBtn.getAttribute("data-inv-action");
       if (ia === "paste") { pasteInventoryBoxNames(); return; }
+      if (ia === "download-sample") { downloadBoxSample(); return; }
       if (ia === "export-box") { exportBox(); setInvStatus("box", "已导出 Box（endfield-box.json）"); return; }
       if (ia === "clear-box") {
         ownedFiles = []; ownedWeapons = []; saveOwned(); saveOwnedWeapons();
@@ -8839,6 +9033,14 @@
       if (act === "manual") { openBoxModal("manual"); return; }
       if (act === "import") { openBoxModal("file"); return; }
       if (act === "export") { exportBox(); return; }
+      if (act === "download-sample") { downloadBoxSample(); return; }
+      if (act === "sim-apply") {
+        if (!boxSim || !simFiles) return;
+        ownedFiles = simFiles.slice(); saveOwned(); boxSim = false; simFiles = null;
+        refreshAfterOwned(); renderBoxModal("manual"); setBoxStatus("已应用到我的 Box（已保存）", false);
+        return;
+      }
+      if (act === "sim-exit") { boxSim = false; simFiles = null; renderBoxModal("manual"); setBoxStatus("已退出模拟，Box 未改动", false); return; }
       if (act === "plan") { renderPlanModal(); return; }
       if (act === "clear") {
         ownedFiles = []; saveOwned();
@@ -8888,6 +9090,12 @@
   document.addEventListener("change", function (ev) {
     var t = ev.target;
     if (!t) return;
+    if (t.id === "box-sim-toggle") {
+      boxSim = !!t.checked;
+      simFiles = boxSim ? ownedFiles.slice() : null;
+      renderBoxModal("manual");
+      return;
+    }
     if (t.id === "box-file") {
       handleBoxFile(t.files && t.files[0]);
       return;
@@ -8960,6 +9168,13 @@
     if (t.id === "only-owned") { onlyOwned = !!t.checked; applyCharFilter(charFilter); return; }
     if (t.classList && t.classList.contains("box-grid-check")) {
       var f = t.getAttribute("data-file");
+      if (boxSim) {
+        simFiles = (simFiles || ownedFiles.slice()).filter(function (x) { return x !== f; });
+        if (t.checked) simFiles.push(f);
+        if (t.parentNode) t.parentNode.classList.toggle("is-owned", t.checked);
+        renderBoxSimPreview();
+        return;
+      }
       ownedFiles = ownedFiles.filter(function (x) { return x !== f; });
       if (t.checked) ownedFiles.push(f);
       saveOwned();
@@ -9027,7 +9242,7 @@
 
   document.addEventListener("keydown", function (ev) {
     if (ev.key === "Escape") {
-      closeModal("poster-modal"); closeModal("weapon-modal"); closeModal("box-modal"); closeModal("plan-modal"); closeModal("blueprint-modal"); closeModal("ore-modal"); closeModal("skland-modal"); closeModal("riic-roster-modal"); closeModal("riic-prod-modal"); closeModal("riic-gen-modal");
+      closeModal("poster-modal"); closeModal("weapon-modal"); closeModal("box-modal"); closeModal("plan-modal"); closeModal("blueprint-modal"); closeModal("ore-modal"); closeModal("skland-modal"); closeModal("help-modal"); closeModal("riic-roster-modal"); closeModal("riic-prod-modal"); closeModal("riic-gen-modal");
       return;
     }
     var t = ev.target;

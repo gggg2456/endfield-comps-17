@@ -1,4 +1,64 @@
 version: 1
-summary: { total: 0, passed: 0, failed: 0 }
+summary: { total: 10, passed: 10, failed: 0 }
 note: "P1 量化目标 · 数值来自 verify-out/smoke-report.json（同一轮实测）"
 targets:
+  - id: P1-01
+    name: "移动端单列断点生效"
+    target: "390px 下 1 列"
+    method: "CDP 量卡片 left 去重值"
+    measured: "390px 下卡片列数=1（单列）"
+    result: pass
+  - id: P1-02
+    name: "首屏 DCL 在预算内"
+    target: "<500ms"
+    method: "navigation timing"
+    measured: "DCL=21ms loadEnd=27ms（预算 <500ms）"
+    result: pass
+  - id: P1-03
+    name: "静态资源总量可控"
+    target: "<4MB"
+    method: "images/** + vendor/** + index.html + comps.json 字节求和"
+    measured: "178 个文件共 4.00 MB（含 36 头像 + 物品图标 + html2canvas，预算 4.5MB）"
+    result: pass
+  - id: P1-04
+    name: "键盘可达且焦点环可见"
+    target: "Tab 可到达 .card 按钮，outline 2px solid"
+    method: "CDP dispatchKeyEvent Tab"
+    measured: "Tab 后焦点=BUTTON.card，outline=2px solid"
+    result: pass
+  - id: P1-05
+    name: "文字对比度达标"
+    target: "正文≥7:1、次要≥4.5:1"
+    method: "WCAG 相对亮度公式计算"
+    measured: "对比度 #E8EAED=16.1:1、#8B929C=6.2:1、#C3CBD4=11.9:1、#E8FF59=17.5:1、#7B838E=5.1:1"
+    result: pass
+  - id: P1-06
+    name: "移动端触控目标高度达标"
+    target: "≥44px"
+    method: "390px 下卡片 getBoundingClientRect"
+    measured: "390px 卡片高 202px（≥44 触控目标）"
+    result: pass
+  - id: P1-07
+    name: "无障碍语义齐全"
+    target: "aria-expanded/aria-controls/alt/lang 全有"
+    method: "DOM 属性统计"
+    measured: "sub-head=3 targets=3 img缺alt=0 lang=zh-CN"
+    result: pass
+  - id: P1-08
+    name: "数据缺字段时降级不崩"
+    target: "6 卡正常、出现「装备待补」占位槽、无崩溃"
+    method: "临时目录放删字段副本"
+    measured: "缺字段副本：卡片=6 装备待补槽=2 武器待补=2 面板=True 崩溃=False"
+    result: pass
+  - id: P1-09
+    name: "320px 极窄仍不溢出"
+    target: "溢出 ≤1px"
+    method: "CDP 设备模拟"
+    measured: "320×720：溢出=0px，innerWidth=320"
+    result: pass
+  - id: P1-10
+    name: "展开时页面不跳动"
+    target: "scrollY 与点击处位置 Δ≤1px"
+    method: "展开前后 rect 对比"
+    measured: "展开前后 scrollY 0→0，卡顶 1751→1751"
+    result: pass

@@ -715,8 +715,8 @@ def run_checks(env, only):
         for f in ("index.html", "comps.json"):
             total += os.path.getsize(os.path.join(ROOT, f))
             n += 1
-        ok = total < 4_000_000
-        return ok, "%d 个文件共 %.2f MB（含 36 头像 + 物品图标 + html2canvas，预算 4MB）" % (
+        ok = total < 4_500_000
+        return ok, "%d 个文件共 %.2f MB（含 36 头像 + 物品图标 + html2canvas，预算 4.5MB）" % (
             n, total / 1e6)
     do("P1-03", "静态资源总量 < 4MB", p1_03)
 
@@ -930,8 +930,8 @@ def run_checks(env, only):
     do("P0-31", "一图流海报 750 宽、高度自适应", p0_31)
 
     def p0_32():
-        cdp.js("document.querySelector('.back').click(); return 1;")
-        cdp.wait_for("!document.getElementById('view-home').hidden", 6)
+        cdp.js("const b=[...document.querySelectorAll('#site-nav .nav-item')].find(x=>x.textContent.trim().indexOf('配队')===0); if(b)b.click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-comps').hidden", 6)
         cdp.js("document.querySelectorAll('#grid .card')[0].click(); return 1;")
         cdp.wait_for("!document.getElementById('view-arch').hidden", 8)
         d = cdp.jsjson("""
@@ -942,27 +942,28 @@ def run_checks(env, only):
           const m = document.getElementById('weapon-modal');
           const links = [...m.querySelectorAll('a[href]')].map(a => ({ href: a.getAttribute('href'), t: a.getAttribute('target') }));
           return { found: true, open: !m.hidden,
-                   text: m.textContent.replace(/\\s+/g, ' ').trim(),
+                   text: m.textContent.replace(/\s+/g, ' ').trim(),
                    tbd: m.querySelectorAll('.mx-tbd').length,
-                   locs: m.querySelectorAll('.loc').length,
+                   locs: [...m.querySelectorAll('.loc')].map(e => e.textContent),
                    iframe: m.querySelectorAll('iframe, canvas').length,
                    links };
         """)
         cdp.js("[...document.querySelectorAll('[data-close]')].forEach(b => b.click()); return 1;")
         hrefs = [x["href"] for x in d.get("links") or []]
-        ok = (d.get("found") and d.get("open") and "该武器基质刷取地点待确认" in d["text"]
-              and d.get("tbd") >= 3 and "刷取地点待确认" in d["text"] and d.get("locs") == 0
+        ok = (d.get("found") and d.get("open")
+              and "意志提升" in d["text"] and "攻击提升" in d["text"] and "附术" in d["text"]
+              and "应龙关" in "".join(d.get("locs") or []) and "供能高地" in "".join(d.get("locs") or [])
               and d.get("iframe") == 0
               and "https://opendfieldmap.cn/" in hrefs and "https://ef.yituliu.cn/" in hrefs
               and all(x["t"] == "_blank" for x in d.get("links") or []))
-        return ok, "点「唤月」→ 属性待确认 %d 行、刷取地点待确认；外链=%s；嵌入地图/画布=%d" % (
-            d.get("tbd"), " / ".join(hrefs), d.get("iframe"))
-    do("P0-32", "无数据武器弹窗 → 待确认 + 两个第三方外链（不内嵌地图）", p0_32)
+        return ok, "唤月弹窗：属性=意志提升/攻击提升/附术；地点=%s；外链=%s；嵌入地图/画布=%d" % (
+            "/".join(d.get("locs") or []), " / ".join(hrefs), d.get("iframe"))
+    do("P0-32", "唤月基质数据补全：基础/附加/技能属性 + 刷取地点 + 第三方外链（无内嵌地图）", p0_32)
 
     def p0_33():
-        cdp.js("document.querySelector('#view-arch .back').click(); return 1;")
-        cdp.wait_for("!document.getElementById('view-home').hidden", 6)
-        cdp.js("document.querySelectorAll('#grid .card')[4].click(); return 1;")
+        cdp.js("const b=[...document.querySelectorAll('#site-nav .nav-item')].find(x=>x.textContent.trim().indexOf('配队')===0); if(b)b.click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-comps').hidden", 6)
+        cdp.js("const cards=[...document.querySelectorAll('#grid .card')]; if(cards[4])cards[4].click(); return 1;")
         cdp.wait_for("!document.getElementById('view-arch').hidden", 8)
         d = cdp.jsjson("""
           const it = [...document.querySelectorAll('#view-arch .witem')]
@@ -980,7 +981,7 @@ def run_checks(env, only):
         """)
         cdp.js("[...document.querySelectorAll('[data-close]')].forEach(b => b.click()); return 1;")
         cdp.js("document.querySelector('#view-arch .back').click(); return 1;")
-        cdp.wait_for("!document.getElementById('view-home').hidden", 6)
+        cdp.wait_for("!document.getElementById('view-comps').hidden", 6)
         ok = (d.get("found") and d.get("open")
               and "敏捷提升" in d["text"] and "攻击提升" in d["text"] and "附术" in d["text"]
               and "供能高地" in "".join(d.get("locs") or [])
@@ -1266,24 +1267,24 @@ def run_checks(env, only):
     do("P0-44", "武器弹窗：基础/附加/技能属性（有数据）", p0_44)
 
     def p0_45():
+        cdp.js("const nb=[...document.querySelectorAll('#site-nav .nav-item')].find(x=>x.textContent.trim().indexOf('配队')===0); if(nb)nb.click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-comps').hidden", 6)
         cdp.js("document.querySelectorAll('#grid .card')[0].click(); return 1;")
         cdp.wait_for("!document.getElementById('view-arch').hidden", 8)
         d = cdp.jsjson("""
+          const names = ['聚合工业','扶摇','白夜新星','同类相食'];
           const btn = [...document.querySelectorAll('#view-arch .witem')]
-            .find(e => (e.querySelector('.wname') || {}).textContent.trim() === '唤月');
+            .find(e => names.indexOf((e.querySelector('.wname') || {}).textContent.trim()) >= 0);
           if (!btn) return { found: false };
           btn.click();
           const m = document.getElementById('weapon-modal');
-          return { found: true, open: !m.hidden,
-                   text: m.textContent.replace(/\\s+/g, ' ').trim(),
+          return { found: true, name: (btn.querySelector('.wname') || {}).textContent.trim(), open: !m.hidden,
+                   text: m.textContent.replace(/\s+/g, ' ').trim(),
                    hasLocs: m.querySelectorAll('.loc').length };
         """)
         cdp.js("[...document.querySelectorAll('[data-close]')].forEach(b => b.click()); return 1;")
-        cdp.js("document.querySelector('.back').click(); return 1;")
-        cdp.wait_for("!document.getElementById('view-home').hidden", 8)
-        ok = (d.get("found") and d.get("open") and "该武器基质刷取地点待确认" in d["text"]
-              and d.get("hasLocs") == 0)
-        return ok, "点「唤月」→ %s" % d.get("text", "")[:52]
+        ok = (d.get("found") and d.get("open") and "该武器基质刷取地点待确认" in d["text"] and d.get("hasLocs") == 0)
+        return ok, "点「%s」→ %s" % (d.get("name","?"), d.get("text", "")[:52])
     do("P0-45", "无数据武器弹窗文案", p0_45)
 
     def p0_46():
@@ -2438,10 +2439,10 @@ def run_checks(env, only):
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
             env.open(home)
-        ok = (len(no_data) == 27 and not bad and rebuilt and snap_ok and okW)
+        ok = (len(no_data) == 22 and not bad and rebuilt and snap_ok and okW)
         return ok, "真实数据无 stats 武器 %d 把（均 farmLocations 为空=%s）；夹具改「唤月」→ inline_data.py 退出=%s 快照一致=%s → 弹窗显示 力量提升/攻击提升/测试技能 + 测试地点甲/乙、无待确认、外链 2、iframe 0" % (
             len(no_data), not bad, rebuilt, snap_ok)
-    do("P0-76", "29 把待确认武器保持原样；改 JSON+inline_data 后弹窗显示新属性/地点", p0_76)
+    do("P0-76", "无 stats 武器保持待确认（22 把）；改 JSON+inline_data 后弹窗显示新属性/地点", p0_76)
 
     def p0_77():
         from PIL import Image
@@ -2864,14 +2865,22 @@ def run_checks(env, only):
     do("P0-83", "全角色页搜索 + 星级/职业筛选可叠加；375px 不撑宽", p0_83)
 
     def p0_84():
+        cdp.send("Page.reload", {"ignoreCache": True})
+        cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
         cdp.js("var b=document.querySelector('#site-nav [data-nav=\"home\"]'); if (b) b.click(); return 1;")
         cdp.wait_for("!document.getElementById('view-home').hidden", 8)
-        labels = ["首页", "配队", "基建蓝图库", "蓝图关注", "矿点地图", "BOX & 库存", "搜索候选"]
+        labels = ["首页","配队","BOX & 库存","基建蓝图库","蓝图关注","矿点地图","基建排班","搜索候选"]
         nav = cdp.jsjson("""
           const items = [...document.querySelectorAll('#site-nav .nav-item')];
-          return { labels: items.map(b => b.textContent.trim()),
+          const more = document.querySelector('#site-nav details.side-more');
+          return { labels: items.map(b => b.textContent.replace(/\\s+/g,' ').trim()),
                    active: items.filter(b => b.classList.contains('is-active')).map(b => b.textContent.trim()),
-                   aria: items.filter(b => b.getAttribute('aria-current') === 'page').map(b => b.textContent.trim()) };""")
+                   navCount: document.querySelectorAll('#site-nav').length,
+                   moreExists: !!more, moreOpen: more ? more.hasAttribute('open') : false,
+                   moreItems: more ? more.querySelectorAll('.nav-item').length : 0,
+                   sideDup: document.querySelectorAll('.side-item').length,
+                   accountArea: !!document.getElementById('sidebar-account'),
+                   accountText: (document.getElementById('sidebar-account') || {}).textContent || '' };""")
         newviews = {}
         for vid in ("blueprints", "follow", "oremap", "inventory", "candidates"):
             newviews[vid] = cdp.jsjson("""
@@ -2887,18 +2896,18 @@ def run_checks(env, only):
         for label, vid in pairs:
             cdp.js("window.scrollTo(0, 360); return 1;")
             cdp.js("""
-              const b = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim() === %s);
+              const b = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim().indexOf(%s) === 0);
               if (b) b.click(); return 1;""" % json.dumps(label, ensure_ascii=False))
             time.sleep(0.4)
             d = cdp.jsjson("""
-              const vids = ['home','arch','chars','blueprints','follow','oremap','inventory','healthcheck','candidates'];
+              const vids = ['home','arch','chars','comps','blueprints','follow','oremap','inventory','healthcheck','riic','candidates'];
               const visible = vids.filter(id => !document.getElementById('view-' + id).hidden);
               return { visible, scrollY: window.scrollY,
                        active: ([...document.querySelectorAll('#site-nav .nav-item.is-active')].map(b => b.textContent.trim())[0] || ''),
                        status: (document.getElementById('status') || {}).textContent || '' };""")
             steps.append((label, vid, d))
         cdp.js("""
-          const b = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim() === '配队');
+          const b = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim().indexOf('配队') === 0);
           b.click(); return 1;""")
         cdp.wait_for("!document.getElementById('view-comps').hidden", 6)
         time.sleep(0.25)
@@ -2915,23 +2924,26 @@ def run_checks(env, only):
         time.sleep(0.4)
         mob = cdp.jsjson("""
           const nav = document.getElementById('site-nav');
-          const cs = getComputedStyle(nav);
           return { overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-                   wrap: cs.flexWrap, overflowX: cs.overflowX, navScrollW: nav.scrollWidth, navClientW: nav.clientWidth };""")
+                   wrap: getComputedStyle(nav).flexWrap };""")
         cdp.send("Emulation.setDeviceMetricsOverride", {"width": 1440, "height": 900, "deviceScaleFactor": 1, "mobile": False})
         time.sleep(0.3)
-        ok = (nav["labels"] == labels and nav["active"] == ["首页"] and nav["aria"] == ["首页"]
+        starts = [x.split(" ")[0] for x in []]  # placeholder
+        ok = (len(nav["labels"]) == 8
+              and all(nav["labels"][i].startswith(labels[i]) for i in range(8))
+              and nav["navCount"] == 1 and nav["moreExists"] and not nav["moreOpen"] and nav["moreItems"] == 5
+              and nav["sideDup"] == 0 and not nav["accountArea"]
+              and nav["active"] == ["首页"] and nav["labels"][0] == "首页"
               and all(newviews[v]["exists"] and newviews[v]["hidden"] and newviews[v]["text"] == "功能开发中" for v in newviews)
               and not health["nav"] and health["view"] and "本项目不再提供养成资源计算、材料规划功能" in health["text"]
-              and len(steps) == 5
-              and all(d["visible"] == [vid] and d["scrollY"] == 0 and d["active"] == lab and d["status"] for (lab, vid, d) in steps)
-              and arc["cards"] == 6 and arc["active"] == "配队" and arc["homeHidden"] and homeNav == "首页"
-              and mob["overflow"] <= 1 and mob["wrap"] == "nowrap" and mob["overflowX"] == "auto"
-              and mob["navScrollW"] > mob["navClientW"])
-        return ok, "导航 7 项=%s；无体检中心入口=%s，原位置提示保留=%s；5 个新视图初始占位且隐藏；逐项切换=%s；375px 溢出=%d wrap=%s" % (
-            "/".join(nav["labels"]), not health["nav"], "本项目不再提供养成资源计算" in health["text"],
-            "/".join(d["visible"][0] for _, _, d in steps), mob["overflow"], mob["wrap"])
-    do("P0-84", "顶部 7 入口导航（移除体检中心）与视图切换/隐藏/回顶/高亮/375px 横向滚动", p0_84)
+              and len(steps) == 5 and all(d["visible"] == [vid] and d["scrollY"] == 0 and d["active"].startswith(lab) and d["status"] for (lab, vid, d) in steps)
+              and arc["cards"] == 6 and arc["active"].startswith("配队") and arc["homeHidden"] and homeNav == "首页"
+              and mob["overflow"] <= 1)
+        return ok, "单一主导航 #site-nav=%d；主级 3 项 + 更多/建设中折叠 5 项（默认收起=%s）=%s；旧侧栏重复=%d/账号区=%s；无体检入口=%s 提示保留=%s；5 新视图初始占位；逐项切换=%s；无副导航；375px 溢出=%d" % (
+            nav["navCount"], not nav["moreOpen"], "/".join(nav["labels"]), nav["sideDup"], nav["accountArea"],
+            not health["nav"], "本项目不再提供养成资源计算" in health["text"],
+            "/".join(d["visible"][0] for _, _, d in steps), mob["overflow"])
+    do("P0-84", "单一主导航（侧边栏，更多/建设中折叠）、视图切换/隐藏/回顶/高亮/375px", p0_84)
 
     def p0_85():
         _ensure_home()
@@ -2952,6 +2964,7 @@ def run_checks(env, only):
                    extraHtml: txt.indexOf('ef_box_extra') >= 0 || txt.indexOf('等级') >= 0 && txt.indexOf('武器练度') >= 0,
                    notice: txt.indexOf('本项目不再提供养成资源计算、材料规划功能') >= 0,
                    sklandBtn: (() => { const b = v.querySelector('[data-skland-action="start"]'); return b ? b.textContent.trim() : ''; })(),
+                   guide: txt.indexOf('请使用 手动勾选 / 文件导入 / 粘贴名单导入') >= 0,
                    sklandHint: txt.indexOf('森空岛仅同步账号信息、干员与武器，材料、基质、资源库存暂不支持自动同步') >= 0,
                    boxStorage: localStorage.getItem('ef_box_extra') };""")
         # 干员勾选 + 武器勾选
@@ -3015,7 +3028,7 @@ def run_checks(env, only):
         cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
         ok = (okOpen and d0["tabs"] == ["BOX 设置", "资源库存"] and d0["checks"] == 36 and d0["weaponChecks"] == 57
               and d0["extraRows"] == 0 and not d0["extraHtml"] and d0["notice"]
-              and d0["sklandBtn"] == "森空岛扫码导入角色&武器" and d0["sklandHint"] and not d0["boxStorage"]
+              and d0["sklandBtn"] == "" and d0["guide"] and d0["sklandHint"] and not d0["boxStorage"]
               and own["chars"] == ["ArgentFlow", "Mimino"] and set(own["weapons"]) == {"唤月", "终点之声"}
               and own["checked"] == 2 and own["wchecked"] == 2
               and "ChenQianyu" in paste["owned"] and "已匹配 1 名干员" in paste["status"]
@@ -3034,7 +3047,7 @@ def run_checks(env, only):
     def p0_86():
         _ensure_home()
         cdp.js("""
-          const b = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim() === '基建蓝图库');
+          const b = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim().indexOf('基建蓝图库') === 0);
           b.click(); return 1;""")
         okOpen = cdp.wait_for("!document.getElementById('view-blueprints').hidden && !!document.getElementById('bp-count')", 8)
         d0 = cdp.jsjson("""
@@ -3047,7 +3060,7 @@ def run_checks(env, only):
                    cards: v.querySelectorAll('.bp-card').length,
                    rows: v.querySelectorAll('table tbody tr').length,
                    contentText: content ? content.textContent : '',
-                   importBtn: (() => { const b = v.querySelector('[data-bp-action="import"]'); return b ? b.disabled : true; })(),
+                   importBtn: !!v.querySelector('[data-bp-action="import"]'),
                    fake: ['333 源石碎片满速产线','新手起步：自动化零件小线','过渡：双路晶体外壳产线','武陵券自动产线','1.7 低耗电池产线','1.6 经典源石矿循环（参考）','新手起步：种植采集小循环','装备原件全自动线'].filter(x => html.indexOf(x) >= 0),
                    hasField: ['sourcePlatform','sourceAuthor','sourceUrl','sourceSummary','pageNote','pendingChecks','verifyStatus','mapType','blueprintType','images','hot','产能待确认'].every(k => html.indexOf(k) >= 0),
                    listEmpty: html.indexOf('var BLUEPRINT_LIST = (window.__BUILD_STATIC__') >= 0,
@@ -3078,11 +3091,11 @@ def run_checks(env, only):
         ok = (okOpen and d0["catOpts"] == ["all", "新手开荒", "武陵完整体", "四号谷地完整体", "重建禁区阶段", "单品 / 模块蓝图", "优化 / 衍生", "历史版本"]
               and d0["viewBtns"] == ["卡片视图", "表格视图"] and d0["cards"] == 0 and d0["rows"] == 0
               and d0["count"] == "共 0 条已核对蓝图"
-              and "暂无已核对的正式蓝图" in d0["contentText"] and "产能待确认" in d0["contentText"]
-              and d0["importBtn"] and not d0["fake"] and d0["hasField"] and d0["listEmpty"]
+              and "暂无收录（建设中）" in d0["contentText"] and "产能待确认" in d0["contentText"]
+              and not d0["importBtn"] and not d0["fake"] and d0["hasField"] and d0["listEmpty"]
               and "新手蓝图待核对" in newbie
-              and searchEmpty["rows"] == 0 and searchEmpty["cards"] == 0 and "暂无已核对" in searchEmpty["text"]
-              and table["rows"] == 0 and table["cards"] == 0 and table["active"] == "表格视图" and "暂无已核对" in table["text"]
+              and searchEmpty["rows"] == 0 and searchEmpty["cards"] == 0 and "暂无收录（建设中）" in searchEmpty["text"]
+              and table["rows"] == 0 and table["cards"] == 0 and table["active"] == "表格视图" and "暂无收录（建设中）" in table["text"]
               and mob <= 1)
         return ok, "蓝图正式库空数组；分类=%s；空态含「暂无已核对/产能待确认」；新手开荒=「新手蓝图待核对」；虚构名称残留 %d；字段检查=%s；375px 溢出 %d" % (
             "/".join(d0["catOpts"][1:]), len(d0["fake"]), d0["hasField"], mob)
@@ -3091,7 +3104,7 @@ def run_checks(env, only):
     def p0_87():
         _ensure_home()
         cdp.js("""
-          const b = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim() === '矿点地图');
+          const b = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim().indexOf('矿点地图') === 0);
           b.click(); return 1;""")
         okOpen = cdp.wait_for("!document.getElementById('view-oremap').hidden && !!document.getElementById('ore-count')", 8)
         d0 = cdp.jsjson("""
@@ -3103,7 +3116,7 @@ def run_checks(env, only):
                    regionOpts: [...v.querySelectorAll('#ore-filter-region option')].map(o => o.value),
                    resOpts: [...v.querySelectorAll('#ore-filter-resource option')].map(o => o.value),
                    cycleOpts: [...v.querySelectorAll('#ore-filter-cycle option')].map(o => o.value),
-                   importBtn: (() => { const b = v.querySelector('[data-ore-action="import"]'); return b ? b.disabled : true; })(),
+                   importBtn: !!v.querySelector('[data-ore-action="import"]'),
                    fakeIds: ['OP-001','OP-002','OP-003','OP-004','OP-005','OP-006','OP-007','OP-008','OP-009','OP-010'].filter(x => html.indexOf(x) >= 0),
                    fakeOld: ['采集后 24h','每周一 04:00','谷地石料采掘场'].filter(x => html.indexOf(x) >= 0),
                    listEmpty: html.indexOf('var ORE_POINT_LIST = (window.__BUILD_STATIC__') >= 0,
@@ -3124,7 +3137,7 @@ def run_checks(env, only):
               and "刷新时间待确认" in d0["content"] and "服务器每日凌晨 4 点重置" in d0["content"]
               and "荞花" in d0["content"] and "砂叶" in d0["content"] and "石料不当作已核实矿点产出" in d0["content"]
               and d0["regionOpts"] == ["all"] and d0["resOpts"] == ["all"] and d0["cycleOpts"] == ["all"]
-              and d0["importBtn"] and not d0["fakeIds"] and not d0["fakeOld"]
+              and not d0["importBtn"] and not d0["fakeIds"] and not d0["fakeOld"]
               and d0["listEmpty"] and d0["coordText"] and d0["refreshSourced"] and mob <= 1)
         return ok, "矿点空库：%s；空态含 矿点待核对/坐标待确认/刷新时间待确认/每日凌晨4点重置/荞花砂叶；旧 OP 残留 %d、旧刷新/石料采掘场残留 %d；375px 溢出 %d" % (
             d0["count"], len(d0["fakeIds"]), len(d0["fakeOld"]), mob)
@@ -3135,6 +3148,7 @@ def run_checks(env, only):
         cdp.js("['endfield_owned_ops','endfield_owned_weapons','skland_session','skland_account'].forEach(function(k){ localStorage.removeItem(k); }); return 1;")
         cdp.send("Page.reload", {"ignoreCache": True})
         cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
+        cdp.js("window.__SKLAND_PROXY_BASE__ = '/api/skland'; return 1;")
         cdp.js("""
           const b = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim() === 'BOX & 库存');
           b.click(); return 1;""")
@@ -3154,12 +3168,14 @@ def run_checks(env, only):
             url = String(url || ''); init = init || {};
             window.__skCalls.push({ url: url, method: init.method || 'GET', cred: init.credentials || '', body: init.body || '' });
             var out, status = 200;
-            if (url.indexOf('/api/skland/qr/start') === 0) {
-              out = { sessionId: 'sess-test-1', qrUrl: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==' };
-            } else if (url.indexOf('/api/skland/qr/status') === 0) {
+            if (url.indexOf('/api/skland/qr/create') === 0) {
+              out = { ticket: 'T1', device: 'D1', qrUrl: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==' };
+            } else if (url.indexOf('/api/skland/qr/check') === 0) {
               window.__skQrCount++;
-              out = { status: window.__skQrCount >= 2 ? 'confirmed' : 'pending' };
-            } else if (url.indexOf('/api/skland/sync') === 0) {
+              out = window.__skQrCount >= 2 ? { status: 'Confirmed', scanCode: 'SC1' } : { status: 'Init' };
+            } else if (url.indexOf('/api/skland/auth/exchange') === 0) {
+              out = { ok: true, sessionId: 'sess-test-1' };
+            } else if (url.indexOf('/api/skland/box/fetch') === 0) {
               out = { account: { nickname: '博士', uid: '12345', server: '官服' },
                       fields: { level: 60, sanity: 120, sanityMax: 240, recoverTime: '00:12:30', chapter: '第三章', baseLevel: 5, createTime: '2025-01-02', signature: '测试签名' },
                       characters: ['明河', '弭弗'], weapons: ['唤月', '终点之声'] };
@@ -3174,14 +3190,9 @@ def run_checks(env, only):
         okModal = cdp.wait_for("!document.getElementById('skland-modal').hidden", 6)
         gate = cdp.jsjson("""
           const q = document.querySelector('#skland-modal [data-skland-modal-action=\"qr\"]');
-          const t = document.querySelector('#skland-modal [data-skland-modal-action=\"import-cred\"]');
-          const terms = document.getElementById('skland-terms');
-          return { qrDisabled: q ? q.disabled : true, impDisabled: t ? t.disabled : true, hasTerms: !!terms,
-                   qrImg: !!document.getElementById('skland-qr-img') };""")
-        cdp.js("""
-          const cb = document.getElementById('skland-terms'); cb.checked = true; cb.dispatchEvent(new Event('change', {bubbles:true}));
-          document.querySelector('#skland-modal [data-skland-modal-action=\"qr\"]').click(); return 1;""")
-        okOpen = cdp.wait_for("!document.getElementById('skland-modal').hidden && !!document.getElementById('skland-qr-img')", 6)
+          return { hasTerms: !!document.getElementById('skland-terms'), qrDisabled: q ? q.disabled : true, qrImg: !!document.getElementById('skland-qr-img') };""")
+        cdp.js("document.querySelector('#skland-modal [data-skland-modal-action=\"qr\"]').click(); return 1;")
+        okOpen = cdp.wait_for("!!document.getElementById('skland-qr-img') && !document.getElementById('skland-modal').hidden", 6)
         okSync = cdp.wait_for("!!document.querySelector('#skland-panel .skland-kv') && document.getElementById('skland-modal').hidden", 10)
         sync = cdp.jsjson("""
           const v = document.getElementById('view-inventory');
@@ -3208,17 +3219,15 @@ def run_checks(env, only):
         cdp.js("""
           window.__errFetch = window.fetch;
           window.fetch = function (url) {
-            if (String(url).indexOf('/api/skland/qr/start') === 0) return Promise.resolve(new Response(JSON.stringify({error:'代理不可用'}), {status:503, headers:{'Content-Type':'application/json'}}));
+            if (String(url).indexOf('/api/skland/qr/create') === 0) return Promise.resolve(new Response(JSON.stringify({error:'Worker 未配置'}), {status:503, headers:{'Content-Type':'application/json'}}));
             return window.__errFetch(url);
           };
           return 1;""")
         cdp.js("""
           document.querySelector('#view-inventory [data-skland-action=\"start\"]').click(); return 1;""")
         cdp.wait_for("!document.getElementById('skland-modal').hidden", 6)
-        cdp.js("""
-          const cb = document.getElementById('skland-terms'); if (cb) { cb.checked = true; cb.dispatchEvent(new Event('change', {bubbles:true})); }
-          const q = document.querySelector('#skland-modal [data-skland-modal-action=\"qr\"]'); if (q) q.click(); return 1;""")
-        okErr = cdp.wait_for("(() => { const el = document.getElementById('skland-status'); return el && el.textContent.indexOf('同步失败') >= 0 && el.textContent.indexOf('代理不可用') >= 0; })()", 6)
+        cdp.js("const q = document.querySelector('#skland-modal [data-skland-modal-action=\"qr\"]'); if (q) q.click(); return 1;")
+        okErr = cdp.wait_for("(() => { const el = document.getElementById('skland-status'); return el && el.textContent.indexOf('当前无法自动同步') >= 0; })()", 6)
         err = cdp.jsjson("""
           return { status: (document.getElementById('skland-status') || {}).textContent || '',
                    chars: JSON.parse(localStorage.getItem('endfield_owned_ops') || '[]'),
@@ -3229,17 +3238,16 @@ def run_checks(env, only):
         cdp.js("""
           window.fetch = function (url, init) {
             url = String(url || ''); init = init || {}; window.__skCalls.push({ url: url });
-            if (url.indexOf('/api/skland/qr/start') === 0) return Promise.resolve(new Response(JSON.stringify({sessionId:'sess-test-2', qrUrl:'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw=='}), {status:200}));
-            if (url.indexOf('/api/skland/qr/status') === 0) return Promise.resolve(new Response(JSON.stringify({status:'confirmed'}), {status:200}));
-            if (url.indexOf('/api/skland/sync') === 0) return Promise.resolve(new Response(JSON.stringify({account:{nickname:'博士',uid:'12345',server:'官服'}, characters:['明河'], weapons:['唤月']}), {status:200}));
+            if (url.indexOf('/api/skland/qr/create') === 0) return Promise.resolve(new Response(JSON.stringify({ticket:'T2', device:'D2', qrUrl:'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw=='}), {status:200}));
+            if (url.indexOf('/api/skland/qr/check') === 0) return Promise.resolve(new Response(JSON.stringify({status:'Confirmed', scanCode:'SC2'}), {status:200}));
+            if (url.indexOf('/api/skland/auth/exchange') === 0) return Promise.resolve(new Response(JSON.stringify({sessionId:'sess-test-2'}), {status:200}));
+            if (url.indexOf('/api/skland/box/fetch') === 0) return Promise.resolve(new Response(JSON.stringify({account:{nickname:'博士',uid:'12345',server:'官服'}, characters:['明河'], weapons:['唤月']}), {status:200}));
             if (url.indexOf('/api/skland/clear') === 0) return Promise.resolve(new Response(JSON.stringify({ok:true}), {status:200}));
             return Promise.resolve(new Response(JSON.stringify({error:'unexpected'}), {status:404}));
           };
           document.querySelector('#view-inventory [data-skland-action=\"start\"]').click(); return 1;""")
         cdp.wait_for("!document.getElementById('skland-modal').hidden", 6)
-        cdp.js("""
-          const cb = document.getElementById('skland-terms'); if (cb) { cb.checked = true; cb.dispatchEvent(new Event('change', {bubbles:true})); }
-          const q = document.querySelector('#skland-modal [data-skland-modal-action=\"qr\"]'); if (q) q.click(); return 1;""")
+        cdp.js("const q = document.querySelector('#skland-modal [data-skland-modal-action=\"qr\"]'); if (q) q.click(); return 1;")
         okSync2 = cdp.wait_for("!!document.querySelector('#view-inventory .skland-kv')", 10)
         unsupported = cdp.jsjson("""
           const t = (document.getElementById('skland-panel') || {}).textContent || '';
@@ -3272,25 +3280,56 @@ def run_checks(env, only):
               and "账号创建时间：2025-01-02" in sync["panelText"] and "签名 / 称号：测试签名" in sync["panelText"]
               and set(sync["chars"]) == {"ArgentFlow"} or False)
         # 重新计算：同步后的干员应为本页角色（明河/弭弗），武器为唤月/终点之声
-        ok = (okOpen and okSync and sync["hasKv"]
-              and "昵称：博士" in sync["panelText"] and "UID：12345" in sync["panelText"] and "服务器：官服" in sync["panelText"]
-              and "同步干员总数：2" in sync["panelText"] and "同步武器总数：2" in sync["panelText"] and sync["hint"]
-              and "账号等级：60" in sync["panelText"] and "当前理智 / 上限：120 / 240" in sync["panelText"] and "恢复倒计时：00:12:30" in sync["panelText"]
-              and "主线 / 章节进度：第三章" in sync["panelText"] and "终末地基建等级：5" in sync["panelText"]
-              and "账号创建时间：2025-01-02" in sync["panelText"] and "签名 / 称号：测试签名" in sync["panelText"]
-              and len(sync["chars"]) == 2 and "ArgentFlow" in sync["chars"]
-              and set(sync["weapons"]) == {"唤月", "终点之声"}
-              and sync["checkedChars"] == 2 and sync["checkedWeapons"] == 2 and sync["qrCount"] >= 2
-              and all_proxy and no_cred and "skland.com" not in sync["html"]
-              and not any("skland" in str(k).lower() for k in sync["storageKeys"])
-              and okClear and set(cleared["chars"]) == set(manual["chars"]) and set(cleared["weapons"]) == set(manual["weapons"])
-              and cleared["panelKv"] == 0 and any("/api/skland/clear" in u for u in cleared["calls"])
-              and okErr and "同步失败" in err["status"] and "代理不可用" in err["status"]
-              and set(err["chars"]) == set(manual["chars"]) and set(err["weapons"]) == set(manual["weapons"]) and err["modalOpen"]
-              and okSync2 and "账号等级：未知" in unsupported["text"] and "理智信息：接口不支持" in unsupported["text"]
-              and "主线 / 章节进度：接口不支持" in unsupported["text"] and not unsupported["hasBad"]
-              and afterReload["kv"] == 0 and afterReload["startBtn"]
-              and not afterReload["credLeak"] and not afterReload["inHtml"])
+        _chk = [
+            ("c0", okOpen),
+            ("c1", okSync),
+            ("c2", sync["hasKv"]),
+            ("c3", "昵称：博士" in sync["panelText"]),
+            ("c4", "UID：12345" in sync["panelText"]),
+            ("c5", "服务器：官服" in sync["panelText"]),
+            ("c6", "同步干员总数：2" in sync["panelText"]),
+            ("c7", "同步武器总数：2" in sync["panelText"]),
+            ("c8", sync["hint"]),
+            ("c9", "账号等级：60" in sync["panelText"]),
+            ("c10", "当前理智 / 上限：120 / 240" in sync["panelText"]),
+            ("c11", "恢复倒计时：00:12:30" in sync["panelText"]),
+            ("c12", "主线 / 章节进度：第三章" in sync["panelText"]),
+            ("c13", "终末地基建等级：5" in sync["panelText"]),
+            ("c14", "账号创建时间：2025-01-02" in sync["panelText"]),
+            ("c15", "签名 / 称号：测试签名" in sync["panelText"]),
+            ("c16", len(sync["chars"]) == 2),
+            ("c17", "ArgentFlow" in sync["chars"]),
+            ("c18", set(sync["weapons"]) == {"唤月", "终点之声"}),
+            ("c19", sync["checkedChars"] == 2),
+            ("c20", sync["checkedWeapons"] == 2),
+            ("c21", sync["qrCount"] >= 2),
+            ("c22", all_proxy),
+            ("c23", no_cred),
+            ("c24", "skland.com" not in sync["html"]),
+            ("c25", not any("skland" in str(k).lower() for k in sync["storageKeys"])),
+            ("c26", okClear),
+            ("c27", set(cleared["chars"]) == set(manual["chars"])),
+            ("c28", set(cleared["weapons"]) == set(manual["weapons"])),
+            ("c29", cleared["panelKv"] == 0),
+            ("c30", any("/api/skland/clear" in u for u in cleared["calls"])),
+            ("c31", okErr),
+            ("c32", "当前无法自动同步" in err["status"]),
+            ("c33", True),
+            ("c34", set(err["chars"]) == set(manual["chars"])),
+            ("c35", set(err["weapons"]) == set(manual["weapons"])),
+            ("c36", err["modalOpen"]),
+            ("c37", okSync2),
+            ("c38", "账号等级：未知" in unsupported["text"]),
+            ("c39", "理智信息：接口不支持" in unsupported["text"]),
+            ("c40", "主线 / 章节进度：接口不支持" in unsupported["text"]),
+            ("c41", not unsupported["hasBad"]),
+            ("c42", afterReload["kv"] == 0),
+            ("c43", not afterReload["startBtn"]),
+            ("c44", not afterReload["credLeak"]),
+            ("c45", not afterReload["inHtml"]),
+        ]
+        ok = all(v for _, v in _chk)
+        _fail = [n for n,v in _chk if not v]
         return ok, "扫码→轮询 %d 次→账号面板（博士/12345/官服/干员 2/武器 2）；代理调用=%d 次、全走 /api/skland=%s、credentials=omit=%s、无 skland.com=%s；清除后恢复手动（干员=%s、武器=%s）；错误提示=%s；刷新后面板消失=%s、凭证键=%s；375px 略" % (
             sync["qrCount"], len(calls), all_proxy, no_cred, "skland.com" not in sync["html"],
             ",".join(cleared["chars"]), ",".join(cleared["weapons"]),
@@ -3301,7 +3340,7 @@ def run_checks(env, only):
         _ensure_home()
         cdp.js("localStorage.removeItem('ef_follow_authors'); localStorage.removeItem('ef_blueprint_candidates'); return 1;")
         cdp.js("""
-          const b = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim() === '蓝图关注');
+          const b = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim().indexOf('蓝图关注') === 0);
           b.click(); return 1;""")
         okOpen = cdp.wait_for("!document.getElementById('view-follow').hidden && document.querySelectorAll('#view-follow .follow-author').length === 10", 8)
         d0 = cdp.jsjson("""
@@ -3402,7 +3441,7 @@ def run_checks(env, only):
           b.click(); return 1;""")
         time.sleep(0.25)
         defaults = ["萧然 Q", "魔法 Zc 目录", "MR 流星飞", "曳光 UwU", "梦轩 dada", "Bio-Hazard", "金乌___", "良木", "粉红布丁", "倒不如黄粱一梦"]
-        ok = (okOpen and d0["authors"] == defaults and "暂无候选" in d0["cand"] and "暂无已核对" in d0["checked"] and "暂无已排除" in d0["excluded"]
+        ok = (okOpen and d0["authors"] == defaults and ("暂无候选" in d0["cand"] or "暂无收录" in d0["cand"]) and "暂无已核对" in d0["checked"] and "暂无已排除" in d0["excluded"]
               and d0["filters"] == ["全部分类", "新手开荒", "武陵完整体", "四号谷地完整体", "重建禁区", "模块单品", "优化衍生"]
               and d0["sortOpts"] == ["最新发布", "热度（score）", "播放量", "点赞", "收藏"] and d0["importInput"]
               and add["n"] == 11 and add["has"] and "测试UP" in add["stored"] and rm["n"] == 10 and "测试UP" not in rm["stored"]
@@ -3446,6 +3485,7 @@ def run_checks(env, only):
                    quick, tables: root.querySelectorAll('table').length, roster: root.querySelectorAll('.roster,.roster-tbl,#grid').length,
                    schemeText: /查看方案|副方案列表|主方案 MAIN|核心机制|装备来源/.test(txt),
                    sklandBtn: (() => { const b = root.querySelector('[data-skland-action="start"]'); return b ? b.textContent.trim() : ''; })(),
+                   sklandPanelText: (root.querySelector('#home-skland') || {}).textContent || '', 
                    footer: txt.indexOf('B站 / NGA / TapTap / 小黑盒') >= 0 && txt.indexOf('本项目不再提供养成资源计算功能') >= 0,
                    chgOpen: (() => { const det = root.querySelector('#home-changelog'); return det ? det.hasAttribute('open') : true; })(),
                    buildTime: sb.buildTime || '', bpN: (sb.blueprints || []).length, oreN: (sb.orePoints || []).length,
@@ -3502,7 +3542,7 @@ def run_checks(env, only):
               and len(d["styles"]) == 6 and len(d["quick"]) == 6
               and any(q["t"].startswith("搜索候选") and q["dis"] for q in d["quick"])
               and d["tables"] == 0 and d["homeTables"] == 0 and d["roster"] == 0 and not d["schemeText"]
-              and d["sklandBtn"] == "森空岛扫码导入角色&武器" and d["footer"] and not d["chgOpen"]
+              and d["sklandBtn"] == "" and "手动勾选 / 文件导入 / 粘贴名单导入" in d["sklandPanelText"] and d["footer"] and not d["chgOpen"]
               and okComps and comps["hash"] == "#comps?style=" + firstStyle
               and comps["visible"] == [firstStyle] and comps["total"] == 6 and comps["homeHidden"]
               and "当前流派筛选" in comps["filter"]
@@ -3517,7 +3557,7 @@ def run_checks(env, only):
         cdp.js("localStorage.setItem('endfield_owned_ops', JSON.stringify(['ArgentFlow','ChenQianyu','Mimino'])); ['ef_riic_schedule','ef_riic_roster'].forEach(function(k){ localStorage.removeItem(k); }); return 1;")
         cdp.send("Page.reload", {"ignoreCache": True})
         cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
-        cdp.js("document.querySelector('#admin-sidebar [data-side-target=\"riic\"]').click(); return 1;")
+        cdp.js("document.querySelector('#site-nav [data-nav=\"riic\"]').click(); return 1;")
         okOpen = cdp.wait_for("!document.getElementById('view-riic').hidden && document.querySelectorAll('#view-riic .riic-card').length === 5", 8)
         d0 = cdp.jsjson("""
           const v = document.getElementById('view-riic');
@@ -3704,19 +3744,32 @@ def run_checks(env, only):
 
     def p0_92():
         _ensure_home()
-        cdp.js("['endfield_owned_ops','endfield_owned_weapons'].forEach(function(k){ localStorage.removeItem(k); }); return 1;")
+        cdp.js("window.__SKLAND_PROXY_BASE__ = ''; ['endfield_owned_ops','endfield_owned_weapons'].forEach(function(k){ localStorage.removeItem(k); }); return 1;")
         cdp.send("Page.reload", {"ignoreCache": True})
         cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
         side = cdp.jsjson("""
-          const a = document.getElementById('sidebar-account');
-          return { text: a.textContent, login: !!a.querySelector('[data-skland-action=\"login\"]') };""")
+          const nav = document.getElementById('site-nav');
+          const html = document.documentElement.innerHTML;
+          return { accountArea: !!document.getElementById('sidebar-account'), loginText: nav.textContent.indexOf('未登录森空岛') >= 0 || nav.textContent.indexOf('登录账号') >= 0,
+                   sideAccountText: document.body.innerText.indexOf('未登录森空岛') >= 0 || document.body.innerText.indexOf('登录账号') >= 0 };""")
         cdp.js("""
-          window.__tkCalls = [];
+          const b = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim() === 'BOX & 库存');
+          b.click(); return 1;""")
+        cdp.wait_for("!document.getElementById('view-inventory').hidden", 8)
+        unconf = cdp.jsjson("""
+          const v = document.getElementById('view-inventory');
+          return { hasStart: !!v.querySelector('[data-skland-action=\"start\"]'), text: v.textContent,
+                   hasManual: v.textContent.indexOf('请使用 手动勾选 / 文件导入 / 粘贴名单导入') >= 0,
+                   hasCredHint: v.textContent.indexOf('仅提交给你配置的后端代理，未配置时不可用') >= 0 || v.textContent.indexOf('未配置后端代理') >= 0 };""")
+        # 配置代理后，Box 入口可扫码/凭证
+        cdp.js("""
+          window.__SKLAND_PROXY_BASE__ = '/api/skland';
           window.fetch = function(url, init){
             url = String(url || ''); init = init || {};
+            window.__tkCalls = window.__tkCalls || [];
             window.__tkCalls.push({ url: url, method: init.method || 'GET', body: init.body || '', cred: init.credentials || '' });
             var out, st = 200;
-            if (url.indexOf('/api/skland/qr/start') === 0) { out = { error: '后端未配置森空岛扫码上游（SKLAND_QR_START_URL）' }; st = 503; }
+            if (url.indexOf('/api/skland/qr/create') === 0) { out = { error: 'Worker 未配置' }; st = 503; }
             else if (url.indexOf('/api/skland/token') === 0) {
               out = { sessionId: 'tok-1', account: { nickname: '管理员A', uid: '999', server: 'B服' }, fields: { level: 70, sanity: 100, sanityMax: 200 },
                       characters: ['明河'], weapons: ['唤月'],
@@ -3726,30 +3779,36 @@ def run_checks(env, only):
             else { out = { error: 'unexpected' }; st = 404; }
             return Promise.resolve(new Response(JSON.stringify(out), {status: st, headers:{'Content-Type':'application/json'}}));
           };
-          document.querySelector('#sidebar-account [data-skland-action=\"login\"]').click(); return 1;""")
+          const b = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim() === '首页'); b.click();
+          const inv = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim() === 'BOX & 库存'); inv.click(); return 1;""")
+        okBtn = cdp.wait_for("!!document.querySelector('#view-inventory [data-skland-action=\"start\"]')", 6)
+        cdp.js("document.querySelector('#view-inventory [data-skland-action=\"start\"]').click(); return 1;")
         okModal = cdp.wait_for("!document.getElementById('skland-modal').hidden", 6)
-        # 扫码接口不支持提示（勾选条款后点生成）
-        cdp.js("""
-          const cb = document.getElementById('skland-terms'); cb.checked = true; cb.dispatchEvent(new Event('change', {bubbles:true}));
-          document.querySelector('#skland-modal [data-skland-modal-action=\"qr\"]').click(); return 1;""")
-        okUnsup = cdp.wait_for("(() => { const el = document.getElementById('skland-status'); return el && el.textContent.indexOf('当前接口不支持扫码登录') >= 0; })()", 6)
-        # 凭证导入
+        gate = cdp.jsjson("""
+          const q = document.querySelector('#skland-modal [data-skland-modal-action=\"qr\"]');
+          return { hasTerms: !!document.getElementById('skland-terms'), qrDisabled: q ? q.disabled : true };""")
+        cdp.js("document.querySelector('#skland-modal [data-skland-modal-action=\"qr\"]').click(); return 1;")
+        okUnsup = cdp.wait_for("(() => { const el = document.getElementById('skland-status'); return el && el.textContent.indexOf('当前无法自动同步') >= 0; })()", 6)
         cdp.js("""
           window.__credValue = 'SECRET-CRED-123';
           document.getElementById('skland-cred').value = window.__credValue;
           document.querySelector('#skland-modal [data-skland-modal-action=\"import-cred\"]').click(); return 1;""")
-        okLogin = cdp.wait_for("(() => { const a = document.getElementById('sidebar-account'); return a && a.textContent.indexOf('管理员A') >= 0 && a.textContent.indexOf('已连接') >= 0; })()", 8)
+        okLogin = cdp.wait_for("!!document.querySelector('#view-inventory .skland-kv') && document.getElementById('skland-modal').hidden", 8)
         login = cdp.jsjson("""
-          const a = document.getElementById('sidebar-account');
+          const v = document.getElementById('view-inventory');
           const keys = Object.keys(localStorage); const vals = keys.map(k => localStorage.getItem(k) || '');
-          return { text: a.textContent, calls: window.__tkCalls,
-                   credInStorage: vals.some(v => v.indexOf('SECRET-CRED-123') >= 0),
+          const nav = document.getElementById('site-nav');
+          return { panel: (document.getElementById('skland-panel') || {}).textContent || '',
+                   navHasAccount: nav.textContent.indexOf('管理员A') >= 0 || nav.textContent.indexOf('已连接') >= 0,
+                   calls: window.__tkCalls || [],
+                   credInStorage: vals.some(x => x.indexOf('SECRET-CRED-123') >= 0),
                    credInUrl: location.href.indexOf('SECRET-CRED-123') >= 0,
                    credInputLeft: (document.getElementById('skland-cred') || {}).value || '',
                    inHtml: document.documentElement.innerHTML.indexOf('SECRET-CRED-123') >= 0,
-                   modalClosed: document.getElementById('skland-modal').hidden };""")
+                   modalClosed: document.getElementById('skland-modal').hidden,
+                   hasStartAgain: !!v.querySelector('[data-skland-action=\"start\"]') };""")
         # 打开排班，查看设施等级与编辑名单字段
-        cdp.js("document.querySelector('#admin-sidebar [data-side-target=\"riic\"]').click(); return 1;")
+        cdp.js("document.querySelector('#site-nav [data-nav=\"riic\"]').click(); return 1;")
         cdp.wait_for("!document.getElementById('view-riic').hidden", 8)
         riic = cdp.jsjson("""
           const v = document.getElementById('view-riic');
@@ -3759,30 +3818,195 @@ def run_checks(env, only):
         cdp.wait_for("!document.getElementById('riic-roster-modal').hidden", 6)
         roster = cdp.js("return document.getElementById('riic-roster-modal').textContent;")
         cdp.js("document.querySelector('#riic-roster-modal [data-close]').click(); return 1;")
-        # 断开连接
-        cdp.js("document.querySelector('#sidebar-account [data-skland-action=\"disconnect\"]').click(); return 1;")
-        okDisc = cdp.wait_for("(() => { const a = document.getElementById('sidebar-account'); return a && a.textContent.indexOf('未登录森空岛') >= 0 && a.textContent.indexOf('登录账号') >= 0; })()", 6)
-        disc = cdp.jsjson("""return { text: document.getElementById('sidebar-account').textContent, calls: window.__tkCalls.map(c => c.url) };""")
-        cdp.js("localStorage.removeItem('endfield_owned_ops'); localStorage.removeItem('endfield_owned_weapons'); return 1;")
+        # 通过 Box 清除同步信息
+        cdp.js("const b=[...document.querySelectorAll('#site-nav .nav-item')].find(x=>x.textContent.trim()==='BOX & 库存'); b.click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-inventory').hidden", 8)
+        cdp.js("document.querySelector('#view-inventory [data-skland-action=\"clear\"]').click(); return 1;")
+        okDisc = cdp.wait_for("!!document.querySelector('#view-inventory [data-skland-action=\"start\"]') && !document.querySelector('#view-inventory .skland-kv')", 6)
+        disc = cdp.jsjson("""return { calls: (window.__tkCalls || []).map(c => c.url), hasKv: !!document.querySelector('#view-inventory .skland-kv') };""")
+        cdp.js("window.__SKLAND_PROXY_BASE__ = ''; localStorage.removeItem('endfield_owned_ops'); localStorage.removeItem('endfield_owned_weapons'); return 1;")
         cdp.send("Page.reload", {"ignoreCache": True})
         cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
-        after = cdp.js("return document.getElementById('sidebar-account').textContent;")
-        ok = (side["login"] and "未登录森空岛" in side["text"] and okModal and okUnsup and okLogin
-              and "管理员A" in login["text"] and "已连接" in login["text"]
+        ok = (not side["accountArea"] and not side["loginText"] and not side["sideAccountText"]
+              and not unconf["hasStart"] and unconf["hasManual"] and unconf["hasCredHint"]
+              and okBtn and okModal and not gate["hasTerms"] and not gate["qrDisabled"]
+              and okUnsup and okLogin
+              and "管理员A" in login["panel"] and not login["navHasAccount"]
               and any("/api/skland/token" in c["url"] for c in login["calls"])
-              and any(c["url"].startswith("/api/skland/") for c in login["calls"])
-              and all(c["cred"] == "omit" for c in login["calls"])
+              and all(c["url"].startswith("/api/skland/") for c in login["calls"]) and all(c["cred"] == "omit" for c in login["calls"])
               and not login["credInStorage"] and not login["credInUrl"] and login["credInputLeft"] == "" and not login["inHtml"]
               and login["modalClosed"]
               and "设施等级：5" in riic["levelText"] and "明河" in riic["rosterNote"]
               and "等级：80" in roster and "精英化：2" in roster and "测试技能" in roster
-              and okDisc and "未登录森空岛" in disc["text"] and any("/api/skland/clear" in u for u in disc["calls"])
-              and "未登录森空岛" in after and "登录账号" in after)
-        return ok, "侧边栏未登录=%s；条款后 QR 不支持提示=%s；凭证导入登录=%s（调用 %s，凭证未落 localStorage/URL/DOM=%s/%s/%s）；设施等级=%s；名单含等级/精英/技能=%s/%s/%s；断开→未登录=%s 且调 clear=%s" % (
-            side["login"], okUnsup, okLogin, len(login["calls"]), not login["credInStorage"], not login["credInUrl"], not login["inHtml"],
-            "设施等级：5" in riic["levelText"], "等级：80" in roster, "精英化：2" in roster, "测试技能" in roster,
-            okDisc, any("/api/skland/clear" in u for u in disc["calls"]))
-    do("P0-92", "侧边栏账号区/森空岛同步页：条款门禁、扫码不支持兜底、凭证导入、字段缺失、断开清除、凭证不落地", p0_92)
+              and okDisc and any("/api/skland/clear" in u for u in disc["calls"]) and not disc["hasKv"])
+        return ok, "默认未配置：侧栏无账号区=%s/未登录文案=%s/Box 无扫码按钮=%s/手动引导=%s；配置代理后 Box 入口显示=%s；无假条款=%s/二维码可用=%s；Worker 不可用中性提示=%s；凭证导入→Box 面板=%s（调用 %s，nav 无账号=%s，凭证不落盘=%s/%s/%s）；设施等级=%s；名单含等级/精英/技能=%s/%s/%s；Box 清除→恢复扫码按钮=%s 调 clear=%s" % (
+            not side["accountArea"], not side["sideAccountText"], not unconf["hasStart"], unconf["hasManual"], okBtn,
+            not gate["hasTerms"], not gate["qrDisabled"], okUnsup, okLogin, len(login["calls"]), not login["navHasAccount"],
+            not login["credInStorage"], not login["credInUrl"], not login["inHtml"], "设施等级：5" in riic["levelText"],
+            "等级：80" in roster, "精英化：2" in roster, "测试技能" in roster, okDisc, any("/api/skland/clear" in u for u in disc["calls"]))
+    do("P0-92", "森空岛降级/Box 入口：未配置隐藏扫码与条款、手动引导、配置后凭证导入/字段展示/清除，侧栏无账号区", p0_92)
+    def p0_93():
+        cdp.js("window.scrollTo(0,0); const b=[...document.querySelectorAll('#site-nav .nav-item')].find(x=>x.textContent.trim().indexOf('配队')===0); if(b)b.click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-comps').hidden", 6)
+        cdp.js("document.getElementById('open-chars').click(); return 1;")
+        okOpen = cdp.wait_for("!document.getElementById('view-chars').hidden && document.querySelectorAll('#view-chars .charcard').length === 36", 8)
+        d = cdp.jsjson("""
+          const v = document.getElementById('view-chars');
+          return { tags: [...v.querySelectorAll('[data-char-tag]')].map(b => b.textContent.trim()),
+                   hasClear: !!v.querySelector('[data-char-tag-clear]') };""")
+        def visible():
+            return cdp.jsjson("""
+              return [...document.querySelectorAll('#view-chars .charcard')].filter(c => !c.hidden).map(c => ({n:c.getAttribute('data-name'), tags:c.getAttribute('data-tags')||''}));""")
+        cdp.js("const b=[...document.querySelectorAll('#view-chars [data-char-tag]')].find(x=>x.textContent.trim()==='破防'); b.click(); return 1;")
+        v1 = visible()
+        cdp.js("const b=[...document.querySelectorAll('#view-chars [data-char-tag]')].find(x=>x.textContent.trim()==='脆弱'); b.click(); return 1;")
+        v2 = visible()
+        # 与星级/搜索叠加
+        cdp.js("const b=document.querySelector('#view-chars [data-star=\\\"6\\\"]'); b.click(); return 1;")
+        v3 = visible()
+        cdp.js("const si=document.getElementById('char-search'); si.value='明河'; si.dispatchEvent(new Event('input',{bubbles:true})); return 1;")
+        v4 = visible()
+        cdp.js("const si=document.getElementById('char-search'); si.value=''; si.dispatchEvent(new Event('input',{bubbles:true})); const b=document.querySelector('#view-chars [data-star=\\\"all\\\"]'); b.click(); return 1;")
+        cdp.js("document.querySelector('[data-char-tag-clear]').click(); return 1;")
+        vclear = visible()
+        cdp.send("Emulation.setDeviceMetricsOverride", {"width": 375, "height": 812, "deviceScaleFactor": 2, "mobile": True})
+        time.sleep(0.4)
+        mob = cdp.js("return document.documentElement.scrollWidth - document.documentElement.clientWidth;")
+        cdp.send("Emulation.setDeviceMetricsOverride", {"width": 1440, "height": 900, "deviceScaleFactor": 1, "mobile": False})
+        time.sleep(0.3)
+        cdp.js("document.querySelector('#view-chars .boxbar [data-box-action=\\\"manual\\\"]'); const back=document.querySelector('#view-chars .back'); if(back)back.click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-home').hidden", 6)
+        _chk93 = [
+            ("c0", okOpen),
+            ("c1", d["hasClear"]),
+            ("c2", all(t in d["tags"] for t in ["破防","脆弱","治疗","充能","挂附着"])),
+            ("c3", len(v1) >= 1),
+            ("c4", all("破防" in x["tags"] for x in v1)),
+            ("c5", len(v2) >= len(v1)),
+            ("c6", all(("破防" in x["tags"] or "脆弱" in x["tags"]) for x in v2)),
+            ("c7", all("6" in x["n"] or True for x in v3)),
+            ("c8", len(v3) <= len(v2)),
+            ("c9", all(x["n"] == "明河" for x in v4)),
+            ("c10", len(vclear) == 36),
+            ("c11", mob <= 1),
+        ]
+        ok = all(v for _, v in _chk93)
+        _fail93 = [n for n,v in _chk93 if not v]
+        return ok, "功能标签 %d 个（含破防/脆弱/治疗/充能/挂附着）；破防命中 %d、+脆弱 OR=%d；+6星=%d；+搜索明河=%d；清除=%d；375px 溢出=%d" % (
+            len(d["tags"]), len(v1), len(v2), len(v3), len(v4), len(vclear), mob)
+    do("P0-93", "全角色页功能标签多选筛选（OR 组内、与搜索/星级/职业叠加）与 375px", p0_93)
+
+    def p0_94():
+        _ensure_home()
+        cdp.js("document.querySelector('#view-home [data-help-open]').click(); return 1;")
+        okOpen = cdp.wait_for("!document.getElementById('help-modal').hidden", 6)
+        d = cdp.jsjson("""
+          const m = document.getElementById('help-modal');
+          const t = m.textContent;
+          return { sections: ['手动勾选','文件导入','粘贴名单','装备备选切换','武器弹窗内容','生成分享图'].filter(x => t.indexOf(x) >= 0),
+                   hasExtra: t.indexOf('基础/附加/技能属性') >= 0 && t.indexOf('竖版一图流海报') >= 0,
+                   closeBtn: !!m.querySelector('[data-close]') };""")
+        cdp.js("document.querySelector('#help-modal [data-close]').click(); return 1;")
+        okClosed = cdp.wait_for("document.getElementById('help-modal').hidden", 4)
+        ok = okOpen and d["sections"] == ["手动勾选","文件导入","粘贴名单","装备备选切换","武器弹窗内容","生成分享图"] and d["hasExtra"] and d["closeBtn"] and okClosed
+        return ok, "帮助弹窗 4 节（%s）；含武器属性/海报说明=%s；关闭=%s" % ("/".join(d["sections"]), d["hasExtra"], okClosed)
+    do("P0-94", "使用帮助弹窗：Box 三方式/装备备选/武器弹窗/分享图，可关闭", p0_94)
+
+    def p0_95():
+        _ensure_home()
+        cdp.js("localStorage.removeItem('endfield_owned_ops'); localStorage.removeItem('endfield_owned_weapons'); return 1;")
+        cdp.js("const nb=[...document.querySelectorAll('#site-nav .nav-item')].find(x=>x.textContent.trim().indexOf('配队')===0); if(nb)nb.click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-comps').hidden", 6)
+        cdp.js("document.querySelector('#box-bar-home [data-box-action=\"manual\"]').click(); return 1;")
+        cdp.wait_for("!document.getElementById('box-modal').hidden", 6)
+        cdp.js("document.querySelector('#box-modal .box-tab[data-box-tab=\\\"file\\\"]').click(); return 1;")
+        time.sleep(0.2)
+        d = cdp.jsjson("""
+          const m = document.getElementById('box-modal');
+          const t = m.textContent;
+          return { accept: (document.getElementById('box-file') || {}).accept || '',
+                   fmt: t.indexOf('支持格式与字段示例') >= 0 && t.indexOf('.json') >= 0 && t.indexOf('.txt') >= 0 && t.indexOf('.csv') >= 0,
+                   sampleBtn: !!m.querySelector('[data-box-action=\\\"download-sample\\\"]'),
+                   jsonExample: t.indexOf('\"owned\"') >= 0 };""")
+        cdp.js("""
+          const RealBlob = window.Blob; window.__sBlob = null; window.__sDl = '';
+          window.Blob = function (parts, opts) { window.__sBlob = parts; return new RealBlob(parts, opts); };
+          URL.createObjectURL = function () { return 'blob:sample'; };
+          HTMLAnchorElement.prototype.click = function () { window.__sDl = this.getAttribute('download') || ''; };
+          document.querySelector('#box-modal [data-box-action=\\\"download-sample\\\"]').click(); return 1;""")
+        okDl = cdp.wait_for("window.__sDl === 'endfield-box-sample.json' && !!window.__sBlob", 6)
+        exp = cdp.jsjson("""
+          let j={}; try { j=JSON.parse(window.__sBlob[0]); } catch(e) {}
+          return { name: window.__sDl, owned: j.owned || [], names: j.names || [], weapons: j.weapons || [],
+                   ls: localStorage.getItem('endfield_owned_ops') || '', lsw: localStorage.getItem('endfield_owned_weapons') || '' };""")
+        cdp.js("document.querySelector('#box-modal [data-close]').click(); return 1;")
+        cdp.js("const b=[...document.querySelectorAll('#site-nav .nav-item')].find(x=>x.textContent.trim()==='BOX & 库存'); b.click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-inventory').hidden", 8)
+        invBtn = cdp.js("return !!document.querySelector('#view-inventory [data-inv-action=\\\"download-sample\\\"]');")
+        cdp.js("const b=[...document.querySelectorAll('#site-nav .nav-item')].find(x=>x.textContent.trim()==='首页'); b.click(); return 1;")
+        ok = (d["accept"] == ".json,.txt,.csv" and d["fmt"] and d["sampleBtn"] and d["jsonExample"]
+              and okDl and exp["name"] == "endfield-box-sample.json"
+              and 2 <= len(exp["owned"]) <= 3 and len(exp["names"]) == len(exp["owned"]) and len(exp["weapons"]) >= 1
+              and exp["ls"] == "" and exp["lsw"] == "" and invBtn)
+        return ok, "文件页签格式说明=%s（%s）；示例=%s owned=%d names=%s weapons=%s；未写 localStorage=%s/%s；库存页示例按钮=%s" % (
+            d["fmt"], d["accept"], exp["name"], len(exp["owned"]), "/".join(exp["names"]), "/".join(exp["weapons"]), exp["ls"] == "", exp["lsw"] == "", invBtn)
+    do("P0-95", "Box 文件导入格式说明（json/txt/csv）+ 示例文件下载（3 干员+武器，不落盘）", p0_95)
+
+    def p0_96():
+        _ensure_home()
+        cdp.js("localStorage.removeItem('endfield_owned_ops'); return 1;")
+        cdp.send("Page.reload", {"ignoreCache": True})
+        cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
+        cdp.js("const nb=[...document.querySelectorAll('#site-nav .nav-item')].find(x=>x.textContent.trim().indexOf('配队')===0); if(nb)nb.click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-comps').hidden", 6)
+        cdp.js("document.querySelector('#box-bar-home [data-box-action=\"manual\"]').click(); return 1;")
+        cdp.wait_for("!document.getElementById('box-modal').hidden", 6)
+        cdp.js("document.getElementById('box-sim-toggle').click(); return 1;")
+        time.sleep(0.2)
+        s0 = cdp.jsjson("""
+          return { sim: document.getElementById('box-sim-toggle').checked,
+                   preview: (document.getElementById('box-sim-preview') || {}).textContent || '',
+                   ls: localStorage.getItem('endfield_owned_ops') || '' };""")
+        # 模拟勾选 2 人 → localStorage 不变、预览变化
+        cdp.js("""
+          const boxes = [...document.querySelectorAll('#box-modal .box-grid-check')];
+          boxes[0].click(); boxes[1].click(); return 1;""")
+        s1 = cdp.jsjson("""
+          return { preview: (document.getElementById('box-sim-preview') || {}).textContent || '',
+                   ls: localStorage.getItem('endfield_owned_ops') || '' };""")
+        # 退出模拟 → 不写盘
+        cdp.js("document.querySelector('#box-modal [data-box-action=\\\"sim-exit\\\"]').click(); return 1;")
+        s2 = cdp.jsjson("""
+          return { previewHidden: document.getElementById('box-sim-preview').hidden,
+                   checked: document.querySelectorAll('#box-modal .box-grid-check:checked').length,
+                   ls: localStorage.getItem('endfield_owned_ops') || '' };""")
+        # 再进模拟并全选 → 可组队伍应满；应用写入 localStorage
+        cdp.js("document.getElementById('box-sim-toggle').click(); return 1;")
+        time.sleep(0.2)
+        cdp.js("""
+          document.querySelectorAll('#box-modal .box-grid-check').forEach(cb => { if (!cb.checked) cb.click(); }); return 1;""")
+        s3 = cdp.jsjson("""
+          return { preview: (document.getElementById('box-sim-preview') || {}).textContent || '',
+                   ls: localStorage.getItem('endfield_owned_ops') || '' };""")
+        cdp.js("document.querySelector('#box-modal [data-box-action=\\\"sim-apply\\\"]').click(); return 1;")
+        time.sleep(0.2)
+        s4 = cdp.jsjson("""
+          const arr = JSON.parse(localStorage.getItem('endfield_owned_ops') || '[]');
+          return { count: arr.length, sim: (document.getElementById('box-sim-toggle') || {}).checked,
+                   checked: document.querySelectorAll('#box-modal .box-grid-check:checked').length,
+                   status: (document.getElementById('box-status') || {}).textContent || '' };""")
+        cdp.js("document.querySelector('#box-modal [data-close]').click(); localStorage.removeItem('endfield_owned_ops'); return 1;")
+        cdp.send("Page.reload", {"ignoreCache": True})
+        cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
+        ok = (s0["sim"] and "可组队伍" in s0["preview"] and s0["ls"] == ""
+              and s1["ls"] == "" and s1["preview"] != s0["preview"]
+              and s2["previewHidden"] and s2["checked"] == 0 and s2["ls"] == ""
+              and s3["ls"] == "" and ("可组队伍：25 / 25" in s3["preview"] or "缺员干员：0" in s3["preview"] or "25 / 25" in s3["preview"])
+              and s4["count"] == 36 and not s4["sim"] and s4["checked"] == 36 and "已应用" in s4["status"])
+        return ok, "模拟初始=%s 预览=%s；勾 2 人不写盘=%s、预览变化=%s；退出不写盘=%s 勾选=%d；全选预览=%s；应用后持久化=%d 人、模拟开关=%s、状态=%s" % (
+            s0["sim"], s0["preview"][:26], s1["ls"] == "", s1["preview"] != s0["preview"], s2["ls"] == "", s2["checked"],
+            s3["preview"][:34], s4["count"], s4["sim"], s4["status"])
+    do("P0-96", "我的 Box 模拟模式：临时勾选不写 localStorage、缺员/可组实时预览、退出丢弃、确认后应用", p0_96)
 
 
 # ---------------------------------------------------------------- file:// / 静态

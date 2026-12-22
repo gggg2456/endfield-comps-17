@@ -4954,7 +4954,17 @@
       "name": "唤月",
       "icon": "https://endfield.wiki.gg/images/Lunar_Calling_icon.png",
       "iconLocal": "images/items/item_f9bff85d47.png",
-      "farmLocations": []
+      "farmLocations": [
+        "应龙关",
+        "首墩",
+        "源石研究园",
+        "供能高地"
+      ],
+      "stats": {
+        "base": "意志提升",
+        "sub": "攻击提升",
+        "skill": "附术"
+      }
     },
     "聚合工业": {
       "name": "聚合工业",
@@ -5143,7 +5153,17 @@
       "name": "寒夜幽影",
       "icon": "https://endfield.wiki.gg/images/Umbra_of_Frigid_Eventide_icon.png",
       "iconLocal": "images/items/item_b9e92995ca.png",
-      "farmLocations": []
+      "farmLocations": [
+        "枢纽区",
+        "武陵城",
+        "藏剑谷",
+        "应龙关"
+      ],
+      "stats": {
+        "base": "敏捷提升",
+        "sub": "攻击提升",
+        "skill": "迸发"
+      }
     },
     "苦难的尽头": {
       "name": "苦难的尽头",
@@ -5155,7 +5175,18 @@
       "name": "甜美交易",
       "icon": "https://endfield.wiki.gg/images/Sweet_Deal_icon.png",
       "iconLocal": "images/items/item_220d570954.png",
-      "farmLocations": []
+      "farmLocations": [
+        "枢纽区",
+        "供能高地",
+        "首墩",
+        "试验园区",
+        "应龙关"
+      ],
+      "stats": {
+        "base": "力量提升",
+        "sub": "自然伤害提升",
+        "skill": "流转"
+      }
     },
     "J.E.T.": {
       "name": "J.E.T.",
@@ -5276,7 +5307,18 @@
       "name": "玉中身",
       "icon": "https://endfield.wiki.gg/images/Jade_Vessel_icon.png",
       "iconLocal": "images/items/item_0053f93678.png",
-      "farmLocations": []
+      "farmLocations": [
+        "应龙关",
+        "藏剑谷",
+        "枢纽区",
+        "源石研究园",
+        "矿脉源区"
+      ],
+      "stats": {
+        "base": "智识提升",
+        "sub": "寒冷伤害提升",
+        "skill": "效益"
+      }
     },
     "悠久传承": {
       "name": "悠久传承",
@@ -5288,7 +5330,16 @@
       "name": "孤舟",
       "icon": "https://endfield.wiki.gg/images/Lone_Barge_icon.png",
       "iconLocal": "images/items/item_6098d2a6dc.png",
-      "farmLocations": []
+      "farmLocations": [
+        "枢纽区",
+        "源石研究园",
+        "应龙关"
+      ],
+      "stats": {
+        "base": "意志提升",
+        "sub": "攻击提升",
+        "skill": "压制"
+      }
     },
     "雾中微光": {
       "name": "雾中微光",
