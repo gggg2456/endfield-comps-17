@@ -2869,7 +2869,7 @@ def run_checks(env, only):
         cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
         cdp.js("var b=document.querySelector('#site-nav [data-nav=\"home\"]'); if (b) b.click(); return 1;")
         cdp.wait_for("!document.getElementById('view-home').hidden", 8)
-        labels = ["首页","配队","BOX & 库存","基建蓝图库","蓝图关注","矿点地图","基建排班","搜索候选"]
+        labels = ["首页","配队","基建排班（帝江号）","BOX & 库存","基建蓝图库","蓝图关注","矿点地图","搜索候选"]
         nav = cdp.jsjson("""
           const items = [...document.querySelectorAll('#site-nav .nav-item')];
           const more = document.querySelector('#site-nav details.side-more');
@@ -2931,7 +2931,7 @@ def run_checks(env, only):
         starts = [x.split(" ")[0] for x in []]  # placeholder
         ok = (len(nav["labels"]) == 8
               and all(nav["labels"][i].startswith(labels[i]) for i in range(8))
-              and nav["navCount"] == 1 and nav["moreExists"] and not nav["moreOpen"] and nav["moreItems"] == 5
+              and nav["navCount"] == 1 and nav["moreExists"] and not nav["moreOpen"] and nav["moreItems"] == 4
               and nav["sideDup"] == 0 and not nav["accountArea"]
               and nav["active"] == ["首页"] and nav["labels"][0] == "首页"
               and all(newviews[v]["exists"] and newviews[v]["hidden"] and newviews[v]["text"] == "功能开发中" for v in newviews)
@@ -3554,193 +3554,76 @@ def run_checks(env, only):
             d["buildTime"], comps["hash"], "/".join(comps["visible"]), cleared["visible"], okQuick, mob["overflow"], mob["cols"])
     do("P0-90", "首页着陆页：Hero/概览统计/流派导航跳转筛选/快捷卡/森空岛入口/页脚，无配队正文与速查表", p0_90)
     def p0_91():
-        cdp.js("localStorage.setItem('endfield_owned_ops', JSON.stringify(['ArgentFlow','ChenQianyu','Mimino'])); ['ef_riic_schedule','ef_riic_roster'].forEach(function(k){ localStorage.removeItem(k); }); return 1;")
-        cdp.send("Page.reload", {"ignoreCache": True})
-        cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
-        cdp.js("document.querySelector('#site-nav [data-nav=\"riic\"]').click(); return 1;")
-        okOpen = cdp.wait_for("!document.getElementById('view-riic').hidden && document.querySelectorAll('#view-riic .riic-card').length === 5", 8)
+        cdp.js("window.scrollTo(0,0); const b=[...document.querySelectorAll('#site-nav .nav-item')].find(x=>x.textContent.trim().indexOf('基建排班')===0); if(b)b.click(); return 1;")
+        okOpen = cdp.wait_for("!document.getElementById('view-riic').hidden && !!document.querySelector('#view-riic [data-ric2=\\\"solve\\\"]')", 8)
         d0 = cdp.jsjson("""
           const v = document.getElementById('view-riic');
-          return { cards: [...v.querySelectorAll('.riic-card .riic-card-head h3')].map(e => e.textContent.trim()),
-                   btns: [...v.querySelectorAll('.riic-toolbar button')].map(b => b.textContent.trim()),
-                   note: v.textContent.indexOf('排班结果仅供参考，实际请以游戏内为准。') >= 0,
-                   pend: v.textContent.indexOf('整体效率：待确认') >= 0 && v.textContent.indexOf('心情回复/消耗速率：待确认') >= 0,
-                   trust: !!v.querySelector('[data-riic-facility="control"] .riic-trust-select'),
-                   roster: (v.querySelector('.riic-note') || {}).textContent || '' };""")
-        # 编辑名单
-        cdp.js("document.querySelector('#view-riic [data-riic-action=\"roster\"]').click(); return 1;")
-        okRoster = cdp.wait_for("!document.getElementById('riic-roster-modal').hidden", 6)
-        roster = cdp.jsjson("""
-          const m = document.getElementById('riic-roster-modal');
-          return { items: m.querySelectorAll('.riic-roster-item').length,
-                   text: m.textContent,
-                   missing: (m.textContent.match(/接口不支持/g) || []).length,
-                   checks: m.querySelectorAll('.riic-roster-check:checked').length };""")
-        cdp.js("""
-          const inp = document.getElementById('riic-roster-search'); inp.value = '明河'; inp.dispatchEvent(new Event('input', {bubbles:true})); return 1;""")
-        srh = cdp.jsjson("""return [...document.querySelectorAll('#riic-roster-modal .riic-roster-item')].filter(x => !x.hidden).length;""")
-        cdp.js("""
-          const inp = document.getElementById('riic-roster-search'); inp.value = ''; inp.dispatchEvent(new Event('input', {bubbles:true}));
-          for (const cb of document.querySelectorAll('#riic-roster-modal .riic-roster-check')) { if (!cb.checked) cb.click(); }
-          document.querySelector('#riic-roster-modal [data-riic-action=\"roster-save\"]').click(); return 1;""")
-        time.sleep(0.2)
-        # 添加 A/B 班 + 信赖位
-        cdp.js("""
-          const add = (fid, shift, name) => { const el = document.querySelector('#view-riic [data-riic-add=\"' + fid + ':' + shift + '\"]'); el.value = name; el.dispatchEvent(new Event('change', {bubbles:true})); };
-          add('control', 'A', '明河'); add('control', 'B', '陈千语');
-          const ts = document.querySelector('#view-riic [data-riic-facility=\"control\"] .riic-trust-select'); ts.value = '明河'; ts.dispatchEvent(new Event('change', {bubbles:true}));
-          return 1;""")
-        sched = cdp.jsjson("""
-          const card = document.querySelector('#view-riic [data-riic-facility=\"control\"]');
-          return { members: [...card.querySelectorAll('.riic-member')].map(x => x.textContent.replace('×','').trim()),
-                   trust: [...card.querySelectorAll('[data-riic-remove-trust]')].map(x => x.getAttribute('data-riic-remove-trust')),
-                   issues: (document.getElementById('riic-issues') || {}).textContent || '' };""")
-        # 时段未覆盖 / 重叠 / 结束早于开始
-        cdp.js("""
-          const setT = (fid, key, val) => { const el = document.querySelector('#view-riic [data-riic-time=\"' + fid + ':' + key + '\"]'); el.value = val; el.dispatchEvent(new Event('change', {bubbles:true})); };
-          setT('control', 'endA', '12:00'); setT('control', 'startB', '14:00');
-          return 1;""")
-        gap = cdp.js("return (document.getElementById('riic-issues') || {}).textContent || '';")
-        cdp.js("const setT=(fid,key,val)=>{const el=document.querySelector('#view-riic [data-riic-time=\"'+fid+':'+key+'\"]');el.value=val;el.dispatchEvent(new Event('change',{bubbles:true}));}; setT('control','endA','10:00'); setT('control','startB','09:00'); setT('control','endB','13:00'); return 1;")
-        overlap = cdp.js("return (document.getElementById('riic-issues') || {}).textContent || '';")
-        cdp.js("const setT=(fid,key,val)=>{const el=document.querySelector('#view-riic [data-riic-time=\"'+fid+':'+key+'\"]');el.value=val;el.dispatchEvent(new Event('change',{bubbles:true}));}; setT('control','endA','12:00'); setT('control','startB','14:00'); setT('control','endB','24:00'); return 1;")
-        gap2 = cdp.js("return (document.getElementById('riic-issues') || {}).textContent || '';")
-        # 跨设施重复 + 人数超限（导入确认流程）
-        fixture = {"schedule": {"facilities": [
-            {"id":"control","name":"总控中枢","slots":3,"shiftA":["明河","明河","陈千语","米米诺"],"shiftB":["明河"],"startA":"00:00","endA":"13:00","startB":"13:00","endB":"24:00","trustSlots":[]},
-            {"id":"reception","name":"会客室","slots":2,"shiftA":["明河"],"shiftB":[],"startA":"00:00","endA":"24:00","startB":"13:00","endB":"24:00","trustSlots":[]},
-            {"id":"grow","name":"培养舱","slots":2,"shiftA":[],"shiftB":[],"startA":"14:00","endA":"12:00","startB":"13:00","endB":"24:00","trustSlots":[]},
-            {"id":"manufacture1","name":"制造舱 Ⅰ","slots":3,"shiftA":[],"shiftB":[],"startA":"00:00","endA":"13:00","startB":"13:00","endB":"24:00","trustSlots":[]},
-            {"id":"manufacture2","name":"制造舱 Ⅱ","slots":3,"shiftA":[],"shiftB":[],"startA":"00:00","endA":"13:00","startB":"13:00","endB":"24:00","trustSlots":[]}
-          ], "production": {"operatorExp": None,"weaponExp": None,"goldItem": None}, "moodLoopLoss": None}, "roster": ["明河","陈千语","米米诺"]}
-        cdp.js("""
-          const dt = new DataTransfer();
-          dt.items.add(new File([%s], 'riic.json', {type:'application/json'}));
-          const inp = document.getElementById('riic-import-file'); inp.files = dt.files; inp.dispatchEvent(new Event('change', {bubbles:true})); return 1;""" % json.dumps(json.dumps(fixture, ensure_ascii=False)))
-        okConf = cdp.wait_for("!!document.querySelector('#riic-import-confirm [data-riic-confirm=\"yes\"]')", 6)
-        before = cdp.js("return !!document.querySelector('#view-riic [data-riic-facility=\"control\"] .riic-member');")
-        cdp.js("document.querySelector('#riic-import-confirm [data-riic-confirm=\"yes\"]').click(); return 1;")
+          const t = v.textContent;
+          return { levels: v.querySelectorAll('[id^=riic2-lv-]').length, mfg: !!document.getElementById('riic2-mfg'),
+                   oldFake: [ 'A班 00:00-13:00','心情回复/消耗速率：待确认','接口不支持','添加干员','待确认' ].filter(x => t.indexOf(x) >= 0),
+                   btns: [...v.querySelectorAll('[data-ric2]')].map(b => b.textContent.trim()) };""")
+        cdp.js("document.querySelector('#view-riic [data-ric2=\\\"demo\\\"]').click(); return 1;")
+        okRows = cdp.wait_for("document.querySelectorAll('#view-riic [data-ric2-room]').length >= 5 && !document.querySelector('#view-riic [data-ric2=\\\"solve\\\"]').disabled", 20)
         time.sleep(0.3)
-        issues = cdp.js("return (document.getElementById('riic-issues') || {}).textContent || '';")
-        # 移除 + 清空 + 保存
-        cdp.js("""
-          document.querySelector('#view-riic [data-riic-facility=\"control\"] [data-riic-clear=\"control|A\"]').click(); return 1;""")
-        time.sleep(0.2)
-        cdp.js("document.querySelector('#view-riic [data-riic-action=\"save\"]').click(); return 1;")
-        time.sleep(0.2)
-        saved = cdp.jsjson("return JSON.parse(localStorage.getItem('ef_riic_schedule') || '{}');")
-        # 生产配置
-        cdp.js("document.querySelector('#view-riic [data-riic-action=\"prod\"]').click(); return 1;")
-        cdp.wait_for("!document.getElementById('riic-prod-modal').hidden", 6)
-        cdp.js("""
-          document.getElementById('riic-prod-operatorExp').value = 'operatorExp';
-          document.getElementById('riic-prod-goldItem').value = 'goldItem';
-          const c = document.querySelector('#riic-prod-modal .riic-assist-check'); if (c) c.click();
-          document.querySelector('#riic-prod-modal [data-riic-action=\"prod-save\"]').click(); return 1;""")
-        time.sleep(0.2)
-        prod = cdp.js("return JSON.parse(localStorage.getItem('ef_riic_schedule') || '{}').production || {};")
-        # 生成排班
-        cdp.js("document.querySelector('#view-riic [data-riic-action=\"gen\"]').click(); return 1;")
-        cdp.wait_for("!document.getElementById('riic-gen-modal').hidden", 6)
-        cdp.js("""
-          const req = [...document.querySelectorAll('#riic-gen-modal .riic-gen-required')].find(x => x.value === '明河'); if (req) req.checked = true;
-          const exc = [...document.querySelectorAll('#riic-gen-modal .riic-gen-excluded')].find(x => x.value === '米米诺'); if (exc) exc.checked = true;
-          document.querySelector('#riic-gen-modal [data-riic-action=\"gen-run\"]').click(); return 1;""")
-        time.sleep(0.3)
-        gen = cdp.jsjson("""
+        d1 = cdp.jsjson("""
           const v = document.getElementById('view-riic');
-          return { hasRec: v.textContent.indexOf('推荐方案') >= 0,
-                   names: [...v.querySelectorAll('.riic-member')].map(x => x.getAttribute('data-riic-member')),
-                   issues: (document.getElementById('riic-issues') || {}).textContent || '' };""")
+          const t = v.textContent;
+          return { rows: v.querySelectorAll('[data-ric2-room]').length,
+                   text: t,
+                   hasCenter: t.indexOf('总控中枢') >= 0, hasGuest: t.indexOf('会客室') >= 0,
+                   hasMfg: t.indexOf('制造舱1') >= 0 || t.indexOf('制造舱2') >= 0, hasGrow: t.indexOf('培养舱') >= 0,
+                   hasMood: t.indexOf('消耗') >= 0 && t.indexOf('恢复') >= 0,
+                   hasVerify: t.indexOf('校验：通过') >= 0,
+                   hasSolver: t.indexOf('RIIC-Web') >= 0 || t.indexOf('455d7f17') >= 0,
+                   bad: ['待确认','接口不支持','A班 00:00-13:00','添加干员'].filter(x => t.indexOf(x) >= 0),
+                   hasScore: /评分：/.test(t), rowsHtml: v.querySelector('.riic-table-wrap') ? v.querySelector('.riic-table-wrap').textContent.slice(0, 240) : '' };""")
         # 导出 JSON
         cdp.js("""
-          const RealBlob = window.Blob; window.__riicDl=''; window.__riicBlob=null;
-          window.Blob = function(parts, opts){ window.__riicBlob = parts; return new RealBlob(parts, opts); };
-          URL.createObjectURL = function(){ return 'blob:riic'; };
-          HTMLAnchorElement.prototype.click = function(){ window.__riicDl = this.getAttribute('download') || ''; };
-          document.querySelector('#view-riic [data-riic-action=\"export\"]').click(); return 1;""")
-        okExp = cdp.wait_for("window.__riicDl === 'endfield-riic-schedule.json' && !!window.__riicBlob", 6)
-        exp = cdp.jsjson("let j={}; try{j=JSON.parse(window.__riicBlob[0]);}catch(e){} return {name:window.__riicDl, fac:(j.schedule&&j.schedule.facilities||[]).length, roster:j.roster||[], hasToken:/token|cred|session/i.test(window.__riicBlob[0])};")
-        # 报告
-        cdp.js("document.querySelector('#view-riic [data-riic-action=\"report\"]').click(); return 1;")
-        okRep = cdp.wait_for("!document.getElementById('view-riic-report').hidden && !!document.getElementById('riic-report-content')", 8)
-        rep = cdp.jsjson("""
-          const t = document.getElementById('view-riic-report').textContent;
-          return { text: t, pend: (t.match(/待确认/g) || []).length,
-                   hasEff: t.indexOf('整体效率：待确认') >= 0, hasNote: t.indexOf('等效产出仅供参考，不等同实际物品数量。') >= 0,
-                   hasProd: t.indexOf('生产配置') >= 0, hasExpBtn: !!document.querySelector('#view-riic-report [data-riic-action=\"export-report-img\"]') };""")
+          const RealBlob = window.Blob; window.__schedBlob=null; window.__schedDl='';
+          window.Blob = function(parts, opts){ window.__schedBlob = parts; return new RealBlob(parts, opts); };
+          URL.createObjectURL = function(){ return 'blob:sched'; };
+          HTMLAnchorElement.prototype.click = function(){ window.__schedDl = this.getAttribute('download') || ''; };
+          document.querySelector('#view-riic [data-ric2=\\\"export\\\"]').click(); return 1;""")
+        okExp = cdp.wait_for("window.__schedDl === 'endfield-riic-schedule.json' && !!window.__schedBlob", 6)
+        exp = cdp.jsjson("""
+          let j={}; try { j=JSON.parse(window.__schedBlob[0]); } catch(e) {}
+          return { name: window.__schedDl, rooms: (j.result && j.result.rooms || []).length,
+                   hasCenter: !!(j.result && j.result.center), rev: j.source || '', token: /token|cred|scanCode/.test(window.__schedBlob[0]) || false };""")
+        # 微调
+        cdp.js("document.querySelector('#view-riic [data-ric2=\\\"edit\\\"]').click(); return 1;")
+        time.sleep(0.2)
+        edit = cdp.jsjson("""
+          const sels = [...document.querySelectorAll('#view-riic [data-ric2-edit]')];
+          return { count: sels.length, firstKey: sels[0] ? sels[0].getAttribute('data-ric2-edit') : '' };""")
         cdp.js("""
-          window.html2canvas = function(){ const c = document.createElement('canvas'); c.width = 20; c.height = 20; return Promise.resolve(c); };
-          window.__repDl = '';
-          HTMLAnchorElement.prototype.click = function(){ window.__repDl = this.getAttribute('download') || ''; };
-          document.querySelector('#view-riic-report [data-riic-action=\"export-report-img\"]').click(); return 1;""")
-        okImg = cdp.wait_for("window.__repDl === 'endfield-riic-report.png'", 6)
+          const sels = [...document.querySelectorAll('#view-riic [data-ric2-edit]')];
+          if (sels.length > 1) { const opts=[...sels[1].options].map(o=>o.value).filter(Boolean); if (opts.length) sels[1].value = opts[0]; }
+          document.querySelector('#view-riic [data-ric2=\\\"apply-edit\\\"]').click(); return 1;""")
+        okEdit = cdp.wait_for("!document.querySelector('#view-riic [data-ric2=\\\"solve\\\"]').disabled && document.querySelectorAll('#view-riic [data-ric2-room]').length >= 5", 20)
+        # 重新计算
+        cdp.js("document.querySelector('#view-riic [data-ric2=\\\"reschedule\\\"]').click(); return 1;")
+        okRe = cdp.wait_for("!document.querySelector('#view-riic [data-ric2=\\\"solve\\\"]').disabled && document.querySelectorAll('#view-riic [data-ric2-room]').length >= 5", 20)
         # 375px
-        cdp.js("document.querySelector('#view-riic-report [data-riic-action=\"back-riic\"]').click(); return 1;")
-        cdp.wait_for("!document.getElementById('view-riic').hidden", 6)
         cdp.send("Emulation.setDeviceMetricsOverride", {"width": 375, "height": 812, "deviceScaleFactor": 2, "mobile": True})
         time.sleep(0.4)
         mob = cdp.jsjson("""
-          const grid = document.querySelector('#view-riic .riic-facilities');
+          const v = document.getElementById('view-riic');
+          const cfg = v.querySelector('.riic2-config');
           return { overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-                   cols: grid ? getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length : 0 };""")
+                   cfgRight: cfg ? Math.round(cfg.getBoundingClientRect().right) : 0 };""")
         cdp.send("Emulation.setDeviceMetricsOverride", {"width": 1440, "height": 900, "deviceScaleFactor": 1, "mobile": False})
         time.sleep(0.3)
-        cdp.js("['endfield_owned_ops','ef_riic_schedule','ef_riic_roster'].forEach(function(k){ localStorage.removeItem(k); }); return 1;")
-        cdp.send("Page.reload", {"ignoreCache": True})
-        cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
-        _chk = [
-            ("c0", okOpen),
-            ("c1", d0["cards"] == ["总控中枢","会客室","培养舱","制造舱 Ⅰ","制造舱 Ⅱ"]),
-            ("c2", d0["note"]),
-            ("c3", d0["pend"]),
-            ("c4", d0["trust"]),
-            ("c5", all(x in d0["btns"] for x in ["森空岛同步","编辑名单","生产配置","生成排班","详细报告"])),
-            ("c6", okRoster),
-            ("c7", roster["items"] == 3),
-            ("c8", roster["missing"] >= 3),
-            ("c9", srh == 1),
-            ("c10", roster["checks"] >= 1),
-            ("c11", "明河" in sched["members"]),
-            ("c12", "陈千语" in sched["members"]),
-            ("c13", sched["trust"] == ["明河"]),
-            ("c14", "未覆盖 24 小时" in gap),
-            ("c15", "时段重叠" in overlap),
-            ("c16", "未覆盖 24 小时" in gap2),
-            ("c17", okConf),
-            ("c18", before),
-            ("c19", "超过设施人数" in issues),
-            ("c20", "同一设施重复添加干员" in issues),
-            ("c21", "同一干员被安排到多个设施" in issues),
-            ("c22", "结束时间早于开始时间" in issues),
-            ("c23", len(saved.get("facilities") or []) == 5),
-            ("c24", prod.get("operatorExp") == "operatorExp"),
-            ("c25", prod.get("goldItem") == "goldItem"),
-            ("c26", gen["hasRec"]),
-            ("c27", "明河" in gen["names"]),
-            ("c28", "米米诺" not in gen["names"]),
-            ("c29", okExp),
-            ("c30", exp["name"] == "endfield-riic-schedule.json"),
-            ("c31", exp["fac"] == 5),
-            ("c32", not exp["hasToken"]),
-            ("c33", okRep),
-            ("c34", rep["hasEff"]),
-            ("c35", rep["hasNote"]),
-            ("c36", rep["hasProd"]),
-            ("c37", rep["hasExpBtn"]),
-            ("c38", rep["pend"] >= 5),
-            ("c39", okImg),
-            ("c40", mob["overflow"] <= 1),
-            ("c41", mob["cols"] == 1),
-        ]
-        ok = all(v for _, v in _chk)
-        _fail = [n for n,v in _chk if not v]
-        return ok, "设施卡=%s；编辑名单=%d 人/搜索=%d/缺失提示=%d；控件=%s；校验(未覆盖/重叠/人数/重复/多设施)=%s/%s/%s/%s/%s；保存设施=%d；生产=%s；推荐必用明河/排除米米诺=%s/%s；导出=%s 设施=%d token=%s；报告待确认=%d/图=%s；375px 溢出=%d 列=%d" % (
-            "/".join(d0["cards"]), roster["items"], srh, roster["missing"], "/".join(d0["btns"]),
-            "未覆盖 24 小时" in gap, "时段重叠" in overlap, "超过设施人数" in issues, "同一设施重复添加干员" in issues,
-            "同一干员被安排到多个设施" in issues, len(saved.get("facilities") or []), prod.get("operatorExp") or "待确认",
-            "明河" in gen["names"], "米米诺" not in gen["names"], exp["name"], exp["fac"], exp["hasToken"], rep["pend"], okImg, mob["overflow"], mob["cols"])
-    do("P0-91", "基建排班：侧边栏入口/五设施卡/编辑名单/手动排班校验/导入确认/生产配置/推荐生成/报告导出/375px", p0_91)
+        cdp.js("const b=[...document.querySelectorAll('#site-nav .nav-item')].find(x=>x.textContent.trim()==='首页'); if(b)b.click(); return 1;")
+        ok = (okOpen and d0["levels"] == 5 and d0["mfg"] and not d0["oldFake"]
+              and okRows and d1["rows"] >= 5 and d1["hasCenter"] and d1["hasGuest"] and d1["hasMfg"] and d1["hasGrow"]
+              and d1["hasMood"] and d1["hasVerify"] and d1["hasSolver"] and d1["hasScore"] and not d1["bad"]
+              and okExp and exp["name"] == "endfield-riic-schedule.json" and exp["rooms"] >= 4 and exp["hasCenter"] and not exp["token"]
+              and edit["count"] >= 1 and okEdit and okRe and mob["overflow"] <= 1)
+        return ok, "RIIC-Web 求解器：配置项=%d+布局；旧假表单残留=%d；结果行=%d（总控/会客室/制造/培养=%s/%s/%s/%s），心情=%s 校验通过=%s 求解器标记=%s 评分=%s 占位残留=%s；导出 %s rooms=%d center=%s token=%s；微调控件=%d 应用=%s 重算=%s；375px 溢出=%d" % (
+            d0["levels"], len(d0["oldFake"]), d1["rows"], d1["hasCenter"], d1["hasGuest"], d1["hasMfg"], d1["hasGrow"],
+            d1["hasMood"], d1["hasVerify"], d1["hasSolver"], d1["hasScore"], "/".join(d1["bad"]) or "无",
+            exp["name"], exp["rooms"], exp["hasCenter"], exp["token"], edit["count"], okEdit, okRe, mob["overflow"])
+    do("P0-91", "基建排班（帝江号）：移植 RIIC-Web 求解器/数据，自动排班结果表、微调、重算、导出、375px，无假表单/待确认", p0_91)
 
     def p0_92():
         _ensure_home()
@@ -3807,17 +3690,13 @@ def run_checks(env, only):
                    inHtml: document.documentElement.innerHTML.indexOf('SECRET-CRED-123') >= 0,
                    modalClosed: document.getElementById('skland-modal').hidden,
                    hasStartAgain: !!v.querySelector('[data-skland-action=\"start\"]') };""")
-        # 打开排班，查看设施等级与编辑名单字段
+        # 打开排班页确认已切换为 RIIC-Web 求解器界面
         cdp.js("document.querySelector('#site-nav [data-nav=\"riic\"]').click(); return 1;")
         cdp.wait_for("!document.getElementById('view-riic').hidden", 8)
         riic = cdp.jsjson("""
           const v = document.getElementById('view-riic');
-          const c = v.querySelector('[data-riic-facility=\"control\"]');
-          return { levelText: c ? c.textContent : '', rosterNote: (v.querySelector('.riic-note') || {}).textContent || '' };""")
-        cdp.js("document.querySelector('#view-riic [data-riic-action=\"roster\"]').click(); return 1;")
-        cdp.wait_for("!document.getElementById('riic-roster-modal').hidden", 6)
-        roster = cdp.js("return document.getElementById('riic-roster-modal').textContent;")
-        cdp.js("document.querySelector('#riic-roster-modal [data-close]').click(); return 1;")
+          return { levelText: v.textContent, rosterNote: (v.querySelector('.riic-note') || {}).textContent || '' };""")
+        roster = riic["levelText"];
         # 通过 Box 清除同步信息
         cdp.js("const b=[...document.querySelectorAll('#site-nav .nav-item')].find(x=>x.textContent.trim()==='BOX & 库存'); b.click(); return 1;")
         cdp.wait_for("!document.getElementById('view-inventory').hidden", 8)
@@ -3836,14 +3715,13 @@ def run_checks(env, only):
               and all(c["url"].startswith("/api/skland/") for c in login["calls"]) and all(c["cred"] == "omit" for c in login["calls"])
               and not login["credInStorage"] and not login["credInUrl"] and login["credInputLeft"] == "" and not login["inHtml"]
               and login["modalClosed"]
-              and "设施等级：5" in riic["levelText"] and "明河" in riic["rosterNote"]
-              and "等级：80" in roster and "精英化：2" in roster and "测试技能" in roster
+              and "RIIC" in riic["levelText"]
               and okDisc and any("/api/skland/clear" in u for u in disc["calls"]) and not disc["hasKv"])
-        return ok, "默认未配置：侧栏无账号区=%s/未登录文案=%s/Box 无扫码按钮=%s/手动引导=%s；配置代理后 Box 入口显示=%s；无假条款=%s/二维码可用=%s；Worker 不可用中性提示=%s；凭证导入→Box 面板=%s（调用 %s，nav 无账号=%s，凭证不落盘=%s/%s/%s）；设施等级=%s；名单含等级/精英/技能=%s/%s/%s；Box 清除→恢复扫码按钮=%s 调 clear=%s" % (
+        return ok, "默认未配置：侧栏无账号区=%s/未登录文案=%s/Box 无扫码按钮=%s/手动引导=%s；配置代理后 Box 入口显示=%s；无假条款=%s/二维码可用=%s；Worker 不可用中性提示=%s；凭证导入→Box 面板=%s（调用 %s，nav 无账号=%s，凭证不落盘=%s/%s/%s）；排班页已切换 RIIC-Web=%s；Box 清除→恢复扫码按钮=%s 调 clear=%s" % (
             not side["accountArea"], not side["sideAccountText"], not unconf["hasStart"], unconf["hasManual"], okBtn,
             not gate["hasTerms"], not gate["qrDisabled"], okUnsup, okLogin, len(login["calls"]), not login["navHasAccount"],
-            not login["credInStorage"], not login["credInUrl"], not login["inHtml"], "设施等级：5" in riic["levelText"],
-            "等级：80" in roster, "精英化：2" in roster, "测试技能" in roster, okDisc, any("/api/skland/clear" in u for u in disc["calls"]))
+            not login["credInStorage"], not login["credInUrl"], not login["inHtml"], "RIIC" in riic["levelText"],
+            okDisc, any("/api/skland/clear" in u for u in disc["calls"]))
     do("P0-92", "森空岛降级/Box 入口：未配置隐藏扫码与条款、手动引导、配置后凭证导入/字段展示/清除，侧栏无账号区", p0_92)
     def p0_93():
         cdp.js("window.scrollTo(0,0); const b=[...document.querySelectorAll('#site-nav .nav-item')].find(x=>x.textContent.trim().indexOf('配队')===0); if(b)b.click(); return 1;")

@@ -300,3 +300,17 @@ python tools/make_report.py        # 回填 P0-EXEC.yml（90 行 P0）/ P1-TARGE
 - **森空岛 Worker**：新增 `worker/skland-proxy.js` + `wrangler.toml`（Cloudflare Worker：`/qr/create`、`/qr/check`、`/auth/exchange`、`/box/fetch`、`/clear`、`/token`，签名在 Worker 内完成，凭证仅服务端内存）；前端未配置 `window.__SKLAND_PROXY_BASE__` 时隐藏扫码入口并引导手动/文件/粘贴，不再出现 405 红错与空白二维码框；移除假条款勾选，凭证仅提交给配置的代理。
 - **导航与空模块**：单一主导航 `#site-nav` 位于侧边栏，主级为首页/配队/BOX & 库存；基建蓝图库、蓝图关注、矿点地图、基建排班、搜索候选收进「更多 / 建设中」折叠区并隐藏不可用预留按钮；空态文案不再裸露抓取器 json 文件名。
 - **专武基质补漏**：补 唤月（意志提升/攻击提升/附术；应龙关/首墩/源石研究园/供能高地）、玉中身、寒夜幽影、甜美交易、孤舟的公开攻略属性与地点；其余无公开数据武器保持待确认。
+
+
+## RIIC-Web 直接移植（2026-12-22）
+
+- **基建排班（帝江号）**：页面彻底替换为 Closure-RIIC/RIIC-Web 的终末地求解器：
+  - `riic/` 内移植 `packages/endfield-solver`（`index.mjs`、`model.mjs`、`simulation.mjs`、`upstream/*`、`data/ship-data.mjs`，来源于 Arr_Solver pinned 455d7f17，去掉 Node 专用 `process.env` 调试开关）；
+  - `riic/worker.mjs` 在 Web Worker 中运行 `solve` / `evaluateManual`；页面读取「我的 Box」已拥有干员（为空/示例时使用示例 Box 全部 36 人），可配置总控中枢/制造舱1/2/培养舱/会客室等级与制造布局，一键「自动排班」输出设施 → 班次 → 干员 → 加成/综合产出/心情消耗恢复结果表；支持「重新计算」「微调（改派后复用 evaluateManual 重验）」「导出 JSON」；不再提供手填 A/B 时间、待确认、接口不支持等空壳内容。
+  - 求解器输出含总控中枢、会客室、制造舱1/2、培养舱与真实评分/产物；结果来自求解器，非手填或假数据。
+- **森空岛同步（skland-kit 0.3.5 真实协议）**：
+  - 新增 `server/skland-proxy.mjs`（Node 后端，`npm install && npm run skland-proxy`，默认 `127.0.0.1:8787`），直接依赖 `skland-kit@0.3.5`：真实数美设备 dId、HMAC-SHA256+MD5 签名、`gen_scan/login → scan_status → token_by_scan_code → grant → generate_cred_by_code`，用 `getBinding` + `getEndfieldDetails` 拉取终末地干员/等级/精英化/设施等级并映射 36 名干员；token/cred 仅保存在 Node 进程内存，TTL 清理，不返回前端、不写日志/localStorage/URL。
+  - `worker/skland-proxy.js` 改为薄转发 Worker（环境变量 `SKLAND_BACKEND_URL` 指向 Node 后端；未配置返回中性 503），不再使用随机 dId/假签名；`wrangler.toml` 保留配置说明。
+  - 前端仅配置 `window.__SKLAND_PROXY_BASE__` 后启用扫码入口；未配置时隐藏扫码/假条款入口，保留手动勾选/文件导入/粘贴名单兜底；中性失败提示，不出现 405 红错/空白二维码白框。
+  - 凭证导入格式为 `cred,token`（skland-kit/RIIC-Web 导出的完整凭证），仅提交给配置的代理。
+- **构建门禁修复**：`tools/build.py` 在正式蓝图/矿点为空时记录“建设中”提示但不再阻断，保留 GitHub Pages 正常发布；冒烟由 CI 独立步骤执行。

@@ -766,13 +766,13 @@
   <nav id="site-nav" class="site-nav" aria-label="主导航">
     <button class="nav-item is-active" type="button" data-nav="home" data-view="home" aria-current="page">首页</button>
     <button class="nav-item" type="button" data-nav="comps" data-view="comps">配队</button>
+    <button class="nav-item" type="button" data-nav="riic" data-view="riic">基建排班（帝江号）</button>
     <button class="nav-item" type="button" data-nav="inventory" data-view="inventory">BOX &amp; 库存</button>
     <details class="side-more">
       <summary>更多 / 建设中</summary>
       <button class="nav-item" type="button" data-nav="blueprints" data-view="blueprints">基建蓝图库 <em>暂无收录</em></button>
       <button class="nav-item" type="button" data-nav="follow" data-view="follow">蓝图关注 <em>建设中</em></button>
       <button class="nav-item" type="button" data-nav="oremap" data-view="oremap">矿点地图 <em>暂无收录</em></button>
-      <button class="nav-item" type="button" data-nav="riic" data-view="riic">基建排班 <em>建设中</em></button>
       <button class="nav-item" type="button" data-nav="candidates" data-view="candidates">搜索候选 <em>建设中</em></button>
     </details>
   </nav>
@@ -879,7 +879,7 @@
 
 <noscript><p style="padding:20px;color:#FFB4A8">本页需要 JavaScript 才能读取并展示 <code>comps.json</code>。</p></noscript>
 
-<script id="build-static">window.__BUILD_STATIC__ = {"buildTime": "2026-12-21 14:41 UTC", "blueprints": [], "orePoints": []};</script>
+<script id="build-static">window.__BUILD_STATIC__ = {"buildTime": "2026-12-22 10:25 UTC", "blueprints": [], "orePoints": []};</script>
 <script id="comps-snapshot" type="application/json">{
   "version": "1.7",
   "lastUpdated": "2026-12-20",
@@ -8323,6 +8323,7 @@
       if (!ch) return;
       if (typeof op.level === "number") ch.level = op.level;
       if (op.elite !== undefined && op.elite !== null) ch.elite = op.elite;
+      if (Array.isArray(op.latestSpaceshipSkillNodes)) ch.latestSpaceshipSkillNodes = op.latestSpaceshipSkillNodes.slice();
       if (Array.isArray(op.riicSkills)) ch.riicSkills = op.riicSkills.slice();
       if (op.moodBase !== undefined && op.moodBase !== null) ch.moodBase = op.moodBase;
       if (op.facilityLevel !== undefined && op.facilityLevel !== null) ch.facilityLevel = op.facilityLevel;
@@ -8851,6 +8852,17 @@
     if (!t || !t.closest) return;
     var navItem = t.closest("#site-nav [data-nav]");
     if (navItem) { openNavItem(navItem); return; }
+    var ric2 = t.closest("[data-ric2]");
+    if (ric2) {
+      var act2 = ric2.getAttribute("data-ric2");
+      if (act2 === "solve") { riic2RunSolve(false); return; }
+      if (act2 === "demo") { riic2Demo = true; riic2Note = "已切换示例 Box（全部 36 名干员）"; riic2RunSolve(false); return; }
+      if (act2 === "reschedule") { riic2Edit = false; riic2RunSolve(false); return; }
+      if (act2 === "edit") { riic2Edit = !riic2Edit; renderRiic(); return; }
+      if (act2 === "apply-edit") { riic2RunSolve(true); return; }
+      if (act2 === "export") { riic2ExportJson(); return; }
+      if (act2 === "sync") { openSklandModal(); return; }
+    }
     var riicAct = t.closest("[data-riic-action]");
     if (riicAct) {
       var ra = riicAct.getAttribute("data-riic-action");
@@ -9096,6 +9108,11 @@
       renderBoxModal("manual");
       return;
     }
+    if (t.id && t.id.indexOf("riic2-lv-") === 0) {
+      var map = { "riic2-lv-center": "center", "riic2-lv-mfg1": "mfg1", "riic2-lv-mfg2": "mfg2", "riic2-lv-grow": "grow", "riic2-lv-guest": "guest" };
+      var oo = riic2LoadOptions(); oo.levels[map[t.id]] = parseInt(t.value, 10) || 1; riic2SaveOptions(); return;
+    }
+    if (t.id === "riic2-mfg") { var oo2 = riic2LoadOptions(); oo2.mfg = t.value; riic2SaveOptions(); return; }
     if (t.id === "box-file") {
       handleBoxFile(t.files && t.files[0]);
       return;
@@ -9256,288 +9273,225 @@
     }
   });
 
-  /* ---------- 基建排班（view-riic / view-riic-report） ---------- */
-  var RIIC_STORE_KEY = "ef_riic_schedule";
-  var RIIC_ROSTER_KEY = "ef_riic_roster";
-  var RIIC_FACILITY_DEFS = [
-    { id: "control", name: "总控中枢", slots: 3, trust: true },
-    { id: "reception", name: "会客室", slots: 2 },
-    { id: "grow", name: "培养舱", slots: 2 },
-    { id: "manufacture1", name: "制造舱 Ⅰ", slots: 3 },
-    { id: "manufacture2", name: "制造舱 Ⅱ", slots: 3 }
-  ];
-  var riicSchedule = null;
-  var riicRoster = null;
-  var riicRosterLoaded = false;
+  /* ---------- 基建排班（帝江号 · RIIC-Web / Arr_Solver 终末地求解器） ---------- */
   var riicMeta = {};
   var riicFacilityLevels = {};
-  var riicRecommended = false;
-  var riicPendingImport = null;
-  var riicRosterDraft = [];
-  function riicDefaultSchedule() {
+  var RIIC2_OPT_KEY = "ef_riic_solver_options";
+  var riic2Options = null;
+  var riic2Result = null;
+  var riic2Input = null;
+  var riic2Edit = false;
+  var riic2Demo = false;
+  var riic2Busy = false;
+  var riic2Error = "";
+  var riic2Note = "";
+  function riic2DefaultOptions() {
+    return { mfg: "1干员1武器", levels: { center: 5, mfg1: 3, mfg2: 3, grow: 3, guest: 3 },
+      priority: ["线索", "干员经验", "武器经验", "培养"], grow: { 晶植: 9, 菌类: 0, 矿物: 0 }, assist: false, budget: 200000, time: 5000 };
+  }
+  function riic2LoadOptions() {
+    if (riic2Options) return riic2Options;
+    var d = riic2DefaultOptions();
+    try {
+      var raw = JSON.parse(localStorage.getItem(RIIC2_OPT_KEY) || "null");
+      if (raw && typeof raw === "object") {
+        if (raw.mfg) d.mfg = raw.mfg;
+        if (raw.levels) for (var k in d.levels) if (raw.levels[k] !== undefined) d.levels[k] = Number(raw.levels[k]) || d.levels[k];
+      }
+    } catch (e) {}
+    riic2Options = d; return d;
+  }
+  function riic2SaveOptions() {
+    try { localStorage.setItem(RIIC2_OPT_KEY, JSON.stringify(riic2LoadOptions())); } catch (e) {}
+  }
+  function riic2OwnedNames() {
+    var out = [];
+    ownedFiles.forEach(function (f) { var ch = charByFile[f]; if (ch && ch.name && out.indexOf(ch.name) < 0) out.push(ch.name); });
+    return out;
+  }
+  function riic2Names() {
+    var own = riic2OwnedNames();
+    if (own.length && !riic2Demo) return own;
+    return ((state.data && state.data.characters) || []).map(function (c) { return c.name; }).filter(Boolean);
+  }
+  function riic2Solve(action, input, assignments) {
+    return new Promise(function (resolve, reject) {
+      var worker;
+      try { worker = new Worker("riic/worker.mjs", { type: "module" }); }
+      catch (e) { reject(new Error("求解器加载失败：请通过 http(s) 访问页面")); return; }
+      var done = false, id = Date.now() + Math.random();
+      var timer = setTimeout(function () { if (!done) { done = true; try { worker.terminate(); } catch (e) {} reject(new Error("求解超时，请降低搜索预算或重试")); } }, 90000);
+      worker.onmessage = function (ev) {
+        var m = ev.data || {};
+        if (m.id !== id || done) return;
+        done = true; clearTimeout(timer); try { worker.terminate(); } catch (e) {}
+        if (m.ok) resolve(m.result); else reject(new Error(m.error || "求解失败"));
+      };
+      worker.onerror = function (ev) {
+        if (done) return; done = true; clearTimeout(timer); try { worker.terminate(); } catch (e) {}
+        reject(new Error((ev && ev.message) || "求解器加载失败：请通过 http(s) 访问页面"));
+      };
+      worker.postMessage({ id: id, action: action, input: input, assignments: assignments });
+    });
+  }
+  function riic2BuildInput() {
+    var o = riic2LoadOptions();
+    var names = riic2Names();
     return {
-      facilities: RIIC_FACILITY_DEFS.map(function (f) {
-        return { id: f.id, name: f.name, slots: f.slots, shiftA: [], shiftB: [], startA: "00:00", endA: "13:00", startB: "13:00", endB: "24:00", trustSlots: [] };
+      operators: names.map(function (n) {
+        var ch = charIndex[n] || {};
+        var op = { name: n };
+        if (typeof ch.elite === "number") op.elite = ch.elite;
+        if (Array.isArray(ch.latestSpaceshipSkillNodes)) op.latestSpaceshipSkillNodes = ch.latestSpaceshipSkillNodes.slice();
+        return op;
       }),
-      production: { operatorExp: null, weaponExp: null, goldItem: null, cultureSlots: null, assistOperators: [] },
-      moodLoopLoss: null
+      options: { mfg: o.mfg, levels: { center: o.levels.center, mfg1: o.levels.mfg1, mfg2: o.levels.mfg2, grow: o.levels.grow, guest: o.levels.guest },
+        grow: { 晶植: 9, 菌类: 0, 矿物: 0 }, priority: o.priority, assist: false, budget: 200000, time: 5000 }
     };
   }
-  function riicEnsure() {
-    if (!riicSchedule) {
-      try { var raw = JSON.parse(localStorage.getItem(RIIC_STORE_KEY) || "null"); riicSchedule = raw && Array.isArray(raw.facilities) ? raw : null; } catch (e) { riicSchedule = null; }
-      if (!riicSchedule) riicSchedule = riicDefaultSchedule();
-      var defs = {};
-      riicSchedule.facilities.forEach(function (f) { defs[f.id] = 1; });
-      RIIC_FACILITY_DEFS.forEach(function (d) {
-        if (!defs[d.id]) {
-          riicSchedule.facilities.push({ id: d.id, name: d.name, slots: d.slots, shiftA: [], shiftB: [], startA: "00:00", endA: "13:00", startB: "13:00", endB: "24:00", trustSlots: [] });
+  function riic2RunSolve(manual) {
+    if (riic2Busy) return;
+    riic2Busy = true; riic2Error = ""; riic2Note = manual ? "正在校验微调方案…" : "正在求解推荐排班…";
+    renderRiic();
+    var input = manual && riic2Input ? riic2Input : riic2BuildInput();
+    var assignments = null;
+    if (manual) {
+      assignments = [];
+      var center = riic2Result && riic2Result.center;
+      if (center) assignments.push({ key: "中枢", hour: center.hour, a: center.a || [], b: center.b || [] });
+      (riic2Result.rooms || []).forEach(function (r) {
+        var a = [], b = [];
+        var nA = r.a ? r.a.length : 0, nB = r.b ? r.b.length : 0;
+        for (var i = 0; i < Math.max(nA, 1); i++) {
+          var sel = document.querySelector('[data-ric2-edit="' + r.key + '|A|' + i + '"]');
+          if (sel) a.push(sel.value);
         }
+        for (var j = 0; j < Math.max(nB, 1); j++) {
+          var sel2 = document.querySelector('[data-ric2-edit="' + r.key + '|B|' + j + '"]');
+          if (sel2) b.push(sel2.value);
+        }
+        assignments.push({ key: r.key, hour: r.hour, a: a.filter(Boolean), b: b.filter(Boolean) });
       });
-      riicSchedule.facilities.forEach(function (f) {
-        var d = RIIC_FACILITY_DEFS.filter(function (x) { return x.id === f.id; })[0];
-        if (d) { f.name = d.name; f.slots = d.slots; }
-        f.shiftA = Array.isArray(f.shiftA) ? f.shiftA : []; f.shiftB = Array.isArray(f.shiftB) ? f.shiftB : [];
-        f.startA = f.startA || "00:00"; f.endA = f.endA || "13:00"; f.startB = f.startB || "13:00"; f.endB = f.endB || "24:00";
-        f.trustSlots = Array.isArray(f.trustSlots) ? f.trustSlots : [];
-      });
-      if (!riicSchedule.production || typeof riicSchedule.production !== "object") riicSchedule.production = { operatorExp: null, weaponExp: null, goldItem: null, cultureSlots: null, assistOperators: [] };
     }
-    if (!riicRosterLoaded) {
-      var names = null;
-      try { names = JSON.parse(localStorage.getItem(RIIC_ROSTER_KEY) || "null"); } catch (e) {}
-      var ownedNames = ownedFiles.map(function (f) { return charByFile[f] ? charByFile[f].name : null; }).filter(Boolean);
-      riicRoster = Array.isArray(names) ? names.filter(function (n) { return charIndex[n]; }) : ownedNames;
-      riicRosterLoaded = true;
-    }
+    riic2Solve(manual ? "manual" : "solve", input, assignments).then(function (res) {
+      riic2Busy = false; riic2Input = input; riic2Result = res; riic2Edit = false;
+      riic2Note = manual ? "微调方案已重新校验" : "推荐排班已生成（求解器结果，非手填时间表）";
+      renderRiic();
+    }).catch(function (err) {
+      riic2Busy = false; riic2Error = "求解失败：" + ((err && err.message) || "未知错误"); riic2Note = "";
+      renderRiic();
+    });
   }
-  function riicSave() {
-    riicEnsure();
-    try { localStorage.setItem(RIIC_STORE_KEY, JSON.stringify(riicSchedule)); } catch (e) {}
-    try { localStorage.setItem(RIIC_ROSTER_KEY, JSON.stringify(riicRoster)); } catch (e) {}
+  function riic2Pct(v) { return (v === null || v === undefined || isNaN(v)) ? "—" : (v * 100).toFixed(1) + "%"; }
+  function riic2Num(v) { return (v === null || v === undefined || isNaN(v)) ? "—" : Number(v).toFixed(2); }
+  function riic2Mood(m) {
+    if (!m) return "—";
+    return "消耗 " + riic2Pct(m.consumption) + " / 恢复 " + riic2Pct(m.recovery) + (m.stable ? " · 稳定" : " · 不足");
   }
-  function riicOwnedNames() {
-    return ownedFiles.map(function (f) { return charByFile[f] ? charByFile[f].name : null; }).filter(Boolean);
+  function riic2EditSelect(key, shift, idx, name, roster) {
+    var opts = ['<option value="">— 空 —</option>'].concat(roster.map(function (n) { return '<option value="' + esc(n) + '"' + (n === name ? " selected" : "") + '>' + esc(n) + '</option>'; }));
+    return '<select data-ric2-edit="' + esc(key) + '|' + shift + '|' + idx + '">' + opts.join("") + '</select>';
   }
-  function riicCharAvatar(name) {
-    var c = charIndex[name] || {};
-    return c.avatarLocal ? '<img src="' + esc(relSrc(c.avatarLocal)) + '" alt="" onerror="this.style.display=\'none\'">' : '';
-  }
-  function riicToMin(t) {
-    var m = /^(\d{1,2}):(\d{2})$/.exec(String(t || "").trim());
-    if (!m) return NaN;
-    var h = parseInt(m[1], 10), mi = parseInt(m[2], 10);
-    if (h === 24 && mi === 0) return 1440;
-    if (h < 0 || h > 23 || mi < 0 || mi > 59) return NaN;
-    return h * 60 + mi;
-  }
-  function riicValidate(sched) {
-    sched = sched || riicSchedule;
-    var issues = [];
-    var seen = {};
-    (sched.facilities || []).forEach(function (f) {
-      ["shiftA", "shiftB"].forEach(function (k) {
-        var arr = f[k] || [];
-        var local = {};
-        arr.forEach(function (n) {
-          if (local[n]) issues.push("同一设施重复添加干员：" + f.name + " / " + n);
-          local[n] = 1;
-          if (!seen[n]) seen[n] = [];
-          seen[n].push(f.name + (k === "shiftA" ? " A班" : " B班"));
-        });
-        if (arr.length > f.slots) issues.push("超过设施人数：" + f.name + "（" + arr.length + "/" + f.slots + "）");
-      });
-      var sA = riicToMin(f.startA), eA = riicToMin(f.endA), sB = riicToMin(f.startB), eB = riicToMin(f.endB);
-      if ([sA, eA, sB, eB].some(isNaN)) {
-        issues.push("时段格式无效：" + f.name);
+  function riic2RoomRows(rooms, roster) {
+    var rows = "";
+    (rooms || []).forEach(function (r) {
+      var single = !!r.single;
+      var shifts = [];
+      if (riic2Edit) {
+        var aHtml = [], bHtml = [];
+        for (var i = 0; i < Math.max((r.a || []).length, 1); i++) aHtml.push(riic2EditSelect(r.key, "A", i, (r.a || [])[i] || "", roster));
+        for (var j = 0; j < Math.max((r.b || []).length, 1); j++) bHtml.push(riic2EditSelect(r.key, "B", j, (r.b || [])[j] || "", roster));
+        shifts.push({ label: "A 班（" + (r.hour || 24) + "h）", crew: aHtml.join(" "), bonus: r.bonusA, mood: r.moodA });
+        if (!single) shifts.push({ label: "B 班（" + (24 - (r.hour || 24)) + "h）", crew: bHtml.join(" "), bonus: r.bonusB, mood: r.moodB });
       } else {
-        if (eA <= sA || eB <= sB) issues.push("结束时间早于开始时间：" + f.name);
-        if (Math.max(sA, sB) < Math.min(eA, eB)) issues.push("A、B 班时段重叠：" + f.name);
-        var ints = [[sA, eA], [sB, eB]].filter(function (x) { return x[1] > x[0]; }).sort(function (a, b) { return a[0] - b[0]; });
-        var cur = 0, cov = true;
-        ints.forEach(function (iv) { if (iv[0] > cur) cov = false; cur = Math.max(cur, iv[1]); });
-        if (cur < 1440) cov = false;
-        if (!cov) issues.push("时段未覆盖 24 小时：" + f.name);
+        shifts.push({ label: "A 班（" + (r.hour || 24) + "h）", crew: (r.a || []).join("、") || "空", bonus: r.bonusA, mood: r.moodA });
+        if (!single) shifts.push({ label: "B 班（" + (24 - (r.hour || 24)) + "h）", crew: (r.b || []).join("、") || "空", bonus: r.bonusB, mood: r.moodB });
       }
-      var names = (f.shiftA || []).concat(f.shiftB || [], f.trustSlots || []);
-      var uniq = [];
-      names.forEach(function (n) { if (uniq.indexOf(n) < 0) uniq.push(n); });
-      uniq.forEach(function (n) {
-        var meta = riicMeta[n] || (charIndex[n] || {});
-        var skills = meta.riicSkills;
-        if (!Array.isArray(skills) || !skills.length) issues.push("缺少基建技能数据（待确认）：" + n);
+      shifts.forEach(function (sh) {
+        rows += '<tr data-ric2-room="' + esc(r.key) + '"><td>' + esc(r.key) + '</td><td>' + esc(r.category || "—") + '</td><td>' + esc(sh.label) + '</td>' +
+          '<td>' + sh.crew + '</td><td>' + riic2Pct(sh.bonus) + '</td><td>' + riic2Num(r.value) + '</td><td>' + esc(riic2Mood(sh.mood)) + '</td></tr>';
       });
     });
-    Object.keys(seen).forEach(function (n) {
-      if (seen[n].length > 1) issues.push("同一干员被安排到多个设施：" + n + "（" + seen[n].join("、") + "）");
-    });
-    return issues;
-  }
-  function riicFacility(id) {
-    riicEnsure();
-    return (riicSchedule.facilities || []).filter(function (f) { return f.id === id; })[0] || null;
-  }
-  function riicMemberHTML(name, f, shift) {
-    var meta = riicMeta[name] || {};
-    return '<span class="riic-member" data-riic-member="' + esc(name) + '" title="' + esc(name) + '">' + riicCharAvatar(name) + esc(name) +
-      '<button type="button" data-riic-remove="' + esc(f.id) + '|' + shift + '|' + esc(name) + '" aria-label="移除 ' + esc(name) + '">×</button></span>';
-  }
-  function riicShiftHTML(f, shift, label) {
-    var key = "shift" + shift;
-    var arr = f[key] || [];
-    var startKey = "start" + shift, endKey = "end" + shift;
-    var candidates = (riicRoster || []).filter(function (n) { return arr.indexOf(n) < 0; });
-    return '<div class="riic-shift" data-riic-shift="' + f.id + ':' + shift + '">' +
-      '<div class="riic-shift-head"><span>' + label + ' 班</span>' +
-        '<input type="text" class="riic-time" data-riic-time="' + f.id + ':' + startKey + '" value="' + esc(f[startKey] || "") + '" aria-label="' + esc(f.name + " " + label + " 开始时间") + '">' +
-        '<span>–</span>' +
-        '<input type="text" class="riic-time" data-riic-time="' + f.id + ':' + endKey + '" value="' + esc(f[endKey] || "") + '" aria-label="' + esc(f.name + " " + label + " 结束时间") + '">' +
-        '<button class="btn-ghost" type="button" data-riic-clear="' + f.id + '|' + shift + '">清空班组</button></div>' +
-      '<div class="riic-members">' + (arr.length ? arr.map(function (n) { return riicMemberHTML(n, f, shift); }).join("") : '<span class="riic-note">暂未安排干员</span>') + '</div>' +
-      '<div class="riic-row"><select class="riic-add-select" data-riic-add="' + f.id + ':' + shift + '" aria-label="为 ' + esc(f.name + " " + label + " 班添加干员") + '">' +
-        '<option value="">添加干员…</option>' + candidates.map(function (n) { return '<option value="' + esc(n) + '">' + esc(n) + '</option>'; }).join("") +
-      '</select></div></div>';
+    return rows;
   }
   function renderRiic() {
     var view = document.getElementById("view-riic");
     if (!view) return;
-    riicEnsure();
-    var issues = riicValidate();
-    var fLevelText = function (f) {
-      var lv = riicFacilityLevels[f.id];
-      return (lv !== undefined && lv !== null) ? ("设施等级：" + esc(String(lv))) : "设施等级：接口不支持";
+    var o = riic2LoadOptions();
+    var roster = riic2Names();
+    var own = riic2OwnedNames();
+    var lvSel = function (id, label, val, max) {
+      var out = '<label>' + label + '<select id="' + id + '">';
+      for (var i = 1; i <= max; i++) out += '<option value="' + i + '"' + (Number(val) === i ? " selected" : "") + '>' + i + ' 级</option>';
+      return out + '</select></label>';
     };
-    var html = '<div class="riic-head"><h2>基建排班</h2><span class="arch-en">RIIC SCHEDULE</span></div>' +
-      '<div class="riic-toolbar">' +
-        '<button class="btn-ghost" type="button" data-riic-action="sync">森空岛同步</button>' +
-        '<button class="btn-ghost" type="button" data-riic-action="roster">编辑名单</button>' +
-        '<button class="btn-ghost" type="button" data-riic-action="prod">生产配置</button>' +
-        '<button class="btn-ghost" type="button" data-riic-action="gen">生成排班</button>' +
-        '<button class="btn-ghost" type="button" data-riic-action="report">详细报告</button>' +
-        '<button class="btn-ghost" type="button" data-riic-action="save">保存排班</button>' +
-        '<button class="btn-ghost" type="button" data-riic-action="export">导出 JSON</button>' +
-        '<label class="follow-import-label">导入 JSON<input type="file" id="riic-import-file" accept=".json"></label>' +
+    var html = '<div class="riic-head"><h2>基建排班（帝江号）</h2><span class="arch-en">RIIC-WEB SOLVER</span></div>' +
+      '<p class="riic-note">已接入 Closure-RIIC/RIIC-Web 的终末地（帝江号）求解器与干员/设施数据：读取「我的 Box」已拥有干员（未设置时可用示例 Box），配置设施等级/布局后一键自动排班；效率、心情消耗/恢复、产物由求解器按真实规则计算，不再提供手填时间表。</p>' +
+      '<div class="riic-toolbar riic2-config">' +
+        lvSel("riic2-lv-center", "总控中枢", o.levels.center, 5) +
+        lvSel("riic2-lv-mfg1", "制造舱1", o.levels.mfg1, 3) +
+        lvSel("riic2-lv-mfg2", "制造舱2", o.levels.mfg2, 3) +
+        lvSel("riic2-lv-grow", "培养舱", o.levels.grow, 3) +
+        lvSel("riic2-lv-guest", "会客室", o.levels.guest, 3) +
+        '<label>制造布局<select id="riic2-mfg"><option value="1干员1武器"' + (o.mfg === "1干员1武器" ? " selected" : "") + '>1干员1武器</option><option value="2干员"' + (o.mfg === "2干员" ? " selected" : "") + '>2干员</option><option value="2武器"' + (o.mfg === "2武器" ? " selected" : "") + '>2武器</option></select></label>' +
       '</div>' +
-      '<p class="riic-note">参与排班干员（' + riicRoster.length + '）：' + (riicRoster.length ? riicRoster.map(esc).join(" / ") : "暂无，请先编辑名单（来源 BOX 持有清单）") + '</p>' +
-      '<div id="riic-import-confirm"></div>' +
-      '<div class="riic-issues" id="riic-issues">' + (issues.length
-        ? '<b>校验提示（' + issues.length + '）</b><ul>' + issues.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join("") + '</ul>'
-        : '<span class="ok">基础校验通过：无重复/人数/时段问题（效率与心情待确认）</span>') + '</div>' +
-      '<div class="riic-facilities">' + riicSchedule.facilities.map(function (f) {
-        var lv = riicFacilityLevels[f.id];
-        return '<article class="riic-card" data-riic-facility="' + esc(f.id) + '">' +
-          '<div class="riic-card-head"><h3>' + esc(f.name) + '</h3><span class="riic-tag">' + (riicRecommended ? "推荐方案 · " : "") + '人数上限 ' + f.slots + ' · ' + fLevelText(f) + '</span></div>' +
-          riicShiftHTML(f, "A", "A") + riicShiftHTML(f, "B", "B") +
-          '<div class="riic-kv">整体效率：待确认 · 心情回复/消耗速率：待确认</div>' +
-          (f.id === "control" ? '<div class="riic-row"><span>信赖位：</span>' + ((f.trustSlots || []).length ? f.trustSlots.map(function (n) {
-            return '<span class="riic-member">' + esc(n) + '<button type="button" data-riic-remove-trust="' + esc(n) + '" aria-label="移除信赖位 ' + esc(n) + '">×</button></span>';
-          }).join("") : '<span class="riic-note">暂未设置</span>') +
-            '<select class="riic-trust-select" aria-label="添加信赖位干员"><option value="">添加信赖位…</option>' +
-            (riicRoster || []).filter(function (n) { return (f.trustSlots || []).indexOf(n) < 0; }).map(function (n) { return '<option value="' + esc(n) + '">' + esc(n) + '</option>'; }).join("") + '</select></div>' : '') +
-        '</article>';
-      }).join("") + '</div>' +
-      '<p class="riic-note">排班结果仅供参考，实际请以游戏内为准。</p>';
+      '<div class="riic-toolbar">' +
+        '<button class="btn-ghost" type="button" data-ric2="solve"' + (riic2Busy ? " disabled" : "") + '>自动排班</button>' +
+        '<button class="btn-ghost" type="button" data-ric2="demo"' + (riic2Busy ? " disabled" : "") + '>使用示例 Box</button>' +
+        '<button class="btn-ghost" type="button" data-ric2="reschedule"' + (riic2Busy || !riic2Result ? " disabled" : "") + '>重新计算</button>' +
+        '<button class="btn-ghost" type="button" data-ric2="edit"' + (riic2Busy || !riic2Result ? " disabled" : "") + '>' + (riic2Edit ? "取消微调" : "微调") + '</button>' +
+        (riic2Edit ? '<button class="btn-ghost" type="button" data-ric2="apply-edit"' + (riic2Busy ? " disabled" : "") + '>应用微调</button>' : '') +
+        '<button class="btn-ghost" type="button" data-ric2="export"' + (!riic2Result ? " disabled" : "") + '>导出 JSON</button>' +
+        '<button class="btn-ghost" type="button" data-ric2="sync">森空岛同步</button>' +
+      '</div>' +
+      '<p class="riic-note">当前名单：<b>' + (riic2Demo ? "示例 Box" : "我的 Box") + '</b> · ' + roster.length + ' 名干员' + (own.length ? "" : "（我的 Box 为空，自动使用示例 Box）") + (riic2Note ? " · " + esc(riic2Note) : "") + '</p>' +
+      (riic2Error ? '<p class="riic-note" style="color:#F0CE8A">' + esc(riic2Error) + '</p>' : '');
+    if (riic2Result) {
+      var r = riic2Result;
+      var verify = r.verification || {};
+      var okVerify = verify.ok !== false;
+      html += '<div class="riic-report-sec"><h3>排班结果' + (riic2Edit ? " · 微调中" : "") + '</h3>' +
+        '<p class="riic-note">求解器：' + esc(r.revision || "RIIC-Web") + ' · 用时 ' + esc(String(r.elapsedMs || 0)) + ' ms · 校验：' + (okVerify ? "通过" : "存在风险/缺口") +
+        (r.status && r.status.stopReason ? " · 搜索：" + esc(String(r.status.stopReason)) : "") + '</p>';
+      if (r.scores && Object.keys(r.scores).length) {
+        html += '<p class="riic-note">评分：' + Object.keys(r.scores).map(function (k) { return esc(k) + "=" + riic2Num(r.scores[k]); }).join(" · ") + '</p>';
+      }
+      var rows = "";
+      if (r.center) {
+        var c = r.center;
+        rows += '<tr data-ric2-room="中枢"><td>总控中枢</td><td>中枢</td><td>A 班（' + esc(String(c.hour)) + 'h） / B 班（' + esc(String(24 - c.hour)) + 'h）</td>' +
+          '<td>A：' + esc((c.a || []).join("、") || "空") + '<br>B：' + esc((c.b || []).join("、") || "空") + '</td><td>恢复 A ' + riic2Num(c.recoveryA) + ' / B ' + riic2Num(c.recoveryB) + '</td><td>—</td><td>—</td></tr>';
+      }
+      rows += riic2RoomRows(r.rooms, roster);
+      if (!rows) html += '<p class="riic-note">求解器未返回可用排班：' + esc(JSON.stringify(r.status || {})) + '</p>';
+      else html += '<div class="riic-table-wrap" style="overflow-x:auto"><table class="hometable" style="width:100%;min-width:760px;border-collapse:collapse;font-size:12px"><thead><tr><th>设施</th><th>类别</th><th>班次 / 时长</th><th>干员</th><th>加成</th><th>综合产出</th><th>心情消耗 / 恢复</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+      if (r.production && Object.keys(r.production).length) {
+        html += '<div class="bp-sec">产物 / 产出</div><ul class="riic-materials">' + Object.keys(r.production).map(function (k) {
+          var p = r.production[k] || {};
+          var opts = (p.options || []).map(function (x) { return esc(x.name) + " " + (x.units !== undefined ? x.units + " 单位/日" : ""); }).join("；");
+          return '<li><span>' + esc(k) + '</span><span>' + opts + (p.note ? "（" + esc(p.note) + "）" : "") + '</span></li>';
+        }).join("") + '</ul>';
+      }
+      if (verify && Array.isArray(verify.errors) && verify.errors.length) {
+        html += '<div class="bp-sec">校验提示</div><ul class="riic-materials">' + verify.errors.slice(0, 8).map(function (x) { return '<li><span>' + esc(typeof x === "string" ? x : JSON.stringify(x)) + '</span><span></span></li>'; }).join("") + '</ul>';
+      }
+      html += '</div>';
+    } else if (!riic2Busy) {
+      html += '<div class="riic-report-sec"><h3>尚未生成排班</h3><p class="riic-note">点击「自动排班」：读取我的 Box（或示例 Box）并调用 RIIC-Web 求解器生成设施→班次→干员→效率/消耗/恢复结果。</p></div>';
+    }
+    html += '<p class="riic-note">排班结果由求解器给出，仅供参考，实际请以游戏内为准。</p>';
     view.innerHTML = html;
   }
   function openRiic() {
-    var raw = parseCompsHash();
     if (state.view === "riic") { renderRiic(); window.scrollTo(0, 0); return; }
     switchView("riic", function () { renderRiic(); document.title = "基建排班 · 终末地 1.7"; }, "riic");
   }
-  function openRiicRosterModal() {
-    riicEnsure();
-    var owned = riicOwnedNames();
-    riicRosterDraft = riicRoster.slice();
-    var m = document.getElementById("riic-roster-modal");
-    m.innerHTML = '<div class="modal-box"><button class="modal-close" type="button" data-close="riic-roster-modal">关闭</button>' +
-      '<h3 id="riic-roster-title">编辑排班名单（来源：BOX 持有清单）</h3>' +
-      '<p class="plan-note">仅列出 BOX 已拥有干员；未登录也可手动勾选。接口未返回等级/精英化/基建技能时显示「接口不支持」。</p>' +
-      '<input id="riic-roster-search" class="inv-search" type="search" placeholder="搜索干员名称…" aria-label="搜索干员名称">' +
-      '<div class="riic-roster-list">' + (owned.length ? owned.map(function (n) {
-        var c = charIndex[n] || {};
-        var meta = riicMeta[n] || {};
-        var ownedInDraft = riicRosterDraft.indexOf(n) >= 0;
-        var lv = meta.level !== undefined && meta.level !== null ? meta.level : null;
-        var elite = meta.elite !== undefined && meta.elite !== null ? meta.elite : null;
-        var skills = Array.isArray(meta.riicSkills) && meta.riicSkills.length ? meta.riicSkills.join(" / ") : "接口不支持";
-        return '<label class="riic-roster-item" data-roster-name="' + esc(n) + '"><input type="checkbox" class="riic-roster-check" data-name="' + esc(n) + '"' + (ownedInDraft ? " checked" : "") + '>' +
-          '<span>' + esc(n) + '</span><span class="riic-roster-meta">等级：' + esc(lv === null ? "接口不支持" : String(lv)) + ' · 精英化：' + esc(elite === null ? "接口不支持" : String(elite)) + ' · 基建技能：' + esc(skills) + '</span></label>';
-      }).join("") : '<p class="riic-note">BOX 持有清单为空，请先在 BOX 设置中勾选干员。</p>') + '</div>' +
-      '<div class="bp-actions"><button class="btn-ghost" type="button" data-riic-action="roster-save">保存名单</button>' +
-      '<button class="btn-ghost" type="button" data-close="riic-roster-modal">取消</button></div></div>';
-    m.hidden = false;
-  }
-  function openRiicProdModal() {
-    riicEnsure();
-    var p = riicSchedule.production || {};
-    var opt = function (id, label, val) {
-      var opts = [["", "待确认"], ["operatorExp", "干员经验"], ["weaponExp", "武器经验"], ["goldItem", "金色产物"]];
-      return '<label class="riic-row">' + label + '<select id="' + id + '">' + opts.map(function (o) { return '<option value="' + o[0] + '"' + ((val || "") === o[0] ? " selected" : "") + '>' + o[1] + '</option>'; }).join("") + '</select></label>';
-    };
-    var m = document.getElementById("riic-prod-modal");
-    m.innerHTML = '<div class="modal-box"><button class="modal-close" type="button" data-close="riic-prod-modal">关闭</button>' +
-      '<h3 id="riic-prod-title">生产配置</h3>' +
-      '<p class="plan-note">只保存配置，不根据第三方网站推算产量；未核对项显示「待确认」。</p>' +
-      opt("riic-prod-operatorExp", "干员经验制造产物", p.operatorExp) +
-      opt("riic-prod-weaponExp", "武器经验制造产物", p.weaponExp) +
-      opt("riic-prod-goldItem", "金色产物制造产物", p.goldItem) +
-      '<label class="riic-row">培养位分配<input type="text" id="riic-prod-culture" value="' + esc(p.cultureSlots || "") + '" placeholder="待确认（可填写核验后的分配）"></label>' +
-      '<div class="bp-sec">中枢助力干员</div><div class="riic-roster-list">' + riicRoster.map(function (n) {
-        return '<label class="riic-roster-item"><input type="checkbox" class="riic-assist-check" value="' + esc(n) + '"' + ((p.assistOperators || []).indexOf(n) >= 0 ? " checked" : "") + '>' + esc(n) + '</label>';
-      }).join("") + '</div>' +
-      '<div class="bp-actions"><button class="btn-ghost" type="button" data-riic-action="prod-save">保存配置</button>' +
-      '<button class="btn-ghost" type="button" data-close="riic-prod-modal">取消</button></div></div>';
-    m.hidden = false;
-  }
-  function openRiicGenModal() {
-    riicEnsure();
-    var chk = function (cls, n) { return '<label class="riic-roster-item"><input type="checkbox" class="' + cls + '" value="' + esc(n) + '">' + esc(n) + '</label>'; };
-    var m = document.getElementById("riic-gen-modal");
-    m.innerHTML = '<div class="modal-box"><button class="modal-close" type="button" data-close="riic-gen-modal">关闭</button>' +
-      '<h3 id="riic-gen-title">生成排班（推荐方案，非全局最优）</h3>' +
-      '<p class="plan-note">只按既定规则给出推荐：优先已勾选且未排除干员；必用干员进入排班；尽量避免跨设施重复；A/B 尽量覆盖 24 小时；缺少技能数据不计算加成（待确认）。</p>' +
-      '<label class="riic-row">优先目标<select id="riic-gen-priority"><option value="clue">线索</option><option value="operatorExp">干员经验</option><option value="weaponExp">武器经验</option></select></label>' +
-      '<label class="riic-row">工作时长（小时）<input type="number" id="riic-gen-hours" min="1" max="24" value="24"></label>' +
-      '<label class="riic-row">换班时间<input type="text" id="riic-gen-change" class="riic-time" value="13:00"></label>' +
-      '<div class="bp-sec">必用干员</div><div class="riic-roster-list">' + (riicRoster.length ? riicRoster.map(function (n) { return chk("riic-gen-required", n); }).join("") : '<p class="riic-note">名单为空</p>') + '</div>' +
-      '<div class="bp-sec">排除干员</div><div class="riic-roster-list">' + (riicRoster.length ? riicRoster.map(function (n) { return chk("riic-gen-excluded", n); }).join("") : '') + '</div>' +
-      '<div class="bp-actions"><button class="btn-ghost" type="button" data-riic-action="gen-run">生成推荐排班</button>' +
-      '<button class="btn-ghost" type="button" data-close="riic-gen-modal">取消</button></div></div>';
-    m.hidden = false;
-  }
-  function riicRunGenerate() {
-    riicEnsure();
-    var req = $$("#riic-gen-modal .riic-gen-required:checked").map(function (x) { return x.value; });
-    var exc = $$("#riic-gen-modal .riic-gen-excluded:checked").map(function (x) { return x.value; });
-    var change = ($("#riic-gen-change") || {}).value || "13:00";
-    if (isNaN(riicToMin(change)) || riicToMin(change) <= 0 || riicToMin(change) >= 1440) { showToast("换班时间格式无效（如 13:00）", "error"); return; }
-    var pool = (riicRoster || []).filter(function (n) { return exc.indexOf(n) < 0 || req.indexOf(n) >= 0; });
-    // 必用干员必进；冲突时优先必用
-    var ordered = req.slice();
-    pool.forEach(function (n) { if (ordered.indexOf(n) < 0) ordered.push(n); });
-    var idx = 0;
-    var usedFacility = {};
-    (riicSchedule.facilities || []).forEach(function (f) {
-      f.shiftA = []; f.shiftB = [];
-      f.startA = "00:00"; f.endA = change; f.startB = change; f.endB = "24:00";
-      ["shiftA", "shiftB"].forEach(function (k) {
-        for (var i = 0; i < f.slots; i++) {
-          if (idx >= ordered.length) break;
-          var n = ordered[idx++];
-          if ((f.shiftA || []).concat(f.shiftB || []).indexOf(n) < 0) f[k].push(n);
-        }
-      });
-    });
-    riicRecommended = true;
-    riicSave();
-    var m = document.getElementById("riic-gen-modal"); if (m) { m.hidden = true; m.innerHTML = ""; }
-    renderRiic();
-    showToast("已生成推荐排班（非最优，效率/心情待确认）");
-  }
-  function riicExportJson() {
-    riicEnsure();
+  function renderRiicReport() { renderRiic(); }
+  function riicEnsureCharFields() {}
+  function riic2ExportJson() {
+    if (!riic2Result) return;
     var payload = { version: (state.data && state.data.version) || "1.7", exportedAt: new Date().toISOString(),
-      schedule: riicSchedule, roster: riicRoster.slice(), recommended: riicRecommended };
+      source: "RIIC-Web / Arr_Solver", input: riic2Input, result: riic2Result };
     try {
       var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
       var url = URL.createObjectURL(blob);
@@ -9547,75 +9501,6 @@
       setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
     } catch (e) {}
     showToast("已导出排班 JSON（endfield-riic-schedule.json）");
-  }
-  function riicHandleImportFile(file) {
-    if (!file) return;
-    var reader = new FileReader();
-    reader.onload = function () {
-      try {
-        var j = JSON.parse(reader.result || "{}");
-        var sched = j.schedule && Array.isArray(j.schedule.facilities) ? j.schedule : (j.facilities ? j : null);
-        if (!sched) throw new Error("bad");
-        riicPendingImport = { schedule: sched, roster: Array.isArray(j.roster) ? j.roster : null };
-        var box = document.getElementById("riic-import-confirm");
-        if (box) box.innerHTML = '<div class="riic-confirm">检测到导入的排班 JSON，将覆盖当前排班（不会自动保存）。<button class="btn-ghost" type="button" data-riic-confirm="yes">确认导入</button> <button class="btn-ghost" type="button" data-riic-confirm="no">取消</button></div>';
-      } catch (e) { showToast("排班 JSON 解析失败，原数据未改动", "error"); }
-    };
-    reader.onerror = function () { showToast("排班文件读取失败", "error"); };
-    reader.readAsText(file, "utf-8");
-  }
-  function openRiicReport() {
-    if (state.view === "riic-report") renderRiicReport();
-    else switchView("riic-report", function () { renderRiicReport(); document.title = "排班报告 · 终末地 1.7"; }, "riic");
-  }
-  function renderRiicReport() {
-    var view = document.getElementById("view-riic-report");
-    if (!view) return;
-    riicEnsure();
-    var issues = riicValidate();
-    var p = riicSchedule.production || {};
-    var prodText = function (v) { return v ? ({ operatorExp: "干员经验", weaponExp: "武器经验", goldItem: "金色产物" }[v] || v) : "待确认"; };
-    var facRows = (riicSchedule.facilities || []).map(function (f) {
-      var a = f.shiftA || [], b = f.shiftB || [];
-      return '<tr><td>' + esc(f.name) + '</td><td>' + esc(a.join("、") || "未安排") + '</td><td>' + esc(b.join("、") || "未安排") + '</td>' +
-        '<td>' + esc(f.startA + "–" + f.endA + " / " + f.startB + "–" + f.endB) + '</td>' +
-        '<td>' + esc((f.trustSlots || []).join("、") || "—") + '</td><td>待确认</td><td>待确认</td></tr>';
-    }).join("");
-    view.innerHTML = '<div class="riic-head"><h2>排班报告</h2><button class="btn-ghost" type="button" data-riic-action="back-riic">← 返回排班</button></div>' +
-      '<div id="riic-report-content">' +
-      '<div class="riic-report-sec"><h3>各设施 A / B 班</h3><table><thead><tr><th>设施</th><th>A班</th><th>B班</th><th>工作时段</th><th>信赖位</th><th>整体效率</th><th>心情速率</th></tr></thead><tbody>' + facRows + '</tbody></table></div>' +
-      '<div class="riic-report-sec"><h3>生产配置</h3><p class="riic-kv">制造产物：干员经验 ' + esc(prodText(p.operatorExp)) + ' · 武器经验 ' + esc(prodText(p.weaponExp)) + ' · 金色产物 ' + esc(prodText(p.goldItem)) + '</p>' +
-        '<p class="riic-kv">培养位分配：' + esc(p.cultureSlots || "待确认") + ' · 中枢助力：' + esc((p.assistOperators || []).join("、") || "待确认") + '</p>' +
-        '<p class="riic-kv">人数超限：' + esc(issues.filter(function (x) { return x.indexOf("超过设施人数") === 0; }).join("；") || "无") + '</p>' +
-        '<p class="riic-kv">时段重叠：' + esc(issues.filter(function (x) { return x.indexOf("时段重叠") >= 0; }).join("；") || "无") + '</p>' +
-        '<p class="riic-kv">未覆盖 24 小时：' + esc(issues.filter(function (x) { return x.indexOf("未覆盖 24 小时") >= 0; }).join("；") || "无") + '</p>' +
-        '<p class="riic-kv">干员重复：' + esc(issues.filter(function (x) { return x.indexOf("重复") >= 0 || x.indexOf("多个设施") >= 0; }).join("；") || "无") + '</p>' +
-        '<p class="riic-kv">缺少技能数据：' + esc(issues.filter(function (x) { return x.indexOf("缺少基建技能数据") === 0; }).join("；") || "无") + '</p></div>' +
-      '<div class="riic-report-sec"><h3>待确认数据</h3>' +
-        '<p class="riic-kv">整体效率：待确认 · 心情回复/消耗速率：待确认 · 每日心情循环损耗：待确认</p>' +
-        '<p class="riic-kv">探索等效日产出：待确认 · 干员经验等效日产出：待确认 · 武器经验等效日产出：待确认 · 金色产物等效日产出：待确认</p>' +
-        '<p class="riic-note">等效产出仅供参考，不等同实际物品数量。</p></div></div>' +
-      '<div class="bp-actions"><button class="btn-ghost" type="button" data-riic-action="export-report-img">导出排班图</button>' +
-      '<button class="btn-ghost" type="button" data-riic-action="export">导出 JSON</button></div>';
-  }
-  function exportRiicReportImage() {
-    var node = document.getElementById("riic-report-content");
-    if (!node) return;
-    if (!window.html2canvas) { showToast("截图生成失败，请直接截屏", "error"); return; }
-    window.html2canvas(node, { scale: 1, backgroundColor: "#0C0D0F", logging: false, useCORS: true }).then(function (canvas) {
-      var url = canvas.toDataURL("image/png");
-      var a = document.createElement("a");
-      a.href = url; a.download = "endfield-riic-report.png"; a.style.display = "none";
-      document.body.appendChild(a); a.click(); a.remove();
-      showToast("已导出排班图（endfield-riic-report.png）");
-    }).catch(function () { showToast("截图生成失败，请直接截屏", "error"); });
-  }
-  function riicEnsureCharFields() {
-    ((state.data && state.data.characters) || []).forEach(function (c) {
-      if (!Array.isArray(c.riicSkills)) c.riicSkills = [];
-      if (c.moodBase === undefined) c.moodBase = null;
-      if (c.facilityLevel === undefined) c.facilityLevel = null;
-    });
   }
 
   /* ---------- 启动 ---------- */

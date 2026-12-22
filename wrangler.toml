@@ -1,3 +1,7 @@
 name = "skland-proxy"
 main = "worker/skland-proxy.js"
 compatibility_date = "2026-12-01"
+# 真正的森空岛协议在 server/skland-proxy.mjs（skland-kit 0.3.5，真实设备 dId + 签名）
+# 部署 Node 后端后，把其 URL 填入下面变量，再 wrangler deploy 此转发 Worker
+[vars]
+SKLAND_BACKEND_URL = ""

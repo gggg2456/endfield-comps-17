@@ -1,6 +1,6 @@
 version: 1
 summary: { total: 97, passed: 97, failed: 0 }
-note: "终末地 1.7 配队手册 · 2026-12-22T13:49:09 实测（Edg/149.0.4022.69 · CDP headless，457.7s）；本文件 97 行，全量 107 项 107/107 通过（P1 见 P1-TARGETS.yml）"
+note: "终末地 1.7 配队手册 · 2026-12-22T18:33:49 实测（Edg/149.0.4022.69 · CDP headless，464.8s）；本文件 97 行，全量 107 项 107/107 通过（P1 见 P1-TARGETS.yml）"
 checks:
   - id: P0-01
     assert: "骨架文件与头像/物品目录齐全"
@@ -138,7 +138,7 @@ checks:
     assert: "file:// 双击直开走内置快照"
     run: "python tools/smoke_cdp.py --only P0-22"
     expect: "卡片=6、data-source=snapshot"
-    measured: "PASS — file:// 直开：卡片=6，data-ready=True，data-source=snapshot=True，DOM 422937 B"
+    measured: "PASS — file:// 直开：卡片=6，data-ready=True，data-source=snapshot=True，DOM 414471 B"
     result: pass
   - id: P0-23
     assert: "无外部运行时依赖"
@@ -510,7 +510,7 @@ checks:
     assert: "顶部 7 入口导航与 5 个占位视图"
     run: "python tools/smoke_cdp.py --only P0-84"
     expect: "7 项标签正确；5 个新视图仅「功能开发中」且初始隐藏；切换仅 1 个可见、scrollY=0、高亮正确；375px 横向滚动不撑宽"
-    measured: "PASS — 单一主导航 #site-nav=1；主级 3 项 + 更多/建设中折叠 5 项（默认收起=True）=首页/配队/BOX & 库存/基建蓝图库 暂无收录/蓝图关注 建设中/矿点地图 暂无收录/基建排班 建设中/搜索候选 建设中；旧侧栏重复=0/账号区=False；无体检入口=True 提示保留=True；5 新视图初始占位；逐项切换=blueprints/follow/oremap/inventory/candidates；无副导航；375px 溢出=0"
+    measured: "PASS — 单一主导航 #site-nav=1；主级 3 项 + 更多/建设中折叠 5 项（默认收起=True）=首页/配队/基建排班（帝江号）/BOX & 库存/基建蓝图库 暂无收录/蓝图关注 建设中/矿点地图 暂无收录/搜索候选 建设中；旧侧栏重复=0/账号区=False；无体检入口=True 提示保留=True；5 新视图初始占位；逐项切换=blueprints/follow/oremap/inventory/candidates；无副导航；375px 溢出=0"
     result: pass
   - id: P0-85
     assert: "BOX & 库存页：BOX 设置 + 资源库存"
@@ -546,19 +546,19 @@ checks:
     assert: "首页着陆页重构：Hero/静态概览/六大流派导航跳转筛选/快捷卡/森空岛入口/页脚"
     run: "python tools/smoke_cdp.py --only P0-90"
     expect: "无配队正文与速查表；buildTime 来自 build-static；流派卡→#comps?style=ID 自动筛选；清除筛选恢复 6 卡；快捷卡跳转；375px 单列无溢出"
-    measured: "PASS — 首页 h1=终末地 1.7 主流配队手册（社区整理版；概览=干员：36 | 武器：57 | 配队流派：6 | 已核验蓝图：暂无 | 矿点点位：暂无；流派卡=6、快捷卡=6（搜索候选 disabled=True）；首页内表格=0/配队表隐藏=0/方案文案=False；buildTime=2026-12-21 14:41 UTC；点流派→#comps?style=physical 可见=physical 清除后=6；快捷跳蓝图=True；375px 溢出=0 列=1"
+    measured: "PASS — 首页 h1=终末地 1.7 主流配队手册（社区整理版；概览=干员：36 | 武器：57 | 配队流派：6 | 已核验蓝图：暂无 | 矿点点位：暂无；流派卡=6、快捷卡=6（搜索候选 disabled=True）；首页内表格=0/配队表隐藏=0/方案文案=False；buildTime=2026-12-22 10:25 UTC；点流派→#comps?style=physical 可见=physical 清除后=6；快捷跳蓝图=True；375px 溢出=0 列=1"
     result: pass
   - id: P0-91
-    assert: "基建排班：侧边栏入口/五设施卡/编辑名单/手动排班校验/导入确认/生产配置/推荐生成/报告导出/375px"
+    assert: "基建排班（帝江号）：移植 RIIC-Web 求解器/数据，自动排班结果表、微调、重算、导出、375px"
     run: "python tools/smoke_cdp.py --only P0-91"
-    expect: "五设施卡；编辑名单 3 人/搜索/接口不支持；A/B 班与信赖位；六类校验；生产配置保存；推荐含必用明河排除米米诺并标推荐方案；导出 JSON/排班图无 token；报告待确认项；375px 单列溢出 0"
-    measured: "PASS — 设施卡=总控中枢/会客室/培养舱/制造舱 Ⅰ/制造舱 Ⅱ；编辑名单=3 人/搜索=1/缺失提示=10；控件=森空岛同步/编辑名单/生产配置/生成排班/详细报告/保存排班/导出 JSON；校验(未覆盖/重叠/人数/重复/多设施)=True/True/True/True/True；保存设施=5；生产=operatorExp；推荐必用明河/排除米米诺=True/True；导出=endfield-riic-schedule.json 设施=5 token=False；报告待确认=22/图=True；375px 溢出=0 列=1"
+    expect: "配置 5 设施等级+制造布局；示例 Box 36 人求解；结果 9 行含总控/会客室/制造舱/培养舱；心情消耗恢复/校验通过/评分；无待确认、接口不支持、手填时间空壳；导出 endfield-riic-schedule.json 无 token；微调/重算；375px 溢出 0"
+    measured: "PASS — RIIC-Web 求解器：配置项=5+布局；旧假表单残留=0；结果行=9（总控/会客室/制造/培养=True/True/True/True），心情=True 校验通过=True 求解器标记=True 评分=True 占位残留=无；导出 endfield-riic-schedule.json rooms=4 center=True token=False；微调控件=24 应用=True 重算=True；375px 溢出=0"
     result: pass
   - id: P0-92
-    assert: "侧边栏账号区/森空岛同步页：条款门禁、扫码不支持兜底、凭证导入、设施等级、断开清除、凭证不落地"
+    assert: "森空岛降级/Box 入口：未配置隐藏扫码与假条款、手动引导、配置后凭证导入/字段展示/清除"
     run: "python tools/smoke_cdp.py --only P0-92"
-    expect: "未登录森空岛/登录账号；条款未勾选禁用；QR 503 显示当前接口不支持扫码登录；凭证导入只走 /api/skland/token 且凭证不落 localStorage/URL/DOM；设施等级/干员等级/精英/技能展示；断开后恢复未登录并调 clear"
-    measured: "PASS — 默认未配置：侧栏无账号区=True/未登录文案=True/Box 无扫码按钮=True/手动引导=True；配置代理后 Box 入口显示=True；无假条款=True/二维码可用=True；Worker 不可用中性提示=True；凭证导入→Box 面板=True（调用 2，nav 无账号=True，凭证不落盘=True/True/True）；设施等级=True；名单含等级/精英/技能=True/True/True；Box 清除→恢复扫码按钮=True 调 clear=True"
+    expect: "默认未配置：侧栏无账号区/Box 无扫码按钮/手动引导；配置代理后 Box 入口显示；不含假条款；QR Worker 不可用中性提示；凭证导入只走代理且不落 localStorage/URL/DOM；排班页已切换 RIIC-Web；Box 清除恢复扫码按钮并调 clear"
+    measured: "PASS — 默认未配置：侧栏无账号区=True/未登录文案=True/Box 无扫码按钮=True/手动引导=True；配置代理后 Box 入口显示=True；无假条款=True/二维码可用=True；Worker 不可用中性提示=True；凭证导入→Box 面板=True（调用 2，nav 无账号=True，凭证不落盘=True/True/True）；排班页已切换 RIIC-Web=True；Box 清除→恢复扫码按钮=True 调 clear=True"
     result: pass
   - id: P0-93
     assert: "全角色页功能标签多选筛选（OR 组内、与搜索/星级/职业叠加）与 375px"
