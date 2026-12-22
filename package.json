@@ -8,9 +8,13 @@
     "smoke": "python tools/smoke_cdp.py",
     "verify": "python tools/verify_data.py && python tools/test_skland_proxy.py",
     "skland-proxy": "node server/skland-proxy.mjs",
-    "start:skland": "node server/skland-proxy.mjs"
+    "start:skland": "node server/skland-proxy.mjs",
+    "start": "node server/skland-proxy.mjs"
   },
   "dependencies": {
     "skland-kit": "0.3.5"
+  },
+  "engines": {
+    "node": ">=20.18.0"
   }
 }

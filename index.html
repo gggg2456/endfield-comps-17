@@ -879,6 +879,7 @@
 
 <noscript><p style="padding:20px;color:#FFB4A8">本页需要 JavaScript 才能读取并展示 <code>comps.json</code>。</p></noscript>
 
+<script id="skland-proxy-default">window.__SKLAND_PROXY_BASE__ = "";</script>
 <script id="build-static">window.__BUILD_STATIC__ = {"buildTime": "2026-12-22 10:25 UTC", "blueprints": [], "orePoints": []};</script>
 <script id="comps-snapshot" type="application/json">{
   "version": "1.7",
@@ -6479,7 +6480,7 @@
   var ownedFiles = [];   // 已拥有干员 file 数组（localStorage）
   var ownedWeapons = []; // 已拥有武器名称数组（localStorage）
   var invWeaponQuery = "";
-  var sklandState = { sessionId: null, account: null, fields: {}, chars: [], weapons: [], preChars: null, preWeapons: null, qrTimer: null, ticket: "", device: "" };
+  var sklandState = { sessionId: null, account: null, fields: {}, chars: [], weapons: [], preChars: null, preWeapons: null, qrTimer: null, cdTimer: null, qrExpiresAt: 0, ticket: "", device: "" };
   var planFiles = [];    // 角色计划干员 file 数组（localStorage）
   var onlyOwned = false;
   var charQuery = "";           // 全角色页搜索
@@ -8115,8 +8116,18 @@
     if (emptyEl) emptyEl.hidden = anyShown;
   }
   /* ---------- 森空岛扫码同步（前端只调用后端代理，不直连 skland、不持久化凭证） ---------- */
+  var SKLAND_PROXY_KEY = "ef_skland_proxy_base";
   function sklandProxyBase() {
-    return (typeof window !== "undefined" && typeof window.__SKLAND_PROXY_BASE__ === "string" && window.__SKLAND_PROXY_BASE__.trim()) ? window.__SKLAND_PROXY_BASE__.trim() : "";
+    var saved = "";
+    try { saved = localStorage.getItem(SKLAND_PROXY_KEY) || ""; } catch (e) {}
+    var val = saved.trim() || ((typeof window !== "undefined" && typeof window.__SKLAND_PROXY_BASE__ === "string") ? window.__SKLAND_PROXY_BASE__.trim() : "");
+    return val.replace(/\/+$/, "");
+  }
+  function sklandProxyPlaceholder() { return sklandProxyBase() || "http://127.0.0.1:8787"; }
+  function sklandApiBase() {
+    var b = sklandProxyBase();
+    if (!b) return "";
+    return /\/api\/skland$/.test(b) ? b : (b + "/api/skland");
   }
   function sklandConfigured() { return !!sklandProxyBase(); }
   function sklandSetStatus(msg, isErr) {
@@ -8137,11 +8148,8 @@
     var a = sklandState.account;
     var fixed = '<p class="plan-note">森空岛仅同步账号信息、干员与武器，材料、基质、资源库存暂不支持自动同步</p>';
     if (!a) {
-      if (!sklandConfigured()) {
-        return '<div class="skland-panel"><p class="plan-note">请使用 手动勾选 / 文件导入 / 粘贴名单导入 管理持有清单。</p>' +
-          '<p class="plan-note">森空岛同步未配置后端代理，相关入口已隐藏；森空岛仅同步账号信息、干员与武器，材料、基质、资源库存暂不支持自动同步。</p></div>';
-      }
-      return '<div class="skland-panel"><div class="bp-actions"><button class="btn-ghost" type="button" data-skland-action="start">森空岛扫码导入角色&amp;武器</button></div>' + fixed + '</div>';
+      return '<div class="skland-panel"><div class="bp-actions"><button class="btn-ghost" type="button" data-skland-action="start">森空岛同步（扫码 / 凭证）</button></div>' +
+        '<p class="plan-note">请在同步弹窗中填写代理地址（如 http://127.0.0.1:8787 或已部署的 HTTPS 地址）；也可以继续使用 手动勾选 / 文件导入 / 粘贴名单导入。</p>' + fixed + '</div>';
     }
     var f = sklandState.fields || {};
     var level = sklandPick(f, ["level", "accountLevel", "roleLevel", "lv"]);
@@ -8197,7 +8205,7 @@
     opts = opts || {};
     var init = { method: opts.method || "GET", headers: { "Accept": "application/json" }, credentials: "omit" };
     if (opts.body !== undefined) { init.headers["Content-Type"] = "application/json"; init.body = JSON.stringify(opts.body); }
-    return fetch(sklandProxyBase() + path, init).then(function (r) {
+    return fetch(sklandApiBase() + path, init).then(function (r) {
       return r.text().then(function (txt) {
         var j = null; try { j = txt ? JSON.parse(txt) : null; } catch (e) {}
         if (!r.ok || !j || j.error) throw new Error((j && j.error) || ("接口异常（HTTP " + r.status + "）"));
@@ -8208,23 +8216,23 @@
   function openSklandModal() {
     var m = document.getElementById("skland-modal");
     if (!m) return;
-    if (!sklandConfigured()) {
-      m.innerHTML = '<div class="modal-box"><button class="modal-close" type="button" data-close="skland-modal">关闭</button><h3 id="skland-title">森空岛同步未配置</h3><p class="plan-note">当前无法自动同步，请使用手动勾选 / 文件导入；凭证仅提交给本站配置的代理，不在浏览器持久保存。</p></div>';
-      m.hidden = false; return;
-    }
     sklandStopPoll();
     m.innerHTML = '<div class="modal-box skland-modal-box">' +
       '<button class="modal-close" type="button" data-close="skland-modal">关闭</button>' +
       '<h3 id="skland-title">森空岛同步</h3>' +
       '<p class="plan-note">非官方工具：仅同步账号信息、干员与武器；材料、基质、资源库存暂不支持自动同步。凭证仅提交给本站配置的代理，不在浏览器持久保存。</p>' +
+      '<div class="bp-sec">代理地址</div>' +
+      '<div class="riic-row"><input type="text" id="skland-proxy-input" style="flex:1 1 220px" value="' + esc(sklandProxyBase()) + '" placeholder="http://127.0.0.1:8787 或已部署的 HTTPS 代理地址"><button class="btn-ghost" type="button" data-skland-modal-action="save-proxy">保存代理地址</button></div>' +
+      '<p class="plan-note">未启动/未配置代理时，请先启动或部署 skland-proxy 后端，或填写可用的 HTTPS 代理地址；也可改用手动勾选 / 文件导入。</p>' +
       '<div class="bp-sec">扫码登录</div>' +
-      '<div id="skland-qr-wrap" class="skland-qr">点击「生成二维码」后在此显示（真实二维码）</div>' +
+      '<div id="skland-qr-wrap" class="skland-qr">点击「生成二维码」后在此显示真实二维码</div>' +
+      '<p class="skland-countdown" id="skland-countdown"></p>' +
       '<p class="box-status" id="skland-status"></p>' +
       '<div class="bp-actions"><button class="btn-ghost" type="button" data-skland-modal-action="qr">生成二维码</button>' +
       '<button class="btn-ghost" type="button" data-skland-modal-action="retry">刷新二维码</button></div>' +
-      '<div class="bp-sec">凭证导入（高级可选）</div>' +
-      '<label class="riic-row">森空岛凭证（data.content）<input type="password" id="skland-cred" autocomplete="off" spellcheck="false" placeholder="粘贴凭证"></label>' +
-      '<p class="plan-note">凭证等同于登录权限；仅提交给本站配置的代理，不在浏览器持久保存。</p>' +
+      '<div class="bp-sec">代码 / 凭证输入</div>' +
+      '<label class="riic-row">粘贴森空岛凭证 data.content（或完整代码）<textarea id="skland-cred" rows="2" autocomplete="off" spellcheck="false" style="flex:1 1 220px;background:#0E1012;border:1px solid var(--line-strong);color:var(--text);font-size:11px;padding:6px;box-sizing:border-box" placeholder="粘贴凭证代码"></textarea></label>' +
+      '<p class="plan-note">凭证等同于登录权限；仅提交给本站配置的代理，不在浏览器持久保存。支持 data.content 原始 JSON、单独 OAuth 代码或 cred,token 完整凭证。</p>' +
       '<div class="bp-actions"><button class="btn-ghost" type="button" data-skland-modal-action="import-cred">导入凭证</button>' +
       '<button class="btn-ghost" type="button" data-skland-modal-action="cancel">取消</button></div></div>';
     m.hidden = false;
@@ -8232,9 +8240,10 @@
   function sklandTermsOk() { return true; }
   function sklandUpdateTermsButtons() {}
   function sklandImportCred() {
+    if (!sklandConfigured()) { sklandSetStatus("请先启动或部署 skland-proxy 后端，或填写可用的 HTTPS 代理地址；也可改用手动勾选 / 文件导入", false); return; }
     var inp = document.getElementById("skland-cred");
     var cred = (inp && inp.value || "").trim();
-    if (!cred) { sklandSetStatus("请粘贴森空岛凭证", true); return; }
+    if (!cred) { sklandSetStatus("请粘贴森空岛凭证 data.content 或完整代码", false); return; }
     sklandSetStatus("正在通过后端代理校验凭证…", false);
     sklandApi("/token", { method: "POST", body: { cred: cred } }).then(function (d) {
       if (inp) inp.value = "";
@@ -8242,9 +8251,28 @@
       sklandApplySyncData(d, d.sessionId);
     }).catch(function (e) { if (inp) inp.value = ""; sklandFail(e); });
   }
+  function sklandNeutralConnectMsg() { return "请先启动或部署 skland-proxy 后端，或填写可用的 HTTPS 代理地址；也可改用手动勾选 / 文件导入"; }
+  function sklandCountdownStart() {
+    sklandState.qrExpiresAt = Date.now() + 120000;
+    if (sklandState.cdTimer) clearInterval(sklandState.cdTimer);
+    var tick = function () {
+      var el = document.getElementById("skland-countdown");
+      if (!el) return;
+      var left = Math.max(0, Math.round((sklandState.qrExpiresAt - Date.now()) / 1000));
+      el.textContent = "二维码倒计时：" + String(Math.floor(left / 60)).padStart(2, "0") + ":" + String(left % 60).padStart(2, "0");
+    };
+    tick();
+    sklandState.cdTimer = setInterval(tick, 1000);
+  }
+  function sklandCountdownStop() {
+    if (sklandState.cdTimer) { clearInterval(sklandState.cdTimer); sklandState.cdTimer = null; }
+    var el = document.getElementById("skland-countdown");
+    if (el) el.textContent = "";
+  }
   function sklandStartQr() {
-    if (!sklandConfigured()) { sklandSetStatus("当前无法自动同步，请使用手动勾选 / 文件导入", false); return; }
+    if (!sklandConfigured()) { sklandSetStatus(sklandNeutralConnectMsg(), false); var w0 = document.getElementById("skland-qr-wrap"); if (w0) w0.textContent = "请先填写并保存代理地址"; return; }
     sklandStopPoll();
+    sklandCountdownStop();
     sklandState.sessionId = null;
     var wrap = document.getElementById("skland-qr-wrap");
     if (wrap) wrap.textContent = "正在生成二维码…";
@@ -8256,11 +8284,12 @@
       wrap = document.getElementById("skland-qr-wrap");
       if (wrap) wrap.innerHTML = '<img id="skland-qr-img" src="' + esc(qrUrl) + '" alt="森空岛登录二维码">';
       sklandSetStatus("请使用森空岛 App 扫码授权（等待扫码）", false);
+      sklandCountdownStart();
       sklandPollQr(ticket, device);
     }).catch(function (e) {
       var wrap2 = document.getElementById("skland-qr-wrap");
-      if (wrap2) wrap2.innerHTML = '<span>当前无法自动同步，请使用手动勾选 / 文件导入</span>';
-      sklandSetStatus("当前无法自动同步，请使用手动勾选 / 文件导入", false);
+      if (wrap2) wrap2.innerHTML = '<span>代理不可用：请先启动/部署后端或检查代理地址</span>';
+      sklandSetStatus(sklandNeutralConnectMsg(), false);
     });
   }
   function sklandPollQr(ticket, device) {
@@ -8287,8 +8316,8 @@
       sklandState.qrTimer = setTimeout(function () { sklandPollQr(ticket, device); }, 2000);
     }).catch(function (e) {
       var wrap2 = document.getElementById("skland-qr-wrap");
-      if (wrap2) wrap2.innerHTML = '<span>当前无法自动同步，请使用手动勾选 / 文件导入</span>';
-      sklandSetStatus("当前无法自动同步，请使用手动勾选 / 文件导入", false);
+      if (wrap2) wrap2.innerHTML = '<span>代理不可用：请先启动/部署后端或检查代理地址</span>';
+      sklandSetStatus(sklandNeutralConnectMsg(), false);
     });
   }
   function sklandComplete(sid) {
@@ -8336,6 +8365,7 @@
     sklandStopPoll();
     var modal = document.getElementById("skland-modal");
     if (modal) { modal.hidden = true; modal.innerHTML = ""; }
+    sklandCountdownStop();
     if (state.view === "home") renderHome();
     else if (state.view === "inventory") renderInventory();
     else if (state.view === "riic") renderRiic();
@@ -8350,12 +8380,10 @@
     }).catch(function (e) { sklandFail(e); });
   }
   function sklandFail(e) {
-    sklandStopPoll();
-    var msg = (e && e.message) ? e.message : "";
-    var neutral = /HTTP 405|Method Not Allowed|未配置|不支持|404|502/.test(msg) || !msg;
-    sklandSetStatus(neutral ? "当前无法自动同步，请使用手动勾选 / 文件导入" : ("同步不可用：" + msg + "；原有 Box 数据未改动"), false);
+    sklandStopPoll(); sklandCountdownStop();
     var el = document.getElementById("skland-status");
     if (el) el.classList.remove("is-err");
+    sklandSetStatus(sklandNeutralConnectMsg(), false);
   }
   function clearSklandSync() {
     var sid = sklandState.sessionId;
@@ -9006,6 +9034,13 @@
     var sklandModalAct = t.closest("[data-skland-modal-action]");
     if (sklandModalAct) {
       var sma = sklandModalAct.getAttribute("data-skland-modal-action");
+      if (sma === "save-proxy") {
+        var pi = document.getElementById("skland-proxy-input");
+        var pv = (pi && pi.value || "").trim().replace(/\/+$/, "");
+        try { if (pv) localStorage.setItem(SKLAND_PROXY_KEY, pv); else localStorage.removeItem(SKLAND_PROXY_KEY); } catch (e) {}
+        sklandSetStatus(pv ? "代理地址已保存：" + pv : "代理地址已清空；请填写或使用手动/文件导入", false);
+        return;
+      }
       if (sma === "qr" || sma === "retry") { sklandStartQr(); return; }
       if (sma === "import-cred") { sklandImportCred(); return; }
       if (sma === "cancel") { closeModal("skland-modal"); return; }

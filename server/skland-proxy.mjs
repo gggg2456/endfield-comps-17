@@ -6,7 +6,7 @@ import http from "node:http";
 import { createClient, STORAGE_CREDENTIAL_KEY, STORAGE_OAUTH_TOKEN_KEY, STORAGE_DID_KEY } from "skland-kit";
 
 const PORT = Number(process.env.PORT || 8787);
-const HOST = process.env.HOST || "127.0.0.1";
+const HOST = process.env.HOST || "0.0.0.0";
 const ALLOW = new Set(["https://gggg2456.github.io"]);
 const sessions = new Map();
 const scans = new Map();
@@ -129,7 +129,7 @@ async function fetchPayload(client, role) {
 async function handle(req, res, url, origin) {
   purge();
   if (req.method === "OPTIONS") { res.writeHead(204, cors(origin)); res.end(); return; }
-  if (req.method === "GET" && url.pathname === "/api/skland/health") return send(res, 200, { ok: true, backend: "skland-kit", version: "0.3.5" }, origin);
+  if (req.method === "GET" && (url.pathname === "/health" || url.pathname === "/api/skland/health")) return send(res, 200, { ok: true, service: "skland-proxy", backend: "skland-kit", version: "0.3.5" }, origin);
   if (req.method === "GET" && url.pathname === "/api/skland/qr/check") {
     const ticket = url.searchParams.get("ticket") || "";
     const scan = scans.get(ticket);
@@ -188,15 +188,29 @@ async function handle(req, res, url, origin) {
     } catch (e) { return send(res, 502, { error: e.message || "角色卡查询失败" }, origin); }
   }
   if (url.pathname === "/api/skland/token") {
-    const raw = String(b.cred || "").trim();
-    if (!raw) return send(res, 400, { error: "缺少凭证" }, origin);
-    let cred = raw, token = "";
-    const parts = raw.split(",");
-    if (parts.length === 2) { cred = parts[0].trim(); token = parts[1].trim(); }
-    if (!cred || !token) return send(res, 400, { error: "凭证格式应为 cred,token（从 skland-kit/RIIC-Web 导出的完整凭证）" }, origin);
+    let raw = String(b.cred || "").trim();
+    if (!raw) return send(res, 400, { error: "缺少凭证代码" }, origin);
+    // 支持 JSON 包裹的 data.content、完整 cred,token，或单独 OAuth 代码
     try {
-      const client = createClient({ timeout: 30000 });
-      await client.storage.setItems([{ key: STORAGE_CREDENTIAL_KEY, value: cred }, { key: STORAGE_OAUTH_TOKEN_KEY, value: token }]);
+      if (raw.startsWith("{")) { const j = JSON.parse(raw); raw = String(j?.data?.content || j?.content || "").trim(); }
+    } catch (e) {}
+    if (raw.length >= 2 && ((raw[0] === '"' && raw.endsWith('"')) || (raw[0] === "'" && raw.endsWith("'")))) raw = raw.slice(1, -1).trim();
+    if (!raw) return send(res, 400, { error: "缺少凭证代码" }, origin);
+    const parts = raw.split(",");
+    try {
+      let client, cred = "", token = "";
+      if (parts.length === 2 && parts[0].trim() && parts[1].trim()) {
+        cred = parts[0].trim(); token = parts[1].trim();
+        client = createClient({ timeout: 30000 });
+        await client.storage.setItems([{ key: STORAGE_CREDENTIAL_KEY, value: cred }, { key: STORAGE_OAUTH_TOKEN_KEY, value: token }]);
+      } else {
+        // data.content / 单独 OAuth 代码：校务码换取 cred/token（与扫码登录相同的 skland-kit 流程）
+        token = raw;
+        client = createClient({ timeout: 30000 });
+        const grant = await client.collections.hypergryph.grantAuthorizeCode(token);
+        const auth = await client.signIn(grant.code);
+        cred = auth.cred; token = auth.token;
+      }
       const payload = await fetchPayload(client, b.role);
       const sid = rid();
       sessions.set(sid, { client, created: Date.now(), cred, token });
@@ -209,9 +223,19 @@ async function handle(req, res, url, origin) {
   }
   return send(res, 404, { error: "not found" }, origin);
 }
-const server = http.createServer((req, res) => {
+function createHttpServer() {
+  return http.createServer((req, res) => {
+    const origin = req.headers.origin || "";
+    const url = new URL(req.url, "http://localhost");
+    handle(req, res, url, origin).catch(() => { if (!res.headersSent) send(res, 502, { error: "代理暂时不可用" }, origin); });
+  });
+}
+export default async function vercelHandler(req, res) {
   const origin = req.headers.origin || "";
   const url = new URL(req.url, "http://localhost");
-  handle(req, res, url, origin).catch((e) => { if (!res.headersSent) send(res, 502, { error: "代理暂时不可用" }, origin); });
-});
-server.listen(PORT, HOST, () => log("listening http://" + HOST + ":" + PORT + " (skland-kit real dId)"));
+  await handle(req, res, url, origin);
+}
+if (!process.env.VERCEL) {
+  const server = createHttpServer();
+  server.listen(PORT, HOST, () => log("listening http://" + HOST + ":" + PORT + " (skland-kit real dId)"));
+}

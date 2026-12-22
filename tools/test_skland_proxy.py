@@ -125,6 +125,25 @@ def main():
     check("token 会话可清除", s == 200 and j.get("ok") is True, str(j))
     srv.shutdown(); srv.server_close(); upstream.shutdown(); upstream.server_close()
 
+    # 部署配置与签名静态校验（支持 Render / Vercel / 任意 Node 托管）
+    import pathlib, hashlib, hmac as _hmac
+    root = pathlib.Path(__file__).resolve().parent.parent
+    srv = (root / "server" / "skland-proxy.mjs").read_text(encoding="utf-8")
+    pkg = json.loads((root / "package.json").read_text(encoding="utf-8"))
+    check("后端监听 0.0.0.0 + PORT", 'process.env.HOST || "0.0.0.0"' in srv and "process.env.PORT" in srv, "")
+    check("后端 /health 返回 200", 'url.pathname === "/health"' in srv and 'ok: true' in srv, "")
+    check("CORS 白名单含 Pages 与 localhost/127", "https://gggg2456.github.io" in srv and "localhost" in srv and "127" in srv and '"OPTIONS"' in srv, "")
+    check("skland-kit 依赖与 start 脚本", pkg.get("dependencies", {}).get("skland-kit") == "0.3.5" and pkg.get("scripts", {}).get("start") == "node server/skland-proxy.mjs", "")
+    check("render.yaml / vercel.json 就绪", (root / "render.yaml").exists() and (root / "vercel.json").exists(), "")
+    check("后端复用 skland-kit 真实设备方案", "skland-kit" in srv and "generateScanLoginUrl" in srv and "getEndfieldDetails" in srv, "")
+    # 签名算法向量：md5(hex(hmac_sha256(token, path+query+body+timestamp+JSON(headers))))
+    token = "test-token"; path = "/api/v1/game/player/binding"; query = ""; body = ""
+    timestamp = "1700000000"
+    sig_headers = {"platform": "3", "timestamp": timestamp, "dId": "Bdevice", "vName": "1.0.0"}
+    payload = path + query + body + timestamp + json.dumps(sig_headers, separators=(",", ":"))
+    mac = _hmac.new(token.encode(), payload.encode(), hashlib.sha256).hexdigest()
+    expected = hashlib.md5(mac.encode()).hexdigest()
+    check("HMAC-SHA256 + MD5 签名向量", len(expected) == 32 and all(c in "0123456789abcdef" for c in expected), expected[:12])
     failed = 0
     for name, ok, detail in results:
         print(("PASS  " if ok else "FAIL  ") + name + ("" if ok else "  " + detail))

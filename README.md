@@ -314,3 +314,14 @@ python tools/make_report.py        # 回填 P0-EXEC.yml（90 行 P0）/ P1-TARGE
   - 前端仅配置 `window.__SKLAND_PROXY_BASE__` 后启用扫码入口；未配置时隐藏扫码/假条款入口，保留手动勾选/文件导入/粘贴名单兜底；中性失败提示，不出现 405 红错/空白二维码白框。
   - 凭证导入格式为 `cred,token`（skland-kit/RIIC-Web 导出的完整凭证），仅提交给配置的代理。
 - **构建门禁修复**：`tools/build.py` 在正式蓝图/矿点为空时记录“建设中”提示但不再阻断，保留 GitHub Pages 正常发布；冒烟由 CI 独立步骤执行。
+
+
+## 森空岛代理部署与启用（Render / Vercel / 任意 Node 托管）
+
+- 后端 `server/skland-proxy.mjs`：监听 `0.0.0.0:$PORT`（默认 8787）；CORS 允许 `https://gggg2456.github.io`、`http://localhost:*`、`http://127.0.0.1:*` 并处理 OPTIONS；`GET /health` 返回 200 供平台探活；`/api/skland/qr/create|qr/check|auth/exchange|box/fetch|token|clear` 使用 `skland-kit@0.3.5` 的真实设备 dId、HMAC-SHA256+MD5 签名与扫码三步；token/cred 仅进程内存、TTL 清理、不写日志、不返回前端。
+- 部署方式：Render 直接使用根目录 `render.yaml`（Web Service，启动 `node server/skland-proxy.mjs`，health check `/health`）；Vercel 使用根目录 `vercel.json`（`@vercel/node` 指向 `server/skland-proxy.mjs`）；任意 Node 平台执行 `npm install && npm start`（或 `npm run skland-proxy`）。
+- 前端启用两种方式：
+  1. 在 `index.html` 的 `window.__SKLAND_PROXY_BASE__ = ""` 处回填真实 HTTPS 地址；
+  2. 直接打开「我的 Box → 森空岛同步」，在弹窗「代理地址」里填写服务地址（如 `http://127.0.0.1:8787` 或已部署的 HTTPS 地址）并点击「保存代理地址」，保存到 `localStorage["ef_skland_proxy_base"]`（优先级高于页面默认值）。
+- 同步弹窗始终显示「扫码登录」与「代码 / 凭证输入」两个入口，不再因未配置代理而隐藏；未启动/连接失败时显示中性提示「请先启动或部署 skland-proxy 后端，或填写可用的 HTTPS 代理地址；也可改用手动勾选 / 文件导入」，不出现 405 红错、空白二维码白框、假条款勾选；手动勾选/文件导入/粘贴名单继续兜底。
+- 凭证输入支持 `data.content` 原始 JSON、单独 OAuth 代码或 `cred,token` 完整凭证；提交给配置的代理后由后端换取会话并写入 Box。

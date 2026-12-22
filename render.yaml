@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: skland-proxy
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server/skland-proxy.mjs
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: 20.18.0
+      - key: PORT
+        value: 8787

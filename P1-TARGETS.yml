@@ -12,7 +12,7 @@ targets:
     name: "首屏 DCL 在预算内"
     target: "<500ms"
     method: "navigation timing"
-    measured: "DCL=31ms loadEnd=38ms（预算 <500ms）"
+    measured: "DCL=21ms loadEnd=27ms（预算 <500ms）"
     result: pass
   - id: P1-03
     name: "静态资源总量可控"

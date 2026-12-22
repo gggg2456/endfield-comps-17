@@ -2964,7 +2964,7 @@ def run_checks(env, only):
                    extraHtml: txt.indexOf('ef_box_extra') >= 0 || txt.indexOf('等级') >= 0 && txt.indexOf('武器练度') >= 0,
                    notice: txt.indexOf('本项目不再提供养成资源计算、材料规划功能') >= 0,
                    sklandBtn: (() => { const b = v.querySelector('[data-skland-action="start"]'); return b ? b.textContent.trim() : ''; })(),
-                   guide: txt.indexOf('请使用 手动勾选 / 文件导入 / 粘贴名单导入') >= 0,
+                   guide: txt.indexOf('手动勾选 / 文件导入 / 粘贴名单导入') >= 0,
                    sklandHint: txt.indexOf('森空岛仅同步账号信息、干员与武器，材料、基质、资源库存暂不支持自动同步') >= 0,
                    boxStorage: localStorage.getItem('ef_box_extra') };""")
         # 干员勾选 + 武器勾选
@@ -3028,7 +3028,7 @@ def run_checks(env, only):
         cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
         ok = (okOpen and d0["tabs"] == ["BOX 设置", "资源库存"] and d0["checks"] == 36 and d0["weaponChecks"] == 57
               and d0["extraRows"] == 0 and not d0["extraHtml"] and d0["notice"]
-              and d0["sklandBtn"] == "" and d0["guide"] and d0["sklandHint"] and not d0["boxStorage"]
+              and d0["sklandBtn"] == "森空岛同步（扫码 / 凭证）" and d0["guide"] and d0["sklandHint"] and not d0["boxStorage"]
               and own["chars"] == ["ArgentFlow", "Mimino"] and set(own["weapons"]) == {"唤月", "终点之声"}
               and own["checked"] == 2 and own["wchecked"] == 2
               and "ChenQianyu" in paste["owned"] and "已匹配 1 名干员" in paste["status"]
@@ -3227,7 +3227,7 @@ def run_checks(env, only):
           document.querySelector('#view-inventory [data-skland-action=\"start\"]').click(); return 1;""")
         cdp.wait_for("!document.getElementById('skland-modal').hidden", 6)
         cdp.js("const q = document.querySelector('#skland-modal [data-skland-modal-action=\"qr\"]'); if (q) q.click(); return 1;")
-        okErr = cdp.wait_for("(() => { const el = document.getElementById('skland-status'); return el && el.textContent.indexOf('当前无法自动同步') >= 0; })()", 6)
+        okErr = cdp.wait_for("(() => { const el = document.getElementById('skland-status'); return el && el.textContent.indexOf('请先启动或部署 skland-proxy 后端') >= 0; })()", 6)
         err = cdp.jsjson("""
           return { status: (document.getElementById('skland-status') || {}).textContent || '',
                    chars: JSON.parse(localStorage.getItem('endfield_owned_ops') || '[]'),
@@ -3313,7 +3313,7 @@ def run_checks(env, only):
             ("c29", cleared["panelKv"] == 0),
             ("c30", any("/api/skland/clear" in u for u in cleared["calls"])),
             ("c31", okErr),
-            ("c32", "当前无法自动同步" in err["status"]),
+            ("c32", "请先启动或部署 skland-proxy 后端" in err["status"]),
             ("c33", True),
             ("c34", set(err["chars"]) == set(manual["chars"])),
             ("c35", set(err["weapons"]) == set(manual["weapons"])),
@@ -3324,7 +3324,7 @@ def run_checks(env, only):
             ("c40", "主线 / 章节进度：接口不支持" in unsupported["text"]),
             ("c41", not unsupported["hasBad"]),
             ("c42", afterReload["kv"] == 0),
-            ("c43", not afterReload["startBtn"]),
+            ("c43", afterReload["startBtn"]),
             ("c44", not afterReload["credLeak"]),
             ("c45", not afterReload["inHtml"]),
         ]
@@ -3542,7 +3542,7 @@ def run_checks(env, only):
               and len(d["styles"]) == 6 and len(d["quick"]) == 6
               and any(q["t"].startswith("搜索候选") and q["dis"] for q in d["quick"])
               and d["tables"] == 0 and d["homeTables"] == 0 and d["roster"] == 0 and not d["schemeText"]
-              and d["sklandBtn"] == "" and "手动勾选 / 文件导入 / 粘贴名单导入" in d["sklandPanelText"] and d["footer"] and not d["chgOpen"]
+              and d["sklandBtn"] == "森空岛同步（扫码 / 凭证）" and "手动勾选 / 文件导入 / 粘贴名单导入" in d["sklandPanelText"] and d["footer"] and not d["chgOpen"]
               and okComps and comps["hash"] == "#comps?style=" + firstStyle
               and comps["visible"] == [firstStyle] and comps["total"] == 6 and comps["homeHidden"]
               and "当前流派筛选" in comps["filter"]
@@ -3555,15 +3555,15 @@ def run_checks(env, only):
     do("P0-90", "首页着陆页：Hero/概览统计/流派导航跳转筛选/快捷卡/森空岛入口/页脚，无配队正文与速查表", p0_90)
     def p0_91():
         cdp.js("window.scrollTo(0,0); const b=[...document.querySelectorAll('#site-nav .nav-item')].find(x=>x.textContent.trim().indexOf('基建排班')===0); if(b)b.click(); return 1;")
-        okOpen = cdp.wait_for("!document.getElementById('view-riic').hidden && !!document.querySelector('#view-riic [data-ric2=\\\"solve\\\"]')", 8)
+        okOpen = cdp.wait_for("!document.getElementById('view-riic').hidden && !!document.querySelector('#view-riic [data-ric2=\"solve\"]')", 8)
         d0 = cdp.jsjson("""
           const v = document.getElementById('view-riic');
           const t = v.textContent;
           return { levels: v.querySelectorAll('[id^=riic2-lv-]').length, mfg: !!document.getElementById('riic2-mfg'),
                    oldFake: [ 'A班 00:00-13:00','心情回复/消耗速率：待确认','接口不支持','添加干员','待确认' ].filter(x => t.indexOf(x) >= 0),
                    btns: [...v.querySelectorAll('[data-ric2]')].map(b => b.textContent.trim()) };""")
-        cdp.js("document.querySelector('#view-riic [data-ric2=\\\"demo\\\"]').click(); return 1;")
-        okRows = cdp.wait_for("document.querySelectorAll('#view-riic [data-ric2-room]').length >= 5 && !document.querySelector('#view-riic [data-ric2=\\\"solve\\\"]').disabled", 20)
+        cdp.js("document.querySelector('#view-riic [data-ric2=\"demo\"]').click(); return 1;")
+        okRows = cdp.wait_for("document.querySelectorAll('#view-riic [data-ric2-room]').length >= 5 && !document.querySelector('#view-riic [data-ric2=\"solve\"]').disabled", 20)
         time.sleep(0.3)
         d1 = cdp.jsjson("""
           const v = document.getElementById('view-riic');
@@ -3583,14 +3583,14 @@ def run_checks(env, only):
           window.Blob = function(parts, opts){ window.__schedBlob = parts; return new RealBlob(parts, opts); };
           URL.createObjectURL = function(){ return 'blob:sched'; };
           HTMLAnchorElement.prototype.click = function(){ window.__schedDl = this.getAttribute('download') || ''; };
-          document.querySelector('#view-riic [data-ric2=\\\"export\\\"]').click(); return 1;""")
+          document.querySelector('#view-riic [data-ric2=\"export\"]').click(); return 1;""")
         okExp = cdp.wait_for("window.__schedDl === 'endfield-riic-schedule.json' && !!window.__schedBlob", 6)
         exp = cdp.jsjson("""
           let j={}; try { j=JSON.parse(window.__schedBlob[0]); } catch(e) {}
           return { name: window.__schedDl, rooms: (j.result && j.result.rooms || []).length,
                    hasCenter: !!(j.result && j.result.center), rev: j.source || '', token: /token|cred|scanCode/.test(window.__schedBlob[0]) || false };""")
         # 微调
-        cdp.js("document.querySelector('#view-riic [data-ric2=\\\"edit\\\"]').click(); return 1;")
+        cdp.js("document.querySelector('#view-riic [data-ric2=\"edit\"]').click(); return 1;")
         time.sleep(0.2)
         edit = cdp.jsjson("""
           const sels = [...document.querySelectorAll('#view-riic [data-ric2-edit]')];
@@ -3598,11 +3598,11 @@ def run_checks(env, only):
         cdp.js("""
           const sels = [...document.querySelectorAll('#view-riic [data-ric2-edit]')];
           if (sels.length > 1) { const opts=[...sels[1].options].map(o=>o.value).filter(Boolean); if (opts.length) sels[1].value = opts[0]; }
-          document.querySelector('#view-riic [data-ric2=\\\"apply-edit\\\"]').click(); return 1;""")
-        okEdit = cdp.wait_for("!document.querySelector('#view-riic [data-ric2=\\\"solve\\\"]').disabled && document.querySelectorAll('#view-riic [data-ric2-room]').length >= 5", 20)
+          document.querySelector('#view-riic [data-ric2=\"apply-edit\"]').click(); return 1;""")
+        okEdit = cdp.wait_for("!document.querySelector('#view-riic [data-ric2=\"solve\"]').disabled && document.querySelectorAll('#view-riic [data-ric2-room]').length >= 5", 20)
         # 重新计算
-        cdp.js("document.querySelector('#view-riic [data-ric2=\\\"reschedule\\\"]').click(); return 1;")
-        okRe = cdp.wait_for("!document.querySelector('#view-riic [data-ric2=\\\"solve\\\"]').disabled && document.querySelectorAll('#view-riic [data-ric2-room]').length >= 5", 20)
+        cdp.js("document.querySelector('#view-riic [data-ric2=\"reschedule\"]').click(); return 1;")
+        okRe = cdp.wait_for("!document.querySelector('#view-riic [data-ric2=\"solve\"]').disabled && document.querySelectorAll('#view-riic [data-ric2-room]').length >= 5", 20)
         # 375px
         cdp.send("Emulation.setDeviceMetricsOverride", {"width": 375, "height": 812, "deviceScaleFactor": 2, "mobile": True})
         time.sleep(0.4)
@@ -3627,51 +3627,53 @@ def run_checks(env, only):
 
     def p0_92():
         _ensure_home()
-        cdp.js("window.__SKLAND_PROXY_BASE__ = ''; ['endfield_owned_ops','endfield_owned_weapons'].forEach(function(k){ localStorage.removeItem(k); }); return 1;")
+        cdp.js("window.__SKLAND_PROXY_BASE__ = ''; ['endfield_owned_ops','endfield_owned_weapons','ef_skland_proxy_base'].forEach(function(k){ localStorage.removeItem(k); }); return 1;")
         cdp.send("Page.reload", {"ignoreCache": True})
         cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
         side = cdp.jsjson("""
           const nav = document.getElementById('site-nav');
-          const html = document.documentElement.innerHTML;
-          return { accountArea: !!document.getElementById('sidebar-account'), loginText: nav.textContent.indexOf('未登录森空岛') >= 0 || nav.textContent.indexOf('登录账号') >= 0,
-                   sideAccountText: document.body.innerText.indexOf('未登录森空岛') >= 0 || document.body.innerText.indexOf('登录账号') >= 0 };""")
-        cdp.js("""
-          const b = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim() === 'BOX & 库存');
-          b.click(); return 1;""")
+          return { accountArea: !!document.getElementById('sidebar-account'), loginText: nav.textContent.indexOf('未登录森空岛') >= 0 || nav.textContent.indexOf('登录账号') >= 0 };""")
+        cdp.js("const b=[...document.querySelectorAll('#site-nav .nav-item')].find(x=>x.textContent.trim()==='BOX & 库存'); if(b)b.click(); return 1;")
         cdp.wait_for("!document.getElementById('view-inventory').hidden", 8)
         unconf = cdp.jsjson("""
           const v = document.getElementById('view-inventory');
           return { hasStart: !!v.querySelector('[data-skland-action=\"start\"]'), text: v.textContent,
-                   hasManual: v.textContent.indexOf('请使用 手动勾选 / 文件导入 / 粘贴名单导入') >= 0,
-                   hasCredHint: v.textContent.indexOf('仅提交给你配置的后端代理，未配置时不可用') >= 0 || v.textContent.indexOf('未配置后端代理') >= 0 };""")
-        # 配置代理后，Box 入口可扫码/凭证
-        cdp.js("""
-          window.__SKLAND_PROXY_BASE__ = '/api/skland';
-          window.fetch = function(url, init){
-            url = String(url || ''); init = init || {};
-            window.__tkCalls = window.__tkCalls || [];
-            window.__tkCalls.push({ url: url, method: init.method || 'GET', body: init.body || '', cred: init.credentials || '' });
-            var out, st = 200;
-            if (url.indexOf('/api/skland/qr/create') === 0) { out = { error: 'Worker 未配置' }; st = 503; }
-            else if (url.indexOf('/api/skland/token') === 0) {
-              out = { sessionId: 'tok-1', account: { nickname: '管理员A', uid: '999', server: 'B服' }, fields: { level: 70, sanity: 100, sanityMax: 200 },
-                      characters: ['明河'], weapons: ['唤月'],
-                      operatorDetails: [{ name: '明河', level: 80, elite: 2, riicSkills: ['测试技能'] }], facilityLevels: { control: 5 } };
-            } else if (url.indexOf('/api/skland/clear') === 0) { out = { ok: true }; }
-            else if (url.indexOf('/api/skland/sync') === 0) { out = { account: { nickname: '管理员A' }, characters: [], weapons: [] }; }
-            else { out = { error: 'unexpected' }; st = 404; }
-            return Promise.resolve(new Response(JSON.stringify(out), {status: st, headers:{'Content-Type':'application/json'}}));
-          };
-          const b = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim() === '首页'); b.click();
-          const inv = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim() === 'BOX & 库存'); inv.click(); return 1;""")
-        okBtn = cdp.wait_for("!!document.querySelector('#view-inventory [data-skland-action=\"start\"]')", 6)
+                   guide: v.textContent.indexOf('手动勾选 / 文件导入 / 粘贴名单导入') >= 0 };""")
+        # 未配置代理也能打开同步弹窗；扫码给中性引导，不请求网络
+        cdp.js("window.__badFetch = window.fetch; window.fetch = function(){ window.__badCalled = true; return Promise.reject(new Error('should-not-call')); }; return 1;")
         cdp.js("document.querySelector('#view-inventory [data-skland-action=\"start\"]').click(); return 1;")
         okModal = cdp.wait_for("!document.getElementById('skland-modal').hidden", 6)
         gate = cdp.jsjson("""
-          const q = document.querySelector('#skland-modal [data-skland-modal-action=\"qr\"]');
-          return { hasTerms: !!document.getElementById('skland-terms'), qrDisabled: q ? q.disabled : true };""")
+          const m = document.getElementById('skland-modal');
+          const q = m.querySelector('[data-skland-modal-action=\"qr\"]');
+          const t = m.querySelector('[data-skland-modal-action=\"import-cred\"]');
+          return { hasTerms: !!document.getElementById('skland-terms'), qr: !!q, cred: !!t,
+                   proxyInput: !!document.getElementById('skland-proxy-input'),
+                   qrDisabled: q ? q.disabled : true, impDisabled: t ? t.disabled : true };""")
         cdp.js("document.querySelector('#skland-modal [data-skland-modal-action=\"qr\"]').click(); return 1;")
-        okUnsup = cdp.wait_for("(() => { const el = document.getElementById('skland-status'); return el && el.textContent.indexOf('当前无法自动同步') >= 0; })()", 6)
+        okUnsup = cdp.wait_for("(() => { const el = document.getElementById('skland-status'); return el && el.textContent.indexOf('请先启动或部署 skland-proxy 后端') >= 0; })()", 6)
+        unconfQr = cdp.jsjson("""
+          return { badCalled: !!window.__badCalled, img: !!document.getElementById('skland-qr-img'),
+                   wrap: (document.getElementById('skland-qr-wrap') || {}).textContent || '',
+                   red: !!document.querySelector('#skland-status.is-err') };""")
+        # 手动填写代理地址并保存到 localStorage，然后凭证导入
+        cdp.js("""
+          window.__tkCalls = [];
+          window.fetch = function(url, init){
+            url = String(url || ''); init = init || {};
+            window.__tkCalls.push({ url: url, method: init.method || 'GET', body: init.body || '', cred: init.credentials || '' });
+            var out, st = 200;
+            if (url.indexOf('/api/skland/token') >= 0) {
+              out = { sessionId: 'tok-1', account: { nickname: '管理员A', uid: '999', server: 'B服' }, fields: { level: 70, sanity: 100, sanityMax: 200 },
+                      characters: ['明河'], weapons: ['唤月'],
+                      operatorDetails: [{ name: '明河', level: 80, elite: 2, riicSkills: ['测试技能'] }], facilityLevels: { control: 5 } };
+            } else if (url.indexOf('/api/skland/clear') >= 0) { out = { ok: true }; }
+            else { out = { error: 'unexpected' }; st = 404; }
+            return Promise.resolve(new Response(JSON.stringify(out), {status: st, headers:{'Content-Type':'application/json'}}));
+          };
+          document.getElementById('skland-proxy-input').value = 'http://127.0.0.1:8787';
+          document.querySelector('#skland-modal [data-skland-modal-action=\"save-proxy\"]').click(); return 1;""")
+        saved = cdp.js("return localStorage.getItem('ef_skland_proxy_base') || '';")
         cdp.js("""
           window.__credValue = 'SECRET-CRED-123';
           document.getElementById('skland-cred').value = window.__credValue;
@@ -3689,40 +3691,55 @@ def run_checks(env, only):
                    credInputLeft: (document.getElementById('skland-cred') || {}).value || '',
                    inHtml: document.documentElement.innerHTML.indexOf('SECRET-CRED-123') >= 0,
                    modalClosed: document.getElementById('skland-modal').hidden,
+                   hasProxyStored: localStorage.getItem('ef_skland_proxy_base') || '',
                    hasStartAgain: !!v.querySelector('[data-skland-action=\"start\"]') };""")
-        # 打开排班页确认已切换为 RIIC-Web 求解器界面
-        cdp.js("document.querySelector('#site-nav [data-nav=\"riic\"]').click(); return 1;")
-        cdp.wait_for("!document.getElementById('view-riic').hidden", 8)
-        riic = cdp.jsjson("""
-          const v = document.getElementById('view-riic');
-          return { levelText: v.textContent, rosterNote: (v.querySelector('.riic-note') || {}).textContent || '' };""")
-        roster = riic["levelText"];
-        # 通过 Box 清除同步信息
-        cdp.js("const b=[...document.querySelectorAll('#site-nav .nav-item')].find(x=>x.textContent.trim()==='BOX & 库存'); b.click(); return 1;")
-        cdp.wait_for("!document.getElementById('view-inventory').hidden", 8)
+        # 清除同步（Box 面板）
         cdp.js("document.querySelector('#view-inventory [data-skland-action=\"clear\"]').click(); return 1;")
         okDisc = cdp.wait_for("!!document.querySelector('#view-inventory [data-skland-action=\"start\"]') && !document.querySelector('#view-inventory .skland-kv')", 6)
         disc = cdp.jsjson("""return { calls: (window.__tkCalls || []).map(c => c.url), hasKv: !!document.querySelector('#view-inventory .skland-kv') };""")
-        cdp.js("window.__SKLAND_PROXY_BASE__ = ''; localStorage.removeItem('endfield_owned_ops'); localStorage.removeItem('endfield_owned_weapons'); return 1;")
+        cdp.js("window.__SKLAND_PROXY_BASE__ = ''; ['endfield_owned_ops','endfield_owned_weapons','ef_skland_proxy_base'].forEach(function(k){ localStorage.removeItem(k); }); return 1;")
         cdp.send("Page.reload", {"ignoreCache": True})
         cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
-        ok = (not side["accountArea"] and not side["loginText"] and not side["sideAccountText"]
-              and not unconf["hasStart"] and unconf["hasManual"] and unconf["hasCredHint"]
-              and okBtn and okModal and not gate["hasTerms"] and not gate["qrDisabled"]
-              and okUnsup and okLogin
-              and "管理员A" in login["panel"] and not login["navHasAccount"]
-              and any("/api/skland/token" in c["url"] for c in login["calls"])
-              and all(c["url"].startswith("/api/skland/") for c in login["calls"]) and all(c["cred"] == "omit" for c in login["calls"])
-              and not login["credInStorage"] and not login["credInUrl"] and login["credInputLeft"] == "" and not login["inHtml"]
-              and login["modalClosed"]
-              and "RIIC" in riic["levelText"]
-              and okDisc and any("/api/skland/clear" in u for u in disc["calls"]) and not disc["hasKv"])
-        return ok, "默认未配置：侧栏无账号区=%s/未登录文案=%s/Box 无扫码按钮=%s/手动引导=%s；配置代理后 Box 入口显示=%s；无假条款=%s/二维码可用=%s；Worker 不可用中性提示=%s；凭证导入→Box 面板=%s（调用 %s，nav 无账号=%s，凭证不落盘=%s/%s/%s）；排班页已切换 RIIC-Web=%s；Box 清除→恢复扫码按钮=%s 调 clear=%s" % (
-            not side["accountArea"], not side["sideAccountText"], not unconf["hasStart"], unconf["hasManual"], okBtn,
-            not gate["hasTerms"], not gate["qrDisabled"], okUnsup, okLogin, len(login["calls"]), not login["navHasAccount"],
-            not login["credInStorage"], not login["credInUrl"], not login["inHtml"], "RIIC" in riic["levelText"],
-            okDisc, any("/api/skland/clear" in u for u in disc["calls"]))
-    do("P0-92", "森空岛降级/Box 入口：未配置隐藏扫码与条款、手动引导、配置后凭证导入/字段展示/清除，侧栏无账号区", p0_92)
+        _chk92 = [
+            ("c0", not side["accountArea"]),
+            ("c1", not side["loginText"]),
+            ("c2", unconf["hasStart"]),
+            ("c3", unconf["guide"]),
+            ("c4", okModal),
+            ("c5", not gate["hasTerms"]),
+            ("c6", gate["qr"]),
+            ("c7", gate["cred"]),
+            ("c8", gate["proxyInput"]),
+            ("c9", not gate["qrDisabled"]),
+            ("c10", not gate["impDisabled"]),
+            ("c11", okUnsup),
+            ("c12", not unconfQr["badCalled"]),
+            ("c13", not unconfQr["img"]),
+            ("c14", not unconfQr["red"]),
+            ("c15", saved == "http://127.0.0.1:8787"),
+            ("c16", login["hasProxyStored"] == saved),
+            ("c17", okLogin),
+            ("c18", "管理员A" in login["panel"]),
+            ("c19", not login["navHasAccount"]),
+            ("c20", any("/api/skland/token" in c["url"] for c in login["calls"])),
+            ("c21", all("/api/skland/" in c["url"] for c in login["calls"])),
+            ("c22", all(c["cred"] == "omit" for c in login["calls"])),
+            ("c23", not login["credInStorage"]),
+            ("c24", not login["credInUrl"]),
+            ("c25", login["credInputLeft"] == ""),
+            ("c26", not login["inHtml"]),
+            ("c27", login["modalClosed"]),
+            ("c29", okDisc),
+            ("c30", any("/api/skland/clear" in u for u in disc["calls"])),
+            ("c31", not disc["hasKv"]),
+        ]
+        ok = all(v for _, v in _chk92)
+        _fail92 = [n for n,v in _chk92 if not v]
+        return ok, "侧栏无账号区=%s；Box 入口始终可见=%s/引导=%s；弹窗固定扫码=%s+凭证=%s+代理输入=%s、无假条款=%s；未配置/失败中性提示=%s（无网络请求=%s、无空白二维码=%s、无红错=%s）；保存代理=%s；凭证导入→Box 面板=%s（调用 %s，nav 无账号=%s，凭证不落盘=%s/%s/%s）；清除→恢复入口=%s 调 clear=%s" % (
+            not side["accountArea"], unconf["hasStart"], unconf["guide"], gate["qr"], gate["cred"], gate["proxyInput"], not gate["hasTerms"],
+            okUnsup, not unconfQr["badCalled"], not unconfQr["img"], not unconfQr["red"], saved, okLogin, len(login["calls"]), not login["navHasAccount"],
+            not login["credInStorage"], not login["credInUrl"], not login["inHtml"], okDisc, any("/api/skland/clear" in u for u in disc["calls"]))
+    do("P0-92", "森空岛同步入口始终可见：扫码/凭证双入口、代理地址输入保存、未配置/失败中性引导、凭证不落地", p0_92)
     def p0_93():
         cdp.js("window.scrollTo(0,0); const b=[...document.querySelectorAll('#site-nav .nav-item')].find(x=>x.textContent.trim().indexOf('配队')===0); if(b)b.click(); return 1;")
         cdp.wait_for("!document.getElementById('view-comps').hidden", 6)
@@ -3740,11 +3757,11 @@ def run_checks(env, only):
         cdp.js("const b=[...document.querySelectorAll('#view-chars [data-char-tag]')].find(x=>x.textContent.trim()==='脆弱'); b.click(); return 1;")
         v2 = visible()
         # 与星级/搜索叠加
-        cdp.js("const b=document.querySelector('#view-chars [data-star=\\\"6\\\"]'); b.click(); return 1;")
+        cdp.js("const b=document.querySelector('#view-chars [data-star=\"6\"]'); b.click(); return 1;")
         v3 = visible()
         cdp.js("const si=document.getElementById('char-search'); si.value='明河'; si.dispatchEvent(new Event('input',{bubbles:true})); return 1;")
         v4 = visible()
-        cdp.js("const si=document.getElementById('char-search'); si.value=''; si.dispatchEvent(new Event('input',{bubbles:true})); const b=document.querySelector('#view-chars [data-star=\\\"all\\\"]'); b.click(); return 1;")
+        cdp.js("const si=document.getElementById('char-search'); si.value=''; si.dispatchEvent(new Event('input',{bubbles:true})); const b=document.querySelector('#view-chars [data-star=\"all\"]'); b.click(); return 1;")
         cdp.js("document.querySelector('[data-char-tag-clear]').click(); return 1;")
         vclear = visible()
         cdp.send("Emulation.setDeviceMetricsOverride", {"width": 375, "height": 812, "deviceScaleFactor": 2, "mobile": True})
@@ -3752,7 +3769,7 @@ def run_checks(env, only):
         mob = cdp.js("return document.documentElement.scrollWidth - document.documentElement.clientWidth;")
         cdp.send("Emulation.setDeviceMetricsOverride", {"width": 1440, "height": 900, "deviceScaleFactor": 1, "mobile": False})
         time.sleep(0.3)
-        cdp.js("document.querySelector('#view-chars .boxbar [data-box-action=\\\"manual\\\"]'); const back=document.querySelector('#view-chars .back'); if(back)back.click(); return 1;")
+        cdp.js("document.querySelector('#view-chars .boxbar [data-box-action=\"manual\"]'); const back=document.querySelector('#view-chars .back'); if(back)back.click(); return 1;")
         cdp.wait_for("!document.getElementById('view-home').hidden", 6)
         _chk93 = [
             ("c0", okOpen),
@@ -3797,21 +3814,21 @@ def run_checks(env, only):
         cdp.wait_for("!document.getElementById('view-comps').hidden", 6)
         cdp.js("document.querySelector('#box-bar-home [data-box-action=\"manual\"]').click(); return 1;")
         cdp.wait_for("!document.getElementById('box-modal').hidden", 6)
-        cdp.js("document.querySelector('#box-modal .box-tab[data-box-tab=\\\"file\\\"]').click(); return 1;")
+        cdp.js("document.querySelector('#box-modal .box-tab[data-box-tab=\"file\"]').click(); return 1;")
         time.sleep(0.2)
         d = cdp.jsjson("""
           const m = document.getElementById('box-modal');
           const t = m.textContent;
           return { accept: (document.getElementById('box-file') || {}).accept || '',
                    fmt: t.indexOf('支持格式与字段示例') >= 0 && t.indexOf('.json') >= 0 && t.indexOf('.txt') >= 0 && t.indexOf('.csv') >= 0,
-                   sampleBtn: !!m.querySelector('[data-box-action=\\\"download-sample\\\"]'),
+                   sampleBtn: !!m.querySelector('[data-box-action=\"download-sample\"]'),
                    jsonExample: t.indexOf('\"owned\"') >= 0 };""")
         cdp.js("""
           const RealBlob = window.Blob; window.__sBlob = null; window.__sDl = '';
           window.Blob = function (parts, opts) { window.__sBlob = parts; return new RealBlob(parts, opts); };
           URL.createObjectURL = function () { return 'blob:sample'; };
           HTMLAnchorElement.prototype.click = function () { window.__sDl = this.getAttribute('download') || ''; };
-          document.querySelector('#box-modal [data-box-action=\\\"download-sample\\\"]').click(); return 1;""")
+          document.querySelector('#box-modal [data-box-action=\"download-sample\"]').click(); return 1;""")
         okDl = cdp.wait_for("window.__sDl === 'endfield-box-sample.json' && !!window.__sBlob", 6)
         exp = cdp.jsjson("""
           let j={}; try { j=JSON.parse(window.__sBlob[0]); } catch(e) {}
@@ -3820,7 +3837,7 @@ def run_checks(env, only):
         cdp.js("document.querySelector('#box-modal [data-close]').click(); return 1;")
         cdp.js("const b=[...document.querySelectorAll('#site-nav .nav-item')].find(x=>x.textContent.trim()==='BOX & 库存'); b.click(); return 1;")
         cdp.wait_for("!document.getElementById('view-inventory').hidden", 8)
-        invBtn = cdp.js("return !!document.querySelector('#view-inventory [data-inv-action=\\\"download-sample\\\"]');")
+        invBtn = cdp.js("return !!document.querySelector('#view-inventory [data-inv-action=\"download-sample\"]');")
         cdp.js("const b=[...document.querySelectorAll('#site-nav .nav-item')].find(x=>x.textContent.trim()==='首页'); b.click(); return 1;")
         ok = (d["accept"] == ".json,.txt,.csv" and d["fmt"] and d["sampleBtn"] and d["jsonExample"]
               and okDl and exp["name"] == "endfield-box-sample.json"
@@ -3853,7 +3870,7 @@ def run_checks(env, only):
           return { preview: (document.getElementById('box-sim-preview') || {}).textContent || '',
                    ls: localStorage.getItem('endfield_owned_ops') || '' };""")
         # 退出模拟 → 不写盘
-        cdp.js("document.querySelector('#box-modal [data-box-action=\\\"sim-exit\\\"]').click(); return 1;")
+        cdp.js("document.querySelector('#box-modal [data-box-action=\"sim-exit\"]').click(); return 1;")
         s2 = cdp.jsjson("""
           return { previewHidden: document.getElementById('box-sim-preview').hidden,
                    checked: document.querySelectorAll('#box-modal .box-grid-check:checked').length,
@@ -3866,7 +3883,7 @@ def run_checks(env, only):
         s3 = cdp.jsjson("""
           return { preview: (document.getElementById('box-sim-preview') || {}).textContent || '',
                    ls: localStorage.getItem('endfield_owned_ops') || '' };""")
-        cdp.js("document.querySelector('#box-modal [data-box-action=\\\"sim-apply\\\"]').click(); return 1;")
+        cdp.js("document.querySelector('#box-modal [data-box-action=\"sim-apply\"]').click(); return 1;")
         time.sleep(0.2)
         s4 = cdp.jsjson("""
           const arr = JSON.parse(localStorage.getItem('endfield_owned_ops') || '[]');
