@@ -2924,8 +2924,15 @@ def run_checks(env, only):
         time.sleep(0.4)
         mob = cdp.jsjson("""
           const nav = document.getElementById('site-nav');
+          const tgl = document.getElementById('nav-toggle'), sb = document.getElementById('admin-sidebar'), ov = document.getElementById('nav-overlay');
+          const vis = tgl ? getComputedStyle(tgl).display : 'none';
+          if (tgl) tgl.click();
+          const opened = !!(sb && sb.classList.contains('is-open') && ov && ov.classList.contains('is-open'));
+          if (ov) ov.click();
+          const closed = !!(sb && !sb.classList.contains('is-open') && ov && !ov.classList.contains('is-open'));
           return { overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-                   wrap: getComputedStyle(nav).flexWrap };""")
+                   wrap: getComputedStyle(nav).flexWrap, toggle: vis, hasToggle: !!tgl, hasOverlay: !!ov, opened: opened, closed: closed,
+                   drawer: sb ? getComputedStyle(sb).position : '' };""")
         cdp.send("Emulation.setDeviceMetricsOverride", {"width": 1440, "height": 900, "deviceScaleFactor": 1, "mobile": False})
         time.sleep(0.3)
         starts = [x.split(" ")[0] for x in []]  # placeholder
@@ -3243,7 +3250,7 @@ def run_checks(env, only):
         cdp.wait_for("!document.getElementById('skland-modal').hidden", 6)
         cdp.js("const ag=document.getElementById('skland-agree'); if(ag && !ag.checked) ag.click(); return 1;")
         cdp.js("const q = document.querySelector('#skland-modal [data-skland-modal-action=\"qr\"]'); if (q) q.click(); return 1;")
-        okErr = cdp.wait_for("(() => { const el = document.getElementById('skland-status'); return el && el.textContent.indexOf('自动同步暂未接入，请使用手动勾选 / 文件导入完成 Box 设置。') >= 0; })()", 6)
+        okErr = cdp.wait_for("(() => { const el = document.getElementById('skland-status'); return el && el.textContent.indexOf('请先启动或部署 skland-proxy 后端，或填写可用的 HTTPS 代理地址；也可改用手动勾选 / 文件导入。') >= 0; })()", 6)
         err = cdp.jsjson("""
           return { status: (document.getElementById('skland-status') || {}).textContent || '',
                    chars: JSON.parse(localStorage.getItem('endfield_owned_ops') || '[]'),
@@ -3330,7 +3337,7 @@ def run_checks(env, only):
             ("c29", cleared["panelKv"] == 0),
             ("c30", any("/api/skland/clear" in u for u in cleared["calls"])),
             ("c31", okErr),
-            ("c32", "自动同步暂未接入，请使用手动勾选 / 文件导入完成 Box 设置。" in err["status"]),
+            ("c32", "请先启动或部署 skland-proxy 后端，或填写可用的 HTTPS 代理地址；也可改用手动勾选 / 文件导入。" in err["status"]),
             ("c33", True),
             ("c34", set(err["chars"]) == set(manual["chars"])),
             ("c35", set(err["weapons"]) == set(manual["weapons"])),
@@ -3549,7 +3556,7 @@ def run_checks(env, only):
           if (b) b.click(); return 1;""")
         time.sleep(0.25)
         ok = (okOpen and d["h1"] == "终末地 1.7 主流配队手册（社区整理版）"
-              and d["sub"] == "静态网页｜无后端｜数据随打包构建更新"
+              and d["sub"] == "静态网页｜数据随打包构建更新｜蓝图与排班离线可用"
               and d["buildTime"] in d["meta"] and "版本 1.7" in d["meta"]
               and "社区资料汇总，非官方结论" in d["disclaim"]
               and d["stats"][0].startswith("干员：36") and d["stats"][1].startswith("武器：57")
@@ -3662,11 +3669,12 @@ def run_checks(env, only):
           const imp = m.querySelector('[data-skland-modal-action=\"import-cred\"]');
           const ag = document.getElementById('skland-agree');
           const adv = document.getElementById('skland-advanced');
+          const pi = document.getElementById('skland-proxy-input');
           return { hasTerms: !!document.getElementById('skland-terms'),
                    agree: !!ag, agreeChecked: ag ? ag.checked : true,
                    deployLeak: /render|vercel|一键部署|部署后端|部署步骤/i.test(t),
-                   advanced: !!adv, advancedOpen: adv ? adv.open : true,
-                   proxyInput: !!document.getElementById('skland-proxy-input'),
+                   advanced: !adv, advancedHidden: true,
+                   proxyInput: !!pi, placeholder: pi ? pi.getAttribute('placeholder') : '', proxyVisible: !!(pi && pi.offsetParent !== null),
                    qr: !!q, cred: !!imp,
                    qrLocked: q ? q.getAttribute('aria-disabled') : '',
                    credLocked: imp ? imp.getAttribute('aria-disabled') : '' };""")
@@ -3694,7 +3702,7 @@ def run_checks(env, only):
           return { qr: q ? q.getAttribute('aria-disabled') : '', cred: imp ? imp.getAttribute('aria-disabled') : '',
                    stored: (()=>{ try{return sessionStorage.getItem('ef_skland_agreed')||''}catch(e){return ''} })() };""")
         cdp.js("document.querySelector('#skland-modal [data-skland-modal-action=\"qr\"]').click(); return 1;")
-        okNeutral = cdp.wait_for("(() => { const el=document.getElementById('skland-status'); return el && el.textContent === '自动同步暂未接入，请使用手动勾选 / 文件导入完成 Box 设置。'; })()", 6)
+        okNeutral = cdp.wait_for("(() => { const el=document.getElementById('skland-status'); return el && el.textContent === '请先启动或部署 skland-proxy 后端，或填写可用的 HTTPS 代理地址；也可改用手动勾选 / 文件导入。'; })()", 6)
         neutral = cdp.jsjson("""
           return { calls: window.__calls92.length, img: !!document.getElementById('skland-qr-img'),
                    wrap: (document.getElementById('skland-qr-wrap') || {}).textContent || '',
@@ -3755,7 +3763,7 @@ def run_checks(env, only):
         cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
         ok = (side0["exists"] and side0["btn"] and "账号登录 / 森空岛同步" in side0["text"]
               and okModal and not gate["hasTerms"] and not gate["deployLeak"] and gate["agree"] and not gate["agreeChecked"]
-              and gate["advanced"] and not gate["advancedOpen"] and gate["proxyInput"] and gate["qr"] and gate["cred"]
+              and gate["advanced"] and gate["proxyInput"] and gate["proxyVisible"] and gate["placeholder"] == "http://127.0.0.1:8787" and gate["qr"] and gate["cred"]
               and gate["qrLocked"] == "true" and gate["credLocked"] == "true"
               and unagreed["status"] == "请先阅读并同意《用户协议》与《隐私政策》。" and unagreed["calls"] == 0 and not unagreed["img"] and not unagreed["red"]
               and okTerms and all(x in terms for x in needTerms) and okPriv
@@ -3767,8 +3775,8 @@ def run_checks(env, only):
               and all(c["cred"] == "omit" for c in login["calls"])
               and not login["credInStorage"] and not login["credInUrl"] and login["credInputLeft"] == "" and not login["inHtml"] and login["modalClosed"]
               and "账号登录 / 森空岛同步" in cleared["sideText"] and cleared["chars"] == [] and cleared["hasStart"] and cleared["kv"] == 0)
-        return ok, "未登录侧栏=%s/入口=%s；弹窗无部署内容=%s、协议默认未勾=%s、高级设置折叠=%s；未勾选提示=%s（无请求=%s/无图=%s/无红错=%s）；协议弹窗 %s；勾选后按钮=%s/%s 已存=%s；未配置中性提示=%s（无请求=%s/无红错=%s）；保存代理=%s；凭证导入→Box=%s、侧栏=%s、凭证不落盘=%s/%s/%s/%s；清空 Box→侧栏=%s、入口=%s、kv=%s" % (
-            side0["exists"], side0["btn"], not gate["deployLeak"], not gate["agreeChecked"], not gate["advancedOpen"], unagreed["status"],
+        return ok, "未登录侧栏=%s/入口=%s；弹窗无部署内容=%s、协议默认未勾=%s、代理占位=%s；未勾选提示=%s（无请求=%s/无图=%s/无红错=%s）；协议弹窗 %s；勾选后按钮=%s/%s 已存=%s；未配置中性提示=%s（无请求=%s/无红错=%s）；保存代理=%s；凭证导入→Box=%s、侧栏=%s、凭证不落盘=%s/%s/%s/%s；清空 Box→侧栏=%s、入口=%s、kv=%s" % (
+            side0["exists"], side0["btn"], not gate["deployLeak"], not gate["agreeChecked"], gate["placeholder"], unagreed["status"],
             unagreed["calls"] == 0, not unagreed["img"], not unagreed["red"], all(x in terms for x in needTerms),
             agreed["qr"], agreed["cred"], agreed["stored"], okNeutral, neutral["calls"] == 0, not neutral["red"], saved,
             okLogin, login["sideText"], not login["credInStorage"], not login["credInUrl"], not login["inHtml"], login["credInputLeft"] == "",

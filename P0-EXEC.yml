@@ -1,6 +1,6 @@
 version: 1
 summary: { total: 98, passed: 98, failed: 0 }
-note: "终末地 1.7 配队手册 · 2026-12-22T22:34:54 实测（Edg/149.0.4022.69 · CDP headless，471.4s）；本文件 98 行，全量 108 项 108/108 通过（P1 见 P1-TARGETS.yml）"
+note: "终末地 1.7 配队手册 · 2026-12-22T22:59:44 实测（Edg/149.0.4022.69 · CDP headless，470.1s）；本文件 98 行，全量 108 项 108/108 通过（P1 见 P1-TARGETS.yml）"
 checks:
   - id: P0-01
     assert: "骨架文件与头像/物品目录齐全"
@@ -138,7 +138,7 @@ checks:
     assert: "file:// 双击直开走内置快照"
     run: "python tools/smoke_cdp.py --only P0-22"
     expect: "卡片=6、data-source=snapshot"
-    measured: "PASS — file:// 直开：卡片=6，data-ready=True，data-source=snapshot=True，DOM 463124 B"
+    measured: "PASS — file:// 直开：卡片=6，data-ready=True，data-source=snapshot=True，DOM 465623 B"
     result: pass
   - id: P0-23
     assert: "无外部运行时依赖"
@@ -534,7 +534,7 @@ checks:
     assert: "体检中心：角色联动基质、词条/消耗汇总+库存缺口、筛选/视图、详情、导出、预留、375px"
     run: "python tools/smoke_cdp.py --only P0-88"
     expect: "HEALTH_CHARACTERS 13 人+HEALTH_MATRIX_LIST 14 条；明河→2 条唤月基质；汇总 源石矿 200/100/100、钢 40/40/0、谷地券 200/0/200、培养皿 4/未录入/4；详情成本/备注/扣除 disabled；导出 hm-001-matrix.json；候选占位；375px 溢出 0"
-    measured: "PASS — 扫码→轮询 2 次→账号面板（博士/12345/官服/干员 2/武器 2）；代理调用=5 次、全走 /api/skland=True、credentials=omit=True、无 skland.com=True；清除后恢复手动（干员=ChenQianyu、武器=赤缨）；错误提示=同步失败：自动同步暂未接入，请使用手动勾选；刷新后面板消失=True、凭证键=False；375px 略"
+    measured: "PASS — 扫码→轮询 2 次→账号面板（博士/12345/官服/干员 2/武器 2）；代理调用=5 次、全走 /api/skland=True、credentials=omit=True、无 skland.com=True；清除后恢复手动（干员=ChenQianyu、武器=赤缨）；错误提示=同步失败：请先启动或部署 skland-p；刷新后面板消失=True、凭证键=False；375px 略"
     result: pass
   - id: P0-89
     assert: "蓝图关注：默认作者/增删、导入候选、分类排序（真实热度）、候选/核对/排除、热度待确认、375px"
@@ -555,10 +555,10 @@ checks:
     measured: "PASS — RIIC-Web 求解器：配置项=5+布局+精英化/产物优先级/培养槽=True/True/True；旧假表单残留=0；结果行=9（总控/会客室/制造/培养=True/True/True/True），心情=True 校验通过=True 求解器标记=True 评分=True 占位残留=无；导出 endfield-riic-schedule.json rooms=4 center=True token=False；微调控件=24 应用=True 重算=True；375px 溢出=0"
     result: pass
   - id: P0-92
-    assert: "森空岛用户端：协议未勾选阻断/可点开真实条款、无部署内容、高级设置折叠、侧栏登录入口、中性提示、凭证不落地"
+    assert: "森空岛用户端：协议未勾选阻断/可点开真实条款、无部署内容、代理地址输入、侧栏登录入口、中性提示、凭证不落地"
     run: "python tools/smoke_cdp.py --only P0-92"
-    expect: "侧栏底部未登录入口；弹窗无 Render/部署内容、协议默认未勾选且按钮锁定、点开协议含 5 项真实说明；未勾选提示协议；勾选后可操作；未配置只显示中性提示且无请求/无图/无红错；高级设置默认折叠并可保存代理覆盖；凭证导入后侧栏显示已同步 1/36、凭证不落盘；清空 Box 恢复未登录"
-    measured: "PASS — 未登录侧栏=True/入口=True；弹窗无部署内容=True、协议默认未勾=True、高级设置折叠=True；未勾选提示=请先阅读并同意《用户协议》与《隐私政策》。（无请求=True/无图=True/无红错=True）；协议弹窗 True；勾选后按钮=false/false 已存=1；未配置中性提示=True（无请求=True/无红错=True）；保存代理=http://127.0.0.1:8787；凭证导入→Box=True、侧栏=已同步森空岛已同步 · 已拥有 1 / 36、凭证不落盘=True/True/True/True；清空 Box→侧栏=未登录账号登录 / 森空岛同步、入口=True、kv=True"
+    expect: "侧栏未登录入口；弹窗无 Render/部署内容、协议默认未勾选且按钮锁定；代理输入可见占位 http://127.0.0.1:8787；未勾选提示协议；未配置只给中性提示且无请求/无图/无红错；保存代理覆盖；凭证导入后侧栏显示已同步 1/36、凭证不落盘；清空 Box 恢复未登录"
+    measured: "PASS — 未登录侧栏=True/入口=True；弹窗无部署内容=True、协议默认未勾=True、代理占位=http://127.0.0.1:8787；未勾选提示=请先阅读并同意《用户协议》与《隐私政策》。（无请求=True/无图=True/无红错=True）；协议弹窗 True；勾选后按钮=false/false 已存=1；未配置中性提示=True（无请求=True/无红错=True）；保存代理=http://127.0.0.1:8787；凭证导入→Box=True、侧栏=已同步森空岛已同步 · 已拥有 1 / 36、凭证不落盘=True/True/True/True；清空 Box→侧栏=未登录账号登录 / 森空岛同步、入口=True、kv=True"
     result: pass
   - id: P0-93
     assert: "全角色页功能标签多选筛选（OR 组内、与搜索/星级/职业叠加）与 375px"

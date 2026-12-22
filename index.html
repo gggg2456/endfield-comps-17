@@ -740,6 +740,18 @@
     .side-group{display:none}
     .side-account{margin:0;border-top:0;padding:0;flex-direction:row;flex-wrap:wrap;align-items:center}
   }
+  .nav-toggle{display:none}
+  .nav-overlay{display:none}
+  @media (max-width:679px){
+    .nav-toggle{display:inline-flex;align-items:center;gap:6px;position:fixed;top:10px;left:10px;z-index:110;background:#111418;border:1px solid var(--line-strong);color:var(--text);font:12px var(--mono);padding:7px 10px;cursor:pointer}
+    .admin-sidebar{position:fixed;top:0;left:0;bottom:0;width:260px;max-width:82vw;transform:translateX(-105%);transition:transform .18s ease;z-index:100;flex-direction:column;flex-wrap:nowrap;align-items:stretch;overflow-y:auto;background:#0E1012;border-right:1px solid var(--line);border-bottom:0;padding:14px 12px;box-sizing:border-box;gap:6px}
+    .admin-sidebar.is-open{transform:translateX(0)}
+    .admin-sidebar .site-nav{flex-direction:column;flex-wrap:nowrap;align-items:stretch}
+    .admin-sidebar .side-brand{flex-direction:row;margin-bottom:6px}
+    .nav-overlay{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.55)}
+    .nav-overlay.is-open{display:block}
+    main{padding-top:56px}
+  }
   @media (max-width:679px){
     .riic-facilities{grid-template-columns:1fr}
     .riic-toolbar{align-items:stretch}
@@ -781,8 +793,10 @@
 <body>
 <a class="skip" href="#main">跳到主要内容</a>
 
+<button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="admin-sidebar">☰ 导航</button>
+<div id="nav-overlay" class="nav-overlay"></div>
 <aside id="admin-sidebar" class="admin-sidebar" aria-label="项目侧边栏">
-  <div class="side-brand"><b>Endfield</b><span>管理员工作台</span></div>
+  <div class="side-brand"><b>Endfield</b><span>终末地 1.7</span></div>
   <nav id="site-nav" class="site-nav" aria-label="主导航">
     <button class="nav-item is-active" type="button" data-nav="home" data-view="home" aria-current="page">首页</button>
     <button class="nav-item" type="button" data-nav="comps" data-view="comps">配队</button>
@@ -7318,9 +7332,8 @@
     var candN = 0;
     try { candN = (JSON.parse(localStorage.getItem("ef_blueprint_candidates") || "[]") || []).length; } catch (e) {}
     var html = '<div class="home-hero">' +
-      '<p class="home-welcome">欢迎管理员进入项目</p>' +
       '<h1>终末地 1.7 主流配队手册（社区整理版）</h1>' +
-      '<p class="home-sub">静态网页｜无后端｜数据随打包构建更新</p>' +
+      '<p class="home-sub">静态网页｜数据随打包构建更新｜蓝图与排班离线可用</p>' +
       '<p class="home-meta">版本 1.7 · 构建更新时间：<code>' + esc(buildTime) + '</code></p>' +
       '<p class="home-disclaimer">社区资料汇总，非官方结论，未核验内容标记待补/待确认</p>' +
       '<div class="bp-actions"><button class="btn-ghost" type="button" data-help-open="1">使用帮助</button></div></div>' +
@@ -7429,6 +7442,7 @@
     });
   }
   function openNavItem(btn) {
+    try { var _sb = document.getElementById("admin-sidebar"), _ov = document.getElementById("nav-overlay"), _nt = document.getElementById("nav-toggle"); if (_sb) _sb.classList.remove("is-open"); if (_ov) _ov.classList.remove("is-open"); if (_nt) _nt.setAttribute("aria-expanded", "false"); } catch (e) {}
     var key = btn.getAttribute("data-nav");
     var target = btn.getAttribute("data-view");
     if (!target || NAV_VIEWS.indexOf(target) < 0) return;
@@ -8198,7 +8212,7 @@
     var fixed = '<p class="plan-note">森空岛仅同步账号信息、干员与武器，材料、基质、资源库存暂不支持自动同步</p>';
     if (!a) {
       return '<div class="skland-panel"><div class="bp-actions"><button class="btn-ghost" type="button" data-skland-action="start">森空岛同步（扫码 / 凭证）</button></div>' +
-        '<p class="plan-note">自动同步暂未接入时，请使用 手动勾选 / 文件导入 / 粘贴名单导入 完成 Box 设置。</p>' + fixed + '</div>';
+        '<p class="plan-note">请先启动或部署 skland-proxy 后端，或填写可用的 HTTPS 代理地址；也可改用手动勾选 / 文件导入；仍可使用 手动勾选 / 文件导入 / 粘贴名单导入。</p>' + fixed + '</div>';
     }
     var f = sklandState.fields || {};
     var level = sklandPick(f, ["level", "accountLevel", "roleLevel", "lv"]);
@@ -8295,10 +8309,9 @@
       '<p class="plan-note">支持 data.content 原始 JSON、单独 OAuth 代码或 cred,token 完整凭证；凭证等同于登录权限，仅提交给同步后端，不在浏览器持久保存。</p>' +
       '<div class="bp-actions"><button class="btn-ghost is-locked" type="button" data-skland-modal-action="import-cred" aria-disabled="true">导入凭证</button>' +
       '<button class="btn-ghost" type="button" data-skland-modal-action="cancel">取消</button></div>' +
-      '<details id="skland-advanced" class="side-more"><summary>高级设置</summary>' +
-      '<p class="plan-note">默认使用站长内置的同步地址；仅在调试时填写覆盖地址并保存（保存在本机 localStorage）。</p>' +
-      '<div class="riic-row"><input type="text" id="skland-proxy-input" style="flex:1 1 220px" value="' + esc(sklandProxyBase()) + '" placeholder="默认使用站长内置地址（一般无需填写）"><button class="btn-ghost" type="button" data-skland-modal-action="save-proxy">保存代理地址</button></div>' +
-      '</details></div>';
+      '<div class="bp-sec">代理地址</div>' +
+      '<div class="riic-row"><input type="text" id="skland-proxy-input" style="flex:1 1 220px" value="' + esc(sklandProxyBase()) + '" placeholder="' + esc(sklandProxyPlaceholder()) + '"><button class="btn-ghost" type="button" data-skland-modal-action="save-proxy">保存代理地址</button></div>' +
+      '<p class="plan-note">默认使用站长内置的同步地址；也可在此填写并保存到本机 localStorage，用于调试或更换代理。</p></div>';
     m.hidden = false;
     sklandUpdateAgreeUI();
   }
@@ -8346,7 +8359,7 @@
       sklandApplySyncData(d, d.sessionId);
     }).catch(function (e) { if (inp) inp.value = ""; sklandFail(e); });
   }
-  function sklandNeutralConnectMsg() { return "自动同步暂未接入，请使用手动勾选 / 文件导入完成 Box 设置。"; }
+  function sklandNeutralConnectMsg() { return "请先启动或部署 skland-proxy 后端，或填写可用的 HTTPS 代理地址；也可改用手动勾选 / 文件导入。"; }
   function sklandCountdownStart() {
     sklandState.qrExpiresAt = Date.now() + 120000;
     if (sklandState.cdTimer) clearInterval(sklandState.cdTimer);
@@ -9128,6 +9141,20 @@
       applyCharFilter(); return;
     }
     if (t.closest("[data-char-tag-clear]")) { charTags = []; applyCharFilter(); return; }
+    if (t.closest("#nav-toggle")) {
+      var sb = document.getElementById("admin-sidebar"), ov = document.getElementById("nav-overlay");
+      var open = sb && sb.classList.toggle("is-open");
+      if (ov) ov.classList.toggle("is-open", !!open);
+      t.setAttribute("aria-expanded", open ? "true" : "false");
+      return;
+    }
+    if (t.closest("#nav-overlay")) {
+      var sb2 = document.getElementById("admin-sidebar"), ov2 = document.getElementById("nav-overlay");
+      if (sb2) sb2.classList.remove("is-open");
+      if (ov2) ov2.classList.remove("is-open");
+      var nt = document.getElementById("nav-toggle"); if (nt) nt.setAttribute("aria-expanded", "false");
+      return;
+    }
     var sideTarget = t.closest("[data-side-target]");
     if (sideTarget) {
       var stv = sideTarget.getAttribute("data-side-target");
@@ -9444,7 +9471,7 @@
 
   document.addEventListener("keydown", function (ev) {
     if (ev.key === "Escape") {
-      closeModal("poster-modal"); closeModal("weapon-modal"); closeModal("box-modal"); closeModal("plan-modal"); closeModal("blueprint-modal"); closeModal("ore-modal"); closeModal("skland-modal"); closeModal("help-modal"); closeModal("skland-legal-modal"); closeModal("riic-roster-modal"); closeModal("riic-prod-modal"); closeModal("riic-gen-modal");
+      closeModal("poster-modal"); closeModal("weapon-modal"); closeModal("box-modal"); closeModal("plan-modal"); closeModal("blueprint-modal"); closeModal("ore-modal"); closeModal("skland-modal"); closeModal("help-modal"); closeModal("skland-legal-modal"); try { var _sb3 = document.getElementById("admin-sidebar"), _ov3 = document.getElementById("nav-overlay"), _nt3 = document.getElementById("nav-toggle"); if (_sb3) _sb3.classList.remove("is-open"); if (_ov3) _ov3.classList.remove("is-open"); if (_nt3) _nt3.setAttribute("aria-expanded", "false"); } catch (e) {} closeModal("riic-roster-modal"); closeModal("riic-prod-modal"); closeModal("riic-gen-modal");
       return;
     }
     var t = ev.target;
