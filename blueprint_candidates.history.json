@@ -1,0 +1,385 @@
+{
+  "generatedAt": "2026-12-21 21:26:31",
+  "keywords": [
+    "终末地 1.7 毕业基建",
+    "终末地 1.7 武陵 完整体 蓝图",
+    "终末地 1.7 四号谷地 毕业蓝图",
+    "终末地 重建禁区 蓝图",
+    "终末地 新手 开荒 基建",
+    "终末地 萧然Q 基建",
+    "终末地 魔法Zc目录 蓝图",
+    "终末地 MR流星飞 基建",
+    "终末地 曳光UwU 梦轩dada 蓝图",
+    "终末地 Bio-Hazard 重建禁区",
+    "终末地 金乌 基建蓝图"
+  ],
+  "candidates": [
+    {
+      "id": "bv-BV1j1yBzwE8z",
+      "title": "【终末地】1.7最好抄北部禁区流程基建！自配平旧产能拉满进度？！",
+      "author": "MR流星飞",
+      "platform": "B站",
+      "url": "https://www.bilibili.com/video/BV1j1yBzwE8z",
+      "pubdate": "2026-11-25",
+      "play": 1687479,
+      "like": 29899,
+      "favorite": 20513,
+      "cover": "http://i0.hdslb.com/bfs/archive/f8ced260e8a1f661110aa804a8e7c0d5a5638dc5.jpg",
+      "summary": "感谢@SSnighter 的蓝图制作辅助，复制蓝图前后不能有空格回车，蓝图以实时更新的简介为准\n本次基建三个阶段，按分P视频发布，后续等待进度完成继续更新\n蓝图使用加压配速，会自动占用原毕业产线产能保证禁区重建满速，使用时原基建如果为1.5版本后的满产基建依然能够换完调度券，所以本蓝图三阶段完成理论上算是武陵毕业，但因为产速占用报表会波动所以不太好看，后续会有完整配平的最终毕业基建\n\n重建进度有个重息壤合成以及二阶衡的进度原蓝图不触发，这边给个单独的小模块，保证息壤补满仓并且通入一定息壤气就能跑：EF01o5uI54ie96u8IieO\n\n重建禁区一阶段：EF018OIei6iI919aUI73\n\n重建禁区二阶段：EF018OIoO5e761OIUI73\n\n重建禁区三阶段：EF018OIoO5e761e7UI73\n                           EF01i1UA16IoE28e7aU4",
+      "shareCodes": [
+        "EF01o5uI54ie96u8IieO",
+        "EF018OIei6iI919aUI73",
+        "EF018OIoO5e761OIUI73",
+        "EF018OIoO5e761e7UI73",
+        "EF01i1UA16IoE28e7aU4"
+      ],
+      "category": "重建禁区",
+      "verifyStatus": "pending",
+      "state": "candidate",
+      "hot": {
+        "play": 1687479,
+        "like": 29899,
+        "favorite": 20513
+      },
+      "sourceNote": "公开搜索关键词：终末地 重建禁区 蓝图；蓝图码需打开原视频核对是否完整",
+      "attribution": "蓝图制作：SSnighter（优化/补丁二创，非 MR 流星飞本人原版）",
+      "reviewDecision": "retain",
+      "codeAudit": {
+        "checkedAt": "2026-12-21 21:30:33",
+        "source": "Bilibili 公开 view 接口完整简介（desc）正则提取",
+        "descLength": 409,
+        "codesFound": 5,
+        "codesChangedVsFetcher": false,
+        "note": "已核对简介内 EF 码数量；视频画面/分P内是否还有未写入简介的码，需人工打开原视频复核"
+      },
+      "pendingChecks": [
+        "打开原视频/分P逐帧复核全部 EF 蓝图码是否抄全（简介可能被截断或作者注明以实时简介为准）",
+        "为每个蓝图码截取对应布局图并归档到本地，记录 imageSource 与 imageTime；封面不能当布局图",
+        "游戏内 1.7 导入实测可用性（需人工在游戏里导入验证）",
+        "敲定最终分类与归属备注（重建禁区不得归完整体；优化/衍生/历史版本单列；同款多来源保留并注明同款、以原作者为准）",
+        "核验通过后再迁移到正式 BLUEPRINT_LIST；核验前保持 pending"
+      ]
+    },
+    {
+      "id": "bv-BV1HhyBzrEwN",
+      "title": "【终末地】1.7重建禁地蓝图基建攻略！一键毕业+轻松镀层  |魔法Zc目录",
+      "author": "魔法Zc目录",
+      "platform": "B站",
+      "url": "https://www.bilibili.com/video/BV1HhyBzrEwN",
+      "pubdate": "2026-11-25",
+      "play": 693332,
+      "like": 37038,
+      "favorite": 13610,
+      "cover": "http://i1.hdslb.com/bfs/archive/8d30c27571e75f56a09eb9b6f19e7e49fe7af71b.jpg",
+      "summary": "《明日方舟：终末地》蓝图 [1.7-一阶段]分享码EF01o5u8I8uEi63O5IieO 请复制后前往游戏中使用。\n《明日方舟：终末地》蓝图 [1.7-二阶段]分享码EF0170iUeUi6855i7O0Ai 请复制后前往游戏中使用。\n三阶段——\n《明日方舟：终末地》蓝图 [1.7-三阶段-1]分享码EF018OI3o3I2e12iaUI73 请复制后前往游戏中使用。\n《明日方舟：终末地》蓝图 [1.7-三阶段-2]分享码EF01u28I3I85U0a4UAoOU 请复制后前往游戏中使用。\n明日方舟：终末地》蓝图 [1.7-三阶段-3]分享码EF01eaA7i7A9o4a99oAi8 请复制后前往游戏中使用。\n《明日方舟：终末地》蓝图 [1.7-任务奖励图]分享码EF01o5u8I8uEi631OIieO 请复制后前往游戏中使用。\n《明日方舟：终末地》蓝图 [1.7-首墩垃圾桶]分享码EF01u28I3I85U0a46AoOU 请复制后前往游戏中使用。\n\n11月28日~11月30日，Zc蓝图售后组将会在下午1~4:30开播问诊，欢迎关注问诊@Zc蓝图售后组  \n如有疑问，大家可以找魔法Zc目录蓝图售后团队解答：﻿@Zc蓝图售后组   @二律背反s   ﻿ ﻿@花菜不是西兰花_",
+      "shareCodes": [
+        "EF01o5u8I8uEi63O5IieO",
+        "EF0170iUeUi6855i7O0Ai",
+        "EF018OI3o3I2e12iaUI73",
+        "EF01u28I3I85U0a4UAoOU",
+        "EF01eaA7i7A9o4a99oAi8",
+        "EF01o5u8I8uEi631OIieO",
+        "EF01u28I3I85U0a46AoOU"
+      ],
+      "category": "模块单品",
+      "verifyStatus": "pending",
+      "state": "candidate",
+      "hot": {
+        "play": 693332,
+        "like": 37038,
+        "favorite": 13610
+      },
+      "sourceNote": "公开搜索关键词：终末地 重建禁区 蓝图；蓝图码需打开原视频核对是否完整",
+      "attribution": "设计：二律背反 s，委托：Zc",
+      "reviewDecision": "retain",
+      "codeAudit": {
+        "checkedAt": "2026-12-21 21:30:34",
+        "source": "Bilibili 公开 view 接口完整简介（desc）正则提取",
+        "descLength": 548,
+        "codesFound": 7,
+        "codesChangedVsFetcher": false,
+        "note": "已核对简介内 EF 码数量；视频画面/分P内是否还有未写入简介的码，需人工打开原视频复核"
+      },
+      "pendingChecks": [
+        "打开原视频/分P逐帧复核全部 EF 蓝图码是否抄全（简介可能被截断或作者注明以实时简介为准）",
+        "为每个蓝图码截取对应布局图并归档到本地，记录 imageSource 与 imageTime；封面不能当布局图",
+        "游戏内 1.7 导入实测可用性（需人工在游戏里导入验证）",
+        "敲定最终分类与归属备注（重建禁区不得归完整体；优化/衍生/历史版本单列；同款多来源保留并注明同款、以原作者为准）",
+        "核验通过后再迁移到正式 BLUEPRINT_LIST；核验前保持 pending"
+      ]
+    },
+    {
+      "id": "bv-BV1TX1BznEP2",
+      "title": "【终末地】武陵毕业基建优化版本！好抄省心到最后！",
+      "author": "MR流星飞",
+      "platform": "B站",
+      "url": "https://www.bilibili.com/video/BV1TX1BznEP2",
+      "pubdate": "2026-12-02",
+      "play": 847018,
+      "like": 26121,
+      "favorite": 17964,
+      "cover": "http://i0.hdslb.com/bfs/archive/91ae999d48c842362dbbfdf0de3f0aeb00442afa.jpg",
+      "summary": "感谢@SSnighter 的蓝图制作，复制蓝图前后不能有空格回车，蓝图以实时更新的简介为准\n\n据点交易物资主要为中容武陵电池，重息壤，灼铜零件\n\n抄蓝图务必保证任务进度推进到重建禁区三阶段解锁衡息壤，否则放置蓝图未解锁衡息壤会不产电池（主基地高容电池线有条出口，如果没东西说明衡息壤未解锁，后放的手动设置一下即可）\n\n主基地\n1：EF014AE56A4EA3i02Ea1A\n2：EF01u28IU57290eiAoOU\n3：EF011I9a482IAUo434O7\n4：EF013Eou7E3oEaUoi0i79\n5：EF018OI3eO8IO15u5Ui73\n\n应龙关\n上：EF010819Ou58ei23E179\n下：EF01A67iua362Ee59ieO\n\n旧水坝（现版本管道物流上限已经提升至96，但设备压力还是较大，基地外设备需要自行优化）\n1：EF013Eou7E3oEaUoe0579\n2：EF01o5u8i5ou56o9UIieO\n3：EF01A67iu6A76E28o91eO\n4：EF01E75207E57o1O93uIa\n\n缘缘庄模块：EF013Eo7e1eo6a6e0579",
+      "shareCodes": [
+        "EF014AE56A4EA3i02Ea1A",
+        "EF01u28IU57290eiAoOU",
+        "EF011I9a482IAUo434O7",
+        "EF013Eou7E3oEaUoi0i79",
+        "EF018OI3eO8IO15u5Ui73",
+        "EF010819Ou58ei23E179",
+        "EF01A67iua362Ee59ieO",
+        "EF013Eou7E3oEaUoe0579",
+        "EF01o5u8i5ou56o9UIieO",
+        "EF01A67iu6A76E28o91eO",
+        "EF01E75207E57o1O93uIa",
+        "EF013Eo7e1eo6a6e0579"
+      ],
+      "category": "优化衍生",
+      "verifyStatus": "pending",
+      "state": "candidate",
+      "hot": {
+        "play": 847018,
+        "like": 26121,
+        "favorite": 17964
+      },
+      "sourceNote": "公开搜索关键词：终末地 萧然Q 基建；蓝图码需打开原视频核对是否完整",
+      "attribution": "蓝图制作：SSnighter（优化/补丁二创，非 MR 流星飞本人原版）",
+      "reviewDecision": "retain",
+      "codeAudit": {
+        "checkedAt": "2026-12-21 21:30:36",
+        "source": "Bilibili 公开 view 接口完整简介（desc）正则提取",
+        "descLength": 500,
+        "codesFound": 12,
+        "codesChangedVsFetcher": false,
+        "note": "已核对简介内 EF 码数量；视频画面/分P内是否还有未写入简介的码，需人工打开原视频复核"
+      },
+      "pendingChecks": [
+        "打开原视频/分P逐帧复核全部 EF 蓝图码是否抄全（简介可能被截断或作者注明以实时简介为准）",
+        "为每个蓝图码截取对应布局图并归档到本地，记录 imageSource 与 imageTime；封面不能当布局图",
+        "游戏内 1.7 导入实测可用性（需人工在游戏里导入验证）",
+        "敲定最终分类与归属备注（重建禁区不得归完整体；优化/衍生/历史版本单列；同款多来源保留并注明同款、以原作者为准）",
+        "核验通过后再迁移到正式 BLUEPRINT_LIST；核验前保持 pending"
+      ]
+    },
+    {
+      "id": "bv-BV1drJ166EMw",
+      "title": "帝江号自动换班！终末地帝江号一图流排班表更新~ 最高效率、摆完挂机！",
+      "author": "公孙长乐",
+      "platform": "B站",
+      "url": "https://www.bilibili.com/video/BV1drJ166EMw",
+      "pubdate": "2026-10-16",
+      "play": 141741,
+      "like": 4956,
+      "favorite": 4449,
+      "cover": "http://i2.hdslb.com/bfs/archive/b0e897cdd748c1bd5f13996e30b4ab8d09fdd445.jpg",
+      "summary": "-",
+      "shareCodes": [],
+      "category": "模块单品",
+      "verifyStatus": "rejected",
+      "state": "excluded",
+      "hot": {
+        "play": 141741,
+        "like": 4956,
+        "favorite": 4449
+      },
+      "sourceNote": "公开搜索关键词：终末地 萧然Q 基建；蓝图码需打开原视频核对是否完整",
+      "attribution": "",
+      "reviewDecision": "rejected",
+      "rejectionReason": "无有效 EF 蓝图码，内容为帝江号排班表，不属于基建蓝图",
+      "pendingChecks": []
+    },
+    {
+      "id": "bv-BV1hS1hzuEBg",
+      "title": "【终末地】武陵毕业基建攻略！献给武陵的最终蓝图  |魔法Zc目录",
+      "author": "魔法Zc目录",
+      "platform": "B站",
+      "url": "https://www.bilibili.com/video/BV1hS1hzuEBg",
+      "pubdate": "2026-12-01",
+      "play": 586893,
+      "like": 33496,
+      "favorite": 18022,
+      "cover": "http://i0.hdslb.com/bfs/archive/07d3ff114ac39c7f99bf753472296961499551ab.jpg",
+      "summary": "武陵：\n[收官武陵1]分享码EF018OI3o3I2e12OOUi73\n[收官武陵2]分享码EF0170iUeUi68550EO2Ai\n[收官武陵3]分享码EF01A67iUi7auEIuE91eO\n[收官武陵4]分享码EF01Oe4E5E4UaI37u94e4\n[收官武陵5]分享码EF01ao6010635A920ou5e\n[收官武陵6]分享码EF0170iUeUi685509O2Ai\n景玉谷：\n[收官景玉谷1]分享码EF01E752O25A0o52439Ia\n[收官景玉谷2]分享码EF01U9eA7Ae13OEA871a8\n应龙：\n [收官应龙1]分享码EF01A67iUi7auEIOA91eO\n [收官应龙2]分享码EF01Oe4E5E4UaI3U494e4\n水坝：\n[收官水坝1]分享码EF0170iUeUi6855EiO0Ai\n[收官水坝2]分享码EF013Eou8uo47au740579\n[收官水坝3]分享码EF013Eou8uo47au7e0579\n[收官水坝4]分享码EF01I43ouo3OA97iO5E08\n\n12月4日~12月6日，Zc蓝图售后组将会在下午1~4:30开播问诊，欢迎关注问诊﻿@Zc蓝图售后组﻿ \n如有疑问，大家可以找魔法Zc目录蓝图售后团队解答：﻿﻿@Zc蓝图售后组﻿  ﻿@二律背反s﻿  ﻿ ﻿﻿@花菜不是西兰花_﻿",
+      "shareCodes": [
+        "EF018OI3o3I2e12OOUi73",
+        "EF0170iUeUi68550EO2Ai",
+        "EF01A67iUi7auEIuE91eO",
+        "EF01Oe4E5E4UaI37u94e4",
+        "EF01ao6010635A920ou5e",
+        "EF0170iUeUi685509O2Ai",
+        "EF01E752O25A0o52439Ia",
+        "EF01U9eA7Ae13OEA871a8",
+        "EF01A67iUi7auEIOA91eO",
+        "EF01Oe4E5E4UaI3U494e4",
+        "EF0170iUeUi6855EiO0Ai",
+        "EF013Eou8uo47au740579",
+        "EF013Eou8uo47au7e0579",
+        "EF01I43ouo3OA97iO5E08"
+      ],
+      "category": "武陵完整体",
+      "verifyStatus": "pending",
+      "state": "candidate",
+      "hot": {
+        "play": 586893,
+        "like": 33496,
+        "favorite": 18022
+      },
+      "sourceNote": "公开搜索关键词：终末地 魔法Zc目录 蓝图；蓝图码需打开原视频核对是否完整",
+      "attribution": "设计：二律背反 s，委托：Zc",
+      "reviewDecision": "retain",
+      "codeAudit": {
+        "checkedAt": "2026-12-21 21:30:37",
+        "source": "Bilibili 公开 view 接口完整简介（desc）正则提取",
+        "descLength": 585,
+        "codesFound": 14,
+        "codesChangedVsFetcher": false,
+        "note": "已核对简介内 EF 码数量；视频画面/分P内是否还有未写入简介的码，需人工打开原视频复核"
+      },
+      "pendingChecks": [
+        "打开原视频/分P逐帧复核全部 EF 蓝图码是否抄全（简介可能被截断或作者注明以实时简介为准）",
+        "为每个蓝图码截取对应布局图并归档到本地，记录 imageSource 与 imageTime；封面不能当布局图",
+        "游戏内 1.7 导入实测可用性（需人工在游戏里导入验证）",
+        "敲定最终分类与归属备注（重建禁区不得归完整体；优化/衍生/历史版本单列；同款多来源保留并注明同款、以原作者为准）",
+        "核验通过后再迁移到正式 BLUEPRINT_LIST；核验前保持 pending"
+      ]
+    },
+    {
+      "id": "bv-BV1pKnE6CEju",
+      "title": "【终末地】Δ-WLNS05",
+      "author": "皇室小段",
+      "platform": "B站",
+      "url": "https://www.bilibili.com/video/BV1pKnE6CEju",
+      "pubdate": "2026-10-19",
+      "play": 2591,
+      "like": 132,
+      "favorite": 2,
+      "cover": "http://i2.hdslb.com/bfs/archive/c719f23a2fb49a175db1279c400683dbcf9eb7db.jpg",
+      "summary": "本来想录一个一镜到底的",
+      "shareCodes": [],
+      "category": "模块单品",
+      "verifyStatus": "rejected",
+      "state": "excluded",
+      "hot": {
+        "play": 2591,
+        "like": 132,
+        "favorite": 2
+      },
+      "sourceNote": "公开搜索关键词：终末地 曳光UwU 梦轩dada 蓝图；蓝图码需打开原视频核对是否完整",
+      "attribution": "",
+      "reviewDecision": "rejected",
+      "rejectionReason": "无有效 EF 蓝图码，内容不属于基建蓝图",
+      "pendingChecks": []
+    },
+    {
+      "id": "bv-BV1V2Je6BEin",
+      "title": "作物加工中心！简单省心，一张蓝图解决农作物所有加工！【终末地蓝图1.6】",
+      "author": "莱特雷",
+      "platform": "B站",
+      "url": "https://www.bilibili.com/video/BV1V2Je6BEin",
+      "pubdate": "2026-10-17",
+      "play": 18510,
+      "like": 423,
+      "favorite": 378,
+      "cover": "http://i0.hdslb.com/bfs/archive/4fbbb9dc94634b9ec78876f7e79123c744cc3ce9.jpg",
+      "summary": "【作物加工中心】\n不共用版：EF018OI3E65I714aUI73\n共用版：EF01A67i1O97IEEu9ieO",
+      "shareCodes": [
+        "EF018OI3E65I714aUI73",
+        "EF01A67i1O97IEEu9ieO"
+      ],
+      "category": "历史版本",
+      "verifyStatus": "pending",
+      "state": "candidate",
+      "hot": {
+        "play": 18510,
+        "like": 423,
+        "favorite": 378
+      },
+      "sourceNote": "公开搜索关键词：终末地 曳光UwU 梦轩dada 蓝图；蓝图码需打开原视频核对是否完整",
+      "attribution": "",
+      "reviewDecision": "retain",
+      "codeAudit": {
+        "checkedAt": "2026-12-21 21:30:38",
+        "source": "Bilibili 公开 view 接口完整简介（desc）正则提取",
+        "descLength": 59,
+        "codesFound": 2,
+        "codesChangedVsFetcher": false,
+        "note": "已核对简介内 EF 码数量；视频画面/分P内是否还有未写入简介的码，需人工打开原视频复核"
+      },
+      "pendingChecks": [
+        "打开原视频/分P逐帧复核全部 EF 蓝图码是否抄全（简介可能被截断或作者注明以实时简介为准）",
+        "为每个蓝图码截取对应布局图并归档到本地，记录 imageSource 与 imageTime；封面不能当布局图",
+        "游戏内 1.7 导入实测可用性（需人工在游戏里导入验证）",
+        "敲定最终分类与归属备注（重建禁区不得归完整体；优化/衍生/历史版本单列；同款多来源保留并注明同款、以原作者为准）",
+        "核验通过后再迁移到正式 BLUEPRINT_LIST；核验前保持 pending"
+      ]
+    },
+    {
+      "id": "bv-BV1BDUZzPEZd",
+      "title": "全员鞋子冒热气？是哪个天才做的这个网站？【明日方舟终末地】",
+      "author": "毛巾欧尼酱",
+      "platform": "B站",
+      "url": "https://www.bilibili.com/video/BV1BDUZzPEZd",
+      "pubdate": "2026-12-21",
+      "play": 7177,
+      "like": 175,
+      "favorite": 136,
+      "cover": "http://i2.hdslb.com/bfs/archive/a503a1a5dc1b3e3c8032658810644be95762153b.jpg",
+      "summary": "-",
+      "shareCodes": [],
+      "category": "模块单品",
+      "verifyStatus": "rejected",
+      "state": "excluded",
+      "hot": {
+        "play": 7177,
+        "like": 175,
+        "favorite": 136
+      },
+      "sourceNote": "公开搜索关键词：终末地 Bio-Hazard 重建禁区；蓝图码需打开原视频核对是否完整",
+      "attribution": "",
+      "reviewDecision": "rejected",
+      "rejectionReason": "无有效 EF 蓝图码，与基建蓝图无关",
+      "pendingChecks": []
+    },
+    {
+      "id": "bv-BV19zUszYEsC",
+      "title": "我终于修复了终末地不能脱鞋玩的bug",
+      "author": "幽儿熙卡",
+      "platform": "B站",
+      "url": "https://www.bilibili.com/video/BV19zUszYEsC",
+      "pubdate": "2026-12-20",
+      "play": 93203,
+      "like": 2835,
+      "favorite": 2971,
+      "cover": "http://i2.hdslb.com/bfs/archive/ab2aaa510237ea237b9c69a2bd1358497216872c.jpg",
+      "summary": "终于来了，几十个小时的努力，部件化纸娃娃渲染HGRP。\n往期介绍：BV1SWCwz2Ej1，在线体验：https://hgrp.pages.dev\n我相信你应该很难看到比这个更狠的了，见过渲染还原的，见过换皮的，见过k动画的，也见过太多AI蹬出来的成品视频，或者AI蹬的threejs渲染，但我的HGRP同时满足了：渲染，换皮，可操作性，以及部件可替换。这是一个很难的项目，难到claude或者astra大人单干也会翻车的程度，如果你不懂技术，你大概看不出什么，但如果你懂技术，而且刚好懂前端，那你研究之后大概会意识到它的复杂性如何。简而言之，没有AI，这东西我肯定做不出来，或者要做一年。\n另外还有个简易的鸣潮版，我四个小时在hgrp基础上快速蹬的，已部署：https://wuwa-stage.pages.dev/。鸣潮没有控制模式，因为做起来麻烦，能看模型就行。\n手机上也能打开，也能用，但不能控制模式（很显然不可能带得动，这可是网页），推荐去电脑上玩，国内部分地区可能需要🪜，但模型资产下载一次后就会缓存，所以流量还行。",
+      "shareCodes": [],
+      "category": "模块单品",
+      "verifyStatus": "rejected",
+      "state": "excluded",
+      "hot": {
+        "play": 93203,
+        "like": 2835,
+        "favorite": 2971
+      },
+      "sourceNote": "公开搜索关键词：终末地 Bio-Hazard 重建禁区；蓝图码需打开原视频核对是否完整",
+      "attribution": "",
+      "reviewDecision": "rejected",
+      "rejectionReason": "无有效 EF 蓝图码，HGRP 渲染工具视频，不属于基建蓝图",
+      "pendingChecks": []
+    }
+  ],
+  "errors": [
+    "终末地 1.7 毕业基建: HTTP Error 412: Precondition Failed",
+    "终末地 1.7 武陵 完整体 蓝图: HTTP Error 412: Precondition Failed",
+    "终末地 1.7 四号谷地 毕业蓝图: HTTP Error 412: Precondition Failed",
+    "终末地 新手 开荒 基建: HTTP Error 412: Precondition Failed",
+    "终末地 MR流星飞 基建: HTTP Error 412: Precondition Failed",
+    "终末地 金乌 基建蓝图: HTTP Error 412: Precondition Failed"
+  ],
+  "reviewUpdatedAt": "2026-12-21 21:30:38",
+  "reviewSummary": {
+    "retained": 5,
+    "rejected": 4,
+    "status": "5 retained pending manual verification; 4 rejected"
+  }
+}

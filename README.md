@@ -69,26 +69,28 @@ launcher.py                 Windows 便携启动器源码
 
 ## 矿点地图（view-oremap）
 
-- 入口：顶部导航「矿点地图」。内置常量 `ORE_POINT_LIST`（10 条），字段：`id / name / region / resource / refreshCycle / note / verifyStatus`；`resource` 为库存资源 ID 数组（如 `ore_originium`），显示名称通过库存常量 `INVENTORY_CATEGORIES` 解析，保证与 `BOX & 库存` 的资源 ID 对齐。
-- 筛选：区域、资源类型（按库存资源名）、刷新周期三个下拉 + 关键词搜索（名称/区域/备注/资源名）。
-- 展示：上方「简易点位标记」文字点位表（可点击），下方矿点列表；点列表行/标记/详情打开 `#ore-modal`，展示全部产出（名称 + 库存资源 ID）、刷新时间、备注、核验状态与库存联动说明。
-- 单条「导出 JSON」→ `op-xxx-orepoint.json`（完整 7 字段）；预留禁用按钮「导入矿点（预留）」与详情内「回填库存（预留）」。
-- 375px：工具栏全宽换行、列表单列、标记换行不撑宽；体检/候选视图仍为「功能开发中」。
+- 正式库 `ORE_POINT_LIST = []`：只录攻略明确写过的区域/矿脉；删除虚构 OP-001～OP-010、采集后 24h、每周一 04:00、谷地石料采掘场等无来源内容。
+- 字段：id / name / region / coordinate（未核到为 null）/ resource（库存资源 ID）/ refreshCycle（仅「服务器每日凌晨 4 点重置」）/ sourceUrl / excerpt / mapImage / pendingChecks / verifyStatus。
+- 无坐标显示「坐标待确认」，刷新未核到显示「刷新时间待确认」；荞花、砂叶属采集资源不放入矿点；不把石料当已核实矿点产出；列表+文字点位标记、详情弹窗、单条导出、禁用导入（预留）；当前空库显示「矿点待核对」。
 
 ## 基建蓝图库（view-blueprints）
 
-- 入口：顶部导航「基建蓝图库」。卡片视图 / 表格视图切换（工具栏按钮）；卡片与表格共享同一筛选结果。
-- 内置常量 `BLUEPRINT_LIST`（8 条），字段：`id / name / author / version / type / sourceVideo / materialList / note / verifyStatus`；`type` ∈ 新手起步 / 过渡 / 高配；`verifyStatus` ∈ pending / partial / complete（显示 待核验 / 部分核验 / 已核验）。
-- 筛选：版本、类型、作者下拉 + 关键词搜索（名称/作者/备注/类型）。
-- 卡片展示名称、作者、类型标签、核验状态标签；点击卡片/表格行/「查看详情」打开 `#blueprint-modal`：全部信息、来源视频外链（新窗口）、材料清单（名称 × 数量）、备注。
-- 每条蓝图支持「导出 JSON」→ 下载 `bp-xxx-blueprint.json`（完整 9 字段）；工具栏含禁用占位按钮「导入蓝图（预留）」，导入功能后续开放。
-- 375px：卡片单列、表格在 `.bp-table-wrap` 内横向滚动不撑宽；沿用深色风格。
-- 其它占位视图 `view-oremap / view-healthcheck / view-candidates` 仍仅「功能开发中」。
+- 正式库 `BLUEPRINT_LIST = []`：只收人工打开原文核对过、带真实 `sourceUrl / sourceAuthor / sourceSummary` 的条目；删除全部虚构测试蓝图。
+- 七个分类：新手开荒 / 武陵完整体 / 四号谷地完整体 / 重建禁区阶段 / 单品·模块蓝图 / 优化·衍生 / 历史版本；按标题/简介严格归类。
+- 卡片/表格视图切换；分类、版本、作者、核验状态筛选 + 关键词搜索；空态显示「暂无已核对蓝图」；新手开荒显示「新手蓝图待核对」，不编造。
+- 卡片/详情展示：UP 主、标题、地图、分类、版本、全部蓝图码、对应布局图（无图显示「原文未提供独立布局图」，记录 imageSource/imageTime）、来源简介、整理说明、待确认项、真实视频链接、播放/点赞/收藏（缺失「热度待确认」）、产能/占地/设备（原文未写显示「产能待确认」等）。单条导出 `bp-xxx-blueprint.json`。
+
+## 蓝图关注（view-follow）
+
+- 首批 10 位关注作者：萧然 Q / 魔法 Zc 目录 / MR 流星飞 / 曳光 UwU / 梦轩 dada / Bio-Hazard / 金乌___ / 良木 / 粉红布丁 / 倒不如黄粱一梦；支持增删、点击作者筛选、恢复首批（`ef_follow_authors`）。
+- 导入 `blueprint_candidates.json`（全部 pending，仅候选区；`ef_blueprint_candidates`）：候选区/核对区/排除区分开显示；打开原文 / 标记核对 / 退回候选 / 排除 / 恢复候选。
+- 卡片显示标题、UP 主、平台、真实链接、发布时间、播放/点赞/收藏（缺失显示「热度待确认」，不写「全网第一」）、蓝图码、封面（缺失「封面待确认」）、分类、归属注记；排序支持最新发布 / score(`play + like*10 + favorite*20`，仅真实数据)/播放/点赞/收藏；筛选作者、六类、关键词。
+- 抓取器 `tools/blueprint_fetcher.py`：B站公开接口低频请求、不绕登录/验证码/反爬；指定 KEYWORDS；从标题/简介提取全部 EF 码、自动分类、全部 pending；简介截断需人工打开原视频抄全，不自动补；SSnighter 优化版归 SSnighter，Zc 与二律背反 s 共用注明「设计：二律背反 s，委托：Zc」。
 
 ## 顶部导航
 
 - 头部全局导航 7 项：首页｜配队归档｜基建蓝图库｜矿点地图｜BOX & 库存｜体检中心｜搜索候选。
-- 首页 → `view-home`；配队归档 → 复用 `view-home`/`view-arch`（流派卡与详情）；`基建蓝图库` → `view-blueprints` 已实现卡片/表格蓝图库；`矿点地图` → `view-oremap` 已实现矿点列表/点位/详情；`BOX & 库存` → `view-inventory` 已实现 BOX 设置/资源库存页；`体检中心` → `view-healthcheck` 已实现角色基质适配/汇总/缺口；`view-candidates` 仍仅占位文字「功能开发中」。
+- 首页 → `view-home`；配队归档 → 复用 `view-home`/`view-arch`（流派卡与详情）；`基建蓝图库` → `view-blueprints`（正式库空、7 分类）；`蓝图关注` → `view-follow`（候选导入/作者关注/核对）；`矿点地图` → `view-oremap`（空库待核对）；`BOX & 库存` → `view-inventory`；`体检中心` → `view-healthcheck`；`view-candidates` 仍仅占位文字「功能开发中」。
 - 切换由 `switchView` 统一处理：仅当前视图可见、滚动到顶部、当前导航高亮；PC 横向排列，手机端 `flex-wrap:nowrap + overflow-x:auto` 可横向滚动不撑宽。原有 home / arch / chars 路由与渲染保持不变。
 
 ## 页面结构
@@ -260,8 +262,8 @@ python tools/download_icons.py --verify
 ```bash
 python tools/verify_data.py        # 数据 / 引用 / 单源 / 快照一致性 → RESULT PASS
 python tools/inline_data.py --check
-python tools/smoke_cdp.py          # Edge 无头 CDP：99 项
-python tools/make_report.py        # 回填 P0-EXEC.yml（89 行 P0）/ P1-TARGETS.yml（10 项）
+python tools/smoke_cdp.py          # Edge 无头 CDP：100 项
+python tools/make_report.py        # 回填 P0-EXEC.yml（90 行 P0）/ P1-TARGETS.yml（10 项）
 ```
 
 覆盖：首页/详情/全角色/海报/武器弹窗、新配队、更新按钮三态（loading/最新/有更新/拉取失败）、本地优先与回退、
@@ -277,3 +279,12 @@ python tools/make_report.py        # 回填 P0-EXEC.yml（89 行 P0）/ P1-TARGE
 - 武器属性：矩阵 26 条 + 指定 15 条 + 「联结点」地点；其余武器 `stats`/地点为空，弹窗显示待确认，不编造。
 - 纯静态前端不爬 B站、不写回仓库；新配队由外部流程整理进 `comps.json` 并提交，页面「更新」拉取最新提交。
 - 不做版本切换 / 搜索 / 后端；布局数值由 CDP 实测，**观感由用户截图终检**。
+
+
+## 管理员侧边栏与基建排班（view-riic）
+
+- 新增管理员风格侧边栏：首页 / 配队 / 基建蓝图库 / 蓝图关注 / 矿点地图 / BOX & 库存，以及「基建 → 基建排班」；底部账号区未同步显示「未登录森空岛」「登录账号」，同步成功显示角色名 + 「已连接」并可断开连接。首页显示「欢迎管理员进入项目」，不展示排班功能。
+- 排班页面：五个设施（总控中枢/会客室/培养舱/制造舱 Ⅰ/制造舱 Ⅱ），每卡 A/B 班、干员头像名称、工作时段、整体效率「待确认」、心情回复/消耗速率「待确认」、总控信赖位；顶部：森空岛同步、编辑名单、生产配置、生成排班、详细报告、保存、导出/导入 JSON。
+- 手动排班校验：跨设施重复、同设施重复、A/B 时段重叠、未覆盖 24 小时、超过设施人数、结束早于开始；仅提示不阻止编辑。导入 JSON 先确认再覆盖；数据存 `ef_riic_schedule`、名单 `ef_riic_roster`，不含任一 token。
+- 编辑名单来自 BOX 持有清单，可搜索/勾选；等级/精英化/基建技能接口未返回时显示「接口不支持」。生产配置只保存选择不推算产量；生成排班仅按既定规则给出「推荐方案」；报告固定显示效率/心情/等效产出「待确认」，注明「等效产出仅供参考，不等同实际物品数量。」，支持导出排班图与 JSON。
+- 森空岛同步页：必须勾选服务条款与隐私政策才能生成二维码或导入凭证；扫码接口不可用显示「当前接口不支持扫码登录」；凭证导入作为备选经后端 `/api/skland/token` 转服务端内存会话，前端不写入 localStorage/URL/DOM/console；未返回字段显示「接口不支持/未知/待确认」，不做效率计算。

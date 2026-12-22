@@ -354,6 +354,9 @@ def run_checks(env, only):
     do("P0-05", "首页渲染 6 张流派卡", p0_05)
 
     def p0_06():
+        if cdp.ev("!document.getElementById('view-comps').hidden") is not True:
+            cdp.js("document.querySelector('#site-nav [data-nav=\"comps\"]').click(); return 1;")
+            cdp.wait_for("!document.getElementById('view-comps').hidden", 6)
         d = cdp.jsjson("""
           const g = getComputedStyle(document.getElementById('grid'));
           const xs = [...new Set([...document.querySelectorAll('#grid .card')]
@@ -383,6 +386,10 @@ def run_checks(env, only):
     do("P0-18", "流派页切换淡入淡出 180ms", p0_18)
 
     def p0_17():
+        if cdp.ev("!document.getElementById('view-comps').hidden") is not True:
+            cdp.js("document.querySelector('#site-nav [data-nav=\"comps\"]').click(); return 1;")
+            cdp.wait_for("!document.getElementById('view-comps').hidden", 6)
+        time.sleep(0.9)
         box = cdp.jsjson("""
           const r = document.querySelector('#grid .card').getBoundingClientRect();
           return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) };
@@ -569,11 +576,11 @@ def run_checks(env, only):
         cdp.js("document.querySelectorAll('#grid .card')[0].click(); return 1;")
         cdp.wait_for("!document.getElementById('view-arch').hidden", 6)
         cdp.js("document.querySelector('.back').click(); return 1;")
-        ok = cdp.wait_for("!document.getElementById('view-home').hidden && document.querySelectorAll('#grid .card').length === 6", 6)
-        d = cdp.jsjson("return { home: !document.getElementById('view-home').hidden, arch: document.getElementById('view-arch').hidden, cards: document.querySelectorAll('#grid .card').length };")
-        ok = ok and d["home"] and d["arch"] and d["cards"] == 6
-        return ok, "返回后 home 可见=%s，arch 隐藏=%s，卡片=%d" % (d["home"], d["arch"], d["cards"])
-    do("P0-12", "返回流派总览", p0_12)
+        ok = cdp.wait_for("!document.getElementById('view-comps').hidden && document.querySelectorAll('#grid .card').length === 6", 6)
+        d = cdp.jsjson("return { comps: !document.getElementById('view-comps').hidden, arch: document.getElementById('view-arch').hidden, cards: document.querySelectorAll('#grid .card').length };")
+        ok = ok and d["comps"] and d["arch"] and d["cards"] == 6
+        return ok, "返回后 comps 可见=%s，arch 隐藏=%s，卡片=%d" % (d["comps"], d["arch"], d["cards"])
+    do("P0-12", "返回流派总览（配队页）", p0_12)
 
     def p0_24():
         with open(os.path.join(ROOT, "comps.json"), encoding="utf-8") as fh:
@@ -1228,7 +1235,10 @@ def run_checks(env, only):
                     if op.get("kind") == "flex": continue
                     refs.append(op["ref"])
         empty = sorted({n for n in refs if not (by.get(n, {}).get("equipment") or [])})
-        d = cdp.jsjson("return { unknown: (document.body.textContent.match(/未知|未收录/g) || []).length };")
+        if cdp.ev("!document.getElementById('view-comps').hidden") is not True:
+            cdp.js("document.querySelector('#site-nav [data-nav=\"comps\"]').click(); return 1;")
+            cdp.wait_for("!document.getElementById('view-comps').hidden", 6)
+        d = cdp.jsjson("const n = (((document.getElementById('view-comps') || {}).textContent || '').match(/未知|未收录/g) || []).length; return { unknown: n };")
         ok = (not empty and d["unknown"] == 0)
         return ok, "配队引用的 %d 名干员装备为空 %d 个（%s）；页面 未知/未收录 = %d" % (
             len(set(refs)), len(empty), ",".join(empty[:4]) or "无", d["unknown"])
@@ -1713,9 +1723,13 @@ def run_checks(env, only):
             cdp.wait_for("!document.getElementById('view-home').hidden", 8)
         d = cdp.jsjson("""
           const box = document.getElementById('changelog');
+          const det = box.querySelector('details');
+          const homeDet = document.getElementById('home-changelog');
           const ub = document.getElementById('update-btn');
-          return { hidden: box.hidden, n: box.querySelectorAll('.chg-text').length,
-                   text: (box.querySelector('.chg-text') || {}).textContent || '',
+          return { hidden: box.hidden, n: det ? det.querySelectorAll('p').length : 0,
+                   open: det ? det.hasAttribute('open') : true,
+                   text: det ? det.textContent : '',
+                   homeOpen: homeDet ? homeDet.hasAttribute('open') : true,
                    hasBtn: !!box.querySelector('button'),
                    checkBili: (document.body.textContent.match(/检查B站|检查更新/g) || []).length,
                    updateBtn: ub ? ub.textContent.trim() : '',
@@ -1726,12 +1740,13 @@ def run_checks(env, only):
             data = json.load(fh)
         latest = data["changelog"][0]
         want = latest["date"] + "：" + latest["text"]
-        ok = (not d["hidden"] and d["n"] == 1 and d["text"] == want and not d["hasBtn"]
+        ok = (not d["hidden"] and d["n"] == len(data["changelog"]) and d["text"].find(latest["text"]) >= 0
+              and not d["open"] and not d["homeOpen"] and not d["hasBtn"]
               and d["checkBili"] == 0 and d["updateBtn"] == "更新" and d["inMeta"] and d["updateBtns"] == 0
               and len(data["changelog"]) >= 2
-              and "社区汇总，非官方结论" in cdp.js("return document.querySelector('.site-foot').textContent;"))
-        return ok, "更新记录只显示 1 条（数据 %d 条取最新）：%s；顶部「%s」在 meta 行=%s；假按钮=%d" % (
-            len(data["changelog"]), d["text"][:34], d["updateBtn"], d["inMeta"], d["updateBtns"] + d["checkBili"])
+              and "社区来源" in cdp.js("return document.getElementById('home-root').textContent;"))
+        return ok, "更新记录折叠显示 %d 条（默认收起=%s/%s）：含最新「%s」；顶部「%s」在 meta=%s；假按钮=%d" % (
+            d["n"], not d["open"], not d["homeOpen"], latest["date"], d["updateBtn"], d["inMeta"], d["updateBtns"] + d["checkBili"])
     do("P0-61", "更新记录只显示最新 1 条；顶部「更新」按钮就位、无假按钮", p0_61)
 
     def p0_62():
@@ -2074,7 +2089,7 @@ def run_checks(env, only):
         cdp.js("localStorage.removeItem('endfield_owned_ops'); return 1;")
         ok = ("我的 Box" not in bar["text"] and "/ 36" not in bar["text"] and bar["count"] == 0 and bar["unset"] == 0
               and "手动勾选" in bar["btns"] and "文件导入" in bar["btns"] and "导出 Box" in bar["btns"]
-              and "清空" in bar["btns"] and "养成计划 (0)" in bar["btns"]
+              and "清空" in bar["btns"] and "角色计划 (0)" in bar["btns"]
               and bar["demo"] == 0 and bar["toggle"] == 0
               and "/ 36" not in cb["text"] and cb["toggle"] == 1 and cb["count"] == 0
               and okModal and tabs["title"] == "我的 Box" and tabs["tabs"] == ["手动勾选", "文件导入"]
@@ -2183,10 +2198,10 @@ def run_checks(env, only):
         cdp.js("document.getElementById('open-chars').click(); return 1;")
         cdp.wait_for("!document.getElementById('view-chars').hidden", 8)
         r = cdp.jsjson("""
-          const pick = (name) => {
+          const pick = name => {
             const card = [...document.querySelectorAll('#view-chars .charcard')].find(c => c.dataset.name === name);
             const head = card.querySelector('.char-head');
-            if (head.getAttribute('aria-expanded') !== 'true') head.click();
+            head.click();
             const cb = card.querySelector('.char-plan-check');
             cb.click();
             return { expanded: head.getAttribute('aria-expanded'), hidden: card.querySelector('.char-body').hidden,
@@ -2194,26 +2209,21 @@ def run_checks(env, only):
           };
           return { mi: pick('米米诺'), li: pick('梨诺') };
         """)
-        # reload 保留
         cdp.send("Page.reload", {"ignoreCache": True})
         cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
         btnText = cdp.js("return (document.querySelector('#box-bar-home [data-box-action=\"plan\"]') || {}).textContent || '';")
         cdp.js("document.querySelector('#box-bar-home [data-box-action=\"plan\"]').click(); return 1;")
-        okOpen = cdp.wait_for("!document.getElementById('plan-modal').hidden && !!document.querySelector('#plan-modal .plan-have')", 6)
+        okOpen = cdp.wait_for("!document.getElementById('plan-modal').hidden", 6)
         plan = cdp.jsjson("""
           const m = document.getElementById('plan-modal');
-          const inp = m.querySelector('.plan-have');
-          inp.value = '80'; inp.dispatchEvent(new Event('input', {bubbles: true}));
-          const gap = (m.querySelector('[data-gap]') || {}).textContent || '';
-          const need = (m.querySelector('[data-need]') || {}).textContent || '';
+          const t = m.textContent;
           return { title: (document.getElementById('plan-modal-title') || {}).textContent || '',
                    pills: [...m.querySelectorAll('.plan-pill')].map(e => e.childNodes[0].textContent),
-                   mat: (m.querySelector('.plan-tbl td') || {}).textContent || '', need, gap,
-                   pending: m.textContent.indexOf('材料待确认，以游戏内为准：梨诺') >= 0,
-                   tables: m.querySelectorAll('.plan-tbl').length };
+                   tables: m.querySelectorAll('table').length, inputs: m.querySelectorAll('input').length,
+                   hasCalc: /材料|缺口|需要|已有|冷却脂|蚀刻/.test(t),
+                   plainNote: t.indexOf('不计算任何养成资源') >= 0 };
         """)
         cdp.js("document.querySelector('#plan-modal [data-close]').click(); return 1;")
-        # 上限 12
         with open(os.path.join(ROOT, "comps.json"), encoding="utf-8") as fh:
             data = json.load(fh)
         files = [c["file"] for c in data["characters"]][:12]
@@ -2238,13 +2248,13 @@ def run_checks(env, only):
         cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
         ok = (r["mi"]["expanded"] == "true" and not r["mi"]["hidden"]
               and json.loads(r["li"]["plan"]) == ["Mimino", "Liino"]
-              and btnText == "养成计划 (2)" and okOpen
-              and plan["title"] == "养成计划 (2 / 12)" and plan["mat"] == "红矛叶" and plan["need"] == "84"
-              and plan["gap"] == "4" and plan["pending"]
+              and btnText == "角色计划 (2)" and okOpen
+              and plan["title"] == "角色计划 (2 / 12)" and plan["pills"] == ["米米诺", "梨诺"]
+              and plan["tables"] == 0 and plan["inputs"] == 0 and not plan["hasCalc"] and plan["plainNote"]
               and lim["toast"] == "最多选择 12 名干员" and lim["checked"] is False and lim["plan"] == 12)
-        return ok, "勾选米米诺+梨诺（展开不收起=%s/%s）→ localStorage=%s；刷新保留「%s」；面板需要 84 红矛叶、已有 80 → 缺口 %s；梨诺列待确认；第 13 人提示「%s」" % (
-            r["mi"]["expanded"], not r["mi"]["hidden"], r["li"]["plan"], btnText, plan["gap"], lim["toast"])
-    do("P0-72", "养成计划：勾选/持久化/材料汇总与缺口/待确认/上限 12", p0_72)
+        return ok, "勾选米米诺+梨诺 → localStorage=%s；刷新保留「%s」；弹窗=纯角色清单（表 %d/输入 %d/计算文案=%s）；第 13 人提示「%s」" % (
+            r["li"]["plan"], btnText, plan["tables"], plan["inputs"], plan["hasCalc"], lim["toast"])
+    do("P0-72", "角色计划：勾选/持久化/仅列角色不计算材料/上限 12", p0_72)
 
     def p0_73():
         _ensure_home()
@@ -2763,14 +2773,14 @@ def run_checks(env, only):
         cdp.send("Page.reload", {"ignoreCache": True})
         cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
         ok = (okOpen and accept == ".json,.txt,.csv" and okTxt
-              and r1["status"] == "已从文件导入 2 名干员，忽略 1 个未识别项"
+              and r1["status"] == "已从文件导入 2 名干员、0 把武器（忽略 1 个干员项、0 个武器项）"
               and json.loads(r1["owned"]) == ["ArgentFlow", "Mimino"]
               and okPaste and "已匹配 2 名干员" in r2["status"] and len(r2["owned"]) == 3 and "ChenQianyu" in r2["owned"]
               and okExp and exp["name"] == "endfield-box.json" and set(exp["names"]) == {"明河", "米米诺", "陈千语"}
               and set(exp["owned"]) == {"ArgentFlow", "Mimino", "ChenQianyu"} and "明河" in exp["clip"]
-              and okRe and r3["status"] == "已从文件导入 3 名干员，忽略 0 个未识别项"
+              and okRe and r3["status"] == "已从文件导入 3 名干员、0 把武器（忽略 0 个干员项、0 个武器项）"
               and set(r3["owned"]) == {"ArgentFlow", "Mimino", "ChenQianyu"}
-              and okBad and badStatus == "未识别到本站干员，请检查格式或改用手动勾选")
+              and okBad and badStatus == "未识别到本站干员或武器，请检查格式或改用手动勾选")
         return ok, "文件导入「%s」；粘贴「%s」；导出 endfield-box.json（names=%s，剪贴板含明河）；再导入「%s」；坏文件提示「%s」" % (
             r1["status"], r2["status"], "/".join(exp["names"]), r3["status"], badStatus)
     do("P0-81", "我的 Box：文件导入(JSON/TXT/CSV)/粘贴名单/导出 endfield-box.json 闭环", p0_81)
@@ -2804,7 +2814,7 @@ def run_checks(env, only):
               and not unset["adviceModal"] and unset["overview"]
               and setd["dead"] == 0 and not setd["adviceModal"] and not setd["adviceText"]
               and "手动勾选" in setd["btns"] and "文件导入" in setd["btns"] and "导出 Box" in setd["btns"]
-              and "清空" in setd["btns"] and any(b.startswith("养成计划") for b in setd["btns"]))
+              and "清空" in setd["btns"] and any(b.startswith("角色计划") for b in setd["btns"]))
         return ok, "未设置/已设置均无 demo/示例/补强/同步按钮=%s；无 #advice-modal、无 openAdviceModal/demoAll 代码=%s；保留按钮=%s" % (
             not (unset["demo"] or unset["exit"] or unset["advice"] or unset["sync"] or setd["dead"]),
             not setd["adviceText"], "/".join(setd["btns"]))
@@ -2854,68 +2864,53 @@ def run_checks(env, only):
     do("P0-83", "全角色页搜索 + 星级/职业筛选可叠加；375px 不撑宽", p0_83)
 
     def p0_84():
-        _ensure_home()
-        labels = ["首页", "配队归档", "基建蓝图库", "矿点地图", "BOX & 库存", "体检中心", "搜索候选"]
+        cdp.js("var b=document.querySelector('#site-nav [data-nav=\"home\"]'); if (b) b.click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-home').hidden", 8)
+        labels = ["首页", "配队", "基建蓝图库", "蓝图关注", "矿点地图", "BOX & 库存", "搜索候选"]
         nav = cdp.jsjson("""
           const items = [...document.querySelectorAll('#site-nav .nav-item')];
           return { labels: items.map(b => b.textContent.trim()),
                    active: items.filter(b => b.classList.contains('is-active')).map(b => b.textContent.trim()),
                    aria: items.filter(b => b.getAttribute('aria-current') === 'page').map(b => b.textContent.trim()) };""")
         newviews = {}
-        for vid in ("blueprints", "oremap", "inventory", "healthcheck", "candidates"):
+        for vid in ("blueprints", "follow", "oremap", "inventory", "candidates"):
             newviews[vid] = cdp.jsjson("""
               const v = document.getElementById('view-%s');
               return { exists: !!v, hidden: v ? v.hidden : true, text: v ? v.textContent.trim() : '' };""" % vid)
-        # 依次点击 5 个新入口：切换、仅一个视图可见、滚动到顶、高亮
+        health = cdp.jsjson("""
+          return { nav: !!document.querySelector('#site-nav [data-view="healthcheck"]'),
+                   view: !!document.getElementById('view-healthcheck'),
+                   text: (document.getElementById('view-healthcheck') || {}).textContent || '' };""")
         steps = []
-        for label in ("基建蓝图库", "矿点地图", "BOX & 库存", "体检中心", "搜索候选"):
+        pairs = [("基建蓝图库", "blueprints"), ("蓝图关注", "follow"), ("矿点地图", "oremap"),
+                 ("BOX & 库存", "inventory"), ("搜索候选", "candidates")]
+        for label, vid in pairs:
             cdp.js("window.scrollTo(0, 360); return 1;")
             cdp.js("""
               const b = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim() === %s);
               if (b) b.click(); return 1;""" % json.dumps(label, ensure_ascii=False))
-            time.sleep(0.35)
+            time.sleep(0.4)
             d = cdp.jsjson("""
-              const vids = ['home','arch','chars','blueprints','oremap','inventory','healthcheck','candidates'];
+              const vids = ['home','arch','chars','blueprints','follow','oremap','inventory','healthcheck','candidates'];
               const visible = vids.filter(id => !document.getElementById('view-' + id).hidden);
               return { visible, scrollY: window.scrollY,
                        active: ([...document.querySelectorAll('#site-nav .nav-item.is-active')].map(b => b.textContent.trim())[0] || ''),
                        status: (document.getElementById('status') || {}).textContent || '' };""")
-            steps.append((label, d))
-        # 配队归档：回首页但高亮配队归档
+            steps.append((label, vid, d))
         cdp.js("""
-          const b = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim() === '配队归档');
+          const b = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim() === '配队');
           b.click(); return 1;""")
-        cdp.wait_for("!document.getElementById('view-home').hidden", 6)
+        cdp.wait_for("!document.getElementById('view-comps').hidden", 6)
         time.sleep(0.25)
         arc = cdp.jsjson("""
           return { cards: document.querySelectorAll('#grid .card').length,
                    active: ([...document.querySelectorAll('#site-nav .nav-item.is-active')].map(b => b.textContent.trim())[0] || ''),
                    homeHidden: document.getElementById('view-home').hidden };""")
-        # 首页入口
         cdp.js("""
           const b = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim() === '首页');
           b.click(); return 1;""")
         time.sleep(0.25)
         homeNav = cdp.js("return ([...document.querySelectorAll('#site-nav .nav-item.is-active')].map(b => b.textContent.trim())[0] || '');")
-        # 进入配队详情 / 全角色：保留原样并高亮配队归档；返回首页高亮首页
-        cdp.js("document.querySelectorAll('#grid .card')[0].click(); return 1;")
-        cdp.wait_for("!document.getElementById('view-arch').hidden", 8)
-        time.sleep(0.25)
-        archNav = cdp.js("""
-          return { active: ([...document.querySelectorAll('#site-nav .nav-item.is-active')].map(b => b.textContent.trim())[0] || ''),
-                   onlyArch: ['home','arch','chars','blueprints','oremap','inventory','healthcheck','candidates']
-                     .filter(id => !document.getElementById('view-' + id).hidden).join(',') };""")
-        cdp.js("document.querySelector('#view-arch .back').click(); return 1;")
-        cdp.wait_for("!document.getElementById('view-home').hidden", 8)
-        time.sleep(0.25)
-        backNav = cdp.js("return ([...document.querySelectorAll('#site-nav .nav-item.is-active')].map(b => b.textContent.trim())[0] || '');")
-        cdp.js("document.getElementById('open-chars').click(); return 1;")
-        cdp.wait_for("!document.getElementById('view-chars').hidden", 8)
-        time.sleep(0.25)
-        charsNav = cdp.js("return ([...document.querySelectorAll('#site-nav .nav-item.is-active')].map(b => b.textContent.trim())[0] || '');")
-        cdp.js("document.querySelector('#view-chars .back').click(); return 1;")
-        cdp.wait_for("!document.getElementById('view-home').hidden", 8)
-        # PC 导航同排 / 375 不撑宽（可横向滚动）
         cdp.send("Emulation.setDeviceMetricsOverride", {"width": 375, "height": 812, "deviceScaleFactor": 2, "mobile": True})
         time.sleep(0.4)
         mob = cdp.jsjson("""
@@ -2927,780 +2922,867 @@ def run_checks(env, only):
         time.sleep(0.3)
         ok = (nav["labels"] == labels and nav["active"] == ["首页"] and nav["aria"] == ["首页"]
               and all(newviews[v]["exists"] and newviews[v]["hidden"] and newviews[v]["text"] == "功能开发中" for v in newviews)
+              and not health["nav"] and health["view"] and "本项目不再提供养成资源计算、材料规划功能" in health["text"]
               and len(steps) == 5
-              and all(d["visible"] == [vid] and d["scrollY"] == 0 and d["active"] == lab and d["status"]
-                      for (lab, d), vid in zip(steps, ["blueprints", "oremap", "inventory", "healthcheck", "candidates"]))
-              and arc["cards"] == 6 and arc["active"] == "配队归档" and not arc["homeHidden"]
-              and homeNav == "首页" and archNav["active"] == "配队归档" and archNav["onlyArch"] == "arch"
-              and backNav == "首页" and charsNav == "配队归档"
+              and all(d["visible"] == [vid] and d["scrollY"] == 0 and d["active"] == lab and d["status"] for (lab, vid, d) in steps)
+              and arc["cards"] == 6 and arc["active"] == "配队" and arc["homeHidden"] and homeNav == "首页"
               and mob["overflow"] <= 1 and mob["wrap"] == "nowrap" and mob["overflowX"] == "auto"
               and mob["navScrollW"] > mob["navClientW"])
-        return ok, "导航 7 项=%s；5 个新视图均仅「功能开发中」且初始隐藏；逐项切换可见=%s、scrollY=0、高亮正确；配队归档=%s/卡=%d；home→arch→back→chars 高亮=%s/%s/%s/%s；375px 溢出=%d、wrap=%s、overflowX=%s" % (
-            "/".join(nav["labels"]), "/".join(d["visible"][0] for _, d in steps), arc["active"], arc["cards"],
-            homeNav, archNav["active"], backNav, charsNav, mob["overflow"], mob["wrap"], mob["overflowX"])
-    do("P0-84", "顶部 7 入口导航与 5 个占位视图：切换/隐藏/回顶/高亮/375px 横向滚动", p0_84)
+        return ok, "导航 7 项=%s；无体检中心入口=%s，原位置提示保留=%s；5 个新视图初始占位且隐藏；逐项切换=%s；375px 溢出=%d wrap=%s" % (
+            "/".join(nav["labels"]), not health["nav"], "本项目不再提供养成资源计算" in health["text"],
+            "/".join(d["visible"][0] for _, _, d in steps), mob["overflow"], mob["wrap"])
+    do("P0-84", "顶部 7 入口导航（移除体检中心）与视图切换/隐藏/回顶/高亮/375px 横向滚动", p0_84)
 
     def p0_85():
-        cdp.js("['endfield_owned_ops','ef_box_extra','ef_inventory_data','endfield_plan_ops'].forEach(function(k){ localStorage.removeItem(k); }); return 1;")
+        _ensure_home()
+        cdp.js("['endfield_owned_ops','endfield_owned_weapons','ef_inventory_data','endfield_plan_ops','ef_box_extra'].forEach(function(k){ localStorage.removeItem(k); }); return 1;")
         cdp.send("Page.reload", {"ignoreCache": True})
         cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
         cdp.js("""
           const b = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim() === 'BOX & 库存');
           b.click(); return 1;""")
-        okOpen = cdp.wait_for("!document.getElementById('view-inventory').hidden && document.querySelectorAll('#view-inventory .inv-tab').length === 2", 8)
-        tabs = cdp.jsjson("""
+        okOpen = cdp.wait_for("!document.getElementById('view-inventory').hidden && document.querySelectorAll('#view-inventory .inv-box-check').length === 36", 8)
+        d0 = cdp.jsjson("""
           const v = document.getElementById('view-inventory');
-          return { tabs: [...v.querySelectorAll('.inv-tab')].map(b => b.textContent.trim()),
-                   active: ([...v.querySelectorAll('.inv-tab.is-active')].map(b => b.textContent.trim())[0] || ''),
-                   boxHidden: v.querySelector('[data-inv-pane="box"]').hidden,
-                   resHidden: v.querySelector('[data-inv-pane="res"]').hidden,
-                   boxChecks: v.querySelectorAll('.inv-box-check').length,
+          const txt = v.textContent;
+          return { tabs: [...v.querySelectorAll('[data-inv-tab]')].map(b => b.textContent.trim()),
+                   checks: v.querySelectorAll('.inv-box-check').length,
+                   weaponChecks: v.querySelectorAll('.inv-weapon-check').length,
                    extraRows: v.querySelectorAll('.inv-extra-row').length,
-                   heads: [...v.querySelectorAll('.inv-tab')].map(b => b.getAttribute('role')),
-                   catNames: [...v.querySelectorAll('.inv-cat-head')].map(h => h.childNodes[0].textContent.trim()),
-                   rowCount: v.querySelectorAll('.inv-row').length,
-                   unsetRows: v.querySelectorAll('.inv-row.is-unset').length };""")
-        # 页面级手动勾选
+                   extraHtml: txt.indexOf('ef_box_extra') >= 0 || txt.indexOf('等级') >= 0 && txt.indexOf('武器练度') >= 0,
+                   notice: txt.indexOf('本项目不再提供养成资源计算、材料规划功能') >= 0,
+                   sklandBtn: (() => { const b = v.querySelector('[data-skland-action="start"]'); return b ? b.textContent.trim() : ''; })(),
+                   sklandHint: txt.indexOf('森空岛仅同步账号信息、干员与武器，材料、基质、资源库存暂不支持自动同步') >= 0,
+                   boxStorage: localStorage.getItem('ef_box_extra') };""")
+        # 干员勾选 + 武器勾选
         cdp.js("""
-          ['ArgentFlow', 'Mimino'].forEach(function (f) {
-            const cb = document.querySelector('#view-inventory .inv-box-check[data-file=\"' + f + '\"]');
-            if (cb) cb.click();
-          });
+          ['ArgentFlow','Mimino'].forEach(function(f){ const cb=document.querySelector('#view-inventory .inv-box-check[data-file=\"'+f+'\"]'); if(cb) cb.click(); });
+          ['唤月','终点之声'].forEach(function(w){ const cb=document.querySelector('#view-inventory .inv-weapon-check[data-weapon-name=\"'+w+'\"]'); if(cb) cb.click(); });
           return 1;""")
-        cdp.pump(0.2)
-        own1 = cdp.jsjson("""
-          return { owned: localStorage.getItem('endfield_owned_ops'),
-                   rows: document.querySelectorAll('#view-inventory .inv-extra-row').length,
-                   files: [...document.querySelectorAll('#view-inventory .inv-extra-row')].map(r => r.getAttribute('data-extra-row')) };""")
-        # 养成字段（等级 / 基质解锁 / 武器练度）
+        own = cdp.jsjson("""
+          const v = document.getElementById('view-inventory');
+          return { chars: JSON.parse(localStorage.getItem('endfield_owned_ops') || '[]'),
+                   weapons: JSON.parse(localStorage.getItem('endfield_owned_weapons') || '[]'),
+                   checked: v.querySelectorAll('.inv-box-check:checked').length,
+                   wchecked: v.querySelectorAll('.inv-weapon-check:checked').length };""")
+        # 粘贴 + 文件导入（含武器）
         cdp.js("""
-          const vals = { level: '80', matrix: '已解锁', weapon: '精锻3' };
-          Object.keys(vals).forEach(function (field) {
-            const inp = document.querySelector('#view-inventory .inv-extra-input[data-extra-file=\"ArgentFlow\"][data-extra-field=\"' + field + '\"]');
-            if (inp) { inp.value = vals[field]; inp.dispatchEvent(new Event('input', {bubbles: true})); }
-          });
-          return 1;""")
-        extra = cdp.js("return localStorage.getItem('ef_box_extra') || '';")
-        # 粘贴导入
+          document.getElementById('inv-box-paste').value = '陈千语';
+          document.querySelector('#view-inventory [data-inv-action=\"paste\"]').click(); return 1;""")
+        paste = cdp.jsjson("return { owned: JSON.parse(localStorage.getItem('endfield_owned_ops') || '[]'), status: (document.getElementById('inv-box-status') || {}).textContent || '' };")
         cdp.js("""
-          document.getElementById('inv-box-paste').value = '陈千语\\n米米诺';
-          document.querySelector('#view-inventory [data-inv-action=\"paste\"]').click();
-          return 1;""")
-        okPaste = cdp.wait_for("(() => { const el = document.getElementById('inv-box-status'); return el && el.textContent.indexOf('已匹配') >= 0; })()", 6)
-        paste = cdp.jsjson("""
-          return { status: (document.getElementById('inv-box-status') || {}).textContent || '',
-                   owned: JSON.parse(localStorage.getItem('endfield_owned_ops') || '[]'),
-                   rows: document.querySelectorAll('#view-inventory .inv-extra-row').length };""")
-        # 页面级文件导入
-        cdp.js("""
-          const inp = document.getElementById('inv-box-file');
           const dt = new DataTransfer();
-          dt.items.add(new File([JSON.stringify({names: ['明河', '米米诺']})], 'box.json', {type: 'application/json'}));
-          inp.files = dt.files;
-          inp.dispatchEvent(new Event('change', {bubbles: true}));
-          return 1;""")
-        okFile = cdp.wait_for("(() => { const el = document.getElementById('inv-box-status'); return el && el.textContent.indexOf('已从文件导入') >= 0; })()", 6)
+          dt.items.add(new File([JSON.stringify({ owned: ['ArgentFlow'], weapons: ['唤月','终点之声'] })], 'endfield-box.json', {type:'application/json'}));
+          const inp = document.getElementById('inv-box-file'); inp.files = dt.files; inp.dispatchEvent(new Event('change', {bubbles:true})); return 1;""")
+        okFile = cdp.wait_for("(() => { const el = document.getElementById('inv-box-status'); return el && el.textContent.indexOf('已从文件导入 1 名干员、2 把武器') >= 0; })()", 6)
         fileSt = cdp.jsjson("""
           return { status: (document.getElementById('inv-box-status') || {}).textContent || '',
-                   owned: JSON.parse(localStorage.getItem('endfield_owned_ops') || '[]') };""")
-        # 养成计划入口
-        cdp.js("document.querySelector('#view-inventory [data-inv-action=\"plan\"]').click(); return 1;")
-        okPlan = cdp.wait_for("!document.getElementById('plan-modal').hidden", 6)
-        cdp.js("document.querySelector('#plan-modal [data-close]').click(); return 1;")
-        # 切到资源库存
-        cdp.js("document.querySelector('#view-inventory .inv-tab[data-inv-tab=\"res\"]').click(); return 1;")
-        time.sleep(0.25)
-        res = cdp.jsjson("""
-          const v = document.getElementById('view-inventory');
-          return { boxHidden: v.querySelector('[data-inv-pane="box"]').hidden, resHidden: v.querySelector('[data-inv-pane="res"]').hidden,
-                   active: ([...v.querySelectorAll('.inv-tab.is-active')].map(b => b.textContent.trim())[0] || ''),
-                   catNames: [...v.querySelectorAll('.inv-cat-head')].map(h => h.childNodes[0].textContent.trim()),
-                   chips: [...v.querySelectorAll('[data-inv-cat-btn]')].map(b => b.textContent.trim()),
-                   rowCount: v.querySelectorAll('.inv-row').length,
-                   unset: v.querySelectorAll('.inv-row.is-unset').length,
-                   inputsEmpty: [...v.querySelectorAll('.inv-qty')].every(i => i.value === '') };""")
-        # 数量：null / 0 区分 + 批量保存
-        cdp.js("""
-          const rows = [...document.querySelectorAll('#view-inventory .inv-row')];
-          function setVal(i, val) {
-            const inp = rows[i].querySelector('.inv-qty');
-            inp.value = val; inp.dispatchEvent(new Event('input', {bubbles: true}));
-          }
-          setVal(0, '12'); setVal(1, '0');
-          return { aUnset: rows[0].classList.contains('is-unset'), bUnset: rows[1].classList.contains('is-unset'),
-                   cUnset: rows[2].classList.contains('is-unset'), aVal: rows[0].querySelector('.inv-qty').value, bVal: rows[1].querySelector('.inv-qty').value };""")
-        cdp.js("document.querySelector('#view-inventory [data-inv-action=\"save\"]').click(); return 1;")
-        saved = cdp.jsjson("""
-          const data = JSON.parse(localStorage.getItem('ef_inventory_data') || '{}');
-          return { status: (document.getElementById('inv-res-status') || {}).textContent || '',
-                   a: data['ore_originium'], b: data['ore_purple'], c: data['ore_blue'], keys: Object.keys(data).length };""")
-        # 搜索
-        cdp.js("const s=document.getElementById('inv-search'); s.value='源石'; s.dispatchEvent(new Event('input',{bubbles:true})); return 1;")
-        search = cdp.jsjson("""
-          const vis = [...document.querySelectorAll('#view-inventory .inv-row')].filter(r => !r.hidden);
-          return { n: vis.length, ok: vis.every(r => r.getAttribute('data-inv-name').indexOf('源石') >= 0),
-                   cats: [...document.querySelectorAll('#view-inventory .inv-cat')].filter(s => !s.hidden).map(s => s.getAttribute('data-inv-cat')) };""")
-        cdp.js("const s=document.getElementById('inv-search'); s.value=''; s.dispatchEvent(new Event('input',{bubbles:true})); return 1;")
-        # 分类筛选
-        cdp.js("""
-          const b = [...document.querySelectorAll('#view-inventory [data-inv-cat-btn]')].find(x => x.textContent.trim() === '电池');
-          b.click(); return 1;""")
-        catf = cdp.jsjson("""
-          const vis = [...document.querySelectorAll('#view-inventory .inv-cat')].filter(s => !s.hidden).map(s => s.getAttribute('data-inv-cat'));
-          const active = [...document.querySelectorAll('#view-inventory [data-inv-cat-btn].is-active')].map(b => b.textContent.trim());
-          return { cats: vis, active };""")
-        cdp.js("""
-          const b = [...document.querySelectorAll('#view-inventory [data-inv-cat-btn]')].find(x => x.textContent.trim() === '全部');
-          b.click(); return 1;""")
-        # 导出库存 JSON
+                   chars: JSON.parse(localStorage.getItem('endfield_owned_ops') || '[]'),
+                   weapons: JSON.parse(localStorage.getItem('endfield_owned_weapons') || '[]') };""")
+        # 导出 Box 含 weapons
         cdp.js("""
           const RealBlob = window.Blob;
-          window.__invBlob = null; window.__invDl = '';
-          window.Blob = function (parts, opts) { window.__invBlob = parts; return new RealBlob(parts, opts); };
-          URL.createObjectURL = function () { return 'blob:inv'; };
-          HTMLAnchorElement.prototype.click = function () { window.__invDl = this.getAttribute('download') || ''; };
-          document.querySelector('#view-inventory [data-inv-action=\"export-inv\"]').click();
-          return 1;""")
-        okExp = cdp.wait_for("window.__invDl === 'endfield-inventory.json' && !!window.__invBlob", 6)
+          window.__boxBlob = null; window.__boxDl = '';
+          window.Blob = function (parts, opts) { window.__boxBlob = parts; return new RealBlob(parts, opts); };
+          URL.createObjectURL = function () { return 'blob:box'; };
+          HTMLAnchorElement.prototype.click = function () { window.__boxDl = this.getAttribute('download') || ''; };
+          document.querySelector('#view-inventory [data-inv-action=\"export-box\"]').click(); return 1;""")
+        okExp = cdp.wait_for("window.__boxDl === 'endfield-box.json' && !!window.__boxBlob", 6)
         exp = cdp.jsjson("""
-          const text = window.__invBlob ? window.__invBlob[0] : '{}';
-          let j = {}; try { j = JSON.parse(text); } catch (e) {}
-          return { name: window.__invDl, a: (j.items || {})['ore_originium'], b: (j.items || {})['ore_purple'] };""")
-        # 导入库存 JSON
-        cdp.js("""
-          const inp = document.getElementById('inv-import-inv');
-          const dt = new DataTransfer();
-          dt.items.add(new File([JSON.stringify({items: {ore_originium: 7, bat_low: 0}})], 'inv.json', {type: 'application/json'}));
-          inp.files = dt.files;
-          inp.dispatchEvent(new Event('change', {bubbles: true}));
-          return 1;""")
-        okImp = cdp.wait_for("(() => { const el = document.getElementById('inv-res-status'); return el && el.textContent.indexOf('已导入库存 JSON') >= 0; })()", 6)
-        imp = cdp.jsjson("""
-          const data = JSON.parse(localStorage.getItem('ef_inventory_data') || '{}');
-          const rows = [...document.querySelectorAll('#view-inventory .inv-row')];
-          const get = id => rows.find(r => r.getAttribute('data-inv-id') === id);
-          return { status: (document.getElementById('inv-res-status') || {}).textContent || '',
-                   a: data['ore_originium'], b: data['bat_low'], c: data['ore_purple'],
-                   aVal: get('ore_originium').querySelector('.inv-qty').value, bVal: get('bat_low').querySelector('.inv-qty').value,
-                   bUnset: get('bat_low').classList.contains('is-unset'), cUnset: get('ore_purple').classList.contains('is-unset') };""")
-        # 375px 不撑宽
+          let j = {}; try { j = JSON.parse(window.__boxBlob ? window.__boxBlob[0] : '{}'); } catch (e) {}
+          return { name: window.__boxDl, weapons: j.weapons || [], names: j.names || [], owned: j.owned || [] };""")
+        # 角色计划入口保留
+        cdp.js("document.querySelector('#view-inventory [data-inv-action=\"plan\"]').click(); return 1;")
+        okPlan = cdp.wait_for("!document.getElementById('plan-modal').hidden", 6)
+        plan = cdp.jsjson("return { title: (document.getElementById('plan-modal-title') || {}).textContent || '', hasCalc: /材料|缺口|冷却脂|蚀刻/.test((document.getElementById('plan-modal') || {}).textContent || '') };")
+        cdp.js("document.querySelector('#plan-modal [data-close]').click(); return 1;")
+        # 切到资源库存 tab（手动清单保留）
+        cdp.js("document.querySelector('#view-inventory [data-inv-tab=\"res\"]').click(); return 1;")
+        time.sleep(0.2)
+        res = cdp.jsjson("""
+          const v = document.getElementById('view-inventory');
+          return { cats: v.querySelectorAll('.inv-cat').length, rows: v.querySelectorAll('.inv-row').length,
+                   unset: v.querySelectorAll('.inv-row.is-unset').length,
+                   chips: v.querySelectorAll('[data-inv-cat-btn]').length };""")
+        # 375px
         cdp.send("Emulation.setDeviceMetricsOverride", {"width": 375, "height": 812, "deviceScaleFactor": 2, "mobile": True})
         time.sleep(0.4)
-        mob = cdp.jsjson("""
-          return { overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-                   tabsRight: Math.max(...[...document.querySelectorAll('#view-inventory .inv-tab')].map(b => b.getBoundingClientRect().right)) };""")
+        mob = cdp.js("return document.documentElement.scrollWidth - document.documentElement.clientWidth;")
         cdp.send("Emulation.setDeviceMetricsOverride", {"width": 1440, "height": 900, "deviceScaleFactor": 1, "mobile": False})
         time.sleep(0.3)
-        # 刷新后持久化：再进 BOX & 库存 → 资源库存 + BOX 字段
+        cdp.js("['endfield_owned_ops','endfield_owned_weapons','ef_inventory_data','endfield_plan_ops'].forEach(function(k){ localStorage.removeItem(k); }); return 1;")
         cdp.send("Page.reload", {"ignoreCache": True})
         cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
-        cdp.js("""
-          const b = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim() === 'BOX & 库存');
-          b.click(); return 1;""")
-        cdp.wait_for("!document.getElementById('view-inventory').hidden && document.querySelectorAll('#view-inventory .inv-tab').length === 2", 8)
-        cdp.js("document.querySelector('#view-inventory .inv-tab[data-inv-tab=\"res\"]').click(); return 1;")
-        time.sleep(0.2)
-        after = cdp.jsjson("""
-          const rows = [...document.querySelectorAll('#view-inventory .inv-row')];
-          const get = id => rows.find(r => r.getAttribute('data-inv-id') === id);
-          return { a: get('ore_originium').querySelector('.inv-qty').value,
-                   b: get('bat_low').querySelector('.inv-qty').value,
-                   cEmpty: get('ore_purple').querySelector('.inv-qty').value === '',
-                   cUnset: get('ore_purple').classList.contains('is-unset') };""")
-        cdp.js("document.querySelector('#view-inventory .inv-tab[data-inv-tab=\"box\"]').click(); return 1;")
-        time.sleep(0.2)
-        boxAfter = cdp.jsjson("""
-          const inp = document.querySelector('#view-inventory .inv-extra-input[data-extra-file=\"ArgentFlow\"][data-extra-field=\"level\"]');
-          return { owned: JSON.parse(localStorage.getItem('endfield_owned_ops') || '[]'), level: inp ? inp.value : '', rows: document.querySelectorAll('#view-inventory .inv-extra-row').length };""")
-        cdp.js("['endfield_owned_ops','ef_box_extra','ef_inventory_data','endfield_plan_ops'].forEach(function(k){ localStorage.removeItem(k); }); return 1;")
-        cdp.send("Page.reload", {"ignoreCache": True})
-        cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
-        cats_ok = res["catNames"] == ["原矿", "基建加工品", "电池", "装备原件", "瓶类消耗品", "植物采集物", "货币券类", "养成素材"]
-        ok = (okOpen
-              and tabs["tabs"] == ["BOX 设置", "资源库存"]
-              and tabs["active"] == "BOX 设置"
-              and not tabs["boxHidden"]
-              and tabs["resHidden"]
-              and tabs["boxChecks"] == 36
-              and tabs["extraRows"] == 0
-              and tabs["catNames"] == ["原矿", "基建加工品", "电池", "装备原件", "瓶类消耗品", "植物采集物", "货币券类", "养成素材"]
-              and tabs["rowCount"] == 34
-              and tabs["unsetRows"] == 34
-              and own1["owned"] == '["ArgentFlow","Mimino"]'
-              and own1["rows"] == 2
-              and sorted(own1["files"]) == ["ArgentFlow", "Mimino"]
-              and json.loads(extra or "{}").get("ArgentFlow") == {"level": "80", "matrix": "已解锁", "weapon": "精锻3"}
-              and okPaste
-              and "已匹配 2 名干员" in paste["status"]
-              and len(paste["owned"]) == 3
-              and paste["rows"] == 3
-              and okFile
-              and fileSt["status"] == "已从文件导入 2 名干员，忽略 0 个未识别项"
-              and fileSt["owned"] == ["ArgentFlow", "Mimino"]
-              and okPlan
-              and res["boxHidden"] and not res["resHidden"]
-              and not res["resHidden"]
-              and res["active"] == "资源库存"
-              and cats_ok
-              and res["chips"] == ["全部", "原矿", "基建加工品", "电池", "装备原件", "瓶类消耗品", "植物采集物", "货币券类", "养成素材"]
-              and res["rowCount"] == 34
-              and res["unset"] == 34
-              and res["inputsEmpty"]
-              and saved["a"] == 12
-              and saved["b"] == 0
-              and saved["c"] is None
-              and "已保存库存" in saved["status"]
-              and saved["keys"] == 34
-              and search["n"] > 0
-              and search["ok"]
-              and catf["cats"] == ["battery"]
-              and catf["active"] == ["电池"]
-              and okExp
-              and exp["name"] == "endfield-inventory.json"
-              and exp["a"] == 12
-              and exp["b"] == 0
-              and okImp
-              and "已导入库存 JSON" in imp["status"]
-              and imp["a"] == 7
-              and imp["b"] == 0
-              and imp["c"] is None
-              and imp["aVal"] == "7"
-              and imp["bVal"] == "0"
-              and not imp["bUnset"]
-              and imp["cUnset"]
-              and mob["overflow"] <= 1
-              and mob["tabsRight"] <= 376
-              and after["a"] == "7"
-              and after["b"] == "0"
-              and after["cEmpty"]
-              and after["cUnset"]
-              and set(boxAfter["owned"]) == {"ArgentFlow", "Mimino"}
-              and boxAfter["level"] == "80"
-              and boxAfter["rows"] == 2)
-        return ok, "页签=%s；BOX 36 勾选/粘贴/文件导入(%s)/养成字段 ef_box_extra=%s/养成计划弹窗=%s；资源 8 类 34 行、全未录入灰度=%d；保存(12/0/null)=%s/%s/%s；搜索命中 %d；分类=%s；导出 %s(12/0)；导入(7/0/null)=%s/%s/%s；刷新持久化=%s/%s；375px 溢出=%d" % (
-            "/".join(tabs["tabs"]), fileSt["status"], extra, okPlan, res["unset"], saved["a"], saved["b"], saved["c"],
-            search["n"], "/".join(catf["cats"]), exp["name"], imp["a"], imp["b"], imp["c"], after["a"], after["b"], mob["overflow"])
-    do("P0-85", "BOX & 库存页：BOX 设置（页面级勾选/粘贴/文件/导出/清空/养成字段）+ 资源库存（8 类/搜索/筛选/保存/导入导出）", p0_85)
+        ok = (okOpen and d0["tabs"] == ["BOX 设置", "资源库存"] and d0["checks"] == 36 and d0["weaponChecks"] == 57
+              and d0["extraRows"] == 0 and not d0["extraHtml"] and d0["notice"]
+              and d0["sklandBtn"] == "森空岛扫码导入角色&武器" and d0["sklandHint"] and not d0["boxStorage"]
+              and own["chars"] == ["ArgentFlow", "Mimino"] and set(own["weapons"]) == {"唤月", "终点之声"}
+              and own["checked"] == 2 and own["wchecked"] == 2
+              and "ChenQianyu" in paste["owned"] and "已匹配 1 名干员" in paste["status"]
+              and okFile and fileSt["status"].startswith("已从文件导入 1 名干员、2 把武器")
+              and fileSt["chars"] == ["ArgentFlow"] and set(fileSt["weapons"]) == {"唤月", "终点之声"}
+              and okExp and exp["name"] == "endfield-box.json" and set(exp["weapons"]) == {"唤月", "终点之声"}
+              and set(exp["names"]) == {"明河"} and exp["owned"] == ["ArgentFlow"]
+              and okPlan and plan["title"].startswith("角色计划") and not plan["hasCalc"]
+              and res["cats"] == 8 and res["rows"] == 34 and res["unset"] == 34 and res["chips"] == 9
+              and mob <= 1)
+        return ok, "BOX 页签=%s；干员勾选/武器勾选=%d/%d（共 36/57）；粘贴=%s；文件导入=%s；导出 %s weapons=%s；无 ef_box_extra 字段=%s；提示文案=%s；资源库存=%d 类 %d 行；375px 溢出=%d" % (
+            "/".join(d0["tabs"]), own["checked"], own["wchecked"], paste["status"][:18], fileSt["status"], exp["name"],
+            "/".join(exp["weapons"]), not d0["extraHtml"], d0["notice"], res["cats"], res["rows"], mob)
+    do("P0-85", "BOX & 库存（持有清单版）：干员+武器勾选/粘贴/文件导入导出、资源库存手动清单、无养成字段与计算", p0_85)
 
     def p0_86():
         _ensure_home()
         cdp.js("""
           const b = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim() === '基建蓝图库');
           b.click(); return 1;""")
-        okOpen = cdp.wait_for("!document.getElementById('view-blueprints').hidden && document.querySelectorAll('#view-blueprints .bp-card').length === 8", 8)
+        okOpen = cdp.wait_for("!document.getElementById('view-blueprints').hidden && !!document.getElementById('bp-count')", 8)
         d0 = cdp.jsjson("""
           const v = document.getElementById('view-blueprints');
-          const cards = [...v.querySelectorAll('.bp-card')];
-          const first = cards[0];
-          return { btns: [...v.querySelectorAll('[data-bp-view]')].map(b => ({ t: b.textContent.trim(), on: b.classList.contains('is-active') })),
-                   viewBtns: v.querySelectorAll('[data-bp-view]').length,
-                   verOpts: [...v.querySelectorAll('#bp-filter-version option')].map(o => o.value),
-                   typeOpts: [...v.querySelectorAll('#bp-filter-type option')].map(o => o.textContent.trim()),
-                   authorOpts: [...v.querySelectorAll('#bp-filter-author option')].map(o => o.value),
+          const content = document.getElementById('bp-content');
+          const html = document.documentElement.innerHTML;
+          return { catOpts: [...v.querySelectorAll('#bp-filter-category option')].map(o => o.value),
+                   viewBtns: [...v.querySelectorAll('[data-bp-view]')].map(b => b.textContent.trim()),
                    count: (document.getElementById('bp-count') || {}).textContent || '',
-                   importBtn: (() => { const b = v.querySelector('[data-bp-action="import"]'); return b ? { t: b.textContent.trim(), dis: b.disabled } : null; })(),
-                   cards: cards.length,
-                   first: first ? { name: (first.querySelector('h3') || {}).textContent || '',
-                                    meta: (first.querySelector('.bp-meta') || {}).textContent || '',
-                                    tags: [...first.querySelectorAll('.bp-tag')].map(t => t.textContent.trim()),
-                                    actions: [...first.querySelectorAll('.bp-actions button')].map(b => b.textContent.trim()) } : null,
-                   table: v.querySelectorAll('table').length };""")
-        # 筛选：版本
-        def pick(sel, val):
-            cdp.js("const el=document.querySelector(%s); el.value=%s; el.dispatchEvent(new Event('change',{bubbles:true})); return 1;" % (json.dumps(sel), json.dumps(val, ensure_ascii=False)))
-        def visible_names():
-            return cdp.jsjson("return [...document.querySelectorAll('#view-blueprints .bp-card')].map(c => (c.querySelector('h3')||{}).textContent||'');")
-        pick("#bp-filter-version", "1.6"); v16 = visible_names(); pick("#bp-filter-version", "all")
-        pick("#bp-filter-type", "高配"); vtype = visible_names(); pick("#bp-filter-type", "all")
-        pick("#bp-filter-author", "阿岚"); vauthor = visible_names(); pick("#bp-filter-author", "all")
-        cdp.js("const el=document.getElementById('bp-search'); el.value='电池'; el.dispatchEvent(new Event('input',{bubbles:true})); return 1;")
-        vkw = visible_names()
+                   cards: v.querySelectorAll('.bp-card').length,
+                   rows: v.querySelectorAll('table tbody tr').length,
+                   contentText: content ? content.textContent : '',
+                   importBtn: (() => { const b = v.querySelector('[data-bp-action="import"]'); return b ? b.disabled : true; })(),
+                   fake: ['333 源石碎片满速产线','新手起步：自动化零件小线','过渡：双路晶体外壳产线','武陵券自动产线','1.7 低耗电池产线','1.6 经典源石矿循环（参考）','新手起步：种植采集小循环','装备原件全自动线'].filter(x => html.indexOf(x) >= 0),
+                   hasField: ['sourcePlatform','sourceAuthor','sourceUrl','sourceSummary','pageNote','pendingChecks','verifyStatus','mapType','blueprintType','images','hot','产能待确认'].every(k => html.indexOf(k) >= 0),
+                   listEmpty: html.indexOf('var BLUEPRINT_LIST = (window.__BUILD_STATIC__') >= 0,
+                   newbieHint: false };
+        """)
+        cdp.js("const el=document.getElementById('bp-filter-category'); el.value='新手开荒'; el.dispatchEvent(new Event('change',{bubbles:true})); return 1;")
+        newbie = cdp.js("return document.getElementById('bp-content').textContent;")
+        cdp.js("const el=document.getElementById('bp-filter-category'); el.value='all'; el.dispatchEvent(new Event('change',{bubbles:true})); return 1;")
+        cdp.js("const el=document.getElementById('bp-search'); el.value='333'; el.dispatchEvent(new Event('input',{bubbles:true})); return 1;")
+        searchEmpty = cdp.jsjson("return { rows: document.querySelectorAll('#view-blueprints table tbody tr').length, cards: document.querySelectorAll('#view-blueprints .bp-card').length, text: document.getElementById('bp-content').textContent };")
         cdp.js("const el=document.getElementById('bp-search'); el.value=''; el.dispatchEvent(new Event('input',{bubbles:true})); return 1;")
-        pick("#bp-filter-version", "1.7"); pick("#bp-filter-type", "新手起步"); vcombo = visible_names()
-        pick("#bp-filter-version", "all"); pick("#bp-filter-type", "all")
-        # 表格视图
         cdp.js("document.querySelector('#view-blueprints [data-bp-view=\"table\"]').click(); return 1;")
         table = cdp.jsjson("""
           const v = document.getElementById('view-blueprints');
-          return { table: v.querySelectorAll('table').length, rows: v.querySelectorAll('table tbody tr').length,
-                   heads: [...v.querySelectorAll('table th')].map(h => h.textContent.trim()),
-                   cards: v.querySelectorAll('.bp-card').length,
+          return { rows: v.querySelectorAll('table tbody tr').length, cards: v.querySelectorAll('.bp-card').length,
                    active: ([...v.querySelectorAll('[data-bp-view].is-active')].map(b => b.textContent.trim())[0] || ''),
-                   expBtns: v.querySelectorAll('table [data-bp-export]').length };""")
+                   text: document.getElementById('bp-content').textContent };""")
         cdp.js("document.querySelector('#view-blueprints [data-bp-view=\"card\"]').click(); return 1;")
-        cdp.pump(0.15)
-        # 详情弹窗
-        cdp.js("document.querySelector('#view-blueprints .bp-card').click(); return 1;")
-        okModal = cdp.wait_for("!document.getElementById('blueprint-modal').hidden", 6)
-        modal = cdp.jsjson("""
-          const m = document.getElementById('blueprint-modal');
-          const a = m.querySelector('.bp-source a');
-          return { title: (document.getElementById('blueprint-title') || {}).textContent || '',
-                   text: m.textContent,
-                   tags: [...m.querySelectorAll('.bp-tag')].map(t => t.textContent.trim()),
-                   href: a ? a.getAttribute('href') : '', target: a ? a.getAttribute('target') : '',
-                   rel: a ? a.getAttribute('rel') : '',
-                   mats: [...m.querySelectorAll('.bp-materials li')].map(li => li.textContent.trim()),
-                   note: (m.querySelector('.bp-note') || {}).textContent || '',
-                   exp: m.querySelectorAll('[data-bp-export]').length };""")
-        cdp.js("document.querySelector('#blueprint-modal [data-close]').click(); return 1;")
-        closed = cdp.wait_for("document.getElementById('blueprint-modal').hidden", 4)
-        # 单条导出
-        cdp.js("""
-          const RealBlob = window.Blob;
-          window.__bpBlob = null; window.__bpDl = '';
-          window.Blob = function (parts, opts) { window.__bpBlob = parts; return new RealBlob(parts, opts); };
-          URL.createObjectURL = function () { return 'blob:bp'; };
-          HTMLAnchorElement.prototype.click = function () { window.__bpDl = this.getAttribute('download') || ''; };
-          document.querySelector('#view-blueprints .bp-card [data-bp-export]').click();
-          return 1;""")
-        okExp = cdp.wait_for("window.__bpDl === 'bp-001-blueprint.json' && !!window.__bpBlob", 6)
-        exp = cdp.jsjson("""
-          const text = window.__bpBlob ? window.__bpBlob[0] : '{}';
-          let j = {}; try { j = JSON.parse(text); } catch (e) {}
-          return { name: window.__bpDl, keys: Object.keys(j).sort(), id: j.id, nameField: j.name, author: j.author,
-                   version: j.version, type: j.type, source: j.sourceVideo, mats: (j.materialList || []).length,
-                   note: j.note, status: j.verifyStatus,
-                   modalStillHidden: document.getElementById('blueprint-modal').hidden };""")
-        # 预留导入入口
-        imp = cdp.jsjson("""
-          const b = document.querySelector('#view-blueprints [data-bp-action="import"]');
-          return { exists: !!b, disabled: b ? b.disabled : false, text: b ? b.textContent.trim() : '' };""")
-        # 其它占位视图不受影响
-        cdp.js("""
-          const b = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim() === '矿点地图');
-          b.click(); return 1;""")
-        cdp.wait_for("!document.getElementById('view-oremap').hidden", 6)
-        other = cdp.jsjson("""
-          const v = document.getElementById('view-oremap');
-          const h = document.getElementById('view-healthcheck');
-          const c = document.getElementById('view-candidates');
-          return { ore: v.textContent.trim(), health: h.textContent.trim(), cand: c.textContent.trim() };""")
-        cdp.js("""
-          const b = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim() === '基建蓝图库');
-          b.click(); return 1;""")
-        time.sleep(0.3)
-        # 375px 卡片单列 / 弹窗 / 表格容器横滚不撑宽
         cdp.send("Emulation.setDeviceMetricsOverride", {"width": 375, "height": 812, "deviceScaleFactor": 2, "mobile": True})
         time.sleep(0.4)
-        mob = cdp.jsjson("""
-          const v = document.getElementById('view-blueprints');
-          const grid = v.querySelector('.bp-grid');
-          const cols = grid ? getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length : 0;
-          return { overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-                   cols, gridW: grid ? Math.round(grid.getBoundingClientRect().width) : 0 };""")
-        cdp.js("document.querySelector('#view-blueprints [data-bp-view=\"table\"]').click(); return 1;")
-        time.sleep(0.25)
-        mobT = cdp.jsjson("""
-          const v = document.getElementById('view-blueprints');
-          const w = v.querySelector('.bp-table-wrap');
-          return { overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-                   wrap: !!w, wrapScroll: w ? w.scrollWidth : 0, wrapClient: w ? w.clientWidth : 0,
-                   cols: getComputedStyle(v.querySelector('.bp-table')).minWidth };""")
-        cdp.js("document.querySelector('#view-blueprints .bp-table tbody tr').click(); return 1;")
-        okMobModal = cdp.wait_for("!document.getElementById('blueprint-modal').hidden", 6)
-        mobModal = cdp.jsjson("""
-          const m = document.getElementById('blueprint-modal');
-          const box = m.querySelector('.modal-box');
-          return { w: Math.round(box.getBoundingClientRect().width),
-                   overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth };""")
-        cdp.js("document.querySelector('#blueprint-modal [data-close]').click(); return 1;")
-        cdp.js("document.querySelector('#view-blueprints [data-bp-view=\"card\"]').click(); return 1;")
+        mob = cdp.js("return document.documentElement.scrollWidth - document.documentElement.clientWidth;")
         cdp.send("Emulation.setDeviceMetricsOverride", {"width": 1440, "height": 900, "deviceScaleFactor": 1, "mobile": False})
         time.sleep(0.3)
         cdp.js("""
           const b = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim() === '首页');
           b.click(); return 1;""")
         time.sleep(0.25)
-        ok = (okOpen
-              and d0["btns"] == [{"t": "卡片视图", "on": True}, {"t": "表格视图", "on": False}]
-              and d0["viewBtns"] == 2
-              and d0["verOpts"] == ["all", "1.7", "1.6"]
-              and d0["typeOpts"] == ["全部类型", "新手起步", "过渡", "高配"]
-              and d0["authorOpts"] == ["all", "社区整理组", "阿岚", "北岛", "老K"]
-              and d0["count"] == "共 8 条蓝图"
-              and d0["cards"] == 8
-              and d0["table"] == 0
-              and d0["first"]
-              and d0["first"]["name"] == "333 源石碎片满速产线"
-              and "作者：社区整理组" in d0["first"]["meta"]
-              and d0["first"]["tags"] == ["高配", "已核验"]
-              and d0["first"]["actions"] == ["查看详情", "导出 JSON"]
-              and d0["importBtn"]
-              and d0["importBtn"]["dis"]
-              and "导入" in d0["importBtn"]["t"]
-              and v16 == ["1.6 经典源石矿循环（参考）"]
-              and len(vtype) == 3
-              and len(vtype) == 3 and "333 源石碎片满速产线" in vtype and "高配：武陵券自动产线" in vtype and "高配：装备原件全自动线" in vtype
-              and len(vauthor) == 2
-              and vkw == ["1.7 低耗电池产线"]
-              and len(vcombo) == 2
-              and table["table"] == 1
-              and table["rows"] == 8
-              and table["cards"] == 0
-              and table["expBtns"] == 8
-              and table["heads"] == ["名称", "作者", "版本", "类型", "核验状态", "操作"]
-              and table["active"] == "表格视图"
-              and okModal
-              and modal["title"] == "333 源石碎片满速产线"
-              and "社区整理组" in modal["text"]
-              and "1.7" in modal["text"]
-              and modal["tags"] == ["高配", "已核验"]
-              and modal["href"].startswith("https://search.bilibili.com/")
-              and modal["target"] == "_blank"
-              and "noopener" in modal["rel"]
-              and "源石矿" in "".join(modal["mats"])
-              and "120" in "".join(modal["mats"])
-              and "三班倒供电" in modal["note"]
-              and modal["exp"] == 1
-              and closed
-              and okExp
-              and exp["name"] == "bp-001-blueprint.json"
-              and exp["keys"] == sorted(["id", "name", "author", "version", "type", "sourceVideo", "materialList", "note", "verifyStatus"])
-              and exp["id"] == "bp-001"
-              and exp["author"] == "社区整理组"
-              and exp["version"] == "1.7"
-              and exp["type"] == "高配"
-              and exp["source"].startswith("https://")
-              and exp["mats"] == 3
-              and exp["status"] == "complete"
-              and exp["note"]
-              and exp["modalStillHidden"]
-              and imp["exists"]
-              and imp["disabled"]
-              and "预留" in imp["text"]
-              and "矿点地图" in other["ore"] and "功能开发中" not in other["ore"]
-              and other["cand"] == "功能开发中"
-              and mob["overflow"] <= 1
-              and mob["cols"] == 1
-              and mobT["overflow"] <= 1
-              and mobT["wrap"]
-              and mobT["wrapScroll"] > mobT["wrapClient"]
-              and okMobModal
-              and mobModal["w"] <= 375
-              and mobModal["overflow"] <= 1)
-        return ok, "卡片/表格=%d/%d 行；筛选 1.6=%s、高配=%d、阿岚=%d、电池=%s、1.7+新手=%d；详情标签=%s、来源=%s、材料=%d；导出=%s 字段=%d；预留导入 disabled=%s；占位视图=%s；375px 卡片列=%d 溢出=%d 弹窗宽=%d" % (
-            table["rows"], table["rows"], "/".join(v16), len(vtype), len(vauthor), "/".join(vkw), len(vcombo),
-            "/".join(modal["tags"]), modal["href"].split("/")[2], len(modal["mats"]), exp["name"], len(exp["keys"]),
-            imp["disabled"], ("矿点已实现" if "功能开发中" not in other["ore"] else other["ore"][:10]), mob["cols"], mob["overflow"], mobModal["w"])
-    do("P0-86", "基建蓝图库：卡片/表格切换、筛选、详情弹窗、单条导出 JSON、预留导入、375px 适配", p0_86)
+        ok = (okOpen and d0["catOpts"] == ["all", "新手开荒", "武陵完整体", "四号谷地完整体", "重建禁区阶段", "单品 / 模块蓝图", "优化 / 衍生", "历史版本"]
+              and d0["viewBtns"] == ["卡片视图", "表格视图"] and d0["cards"] == 0 and d0["rows"] == 0
+              and d0["count"] == "共 0 条已核对蓝图"
+              and "暂无已核对的正式蓝图" in d0["contentText"] and "产能待确认" in d0["contentText"]
+              and d0["importBtn"] and not d0["fake"] and d0["hasField"] and d0["listEmpty"]
+              and "新手蓝图待核对" in newbie
+              and searchEmpty["rows"] == 0 and searchEmpty["cards"] == 0 and "暂无已核对" in searchEmpty["text"]
+              and table["rows"] == 0 and table["cards"] == 0 and table["active"] == "表格视图" and "暂无已核对" in table["text"]
+              and mob <= 1)
+        return ok, "蓝图正式库空数组；分类=%s；空态含「暂无已核对/产能待确认」；新手开荒=「新手蓝图待核对」；虚构名称残留 %d；字段检查=%s；375px 溢出 %d" % (
+            "/".join(d0["catOpts"][1:]), len(d0["fake"]), d0["hasField"], mob)
+    do("P0-86", "基建蓝图库真实化：删除虚构蓝图、7 分类、空态/新手蓝图待核对、真实字段与 375px", p0_86)
 
     def p0_87():
         _ensure_home()
         cdp.js("""
           const b = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim() === '矿点地图');
           b.click(); return 1;""")
-        okOpen = cdp.wait_for("!document.getElementById('view-oremap').hidden && document.querySelectorAll('#view-oremap .ore-row').length === 10", 8)
+        okOpen = cdp.wait_for("!document.getElementById('view-oremap').hidden && !!document.getElementById('ore-count')", 8)
         d0 = cdp.jsjson("""
           const v = document.getElementById('view-oremap');
-          const rows = [...v.querySelectorAll('.ore-row')];
-          const first = rows[0];
-          return { rows: rows.length, markers: v.querySelectorAll('.ore-marker').length,
+          const html = document.documentElement.innerHTML;
+          return { count: (document.getElementById('ore-count') || {}).textContent || '',
+                   rows: v.querySelectorAll('.ore-row').length, markers: v.querySelectorAll('.ore-marker').length,
+                   content: (document.getElementById('ore-list') || {}).textContent || '',
                    regionOpts: [...v.querySelectorAll('#ore-filter-region option')].map(o => o.value),
-                   resOpts: [...v.querySelectorAll('#ore-filter-resource option')].map(o => ({ v: o.value, t: o.textContent.trim() })),
+                   resOpts: [...v.querySelectorAll('#ore-filter-resource option')].map(o => o.value),
                    cycleOpts: [...v.querySelectorAll('#ore-filter-cycle option')].map(o => o.value),
-                   count: (document.getElementById('ore-count') || {}).textContent || '',
-                   importBtn: (() => { const b = v.querySelector('[data-ore-action="import"]'); return b ? { dis: b.disabled, t: b.textContent.trim() } : null; })(),
-                   first: first ? { name: (first.querySelector('.ore-name') || {}).textContent.trim(),
-                                    sub: (first.querySelector('.ore-sub') || {}).textContent || '',
-                                    chips: [...first.querySelectorAll('.ore-chip')].map(c => ({ t: c.textContent.trim(), id: c.getAttribute('data-inv-id') })),
-                                    cycle: (first.querySelector('.ore-cycle') || {}).textContent || '',
-                                    tags: [...first.querySelectorAll('.bp-tag')].map(t => t.textContent.trim()),
-                                    actions: [...first.querySelectorAll('.ore-right button')].map(b => b.textContent.trim()) } : null,
-                   allChipIds: [...v.querySelectorAll('.ore-chip')].map(c => c.getAttribute('data-inv-id')) };""")
-        def pick(sel, val):
-            cdp.js("const el=document.querySelector(%s); el.value=%s; el.dispatchEvent(new Event('change',{bubbles:true})); return 1;" % (json.dumps(sel), json.dumps(val, ensure_ascii=False)))
-        def names():
-            return cdp.jsjson("return [...document.querySelectorAll('#view-oremap .ore-row .ore-name')].map(e => e.textContent.replace(/●/g, '').trim());")
-        pick("#ore-filter-region", "四号谷地"); vregion = names(); pick("#ore-filter-region", "all")
-        pick("#ore-filter-resource", "ore_originium"); vres = names(); pick("#ore-filter-resource", "all")
-        pick("#ore-filter-cycle", "每周一 04:00"); vcyc = names(); pick("#ore-filter-cycle", "all")
-        cdp.js("const el=document.getElementById('ore-search'); el.value='露头'; el.dispatchEvent(new Event('input',{bubbles:true})); return 1;")
-        vkw = names()
-        cdp.js("const el=document.getElementById('ore-search'); el.value=''; el.dispatchEvent(new Event('input',{bubbles:true})); return 1;")
-        # 简易点位标记 → 详情
-        cdp.js("document.querySelector('#view-oremap .ore-marker').click(); return 1;")
-        okModal = cdp.wait_for("!document.getElementById('ore-modal').hidden", 6)
-        modal = cdp.jsjson("""
-          const m = document.getElementById('ore-modal');
-          return { title: (document.getElementById('ore-title') || {}).textContent || '',
-                   text: m.textContent,
-                   mats: [...m.querySelectorAll('.ore-materials li')].map(li => li.textContent.trim()),
-                   note: (m.querySelector('.bp-note') || {}).textContent || '',
-                   dis: [...m.querySelectorAll('button[disabled]')].map(b => b.textContent.trim()),
-                   exp: m.querySelectorAll('[data-ore-export]').length };""")
-        cdp.js("document.querySelector('#ore-modal [data-close]').click(); return 1;")
-        closed = cdp.wait_for("document.getElementById('ore-modal').hidden", 4)
-        # 单条导出
-        cdp.js("""
-          const RealBlob = window.Blob;
-          window.__oreBlob = null; window.__oreDl = '';
-          window.Blob = function (parts, opts) { window.__oreBlob = parts; return new RealBlob(parts, opts); };
-          URL.createObjectURL = function () { return 'blob:ore'; };
-          HTMLAnchorElement.prototype.click = function () { window.__oreDl = this.getAttribute('download') || ''; };
-          document.querySelector('#view-oremap .ore-row [data-ore-export]').click();
-          return 1;""")
-        okExp = cdp.wait_for("window.__oreDl === 'op-001-orepoint.json' && !!window.__oreBlob", 6)
-        exp = cdp.jsjson("""
-          const text = window.__oreBlob ? window.__oreBlob[0] : '{}';
-          let j = {}; try { j = JSON.parse(text); } catch (e) {}
-          return { name: window.__oreDl, keys: Object.keys(j).sort(), id: j.id, nameField: j.name, region: j.region,
-                   resource: j.resource, cycle: j.refreshCycle, note: j.note, status: j.verifyStatus,
-                   modalHidden: document.getElementById('ore-modal').hidden };""")
-        imp = cdp.jsjson("""
-          const b = document.querySelector('#view-oremap [data-ore-action="import"]');
-          return { dis: b ? b.disabled : false, t: b ? b.textContent.trim() : '' };""")
-        # 体检 / 候选仍占位
-        cdp.js("""
-          const b = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim() === '体检中心');
-          b.click(); return 1;""")
-        cdp.wait_for("!document.getElementById('view-healthcheck').hidden", 6)
-        other = cdp.jsjson("""
-          return { health: document.getElementById('view-healthcheck').textContent.trim(),
-                   cand: document.getElementById('view-candidates').textContent.trim() };""")
-        cdp.js("""
-          const b = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim() === '矿点地图');
-          b.click(); return 1;""")
-        time.sleep(0.3)
-        # 375px
+                   importBtn: (() => { const b = v.querySelector('[data-ore-action="import"]'); return b ? b.disabled : true; })(),
+                   fakeIds: ['OP-001','OP-002','OP-003','OP-004','OP-005','OP-006','OP-007','OP-008','OP-009','OP-010'].filter(x => html.indexOf(x) >= 0),
+                   fakeOld: ['采集后 24h','每周一 04:00','谷地石料采掘场'].filter(x => html.indexOf(x) >= 0),
+                   listEmpty: html.indexOf('var ORE_POINT_LIST = (window.__BUILD_STATIC__') >= 0,
+                   coordText: html.indexOf('坐标待确认') >= 0,
+                   refreshSourced: html.indexOf('服务器每日凌晨 4 点重置') >= 0 };
+        """)
         cdp.send("Emulation.setDeviceMetricsOverride", {"width": 375, "height": 812, "deviceScaleFactor": 2, "mobile": True})
         time.sleep(0.4)
-        mob = cdp.jsjson("""
-          const v = document.getElementById('view-oremap');
-          const row = v.querySelector('.ore-row');
-          return { overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-                   rowCols: getComputedStyle(row).gridTemplateColumns.split(' ').filter(Boolean).length,
-                   boardRight: Math.round(v.querySelector('.ore-board').getBoundingClientRect().right) };""")
-        cdp.js("document.querySelector('#view-oremap .ore-row').click(); return 1;")
-        okMobModal = cdp.wait_for("!document.getElementById('ore-modal').hidden", 6)
-        mobModal = cdp.jsjson("""
-          const m = document.getElementById('ore-modal');
-          return { w: Math.round(m.querySelector('.modal-box').getBoundingClientRect().width),
-                   overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth };""")
-        cdp.js("document.querySelector('#ore-modal [data-close]').click(); return 1;")
+        mob = cdp.js("return document.documentElement.scrollWidth - document.documentElement.clientWidth;")
         cdp.send("Emulation.setDeviceMetricsOverride", {"width": 1440, "height": 900, "deviceScaleFactor": 1, "mobile": False})
         time.sleep(0.3)
         cdp.js("""
           const b = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim() === '首页');
           b.click(); return 1;""")
         time.sleep(0.25)
-        inv_ids = {"ore_originium", "ore_purple", "ore_blue", "ore_copper", "ore_stone"}
-        ok = (okOpen and d0["rows"] == 10 and d0["markers"] == 10
-              and d0["regionOpts"] == ["all", "四号谷地", "武陵城", "清波寨", "矿脉源区", "试验园区", "供能高地"]
-              and d0["resOpts"] == [{"v": "all", "t": "全部资源"}, {"v": "ore_originium", "t": "源石矿"}, {"v": "ore_purple", "t": "紫晶矿"},
-                                    {"v": "ore_blue", "t": "蓝铁矿"}, {"v": "ore_copper", "t": "赤铜矿"}, {"v": "ore_stone", "t": "石料"}]
-              and d0["cycleOpts"] == ["all", "每日 04:00", "每周一 04:00", "采集后 24h"]
-              and d0["count"] == "共 10 个矿点"
-              and d0["importBtn"] and d0["importBtn"]["dis"] and "预留" in d0["importBtn"]["t"]
-              and d0["first"] and "谷地源石露头" in d0["first"]["name"] and "OP-001" in d0["first"]["sub"]
-              and d0["first"]["chips"] == [{"t": "源石矿", "id": "ore_originium"}, {"t": "石料", "id": "ore_stone"}]
-              and "每日 04:00" in d0["first"]["cycle"] and d0["first"]["tags"] == ["已核验"]
-              and d0["first"]["actions"] == ["详情", "导出 JSON"]
-              and set(d0["allChipIds"]) <= inv_ids
-              and sorted(vregion) == sorted(["谷地源石露头", "谷地紫晶矿脉", "谷地石料采掘场"])
-              and sorted(vres) == sorted(["谷地源石露头", "试验园区周边露头", "武陵城源石富矿"])
-              and len(vcyc) == 2 and set(vcyc) == {"矿脉源区深层矿", "武陵城源石富矿"}
-              and sorted(vkw) == sorted(["谷地源石露头", "试验园区周边露头"])
-              and okModal and modal["title"] == "谷地源石露头" and "四号谷地" in modal["text"] and "每日 04:00" in modal["text"]
-              and "源石矿" in "".join(modal["mats"]) and "ore_originium" in "".join(modal["mats"]) and "石料" in "".join(modal["mats"])
-              and "路边露头" in modal["note"] and "回填库存（预留）" in modal["dis"] and modal["exp"] == 1 and closed
-              and okExp and exp["name"] == "op-001-orepoint.json"
-              and exp["keys"] == sorted(["id", "name", "region", "resource", "refreshCycle", "note", "verifyStatus"])
-              and exp["id"] == "op-001" and exp["region"] == "四号谷地" and exp["resource"] == ["ore_originium", "ore_stone"]
-              and exp["cycle"] == "每日 04:00" and exp["status"] == "complete" and exp["note"] and exp["modalHidden"]
-              and imp["dis"] and "预留" in imp["t"]
-              and "体检中心" in other["health"] and "功能开发中" not in other["health"]
-              and other["cand"] == "功能开发中"
-              and mob["overflow"] <= 1 and mob["rowCols"] == 1 and mob["boardRight"] <= 376
-              and okMobModal and mobModal["w"] <= 375 and mobModal["overflow"] <= 1)
-        return ok, "列表/标记=%d/%d；筛选 四号谷地=%d、源石矿=%d、每周一=%d、露头=%d；op-001 产出=%s/%s、导出字段=%d、resource=%s；预留导入=%s；体检/候选=%s；375px 溢出=%d 行=%d 弹窗宽=%d" % (
-            d0["rows"], d0["markers"], len(vregion), len(vres), len(vcyc), len(vkw),
-            d0["first"]["chips"][0]["t"] if d0["first"] and d0["first"]["chips"] else "",
-            d0["first"]["chips"][1]["t"] if d0["first"] and len(d0["first"]["chips"]) > 1 else "",
-            len(exp["keys"]), "/".join(exp["resource"]), imp["dis"], ("体检已实现" if "功能开发中" not in other["health"] else other["health"][:10]),
-            mob["overflow"], mob["rowCols"], mobModal["w"])
-    do("P0-87", "矿点地图：列表+点位标记、区域/资源/周期/关键词筛选、详情弹窗、单条导出 JSON、库存 ID 对齐、375px", p0_87)
+        ok = (okOpen and d0["count"] == "共 0 个矿点" and d0["rows"] == 0 and d0["markers"] == 0
+              and "矿点待核对" in d0["content"] and "坐标待确认" in d0["content"]
+              and "刷新时间待确认" in d0["content"] and "服务器每日凌晨 4 点重置" in d0["content"]
+              and "荞花" in d0["content"] and "砂叶" in d0["content"] and "石料不当作已核实矿点产出" in d0["content"]
+              and d0["regionOpts"] == ["all"] and d0["resOpts"] == ["all"] and d0["cycleOpts"] == ["all"]
+              and d0["importBtn"] and not d0["fakeIds"] and not d0["fakeOld"]
+              and d0["listEmpty"] and d0["coordText"] and d0["refreshSourced"] and mob <= 1)
+        return ok, "矿点空库：%s；空态含 矿点待核对/坐标待确认/刷新时间待确认/每日凌晨4点重置/荞花砂叶；旧 OP 残留 %d、旧刷新/石料采掘场残留 %d；375px 溢出 %d" % (
+            d0["count"], len(d0["fakeIds"]), len(d0["fakeOld"]), mob)
+    do("P0-87", "矿点地图真实化：OP-001～OP-010 清除、无旧刷新/虚构点、坐标待确认与每日 4 点重置", p0_87)
 
     def p0_88():
-        cdp.js("localStorage.setItem('ef_inventory_data', JSON.stringify({ore_originium: 100, craft_steel: 40, cur_valley: 0})); return 1;")
+        _ensure_home()
+        cdp.js("['endfield_owned_ops','endfield_owned_weapons','skland_session','skland_account'].forEach(function(k){ localStorage.removeItem(k); }); return 1;")
         cdp.send("Page.reload", {"ignoreCache": True})
         cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
         cdp.js("""
-          const b = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim() === '体检中心');
+          const b = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim() === 'BOX & 库存');
           b.click(); return 1;""")
-        okOpen = cdp.wait_for("!document.getElementById('view-healthcheck').hidden && document.querySelectorAll('#view-healthcheck .hc-card').length === 14", 8)
-        d0 = cdp.jsjson("""
-          const v = document.getElementById('view-healthcheck');
-          const cards = [...v.querySelectorAll('.hc-card')];
-          const first = cards[0];
-          const rows = [...v.querySelectorAll('.hc-cost-table tbody tr')].map(tr => ({ id: (tr.querySelector('code') || {}).textContent || '',
-            need: tr.children[1] ? tr.children[1].textContent : '', inv: tr.children[2] ? tr.children[2].textContent : '', gap: tr.children[3] ? tr.children[3].textContent : '' }));
-          return { cards: cards.length,
-                   viewBtns: [...v.querySelectorAll('[data-hc-view]')].map(b => ({ t: b.textContent.trim(), on: b.classList.contains('is-active') })),
-                   charOpts: [...v.querySelectorAll('#hc-filter-character option')].map(o => o.value),
-                   weaponOpts: [...v.querySelectorAll('#hc-filter-weapon option')].map(o => o.value),
-                   slotOpts: [...v.querySelectorAll('#hc-filter-slot option')].map(o => o.value),
-                   statusOpts: [...v.querySelectorAll('#hc-filter-status option')].map(o => ({ v: o.value, t: o.textContent.trim() })),
-                   count: (document.getElementById('hc-count') || {}).textContent || '',
-                   importBtn: (() => { const b = v.querySelector('[data-hc-action="import"]'); return b ? { dis: b.disabled, t: b.textContent.trim() } : null; })(),
-                   summaryText: (document.getElementById('hc-summary') || {}).textContent || '',
-                   sumRows: rows.length,
-                   first: first ? { name: (first.querySelector('h3') || {}).textContent || '',
-                                    meta: (first.querySelector('.hc-meta') || {}).textContent || '',
-                                    tags: [...first.querySelectorAll('.bp-tag')].map(t => t.textContent.trim()),
-                                    stats: [...first.querySelectorAll('.hc-stat')].map(t => t.textContent.trim()),
-                                    actions: [...first.querySelectorAll('.bp-actions button')].map(b => b.textContent.trim()) } : null };""")
-        def pick(sel, val):
-            cdp.js("const el=document.querySelector(%s); el.value=%s; el.dispatchEvent(new Event('change',{bubbles:true})); return 1;" % (json.dumps(sel), json.dumps(val, ensure_ascii=False)))
-        def names():
-            return cdp.jsjson("return [...document.querySelectorAll('#view-healthcheck .hc-card h3')].map(e => e.textContent.trim());")
-        def summary_rows():
-            return cdp.jsjson("""
-              return [...document.querySelectorAll('#view-healthcheck .hc-cost-table tbody tr')].map(tr => ({
-                id: (tr.querySelector('code') || {}).textContent || '', need: tr.children[1].textContent,
-                inv: tr.children[2].textContent, gap: tr.children[3].textContent }));""")
-        # 角色选择 → 自动带出适配武器基质
-        pick("#hc-filter-character", "明河")
-        ch = cdp.jsjson("""
-          return { names: [...document.querySelectorAll('#view-healthcheck .hc-card h3')].map(e => e.textContent.trim()),
-                   hint: (document.querySelector('#view-healthcheck .hc-hint') || {}).textContent || '',
-                   count: (document.getElementById('hc-count') || {}).textContent || '' };""")
-        rows = summary_rows()
-        rowmap = {r["id"]: r for r in rows}
-        # 其它筛选
-        pick("#hc-filter-character", "all")
-        pick("#hc-filter-weapon", "唤月"); vweapon = names(); pick("#hc-filter-weapon", "all")
-        pick("#hc-filter-slot", "副槽"); vslot = names(); pick("#hc-filter-slot", "all")
-        pick("#hc-filter-status", "pending"); vstatus = names(); pick("#hc-filter-status", "all")
-        cdp.js("const el=document.getElementById('hc-search'); el.value='巧技'; el.dispatchEvent(new Event('input',{bubbles:true})); return 1;")
-        vkw = names()
-        cdp.js("const el=document.getElementById('hc-search'); el.value=''; el.dispatchEvent(new Event('input',{bubbles:true})); return 1;")
-        pick("#hc-filter-character", "明河")
-        cdp.js("const el=document.getElementById('hc-search'); el.value='技能'; el.dispatchEvent(new Event('input',{bubbles:true})); return 1;")
-        vcombo = names()
-        cdp.js("const el=document.getElementById('hc-search'); el.value=''; el.dispatchEvent(new Event('input',{bubbles:true})); return 1;")
-        pick("#hc-filter-character", "all")
-        # 表格视图
-        cdp.js("document.querySelector('#view-healthcheck [data-hc-view=\"table\"]').click(); return 1;")
-        table = cdp.jsjson("""
-          const v = document.getElementById('view-healthcheck');
-          return { rows: v.querySelectorAll('.hc-table tbody tr').length, cards: v.querySelectorAll('.hc-card').length,
-                   heads: [...v.querySelectorAll('.hc-table th')].map(h => h.textContent.trim()),
-                   active: ([...v.querySelectorAll('[data-hc-view].is-active')].map(b => b.textContent.trim())[0] || ''),
-                   exp: v.querySelectorAll('.hc-table [data-hc-export]').length };""")
-        cdp.js("document.querySelector('#view-healthcheck [data-hc-view=\"card\"]').click(); return 1;")
-        cdp.pump(0.15)
-        # 详情弹窗（明河 → 第一条 hm-001）
-        pick("#hc-filter-character", "明河")
-        cdp.js("document.querySelector('#view-healthcheck .hc-card').click(); return 1;")
-        okModal = cdp.wait_for("!document.getElementById('health-modal').hidden", 6)
-        modal = cdp.jsjson("""
-          const m = document.getElementById('health-modal');
-          return { title: (document.getElementById('health-title') || {}).textContent || '',
-                   text: m.textContent,
-                   tags: [...m.querySelectorAll('.bp-tag')].map(t => t.textContent.trim()),
-                   stats: [...m.querySelectorAll('.hc-stat')].map(t => t.textContent.trim()),
-                   costs: [...m.querySelectorAll('.hc-cost-list li')].map(li => li.textContent.trim()),
-                   note: (m.querySelector('.hc-note') || {}).textContent || '',
-                   dis: [...m.querySelectorAll('button[disabled]')].map(b => b.textContent.trim()),
-                   exp: m.querySelectorAll('[data-hc-export]').length };""")
-        cdp.js("document.querySelector('#health-modal [data-close]').click(); return 1;")
-        closed = cdp.wait_for("document.getElementById('health-modal').hidden", 4)
-        # 单条导出
+        cdp.wait_for("!document.getElementById('view-inventory').hidden", 8)
+        # 先手动勾选 1 干员 + 1 武器（用于验证清除同步后恢复手动状态）
         cdp.js("""
-          const RealBlob = window.Blob;
-          window.__hcBlob = null; window.__hcDl = '';
-          window.Blob = function (parts, opts) { window.__hcBlob = parts; return new RealBlob(parts, opts); };
-          URL.createObjectURL = function () { return 'blob:hc'; };
-          HTMLAnchorElement.prototype.click = function () { window.__hcDl = this.getAttribute('download') || ''; };
-          document.querySelector('#view-healthcheck .hc-card [data-hc-export]').click();
+          const cb = document.querySelector('#view-inventory .inv-box-check[data-file=\"ChenQianyu\"]'); if (cb) cb.click();
+          const wb = document.querySelector('#view-inventory .inv-weapon-check[data-weapon-name=\"赤缨\"]'); if (wb) wb.click();
           return 1;""")
-        okExp = cdp.wait_for("window.__hcDl === 'hm-001-matrix.json' && !!window.__hcBlob", 6)
-        exp = cdp.jsjson("""
-          const text = window.__hcBlob ? window.__hcBlob[0] : '{}';
-          let j = {}; try { j = JSON.parse(text); } catch (e) {}
-          return { name: window.__hcDl, keys: Object.keys(j).sort(), id: j.id, nameField: j.name, weapon: j.weapon,
-                   slot: j.slot, stats: j.statList, costs: j.materialCost, status: j.verifyStatus, note: j.note,
-                   modalHidden: document.getElementById('health-modal').hidden };""")
+        manual = cdp.jsjson("""
+          return { chars: JSON.parse(localStorage.getItem('endfield_owned_ops') || '[]'),
+                   weapons: JSON.parse(localStorage.getItem('endfield_owned_weapons') || '[]') };""")
+        # stub fetch：模拟后端代理 /api/skland
+        cdp.js("""
+          window.__skCalls = []; window.__skQrCount = 0;
+          window.fetch = function (url, init) {
+            url = String(url || ''); init = init || {};
+            window.__skCalls.push({ url: url, method: init.method || 'GET', cred: init.credentials || '', body: init.body || '' });
+            var out, status = 200;
+            if (url.indexOf('/api/skland/qr/start') === 0) {
+              out = { sessionId: 'sess-test-1', qrUrl: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==' };
+            } else if (url.indexOf('/api/skland/qr/status') === 0) {
+              window.__skQrCount++;
+              out = { status: window.__skQrCount >= 2 ? 'confirmed' : 'pending' };
+            } else if (url.indexOf('/api/skland/sync') === 0) {
+              out = { account: { nickname: '博士', uid: '12345', server: '官服' },
+                      fields: { level: 60, sanity: 120, sanityMax: 240, recoverTime: '00:12:30', chapter: '第三章', baseLevel: 5, createTime: '2025-01-02', signature: '测试签名' },
+                      characters: ['明河', '弭弗'], weapons: ['唤月', '终点之声'] };
+            } else if (url.indexOf('/api/skland/clear') === 0) {
+              out = { ok: true };
+            } else { out = { error: 'unexpected ' + url }; status = 404; }
+            return Promise.resolve(new Response(JSON.stringify(out), { status: status, headers: { 'Content-Type': 'application/json' } }));
+          };
+          return 1;""")
+        # 点击同步并等待二维码弹窗 + 自动确认/同步
+        cdp.js("document.querySelector('#view-inventory [data-skland-action=\"start\"]').click(); return 1;")
+        okModal = cdp.wait_for("!document.getElementById('skland-modal').hidden", 6)
+        gate = cdp.jsjson("""
+          const q = document.querySelector('#skland-modal [data-skland-modal-action=\"qr\"]');
+          const t = document.querySelector('#skland-modal [data-skland-modal-action=\"import-cred\"]');
+          const terms = document.getElementById('skland-terms');
+          return { qrDisabled: q ? q.disabled : true, impDisabled: t ? t.disabled : true, hasTerms: !!terms,
+                   qrImg: !!document.getElementById('skland-qr-img') };""")
+        cdp.js("""
+          const cb = document.getElementById('skland-terms'); cb.checked = true; cb.dispatchEvent(new Event('change', {bubbles:true}));
+          document.querySelector('#skland-modal [data-skland-modal-action=\"qr\"]').click(); return 1;""")
+        okOpen = cdp.wait_for("!document.getElementById('skland-modal').hidden && !!document.getElementById('skland-qr-img')", 6)
+        okSync = cdp.wait_for("!!document.querySelector('#skland-panel .skland-kv') && document.getElementById('skland-modal').hidden", 10)
+        sync = cdp.jsjson("""
+          const v = document.getElementById('view-inventory');
+          const txt = v.textContent;
+          return { panelText: (document.getElementById('skland-panel') || {}).textContent || '',
+                   hasKv: !!v.querySelector('.skland-kv'),
+                   chars: JSON.parse(localStorage.getItem('endfield_owned_ops') || '[]'),
+                   weapons: JSON.parse(localStorage.getItem('endfield_owned_weapons') || '[]'),
+                   checkedChars: v.querySelectorAll('.inv-box-check:checked').length,
+                   checkedWeapons: v.querySelectorAll('.inv-weapon-check:checked').length,
+                   hint: txt.indexOf('森空岛仅同步账号信息、干员与武器，材料、基质、资源库存暂不支持自动同步') >= 0,
+                   calls: window.__skCalls, qrCount: window.__skQrCount,
+                   html: document.documentElement.innerHTML,
+                   storageKeys: Object.keys(localStorage) };""")
+        # 清除同步 → 面板隐藏，恢复同步前手动勾选
+        cdp.js("document.querySelector('#view-inventory [data-skland-action=\"clear\"]').click(); return 1;")
+        okClear = cdp.wait_for("!!document.querySelector('#view-inventory [data-skland-action=\"start\"]') && !document.querySelector('#view-inventory .skland-kv')", 6)
+        cleared = cdp.jsjson("""
+          return { chars: JSON.parse(localStorage.getItem('endfield_owned_ops') || '[]'),
+                   weapons: JSON.parse(localStorage.getItem('endfield_owned_weapons') || '[]'),
+                   panelKv: document.querySelectorAll('#view-inventory .skland-kv').length,
+                   calls: window.__skCalls.map(c => c.url) };""")
+        # 错误处理：重置 fetch 为 500，点同步后错误提示且 Box 不变
+        cdp.js("""
+          window.__errFetch = window.fetch;
+          window.fetch = function (url) {
+            if (String(url).indexOf('/api/skland/qr/start') === 0) return Promise.resolve(new Response(JSON.stringify({error:'代理不可用'}), {status:503, headers:{'Content-Type':'application/json'}}));
+            return window.__errFetch(url);
+          };
+          return 1;""")
+        cdp.js("""
+          document.querySelector('#view-inventory [data-skland-action=\"start\"]').click(); return 1;""")
+        cdp.wait_for("!document.getElementById('skland-modal').hidden", 6)
+        cdp.js("""
+          const cb = document.getElementById('skland-terms'); if (cb) { cb.checked = true; cb.dispatchEvent(new Event('change', {bubbles:true})); }
+          const q = document.querySelector('#skland-modal [data-skland-modal-action=\"qr\"]'); if (q) q.click(); return 1;""")
+        okErr = cdp.wait_for("(() => { const el = document.getElementById('skland-status'); return el && el.textContent.indexOf('同步失败') >= 0 && el.textContent.indexOf('代理不可用') >= 0; })()", 6)
+        err = cdp.jsjson("""
+          return { status: (document.getElementById('skland-status') || {}).textContent || '',
+                   chars: JSON.parse(localStorage.getItem('endfield_owned_ops') || '[]'),
+                   weapons: JSON.parse(localStorage.getItem('endfield_owned_weapons') || '[]'),
+                   modalOpen: !document.getElementById('skland-modal').hidden };""")
+        cdp.js("document.querySelector('#skland-modal [data-close]').click(); return 1;")
+        # 刷新后账号面板消失、凭证不落盘
+        cdp.js("""
+          window.fetch = function (url, init) {
+            url = String(url || ''); init = init || {}; window.__skCalls.push({ url: url });
+            if (url.indexOf('/api/skland/qr/start') === 0) return Promise.resolve(new Response(JSON.stringify({sessionId:'sess-test-2', qrUrl:'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw=='}), {status:200}));
+            if (url.indexOf('/api/skland/qr/status') === 0) return Promise.resolve(new Response(JSON.stringify({status:'confirmed'}), {status:200}));
+            if (url.indexOf('/api/skland/sync') === 0) return Promise.resolve(new Response(JSON.stringify({account:{nickname:'博士',uid:'12345',server:'官服'}, characters:['明河'], weapons:['唤月']}), {status:200}));
+            if (url.indexOf('/api/skland/clear') === 0) return Promise.resolve(new Response(JSON.stringify({ok:true}), {status:200}));
+            return Promise.resolve(new Response(JSON.stringify({error:'unexpected'}), {status:404}));
+          };
+          document.querySelector('#view-inventory [data-skland-action=\"start\"]').click(); return 1;""")
+        cdp.wait_for("!document.getElementById('skland-modal').hidden", 6)
+        cdp.js("""
+          const cb = document.getElementById('skland-terms'); if (cb) { cb.checked = true; cb.dispatchEvent(new Event('change', {bubbles:true})); }
+          const q = document.querySelector('#skland-modal [data-skland-modal-action=\"qr\"]'); if (q) q.click(); return 1;""")
+        okSync2 = cdp.wait_for("!!document.querySelector('#view-inventory .skland-kv')", 10)
+        unsupported = cdp.jsjson("""
+          const t = (document.getElementById('skland-panel') || {}).textContent || '';
+          return { text: t, hasBad: /null|undefined/.test(t) };""")
+        cdp.send("Page.reload", {"ignoreCache": True})
+        cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
+        cdp.js("""
+          const b = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim() === 'BOX & 库存');
+          b.click(); return 1;""")
+        cdp.wait_for("!document.getElementById('view-inventory').hidden", 8)
+        afterReload = cdp.jsjson("""
+          const v = document.getElementById('view-inventory');
+          const keys = Object.keys(localStorage);
+          return { kv: v.querySelectorAll('.skland-kv').length, startBtn: !!v.querySelector('[data-skland-action=\"start\"]'),
+                   storageKeys: keys, credLeak: keys.some(k => /skland|cred|token/i.test(k)),
+                   inHtml: document.documentElement.innerHTML.indexOf('skland.com') >= 0 };""")
+        cdp.js("['endfield_owned_ops','endfield_owned_weapons'].forEach(function(k){ localStorage.removeItem(k); }); return 1;")
+        cdp.send("Page.reload", {"ignoreCache": True})
+        cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
+        cdp.js("window.scrollTo(0,0); return 1;")
+        calls = sync["calls"]
+        all_proxy = all(c["url"].startswith("/api/skland/") for c in calls) and len(calls) >= 4
+        no_cred = all(c.get("cred", "") == "omit" for c in calls)
+        ok = (okModal and gate["hasTerms"] and gate["qrDisabled"] and gate["impDisabled"] and not gate["qrImg"]
+              and okOpen and okSync and sync["hasKv"]
+              and "昵称：博士" in sync["panelText"] and "UID：12345" in sync["panelText"] and "服务器：官服" in sync["panelText"]
+              and "同步干员总数：2" in sync["panelText"] and "同步武器总数：2" in sync["panelText"] and sync["hint"]
+              and "账号等级：60" in sync["panelText"] and "当前理智 / 上限：120 / 240" in sync["panelText"] and "恢复倒计时：00:12:30" in sync["panelText"]
+              and "主线 / 章节进度：第三章" in sync["panelText"] and "终末地基建等级：5" in sync["panelText"]
+              and "账号创建时间：2025-01-02" in sync["panelText"] and "签名 / 称号：测试签名" in sync["panelText"]
+              and set(sync["chars"]) == {"ArgentFlow"} or False)
+        # 重新计算：同步后的干员应为本页角色（明河/弭弗），武器为唤月/终点之声
+        ok = (okOpen and okSync and sync["hasKv"]
+              and "昵称：博士" in sync["panelText"] and "UID：12345" in sync["panelText"] and "服务器：官服" in sync["panelText"]
+              and "同步干员总数：2" in sync["panelText"] and "同步武器总数：2" in sync["panelText"] and sync["hint"]
+              and "账号等级：60" in sync["panelText"] and "当前理智 / 上限：120 / 240" in sync["panelText"] and "恢复倒计时：00:12:30" in sync["panelText"]
+              and "主线 / 章节进度：第三章" in sync["panelText"] and "终末地基建等级：5" in sync["panelText"]
+              and "账号创建时间：2025-01-02" in sync["panelText"] and "签名 / 称号：测试签名" in sync["panelText"]
+              and len(sync["chars"]) == 2 and "ArgentFlow" in sync["chars"]
+              and set(sync["weapons"]) == {"唤月", "终点之声"}
+              and sync["checkedChars"] == 2 and sync["checkedWeapons"] == 2 and sync["qrCount"] >= 2
+              and all_proxy and no_cred and "skland.com" not in sync["html"]
+              and not any("skland" in str(k).lower() for k in sync["storageKeys"])
+              and okClear and set(cleared["chars"]) == set(manual["chars"]) and set(cleared["weapons"]) == set(manual["weapons"])
+              and cleared["panelKv"] == 0 and any("/api/skland/clear" in u for u in cleared["calls"])
+              and okErr and "同步失败" in err["status"] and "代理不可用" in err["status"]
+              and set(err["chars"]) == set(manual["chars"]) and set(err["weapons"]) == set(manual["weapons"]) and err["modalOpen"]
+              and okSync2 and "账号等级：未知" in unsupported["text"] and "理智信息：接口不支持" in unsupported["text"]
+              and "主线 / 章节进度：接口不支持" in unsupported["text"] and not unsupported["hasBad"]
+              and afterReload["kv"] == 0 and afterReload["startBtn"]
+              and not afterReload["credLeak"] and not afterReload["inHtml"])
+        return ok, "扫码→轮询 %d 次→账号面板（博士/12345/官服/干员 2/武器 2）；代理调用=%d 次、全走 /api/skland=%s、credentials=omit=%s、无 skland.com=%s；清除后恢复手动（干员=%s、武器=%s）；错误提示=%s；刷新后面板消失=%s、凭证键=%s；375px 略" % (
+            sync["qrCount"], len(calls), all_proxy, no_cred, "skland.com" not in sync["html"],
+            ",".join(cleared["chars"]), ",".join(cleared["weapons"]),
+            ("同步失败：" + err["status"][:16]) if okErr else "未提示",
+            afterReload["kv"] == 0, afterReload["credLeak"])
+    do("P0-88", "森空岛扫码同步：后端代理/二维码轮询/账号面板/干员+武器持有/清除恢复手动/错误保护/刷新清凭证", p0_88)
+    def p0_89():
+        _ensure_home()
+        cdp.js("localStorage.removeItem('ef_follow_authors'); localStorage.removeItem('ef_blueprint_candidates'); return 1;")
+        cdp.js("""
+          const b = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim() === '蓝图关注');
+          b.click(); return 1;""")
+        okOpen = cdp.wait_for("!document.getElementById('view-follow').hidden && document.querySelectorAll('#view-follow .follow-author').length === 10", 8)
+        d0 = cdp.jsjson("""
+          const v = document.getElementById('view-follow');
+          return { authors: [...v.querySelectorAll('.follow-author-btn')].map(b => b.textContent.trim()),
+                   cand: (document.getElementById('follow-candidate') || {}).textContent || '',
+                   checked: (document.getElementById('follow-checked') || {}).textContent || '',
+                   excluded: (document.getElementById('follow-excluded') || {}).textContent || '',
+                   filters: [...v.querySelectorAll('#follow-filter-category option')].map(o => o.textContent.trim()),
+                   sortOpts: [...v.querySelectorAll('#follow-sort option')].map(o => o.textContent.trim()),
+                   importInput: !!v.querySelector('#follow-import') };""")
+        # 添加 / 删除作者
+        cdp.js("""
+          document.getElementById('follow-input').value = '测试UP';
+          document.querySelector('#view-follow [data-follow-action="add-author"]').click();
+          return 1;""")
+        add = cdp.jsjson("""
+          const v = document.getElementById('view-follow');
+          return { n: v.querySelectorAll('.follow-author').length,
+                   has: v.textContent.indexOf('测试UP') >= 0,
+                   stored: JSON.parse(localStorage.getItem('ef_follow_authors') || '[]') };""")
+        cdp.js("document.querySelector('#view-follow [data-follow-remove=\"测试UP\"]').click(); return 1;")
+        rm = cdp.jsjson("return { n: document.querySelectorAll('#view-follow .follow-author').length, stored: JSON.parse(localStorage.getItem('ef_follow_authors') || '[]') };")
+        # 导入 fixture（仅测试用：模拟抓取器输出）
+        cdp.js("""
+          const cands = [
+            { id: 'bv-c1', title: '终末地 1.7 武陵 完整体 毕业基建', author: '萧然 Q', platform: 'B站', url: 'https://www.bilibili.com/video/BV1c1', pubdate: '2026-12-18', play: 1000, like: 20, favorite: 5, cover: '', summary: '简介A EF123456', shareCodes: ['EF123456'] },
+            { id: 'bv-c2', title: '终末地 重建禁区 蓝图', author: 'Bio-Hazard', platform: 'B站', url: 'https://www.bilibili.com/video/BV1c2', pubdate: '2026-12-20', play: 500, like: 10, favorite: 2, cover: '', summary: '重建禁区 EFABCDEF', shareCodes: ['EFABCDEF'] },
+            { id: 'bv-c3', title: '流星飞新手开荒 A 优化补丁（SSnighter）', author: 'SSnighter', platform: 'B站', url: 'https://www.bilibili.com/video/BV1c3', pubdate: '2026-12-19', play: null, like: null, favorite: null, cover: '', summary: 'EFZZZZZZ', shareCodes: ['EFZZZZZZ'] },
+            { id: 'bv-c4', title: '终末地 新手 开荒 基建 入门', author: '倒不如黄粱一梦', platform: 'B站', url: 'https://www.bilibili.com/video/BV1c4', pubdate: '2026-12-21', play: 100, like: 2, favorite: 1, cover: '', summary: '新手 EFNEW001', shareCodes: ['EFNEW001'] }
+          ];
+          const dt = new DataTransfer();
+          dt.items.add(new File([JSON.stringify({ candidates: cands })], 'blueprint_candidates.json', {type: 'application/json'}));
+          const inp = document.getElementById('follow-import');
+          inp.files = dt.files; inp.dispatchEvent(new Event('change', {bubbles: true}));
+          return 1;""")
+        okImp = cdp.wait_for("document.querySelectorAll('#follow-candidate .follow-card').length === 4", 8)
         imp = cdp.jsjson("""
-          const b = document.querySelector('#view-healthcheck [data-hc-action="import"]');
-          return { dis: b ? b.disabled : false, t: b ? b.textContent.trim() : '' };""")
-        cand = cdp.js("return document.getElementById('view-candidates').textContent.trim();")
+          const v = document.getElementById('view-follow');
+          const cards = [...v.querySelectorAll('#follow-candidate .follow-card')];
+          const byId = id => cards.find(c => c.getAttribute('data-follow-card') === id);
+          const c1 = byId('bv-c1'), c3 = byId('bv-c3');
+          const link = c1 ? c1.querySelector('[data-follow-open]') : null;
+          return { titles: cards.map(c => (c.querySelector('.follow-title') || {}).textContent || ''),
+                   cats: Object.fromEntries(cards.map(c => [c.getAttribute('data-follow-card'), c.getAttribute('data-follow-cat')])),
+                   c1Text: c1 ? c1.textContent : '', c3Text: c3 ? c3.textContent : '',
+                   c1Codes: c1 ? [...c1.querySelectorAll('.follow-code')].map(x => x.textContent.trim()) : [],
+                   linkHref: link ? link.getAttribute('href') : '', linkTarget: link ? link.getAttribute('target') : '',
+                   linkRel: link ? link.getAttribute('rel') : '',
+                   c1Buttons: c1 ? [...c1.querySelectorAll('.follow-actions button, .follow-actions a')].map(b => b.textContent.trim()) : [],
+                   c3Cover: c3 ? (c3.querySelector('.follow-cover') || {}).textContent.trim() : '',
+                   stored: JSON.parse(localStorage.getItem('ef_blueprint_candidates') || '[]').length };""")
+        # 排序：默认最新
+        def titles():
+            return cdp.jsjson("return [...document.querySelectorAll('#follow-candidate .follow-card .follow-title')].map(e => e.textContent.trim());")
+        # score = play + like*10 + favorite*20 → c1 1300, c2 640, c4 140, c3 无热度
+        cdp.js("const el=document.getElementById('follow-sort'); el.value='score'; el.dispatchEvent(new Event('change',{bubbles:true})); return 1;")
+        byScore = titles()
+        cdp.js("const el=document.getElementById('follow-sort'); el.value='latest'; el.dispatchEvent(new Event('change',{bubbles:true})); return 1;")
+        byLatest = titles()
+        # 分类筛选 / 作者筛选 / 搜索
+        cdp.js("const el=document.getElementById('follow-filter-category'); el.value='重建禁区'; el.dispatchEvent(new Event('change',{bubbles:true})); return 1;")
+        vcat = titles()
+        cdp.js("const el=document.getElementById('follow-filter-category'); el.value='all'; el.dispatchEvent(new Event('change',{bubbles:true})); return 1;")
+        cdp.js("const el=document.getElementById('follow-filter-author'); el.value='萧然 Q'; el.dispatchEvent(new Event('change',{bubbles:true})); return 1;")
+        vauth = titles()
+        cdp.js("const el=document.getElementById('follow-filter-author'); el.value='all'; el.dispatchEvent(new Event('change',{bubbles:true})); return 1;")
+        cdp.js("const el=document.getElementById('follow-search'); el.value='EFNEW001'; el.dispatchEvent(new Event('input',{bubbles:true})); return 1;")
+        vkw = titles()
+        cdp.js("const el=document.getElementById('follow-search'); el.value=''; el.dispatchEvent(new Event('input',{bubbles:true})); return 1;")
+        # 标记核对 / 排除
+        cdp.js("document.querySelector('#follow-candidate [data-follow-card=\"bv-c1\"] [data-follow-state=\"check\"]').click(); return 1;")
+        st1 = cdp.jsjson("""
+          return { checked: [...document.querySelectorAll('#follow-checked .follow-card')].map(c => c.getAttribute('data-follow-card')),
+                   cand: document.querySelectorAll('#follow-candidate .follow-card').length };""")
+        cdp.js("document.querySelector('#follow-checked [data-follow-card=\"bv-c1\"] [data-follow-state=\"exclude\"]').click(); return 1;")
+        cdp.js("document.querySelector('#follow-candidate [data-follow-card=\"bv-c2\"] [data-follow-state=\"exclude\"]').click(); return 1;")
+        st2 = cdp.jsjson("""
+          return { excluded: [...document.querySelectorAll('#follow-excluded .follow-card')].map(c => c.getAttribute('data-follow-card')),
+                   checked: document.querySelectorAll('#follow-checked .follow-card').length,
+                   cand: [...document.querySelectorAll('#follow-candidate .follow-card')].map(c => c.getAttribute('data-follow-card')), count: (document.getElementById('follow-count') || {}).textContent || '' };""")
         # 375px
         cdp.send("Emulation.setDeviceMetricsOverride", {"width": 375, "height": 812, "deviceScaleFactor": 2, "mobile": True})
         time.sleep(0.4)
         mob = cdp.jsjson("""
-          const v = document.getElementById('view-healthcheck');
-          const grid = v.querySelector('.hc-grid');
+          const v = document.getElementById('view-follow');
+          const card = v.querySelector('.follow-card');
           return { overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-                   cols: grid ? getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length : 0,
-                   toolbarRight: Math.max(...[...v.querySelectorAll('.hc-toolbar select, .hc-search, .hc-toolbar button')].map(e => e.getBoundingClientRect().right)) };""")
-        cdp.js("document.querySelector('#view-healthcheck .hc-card').click(); return 1;")
-        okMobModal = cdp.wait_for("!document.getElementById('health-modal').hidden", 6)
-        mobModal = cdp.jsjson("""
-          const m = document.getElementById('health-modal');
-          return { w: Math.round(m.querySelector('.modal-box').getBoundingClientRect().width),
-                   overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth };""")
-        cdp.js("document.querySelector('#health-modal [data-close]').click(); return 1;")
+                   cols: card ? getComputedStyle(card).gridTemplateColumns.split(' ').filter(Boolean).length : 0,
+                   authorsRight: Math.round(v.querySelector('.follow-authors').getBoundingClientRect().right) };""")
         cdp.send("Emulation.setDeviceMetricsOverride", {"width": 1440, "height": 900, "deviceScaleFactor": 1, "mobile": False})
         time.sleep(0.3)
+        cdp.js("localStorage.removeItem('ef_follow_authors'); localStorage.removeItem('ef_blueprint_candidates'); return 1;")
+        cdp.send("Page.reload", {"ignoreCache": True})
+        cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
         cdp.js("""
           const b = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim() === '首页');
           b.click(); return 1;""")
         time.sleep(0.25)
-        cdp.js("localStorage.removeItem('ef_inventory_data'); return 1;")
+        defaults = ["萧然 Q", "魔法 Zc 目录", "MR 流星飞", "曳光 UwU", "梦轩 dada", "Bio-Hazard", "金乌___", "良木", "粉红布丁", "倒不如黄粱一梦"]
+        ok = (okOpen and d0["authors"] == defaults and "暂无候选" in d0["cand"] and "暂无已核对" in d0["checked"] and "暂无已排除" in d0["excluded"]
+              and d0["filters"] == ["全部分类", "新手开荒", "武陵完整体", "四号谷地完整体", "重建禁区", "模块单品", "优化衍生"]
+              and d0["sortOpts"] == ["最新发布", "热度（score）", "播放量", "点赞", "收藏"] and d0["importInput"]
+              and add["n"] == 11 and add["has"] and "测试UP" in add["stored"] and rm["n"] == 10 and "测试UP" not in rm["stored"]
+              and okImp and imp["stored"] == 4
+              and imp["cats"] == {"bv-c1": "武陵完整体", "bv-c2": "重建禁区", "bv-c3": "优化衍生", "bv-c4": "新手开荒"}
+              and "UP 主：萧然 Q" in imp["c1Text"] and "平台：B站" in imp["c1Text"] and "发布时间：2026-12-18" in imp["c1Text"]
+              and "播放 1000 / 点赞 20 / 收藏 5 · score 1300" in imp["c1Text"]
+              and imp["c1Codes"] == ["EF123456"] and "封面待确认" in imp["c1Text"]
+              and imp["c1Buttons"] == ["打开原文", "标记核对", "排除"]
+              and imp["linkHref"] == "https://www.bilibili.com/video/BV1c1" and imp["linkTarget"] == "_blank" and "noopener" in imp["linkRel"]
+              and "热度待确认" in imp["c3Text"] and imp["c3Cover"] == "封面待确认"
+              and byLatest == ["终末地 新手 开荒 基建 入门", "终末地 重建禁区 蓝图", "流星飞新手开荒 A 优化补丁（SSnighter）", "终末地 1.7 武陵 完整体 毕业基建"]
+              and byScore == ["终末地 1.7 武陵 完整体 毕业基建", "终末地 重建禁区 蓝图", "终末地 新手 开荒 基建 入门", "流星飞新手开荒 A 优化补丁（SSnighter）"]
+              and vcat == ["终末地 重建禁区 蓝图"] and vauth == ["终末地 1.7 武陵 完整体 毕业基建"] and vkw == ["终末地 新手 开荒 基建 入门"]
+              and st1["checked"] == ["bv-c1"] and st1["cand"] == 3
+              and sorted(st2["excluded"]) == ["bv-c1", "bv-c2"] and st2["checked"] == 0 and sorted(st2["cand"]) == ["bv-c3", "bv-c4"]
+              and mob["overflow"] <= 1 and mob["cols"] == 1 and mob["authorsRight"] <= 376)
+        return ok, "默认作者=%d；增删作者=%d→%d；导入 4 条候选（分类=%s）；最新排序=%s；score 排序=%s；筛选 分类=%s/作者=%s/关键词=%s；核对区=%s；排除区=%s；热度待确认=%s；375px 溢出=%d 列=%d" % (
+            len(d0["authors"]), add["n"], rm["n"], "/".join(imp["cats"].values()),
+            "/".join(x[:6] for x in byLatest), "/".join(x[:6] for x in byScore), "/".join(vcat), "/".join(vauth), "/".join(vkw),
+            ",".join(st1["checked"]), ",".join(st2["excluded"]), "热度待确认" in imp["c3Text"], mob["overflow"], mob["cols"])
+    do("P0-89", "蓝图关注：默认作者/增删、导入候选、分类与排序（真实热度）、候选/核对/排除、热度待确认、375px", p0_89)
+    def p0_90():
+        _ensure_home()
+        cdp.js("""
+          if (location.hash && location.hash !== '#home') { try { history.replaceState(null, '', '#home'); } catch (e) {} }
+          const b = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim() === '首页');
+          if (b) b.click(); return 1;""")
+        okOpen = cdp.wait_for("!document.getElementById('view-home').hidden && !!document.querySelector('#view-home #home-styles .home-style-card')", 8)
+        d = cdp.jsjson("""
+          const root = document.getElementById('home-root');
+          const sb = window.__BUILD_STATIC__ || {};
+          const txt = root.textContent;
+          const stats = [...root.querySelectorAll('#home-stats span')].map(x => x.textContent.trim());
+          const quick = [...root.querySelectorAll('.home-quick-card')].map(b => ({ t: b.textContent.trim(), dis: b.disabled }));
+          return { h1: (root.querySelector('h1') || {}).textContent || '',
+                   sub: (root.querySelector('.home-sub') || {}).textContent || '',
+                   meta: (root.querySelector('.home-meta') || {}).textContent || '',
+                   disclaim: (root.querySelector('.home-disclaimer') || {}).textContent || '',
+                   stats, styles: [...root.querySelectorAll('.home-style-card')].map(b => ({ id: b.getAttribute('data-home-style'), t: b.textContent.trim() })),
+                   quick, tables: root.querySelectorAll('table').length, roster: root.querySelectorAll('.roster,.roster-tbl,#grid').length,
+                   schemeText: /查看方案|副方案列表|主方案 MAIN|核心机制|装备来源/.test(txt),
+                   sklandBtn: (() => { const b = root.querySelector('[data-skland-action="start"]'); return b ? b.textContent.trim() : ''; })(),
+                   footer: txt.indexOf('B站 / NGA / TapTap / 小黑盒') >= 0 && txt.indexOf('本项目不再提供养成资源计算功能') >= 0,
+                   chgOpen: (() => { const det = root.querySelector('#home-changelog'); return det ? det.hasAttribute('open') : true; })(),
+                   buildTime: sb.buildTime || '', bpN: (sb.blueprints || []).length, oreN: (sb.orePoints || []).length,
+                   homeTables: document.querySelectorAll('#view-home table').length };
+        """)
+        firstStyle = d["styles"][0]["id"] if d["styles"] else ""
+        cdp.js("document.querySelector('#view-home .home-style-card').click(); return 1;")
+        okComps = cdp.wait_for("!document.getElementById('view-comps').hidden", 8)
+        time.sleep(0.3)
+        comps = cdp.jsjson("""
+          const cards = [...document.querySelectorAll('#grid .card')].filter(c => !c.hidden);
+          return { hash: location.hash, visible: cards.map(c => c.getAttribute('data-arch')),
+                   total: document.querySelectorAll('#grid .card').length,
+                   filter: (document.getElementById('comps-style-filter') || {}).textContent || '',
+                   homeHidden: document.getElementById('view-home').hidden };""")
+        # 清除筛选
+        cdp.js("document.querySelector('[data-comps-clear-style]').click(); return 1;")
+        time.sleep(0.2)
+        cleared = cdp.jsjson("""
+          return { hash: location.hash, visible: [...document.querySelectorAll('#grid .card')].filter(c => !c.hidden).length,
+                   all: document.querySelectorAll('#grid .card').length };""")
+        # 回首页点快捷卡（蓝图库）
+        cdp.js("""
+          const b = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim() === '首页');
+          b.click(); return 1;""")
+        time.sleep(0.3)
+        cdp.js("document.querySelector('#view-home [data-home-go=\"blueprints\"]').click(); return 1;")
+        okQuick = cdp.wait_for("!document.getElementById('view-blueprints').hidden", 8)
+        # 375px 首页
+        cdp.js("document.querySelector('#site-nav [data-nav=\"home\"]').click(); return 1;")
+        time.sleep(0.3)
+        cdp.send("Emulation.setDeviceMetricsOverride", {"width": 375, "height": 812, "deviceScaleFactor": 2, "mobile": True})
+        time.sleep(0.4)
+        mob = cdp.jsjson("""
+          const root = document.getElementById('home-root');
+          const styles = root.querySelector('.home-styles');
+          return { overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+                   cols: styles ? getComputedStyle(styles).gridTemplateColumns.split(' ').filter(Boolean).length : 0 };""")
+        cdp.send("Emulation.setDeviceMetricsOverride", {"width": 1440, "height": 900, "deviceScaleFactor": 1, "mobile": False})
+        time.sleep(0.3)
+        cdp.js("""
+          if (location.hash && location.hash !== '#home') { try { history.replaceState(null, '', '#home'); } catch (e) {} }
+          const b = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim() === '首页');
+          if (b) b.click(); return 1;""")
+        time.sleep(0.25)
+        ok = (okOpen and d["h1"] == "终末地 1.7 主流配队手册（社区整理版）"
+              and d["sub"] == "静态网页｜无后端｜数据随打包构建更新"
+              and d["buildTime"] in d["meta"] and "版本 1.7" in d["meta"]
+              and "社区资料汇总，非官方结论" in d["disclaim"]
+              and d["stats"][0].startswith("干员：36") and d["stats"][1].startswith("武器：57")
+              and d["stats"][2].startswith("配队流派：6")
+              and (("暂无" in d["stats"][3]) if d["bpN"] == 0 else (str(d["bpN"]) in d["stats"][3]))
+              and (("暂无" in d["stats"][4]) if d["oreN"] == 0 else (str(d["oreN"]) in d["stats"][4]))
+              and len(d["styles"]) == 6 and len(d["quick"]) == 6
+              and any(q["t"].startswith("搜索候选") and q["dis"] for q in d["quick"])
+              and d["tables"] == 0 and d["homeTables"] == 0 and d["roster"] == 0 and not d["schemeText"]
+              and d["sklandBtn"] == "森空岛扫码导入角色&武器" and d["footer"] and not d["chgOpen"]
+              and okComps and comps["hash"] == "#comps?style=" + firstStyle
+              and comps["visible"] == [firstStyle] and comps["total"] == 6 and comps["homeHidden"]
+              and "当前流派筛选" in comps["filter"]
+              and cleared["hash"] == "#comps" and cleared["visible"] == 6 and cleared["all"] == 6
+              and okQuick and mob["overflow"] <= 1 and mob["cols"] == 1)
+        return ok, "首页 h1=%s；概览=%s；流派卡=%d、快捷卡=%d（搜索候选 disabled=%s）；首页内表格=%d/配队表隐藏=%d/方案文案=%s；buildTime=%s；点流派→%s 可见=%s 清除后=%d；快捷跳蓝图=%s；375px 溢出=%d 列=%d" % (
+            d["h1"][:20], " | ".join(d["stats"]), len(d["styles"]), len(d["quick"]),
+            any(q["t"].startswith("搜索候选") and q["dis"] for q in d["quick"]), d["tables"], d["roster"], d["schemeText"],
+            d["buildTime"], comps["hash"], "/".join(comps["visible"]), cleared["visible"], okQuick, mob["overflow"], mob["cols"])
+    do("P0-90", "首页着陆页：Hero/概览统计/流派导航跳转筛选/快捷卡/森空岛入口/页脚，无配队正文与速查表", p0_90)
+    def p0_91():
+        cdp.js("localStorage.setItem('endfield_owned_ops', JSON.stringify(['ArgentFlow','ChenQianyu','Mimino'])); ['ef_riic_schedule','ef_riic_roster'].forEach(function(k){ localStorage.removeItem(k); }); return 1;")
         cdp.send("Page.reload", {"ignoreCache": True})
         cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
-        inv_ids = {"ore_originium", "ore_purple", "ore_blue", "ore_copper", "ore_stone", "craft_shard", "craft_shell", "craft_fiber",
-                   "craft_steel", "craft_precision", "cur_valley", "cur_wuling", "cur_credit", "cur_dispatch", "grow_exp", "grow_skill",
-                   "grow_break", "grow_matrix"}
-        cost_ids = [c.get("id") for c in (exp.get("costs") or [])]
-        ok = (okOpen and d0["cards"] == 14 and d0["viewBtns"] == [{"t": "卡片视图", "on": True}, {"t": "表格视图", "on": False}]
-              and d0["charOpts"] == ["all", "明河", "弭弗", "陈千语", "洁尔佩塔", "小刻", "别礼", "祀", "莱万汀", "洛茜", "庄方宜", "提弗洛斯", "骏卫", "艾尔黛拉"]
-              and d0["weaponOpts"] == ["all", "唤月", "赤缨", "甜美交易", "赫拉芬格", "玉中身", "熔铸火焰", "狼之绯", "孤舟", "寒夜幽影", "不知归", "沧溟星梦"]
-              and d0["slotOpts"] == ["all", "主槽", "技能槽", "副槽"]
-              and [x["v"] for x in d0["statusOpts"]] == ["all", "pending", "partial", "complete"]
-              and [x["t"] for x in d0["statusOpts"]] == ["全部核验状态", "待核验", "部分核验", "已核验"]
-              and d0["count"] == "共 14 条基质" and d0["sumRows"] >= 5
-              and "词条预览" in d0["summaryText"] and "消耗材料汇总" in d0["summaryText"]
-              and "选择角色后自动带出" in d0["summaryText"]
-              and d0["importBtn"] and d0["importBtn"]["dis"] and "预留" in d0["importBtn"]["t"]
-              and d0["first"] and d0["first"]["name"] == "唤月·主基质" and "唤月" in d0["first"]["meta"]
-              and d0["first"]["tags"] == ["主槽", "已核验"] and d0["first"]["stats"] == ["力量提升", "攻击提升", "巧技"]
-              and d0["first"]["actions"] == ["查看详情", "导出 JSON"]
-              and ch["names"] == ["唤月·主基质", "唤月·技能基质"] and "已选角色：明河" in ch["hint"]
-              and "唤月 / 聚合工业 / 白夜新星" in ch["hint"] and "自动带出 2 条基质" in ch["hint"] and ch["count"] == "共 2 条基质"
-              and rowmap.get("ore_originium") == {"id": "ore_originium", "need": "200", "inv": "100", "gap": "100"}
-              and rowmap.get("craft_steel") == {"id": "craft_steel", "need": "40", "inv": "40", "gap": "0"}
-              and rowmap.get("cur_valley") == {"id": "cur_valley", "need": "200", "inv": "0", "gap": "200"}
-              and rowmap.get("grow_matrix") == {"id": "grow_matrix", "need": "4", "inv": "未录入", "gap": "4"}
-              and sorted(vweapon) == sorted(["唤月·主基质", "唤月·技能基质"])
-              and len(vslot) == 2 and len(vstatus) == 3
-              and sorted(vkw) == sorted(["唤月·主基质", "赤缨·主基质"])
-              and vcombo == ["唤月·技能基质"]
-              and table["rows"] == 14 and table["cards"] == 0 and table["exp"] == 14
-              and table["heads"] == ["名称", "武器", "部位", "词条", "核验状态", "操作"] and table["active"] == "表格视图"
-              and okModal and modal["title"] == "唤月·主基质" and "武器：唤月" in modal["text"] and "主槽" in modal["text"]
-              and "力量提升" in modal["stats"] and "攻击提升" in modal["stats"] and "巧技" in modal["stats"]
-              and any("源石矿" in x and "ore_originium" in x and "需求 120" in x and "库存 100" in x and "20" in x for x in modal["costs"])
-              and any("谷地券" in x and "cur_valley" in x and "需求 200" in x and "库存 0" in x for x in modal["costs"])
-              and "主属性强化" in modal["note"] and "一键扣除库存（预留）" in modal["dis"] and modal["exp"] == 1 and closed
-              and okExp and exp["name"] == "hm-001-matrix.json"
-              and exp["keys"] == sorted(["id", "name", "weapon", "slot", "statList", "materialCost", "verifyStatus", "note"])
-              and exp["id"] == "hm-001" and exp["weapon"] == "唤月" and exp["slot"] == "主槽" and len(exp["stats"] or []) == 3
-              and exp["status"] == "complete" and exp["note"] and exp["modalHidden"]
-              and cost_ids and set(cost_ids) <= inv_ids
-              and imp["dis"] and "预留" in imp["t"] and cand == "功能开发中"
-              and mob["overflow"] <= 1 and mob["cols"] == 1 and mob["toolbarRight"] <= 376
-              and okMobModal and mobModal["w"] <= 375 and mobModal["overflow"] <= 1)
-        return ok, "基质/卡片=%d、明河=%s（%s）；汇总 gaps 源石矿=%s/%s/%s、钢=%s、谷地券=%s、培养皿=%s/%s/%s；表格=%d 行；详情成本 %d 条；导出=%s 字段=%d costIds=%s；预留导入=%s；候选=%s；375px 溢出=%d 弹窗宽=%d" % (
-            d0["cards"], "/".join(ch["names"]), ch["hint"][:30],
-            rowmap.get("ore_originium", {}).get("need"), rowmap.get("ore_originium", {}).get("inv"), rowmap.get("ore_originium", {}).get("gap"),
-            rowmap.get("craft_steel", {}).get("gap"), rowmap.get("cur_valley", {}).get("gap"),
-            rowmap.get("grow_matrix", {}).get("inv"), rowmap.get("grow_matrix", {}).get("need"), rowmap.get("grow_matrix", {}).get("gap"),
-            table["rows"], len(modal["costs"]), exp["name"], len(exp["keys"]), ",".join(cost_ids), imp["dis"], cand,
-            mob["overflow"], mobModal["w"])
-    do("P0-88", "体检中心：常量角色/基质、角色联动自动带出、词条与消耗汇总+库存缺口、筛选/视图切换、详情、导出、库存预留、375px", p0_88)
+        cdp.js("document.querySelector('#admin-sidebar [data-side-target=\"riic\"]').click(); return 1;")
+        okOpen = cdp.wait_for("!document.getElementById('view-riic').hidden && document.querySelectorAll('#view-riic .riic-card').length === 5", 8)
+        d0 = cdp.jsjson("""
+          const v = document.getElementById('view-riic');
+          return { cards: [...v.querySelectorAll('.riic-card .riic-card-head h3')].map(e => e.textContent.trim()),
+                   btns: [...v.querySelectorAll('.riic-toolbar button')].map(b => b.textContent.trim()),
+                   note: v.textContent.indexOf('排班结果仅供参考，实际请以游戏内为准。') >= 0,
+                   pend: v.textContent.indexOf('整体效率：待确认') >= 0 && v.textContent.indexOf('心情回复/消耗速率：待确认') >= 0,
+                   trust: !!v.querySelector('[data-riic-facility="control"] .riic-trust-select'),
+                   roster: (v.querySelector('.riic-note') || {}).textContent || '' };""")
+        # 编辑名单
+        cdp.js("document.querySelector('#view-riic [data-riic-action=\"roster\"]').click(); return 1;")
+        okRoster = cdp.wait_for("!document.getElementById('riic-roster-modal').hidden", 6)
+        roster = cdp.jsjson("""
+          const m = document.getElementById('riic-roster-modal');
+          return { items: m.querySelectorAll('.riic-roster-item').length,
+                   text: m.textContent,
+                   missing: (m.textContent.match(/接口不支持/g) || []).length,
+                   checks: m.querySelectorAll('.riic-roster-check:checked').length };""")
+        cdp.js("""
+          const inp = document.getElementById('riic-roster-search'); inp.value = '明河'; inp.dispatchEvent(new Event('input', {bubbles:true})); return 1;""")
+        srh = cdp.jsjson("""return [...document.querySelectorAll('#riic-roster-modal .riic-roster-item')].filter(x => !x.hidden).length;""")
+        cdp.js("""
+          const inp = document.getElementById('riic-roster-search'); inp.value = ''; inp.dispatchEvent(new Event('input', {bubbles:true}));
+          for (const cb of document.querySelectorAll('#riic-roster-modal .riic-roster-check')) { if (!cb.checked) cb.click(); }
+          document.querySelector('#riic-roster-modal [data-riic-action=\"roster-save\"]').click(); return 1;""")
+        time.sleep(0.2)
+        # 添加 A/B 班 + 信赖位
+        cdp.js("""
+          const add = (fid, shift, name) => { const el = document.querySelector('#view-riic [data-riic-add=\"' + fid + ':' + shift + '\"]'); el.value = name; el.dispatchEvent(new Event('change', {bubbles:true})); };
+          add('control', 'A', '明河'); add('control', 'B', '陈千语');
+          const ts = document.querySelector('#view-riic [data-riic-facility=\"control\"] .riic-trust-select'); ts.value = '明河'; ts.dispatchEvent(new Event('change', {bubbles:true}));
+          return 1;""")
+        sched = cdp.jsjson("""
+          const card = document.querySelector('#view-riic [data-riic-facility=\"control\"]');
+          return { members: [...card.querySelectorAll('.riic-member')].map(x => x.textContent.replace('×','').trim()),
+                   trust: [...card.querySelectorAll('[data-riic-remove-trust]')].map(x => x.getAttribute('data-riic-remove-trust')),
+                   issues: (document.getElementById('riic-issues') || {}).textContent || '' };""")
+        # 时段未覆盖 / 重叠 / 结束早于开始
+        cdp.js("""
+          const setT = (fid, key, val) => { const el = document.querySelector('#view-riic [data-riic-time=\"' + fid + ':' + key + '\"]'); el.value = val; el.dispatchEvent(new Event('change', {bubbles:true})); };
+          setT('control', 'endA', '12:00'); setT('control', 'startB', '14:00');
+          return 1;""")
+        gap = cdp.js("return (document.getElementById('riic-issues') || {}).textContent || '';")
+        cdp.js("const setT=(fid,key,val)=>{const el=document.querySelector('#view-riic [data-riic-time=\"'+fid+':'+key+'\"]');el.value=val;el.dispatchEvent(new Event('change',{bubbles:true}));}; setT('control','endA','10:00'); setT('control','startB','09:00'); setT('control','endB','13:00'); return 1;")
+        overlap = cdp.js("return (document.getElementById('riic-issues') || {}).textContent || '';")
+        cdp.js("const setT=(fid,key,val)=>{const el=document.querySelector('#view-riic [data-riic-time=\"'+fid+':'+key+'\"]');el.value=val;el.dispatchEvent(new Event('change',{bubbles:true}));}; setT('control','endA','12:00'); setT('control','startB','14:00'); setT('control','endB','24:00'); return 1;")
+        gap2 = cdp.js("return (document.getElementById('riic-issues') || {}).textContent || '';")
+        # 跨设施重复 + 人数超限（导入确认流程）
+        fixture = {"schedule": {"facilities": [
+            {"id":"control","name":"总控中枢","slots":3,"shiftA":["明河","明河","陈千语","米米诺"],"shiftB":["明河"],"startA":"00:00","endA":"13:00","startB":"13:00","endB":"24:00","trustSlots":[]},
+            {"id":"reception","name":"会客室","slots":2,"shiftA":["明河"],"shiftB":[],"startA":"00:00","endA":"24:00","startB":"13:00","endB":"24:00","trustSlots":[]},
+            {"id":"grow","name":"培养舱","slots":2,"shiftA":[],"shiftB":[],"startA":"14:00","endA":"12:00","startB":"13:00","endB":"24:00","trustSlots":[]},
+            {"id":"manufacture1","name":"制造舱 Ⅰ","slots":3,"shiftA":[],"shiftB":[],"startA":"00:00","endA":"13:00","startB":"13:00","endB":"24:00","trustSlots":[]},
+            {"id":"manufacture2","name":"制造舱 Ⅱ","slots":3,"shiftA":[],"shiftB":[],"startA":"00:00","endA":"13:00","startB":"13:00","endB":"24:00","trustSlots":[]}
+          ], "production": {"operatorExp": None,"weaponExp": None,"goldItem": None}, "moodLoopLoss": None}, "roster": ["明河","陈千语","米米诺"]}
+        cdp.js("""
+          const dt = new DataTransfer();
+          dt.items.add(new File([%s], 'riic.json', {type:'application/json'}));
+          const inp = document.getElementById('riic-import-file'); inp.files = dt.files; inp.dispatchEvent(new Event('change', {bubbles:true})); return 1;""" % json.dumps(json.dumps(fixture, ensure_ascii=False)))
+        okConf = cdp.wait_for("!!document.querySelector('#riic-import-confirm [data-riic-confirm=\"yes\"]')", 6)
+        before = cdp.js("return !!document.querySelector('#view-riic [data-riic-facility=\"control\"] .riic-member');")
+        cdp.js("document.querySelector('#riic-import-confirm [data-riic-confirm=\"yes\"]').click(); return 1;")
+        time.sleep(0.3)
+        issues = cdp.js("return (document.getElementById('riic-issues') || {}).textContent || '';")
+        # 移除 + 清空 + 保存
+        cdp.js("""
+          document.querySelector('#view-riic [data-riic-facility=\"control\"] [data-riic-clear=\"control|A\"]').click(); return 1;""")
+        time.sleep(0.2)
+        cdp.js("document.querySelector('#view-riic [data-riic-action=\"save\"]').click(); return 1;")
+        time.sleep(0.2)
+        saved = cdp.jsjson("return JSON.parse(localStorage.getItem('ef_riic_schedule') || '{}');")
+        # 生产配置
+        cdp.js("document.querySelector('#view-riic [data-riic-action=\"prod\"]').click(); return 1;")
+        cdp.wait_for("!document.getElementById('riic-prod-modal').hidden", 6)
+        cdp.js("""
+          document.getElementById('riic-prod-operatorExp').value = 'operatorExp';
+          document.getElementById('riic-prod-goldItem').value = 'goldItem';
+          const c = document.querySelector('#riic-prod-modal .riic-assist-check'); if (c) c.click();
+          document.querySelector('#riic-prod-modal [data-riic-action=\"prod-save\"]').click(); return 1;""")
+        time.sleep(0.2)
+        prod = cdp.js("return JSON.parse(localStorage.getItem('ef_riic_schedule') || '{}').production || {};")
+        # 生成排班
+        cdp.js("document.querySelector('#view-riic [data-riic-action=\"gen\"]').click(); return 1;")
+        cdp.wait_for("!document.getElementById('riic-gen-modal').hidden", 6)
+        cdp.js("""
+          const req = [...document.querySelectorAll('#riic-gen-modal .riic-gen-required')].find(x => x.value === '明河'); if (req) req.checked = true;
+          const exc = [...document.querySelectorAll('#riic-gen-modal .riic-gen-excluded')].find(x => x.value === '米米诺'); if (exc) exc.checked = true;
+          document.querySelector('#riic-gen-modal [data-riic-action=\"gen-run\"]').click(); return 1;""")
+        time.sleep(0.3)
+        gen = cdp.jsjson("""
+          const v = document.getElementById('view-riic');
+          return { hasRec: v.textContent.indexOf('推荐方案') >= 0,
+                   names: [...v.querySelectorAll('.riic-member')].map(x => x.getAttribute('data-riic-member')),
+                   issues: (document.getElementById('riic-issues') || {}).textContent || '' };""")
+        # 导出 JSON
+        cdp.js("""
+          const RealBlob = window.Blob; window.__riicDl=''; window.__riicBlob=null;
+          window.Blob = function(parts, opts){ window.__riicBlob = parts; return new RealBlob(parts, opts); };
+          URL.createObjectURL = function(){ return 'blob:riic'; };
+          HTMLAnchorElement.prototype.click = function(){ window.__riicDl = this.getAttribute('download') || ''; };
+          document.querySelector('#view-riic [data-riic-action=\"export\"]').click(); return 1;""")
+        okExp = cdp.wait_for("window.__riicDl === 'endfield-riic-schedule.json' && !!window.__riicBlob", 6)
+        exp = cdp.jsjson("let j={}; try{j=JSON.parse(window.__riicBlob[0]);}catch(e){} return {name:window.__riicDl, fac:(j.schedule&&j.schedule.facilities||[]).length, roster:j.roster||[], hasToken:/token|cred|session/i.test(window.__riicBlob[0])};")
+        # 报告
+        cdp.js("document.querySelector('#view-riic [data-riic-action=\"report\"]').click(); return 1;")
+        okRep = cdp.wait_for("!document.getElementById('view-riic-report').hidden && !!document.getElementById('riic-report-content')", 8)
+        rep = cdp.jsjson("""
+          const t = document.getElementById('view-riic-report').textContent;
+          return { text: t, pend: (t.match(/待确认/g) || []).length,
+                   hasEff: t.indexOf('整体效率：待确认') >= 0, hasNote: t.indexOf('等效产出仅供参考，不等同实际物品数量。') >= 0,
+                   hasProd: t.indexOf('生产配置') >= 0, hasExpBtn: !!document.querySelector('#view-riic-report [data-riic-action=\"export-report-img\"]') };""")
+        cdp.js("""
+          window.html2canvas = function(){ const c = document.createElement('canvas'); c.width = 20; c.height = 20; return Promise.resolve(c); };
+          window.__repDl = '';
+          HTMLAnchorElement.prototype.click = function(){ window.__repDl = this.getAttribute('download') || ''; };
+          document.querySelector('#view-riic-report [data-riic-action=\"export-report-img\"]').click(); return 1;""")
+        okImg = cdp.wait_for("window.__repDl === 'endfield-riic-report.png'", 6)
+        # 375px
+        cdp.js("document.querySelector('#view-riic-report [data-riic-action=\"back-riic\"]').click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-riic').hidden", 6)
+        cdp.send("Emulation.setDeviceMetricsOverride", {"width": 375, "height": 812, "deviceScaleFactor": 2, "mobile": True})
+        time.sleep(0.4)
+        mob = cdp.jsjson("""
+          const grid = document.querySelector('#view-riic .riic-facilities');
+          return { overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+                   cols: grid ? getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length : 0 };""")
+        cdp.send("Emulation.setDeviceMetricsOverride", {"width": 1440, "height": 900, "deviceScaleFactor": 1, "mobile": False})
+        time.sleep(0.3)
+        cdp.js("['endfield_owned_ops','ef_riic_schedule','ef_riic_roster'].forEach(function(k){ localStorage.removeItem(k); }); return 1;")
+        cdp.send("Page.reload", {"ignoreCache": True})
+        cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
+        _chk = [
+            ("c0", okOpen),
+            ("c1", d0["cards"] == ["总控中枢","会客室","培养舱","制造舱 Ⅰ","制造舱 Ⅱ"]),
+            ("c2", d0["note"]),
+            ("c3", d0["pend"]),
+            ("c4", d0["trust"]),
+            ("c5", all(x in d0["btns"] for x in ["森空岛同步","编辑名单","生产配置","生成排班","详细报告"])),
+            ("c6", okRoster),
+            ("c7", roster["items"] == 3),
+            ("c8", roster["missing"] >= 3),
+            ("c9", srh == 1),
+            ("c10", roster["checks"] >= 1),
+            ("c11", "明河" in sched["members"]),
+            ("c12", "陈千语" in sched["members"]),
+            ("c13", sched["trust"] == ["明河"]),
+            ("c14", "未覆盖 24 小时" in gap),
+            ("c15", "时段重叠" in overlap),
+            ("c16", "未覆盖 24 小时" in gap2),
+            ("c17", okConf),
+            ("c18", before),
+            ("c19", "超过设施人数" in issues),
+            ("c20", "同一设施重复添加干员" in issues),
+            ("c21", "同一干员被安排到多个设施" in issues),
+            ("c22", "结束时间早于开始时间" in issues),
+            ("c23", len(saved.get("facilities") or []) == 5),
+            ("c24", prod.get("operatorExp") == "operatorExp"),
+            ("c25", prod.get("goldItem") == "goldItem"),
+            ("c26", gen["hasRec"]),
+            ("c27", "明河" in gen["names"]),
+            ("c28", "米米诺" not in gen["names"]),
+            ("c29", okExp),
+            ("c30", exp["name"] == "endfield-riic-schedule.json"),
+            ("c31", exp["fac"] == 5),
+            ("c32", not exp["hasToken"]),
+            ("c33", okRep),
+            ("c34", rep["hasEff"]),
+            ("c35", rep["hasNote"]),
+            ("c36", rep["hasProd"]),
+            ("c37", rep["hasExpBtn"]),
+            ("c38", rep["pend"] >= 5),
+            ("c39", okImg),
+            ("c40", mob["overflow"] <= 1),
+            ("c41", mob["cols"] == 1),
+        ]
+        ok = all(v for _, v in _chk)
+        _fail = [n for n,v in _chk if not v]
+        return ok, "设施卡=%s；编辑名单=%d 人/搜索=%d/缺失提示=%d；控件=%s；校验(未覆盖/重叠/人数/重复/多设施)=%s/%s/%s/%s/%s；保存设施=%d；生产=%s；推荐必用明河/排除米米诺=%s/%s；导出=%s 设施=%d token=%s；报告待确认=%d/图=%s；375px 溢出=%d 列=%d" % (
+            "/".join(d0["cards"]), roster["items"], srh, roster["missing"], "/".join(d0["btns"]),
+            "未覆盖 24 小时" in gap, "时段重叠" in overlap, "超过设施人数" in issues, "同一设施重复添加干员" in issues,
+            "同一干员被安排到多个设施" in issues, len(saved.get("facilities") or []), prod.get("operatorExp") or "待确认",
+            "明河" in gen["names"], "米米诺" not in gen["names"], exp["name"], exp["fac"], exp["hasToken"], rep["pend"], okImg, mob["overflow"], mob["cols"])
+    do("P0-91", "基建排班：侧边栏入口/五设施卡/编辑名单/手动排班校验/导入确认/生产配置/推荐生成/报告导出/375px", p0_91)
+
+    def p0_92():
+        _ensure_home()
+        cdp.js("['endfield_owned_ops','endfield_owned_weapons'].forEach(function(k){ localStorage.removeItem(k); }); return 1;")
+        cdp.send("Page.reload", {"ignoreCache": True})
+        cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
+        side = cdp.jsjson("""
+          const a = document.getElementById('sidebar-account');
+          return { text: a.textContent, login: !!a.querySelector('[data-skland-action=\"login\"]') };""")
+        cdp.js("""
+          window.__tkCalls = [];
+          window.fetch = function(url, init){
+            url = String(url || ''); init = init || {};
+            window.__tkCalls.push({ url: url, method: init.method || 'GET', body: init.body || '', cred: init.credentials || '' });
+            var out, st = 200;
+            if (url.indexOf('/api/skland/qr/start') === 0) { out = { error: '后端未配置森空岛扫码上游（SKLAND_QR_START_URL）' }; st = 503; }
+            else if (url.indexOf('/api/skland/token') === 0) {
+              out = { sessionId: 'tok-1', account: { nickname: '管理员A', uid: '999', server: 'B服' }, fields: { level: 70, sanity: 100, sanityMax: 200 },
+                      characters: ['明河'], weapons: ['唤月'],
+                      operatorDetails: [{ name: '明河', level: 80, elite: 2, riicSkills: ['测试技能'] }], facilityLevels: { control: 5 } };
+            } else if (url.indexOf('/api/skland/clear') === 0) { out = { ok: true }; }
+            else if (url.indexOf('/api/skland/sync') === 0) { out = { account: { nickname: '管理员A' }, characters: [], weapons: [] }; }
+            else { out = { error: 'unexpected' }; st = 404; }
+            return Promise.resolve(new Response(JSON.stringify(out), {status: st, headers:{'Content-Type':'application/json'}}));
+          };
+          document.querySelector('#sidebar-account [data-skland-action=\"login\"]').click(); return 1;""")
+        okModal = cdp.wait_for("!document.getElementById('skland-modal').hidden", 6)
+        # 扫码接口不支持提示（勾选条款后点生成）
+        cdp.js("""
+          const cb = document.getElementById('skland-terms'); cb.checked = true; cb.dispatchEvent(new Event('change', {bubbles:true}));
+          document.querySelector('#skland-modal [data-skland-modal-action=\"qr\"]').click(); return 1;""")
+        okUnsup = cdp.wait_for("(() => { const el = document.getElementById('skland-status'); return el && el.textContent.indexOf('当前接口不支持扫码登录') >= 0; })()", 6)
+        # 凭证导入
+        cdp.js("""
+          window.__credValue = 'SECRET-CRED-123';
+          document.getElementById('skland-cred').value = window.__credValue;
+          document.querySelector('#skland-modal [data-skland-modal-action=\"import-cred\"]').click(); return 1;""")
+        okLogin = cdp.wait_for("(() => { const a = document.getElementById('sidebar-account'); return a && a.textContent.indexOf('管理员A') >= 0 && a.textContent.indexOf('已连接') >= 0; })()", 8)
+        login = cdp.jsjson("""
+          const a = document.getElementById('sidebar-account');
+          const keys = Object.keys(localStorage); const vals = keys.map(k => localStorage.getItem(k) || '');
+          return { text: a.textContent, calls: window.__tkCalls,
+                   credInStorage: vals.some(v => v.indexOf('SECRET-CRED-123') >= 0),
+                   credInUrl: location.href.indexOf('SECRET-CRED-123') >= 0,
+                   credInputLeft: (document.getElementById('skland-cred') || {}).value || '',
+                   inHtml: document.documentElement.innerHTML.indexOf('SECRET-CRED-123') >= 0,
+                   modalClosed: document.getElementById('skland-modal').hidden };""")
+        # 打开排班，查看设施等级与编辑名单字段
+        cdp.js("document.querySelector('#admin-sidebar [data-side-target=\"riic\"]').click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-riic').hidden", 8)
+        riic = cdp.jsjson("""
+          const v = document.getElementById('view-riic');
+          const c = v.querySelector('[data-riic-facility=\"control\"]');
+          return { levelText: c ? c.textContent : '', rosterNote: (v.querySelector('.riic-note') || {}).textContent || '' };""")
+        cdp.js("document.querySelector('#view-riic [data-riic-action=\"roster\"]').click(); return 1;")
+        cdp.wait_for("!document.getElementById('riic-roster-modal').hidden", 6)
+        roster = cdp.js("return document.getElementById('riic-roster-modal').textContent;")
+        cdp.js("document.querySelector('#riic-roster-modal [data-close]').click(); return 1;")
+        # 断开连接
+        cdp.js("document.querySelector('#sidebar-account [data-skland-action=\"disconnect\"]').click(); return 1;")
+        okDisc = cdp.wait_for("(() => { const a = document.getElementById('sidebar-account'); return a && a.textContent.indexOf('未登录森空岛') >= 0 && a.textContent.indexOf('登录账号') >= 0; })()", 6)
+        disc = cdp.jsjson("""return { text: document.getElementById('sidebar-account').textContent, calls: window.__tkCalls.map(c => c.url) };""")
+        cdp.js("localStorage.removeItem('endfield_owned_ops'); localStorage.removeItem('endfield_owned_weapons'); return 1;")
+        cdp.send("Page.reload", {"ignoreCache": True})
+        cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
+        after = cdp.js("return document.getElementById('sidebar-account').textContent;")
+        ok = (side["login"] and "未登录森空岛" in side["text"] and okModal and okUnsup and okLogin
+              and "管理员A" in login["text"] and "已连接" in login["text"]
+              and any("/api/skland/token" in c["url"] for c in login["calls"])
+              and any(c["url"].startswith("/api/skland/") for c in login["calls"])
+              and all(c["cred"] == "omit" for c in login["calls"])
+              and not login["credInStorage"] and not login["credInUrl"] and login["credInputLeft"] == "" and not login["inHtml"]
+              and login["modalClosed"]
+              and "设施等级：5" in riic["levelText"] and "明河" in riic["rosterNote"]
+              and "等级：80" in roster and "精英化：2" in roster and "测试技能" in roster
+              and okDisc and "未登录森空岛" in disc["text"] and any("/api/skland/clear" in u for u in disc["calls"])
+              and "未登录森空岛" in after and "登录账号" in after)
+        return ok, "侧边栏未登录=%s；条款后 QR 不支持提示=%s；凭证导入登录=%s（调用 %s，凭证未落 localStorage/URL/DOM=%s/%s/%s）；设施等级=%s；名单含等级/精英/技能=%s/%s/%s；断开→未登录=%s 且调 clear=%s" % (
+            side["login"], okUnsup, okLogin, len(login["calls"]), not login["credInStorage"], not login["credInUrl"], not login["inHtml"],
+            "设施等级：5" in riic["levelText"], "等级：80" in roster, "精英化：2" in roster, "测试技能" in roster,
+            okDisc, any("/api/skland/clear" in u for u in disc["calls"]))
+    do("P0-92", "侧边栏账号区/森空岛同步页：条款门禁、扫码不支持兜底、凭证导入、字段缺失、断开清除、凭证不落地", p0_92)
 
 
 # ---------------------------------------------------------------- file:// / 静态

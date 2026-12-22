@@ -300,74 +300,8 @@
   .nav-item:hover{border-color:var(--accent);color:var(--accent)}
   .nav-item.is-active{border-color:var(--accent);color:var(--accent);background:rgba(232,255,89,.06)}
   .nav-item:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-  .hc-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 14px}
-  .hc-toolbar select{background:#0E1012;border:1px solid var(--line-strong);color:var(--text);font-size:11px;padding:6px 8px;font-family:var(--mono);box-sizing:border-box;max-width:100%}
-  .hc-search{background:#0E1012;border:1px solid var(--line-strong);color:var(--text);font-size:12px;padding:7px 10px;flex:1 1 180px;min-width:150px;box-sizing:border-box}
-  .hc-count{font-family:var(--mono);font-size:11px;color:var(--dim);margin-left:auto}
-  .hc-summary{border:1px solid var(--line);background:var(--panel);padding:12px;margin:0 0 14px}
-  .hc-hint{font-size:12px;color:#C3CBD4;line-height:1.6;margin:0 0 8px}
-  .hc-hint b{color:var(--accent);font-weight:600}
-  .hc-sec{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--accent);margin:10px 0 5px}
   .hc-stats{display:flex;flex-wrap:wrap;gap:5px}
   .hc-stat{display:inline-block;font-family:var(--mono);font-size:10px;border:1px solid var(--line-strong);padding:2px 6px;color:#C9D2DC;white-space:nowrap}
-  .hc-cost-wrap{overflow-x:auto}
-  .hc-cost-table{width:100%;border-collapse:collapse;font-size:12px;min-width:360px}
-  .hc-cost-table th{text-align:left;font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--muted);font-weight:400;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
-  .hc-cost-table td{padding:6px 8px;border-bottom:1px solid #1B1F24;color:#C9D2DC}
-  .hc-cost-table .gap-bad{color:#F0A58F}
-  .hc-cost-table .gap-ok{color:#A8E6C0}
-  .hc-cost-table code{font-family:var(--mono);font-size:10px;color:var(--dim)}
-  .hc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
-  .hc-card{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);background:var(--panel);padding:14px;cursor:pointer;min-width:0}
-  .hc-card:hover{border-color:var(--accent)}
-  .hc-card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-  .hc-card h3{font-size:15px;line-height:1.35;margin:0}
-  .hc-meta{font-size:11px;color:var(--dim);line-height:1.6}
-  .hc-note{font-size:12px;color:#C3CBD4;line-height:1.55;margin:0}
-  .hc-table-wrap{overflow-x:auto;border:1px solid var(--line);background:var(--panel)}
-  .hc-table{width:100%;border-collapse:collapse;font-size:12px;min-width:660px}
-  .hc-table th{text-align:left;font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--muted);font-weight:400;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
-  .hc-table td{padding:8px 10px;border-bottom:1px solid #1B1F24;color:#C9D2DC;vertical-align:middle}
-  .hc-table tbody tr{cursor:pointer}
-  .hc-table tbody tr:hover{background:rgba(232,255,89,.04)}
-  .hc-empty{margin:24px 0;padding:22px;border:1px dashed var(--line-strong);color:var(--dim);text-align:center;font-size:12px}
-  .hc-detail-meta{font-size:12px;color:#C3CBD4;line-height:1.7;margin:8px 0 4px}
-  .hc-cost-list{margin:4px 0 0;padding:0;list-style:none;border:1px solid var(--line);background:var(--panel)}
-  .hc-cost-list li{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:7px 10px;border-top:1px solid #1B1F24;font-size:12px;color:#C9D2DC}
-  .hc-cost-list li:first-child{border-top:0}
-  .hc-cost-list code{font-family:var(--mono);font-size:10px;color:var(--dim)}
-  .hc-phase{font-family:var(--mono);font-size:10px;color:var(--muted);min-width:32px}
-  .ore-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 14px}
-  .ore-toolbar select{background:#0E1012;border:1px solid var(--line-strong);color:var(--text);font-size:11px;padding:6px 8px;font-family:var(--mono);box-sizing:border-box}
-  .ore-search{background:#0E1012;border:1px solid var(--line-strong);color:var(--text);font-size:12px;padding:7px 10px;flex:1 1 200px;min-width:160px;box-sizing:border-box}
-  .ore-count{font-family:var(--mono);font-size:11px;color:var(--dim);margin-left:auto}
-  .ore-board-wrap{border:1px solid var(--line);background:var(--panel);margin:8px 0 14px}
-  .ore-board-head{display:flex;justify-content:space-between;align-items:baseline;padding:8px 12px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--accent)}
-  .ore-board-head span{color:var(--dim);letter-spacing:0}
-  .ore-board{display:flex;flex-wrap:wrap;gap:8px;padding:10px 12px}
-  .ore-marker{display:inline-flex;align-items:center;gap:6px;background:#0E1012;border:1px solid var(--line-strong);color:#C9D2DC;font-size:11px;padding:5px 9px;cursor:pointer;white-space:nowrap;font-family:var(--mono)}
-  .ore-marker:hover{border-color:var(--accent);color:var(--accent)}
-  .ore-marker:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-  .ore-pin{color:var(--accent);font-size:8px}
-  .ore-marker em{font-style:normal;color:var(--dim);font-family:var(--sans);font-size:11px}
-  .ore-list{display:flex;flex-direction:column;gap:8px}
-  .ore-row{display:grid;grid-template-columns:minmax(0,1.4fr) auto minmax(0,1fr) auto;gap:12px;align-items:center;border:1px solid var(--line);background:var(--panel);padding:11px 12px;cursor:pointer;min-width:0}
-  .ore-row:hover{border-color:var(--accent)}
-  .ore-row:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-  .ore-main{display:flex;flex-direction:column;gap:4px;min-width:0}
-  .ore-name{font-size:14px;color:var(--text);display:flex;align-items:center;gap:6px;min-width:0}
-  .ore-name span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .ore-sub{font-size:11px;color:var(--dim)}
-  .ore-res{display:flex;flex-wrap:wrap;gap:5px}
-  .ore-chip{display:inline-block;font-family:var(--mono);font-size:10px;border:1px solid var(--line-strong);padding:2px 6px;color:#C3CBD4;white-space:nowrap}
-  .ore-cycle{font-family:var(--mono);font-size:10px;color:var(--muted);white-space:nowrap}
-  .ore-right{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
-  .ore-empty{margin:24px 0;padding:22px;border:1px dashed var(--line-strong);color:var(--dim);text-align:center;font-size:12px}
-  .ore-detail-meta{font-size:12px;color:#C3CBD4;line-height:1.7;margin:8px 0 4px}
-  .ore-materials{margin:4px 0 0;padding:0;list-style:none;border:1px solid var(--line);background:var(--panel)}
-  .ore-materials li{display:flex;justify-content:space-between;gap:10px;padding:7px 10px;border-top:1px solid #1B1F24;font-size:12px;color:#C9D2DC}
-  .ore-materials li:first-child{border-top:0}
-  .ore-materials code{font-family:var(--mono);font-size:10px;color:var(--dim)}
   .bp-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}
   .bp-seg{display:inline-flex;border:1px solid var(--line-strong)}
   .bp-view-btn{background:transparent;border:0;color:var(--muted);font-family:var(--mono);font-size:11px;padding:7px 11px;cursor:pointer;white-space:nowrap}
@@ -406,6 +340,45 @@
   .bp-materials li:first-child{border-top:0}
   .bp-source{margin:4px 0 0;font-size:12px}
   .bp-source a{color:var(--accent);text-decoration:none;border-bottom:1px dotted var(--accent)}
+  .home-hero{border:1px solid var(--line);background:var(--panel);padding:22px 18px;margin:0 0 14px}
+  .home-hero h1{font-size:24px;line-height:1.35;margin:0 0 8px}
+  .home-sub{font-size:12px;color:var(--muted);margin:0 0 4px}
+  .home-meta{font-size:11px;color:var(--dim);margin:0 0 8px}
+  .home-meta code{font-family:var(--mono);color:var(--accent)}
+  .home-disclaimer{font-size:11px;color:#E0B45E;margin:0}
+  .home-stats{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+  .home-stats span{font-size:12px;border:1px solid var(--line-strong);background:var(--panel);padding:7px 10px;color:#C9D2DC}
+  .home-stats b{color:var(--accent);font-family:var(--mono)}
+  .home-sec{font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--accent);margin:16px 0 8px}
+  .home-styles{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-bottom:14px}
+  .home-style-card{display:flex;flex-direction:column;gap:6px;text-align:left;border:1px solid var(--line);background:var(--panel);padding:13px;cursor:pointer;color:#C9D2DC}
+  .home-style-card:hover{border-color:var(--accent)}
+  .hs-name{font-size:15px;color:var(--text)}
+  .hs-core{font-size:11px;color:var(--dim)}
+  .hs-count{font-family:var(--mono);font-size:10px;color:var(--muted)}
+  .home-quick{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-bottom:14px}
+  .home-quick-card{display:flex;flex-direction:column;gap:5px;text-align:left;border:1px solid var(--line);background:var(--panel);padding:12px;cursor:pointer;color:#C9D2DC}
+  .home-quick-card:hover{border-color:var(--accent)}
+  .home-quick-card b{font-size:13px;color:var(--text);font-weight:600}
+  .home-quick-card span{font-size:11px;color:var(--dim);font-family:var(--mono)}
+  .home-quick-card.is-disabled{opacity:.45;cursor:not-allowed}
+  .home-footer{border-top:1px solid var(--line);margin-top:18px;padding-top:12px;font-size:11px;color:var(--dim);line-height:1.7}
+  .home-footer details summary{cursor:pointer;color:var(--muted)}
+  .home-footer p{margin:4px 0}
+  .chg-details summary{cursor:pointer;font-family:var(--mono);font-size:11px;color:var(--accent)}
+  .chg-details p{font-size:11px;color:#C9D2DC;line-height:1.6;margin:4px 0}
+  .skland-panel{border:1px solid var(--line);background:var(--panel);padding:12px;margin:0 0 12px}
+  .skland-panel h3{font-size:14px;margin:0 0 8px}
+  .skland-kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px 12px;margin:6px 0 10px;font-size:12px;color:#C9D2DC}
+  .skland-kv span{color:var(--dim)}
+  .skland-qr{min-height:180px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);background:#fff;margin:10px 0;padding:10px;box-sizing:border-box}
+  .skland-qr img{width:200px;height:200px;max-width:100%;object-fit:contain;display:block}
+  .inv-weapon-box{border:1px solid var(--line);background:var(--panel);padding:10px;margin:0 0 12px}
+  .inv-weapon-box summary{cursor:pointer;font-family:var(--mono);font-size:11px;color:var(--accent);letter-spacing:.06em}
+  .inv-weapon-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;margin-top:8px;max-height:240px;overflow:auto}
+  .inv-weapon-grid label{font-size:11px;color:#C9D2DC;display:flex;align-items:center;gap:5px;padding:3px 5px;border:1px solid transparent;cursor:pointer}
+  .inv-weapon-grid label.is-owned{border-color:var(--line-strong)}
+  .inv-weapon-grid input{accent-color:var(--accent)}
   .inv-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 12px}
   .inv-head h2{font-size:22px;line-height:1.2}
   .inv-tabs{display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:16px}
@@ -570,7 +543,7 @@
   .poster-foot{margin-top:auto;border-top:1px solid var(--line);padding-top:10px;font-family:var(--mono);
     font-size:10px;color:var(--dim);display:flex;justify-content:space-between;gap:10px}
 
-  /* ---------- 我的 Box / 养成计划 ---------- */
+  /* ---------- 我的 Box / 角色计划 ---------- */
   .boxbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:18px;padding:10px 12px;
     border:1px solid var(--line);background:var(--panel);font-size:12px;color:#C3CBD4}
   .boxbar .box-sep{width:1px;height:16px;background:var(--line);margin:0 2px}
@@ -643,11 +616,16 @@
   @media (max-width:679px){
     .box-toggle{margin-left:0}
     .site-nav{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch}
-    .hc-toolbar{align-items:stretch}
-    .hc-toolbar select,.hc-search{flex:1 1 100%;width:100%;min-width:0;max-width:100%}
-    .hc-count{margin-left:0}
-    .hc-grid{grid-template-columns:1fr}
-    .hc-cost-wrap{overflow-x:auto}
+    .inv-weapon-grid{grid-template-columns:1fr 1fr}
+    .skland-kv{grid-template-columns:1fr}
+    .home-styles,.home-quick{grid-template-columns:1fr}
+    .follow-toolbar{align-items:stretch}
+    .follow-toolbar select,.follow-toolbar input[type=search]{flex:1 1 100%;width:100%;min-width:0;max-width:100%}
+    .follow-count{margin-left:0}
+    .follow-card{grid-template-columns:1fr}
+    .follow-cover{width:100%;height:150px}
+    .follow-actions{flex-direction:row;flex-wrap:wrap}
+    .follow-add input{flex:1 1 100%}
     .ore-toolbar{align-items:stretch}
     .ore-toolbar select,.ore-search{flex:1 1 100%;width:100%;min-width:0}
     .ore-count{margin-left:0}
@@ -674,6 +652,68 @@
     .tool-links a{font-size:10px;padding:3px 6px}
   }
 
+  /* ---------- 管理员侧边栏 ---------- */
+  body{padding-left:210px}
+  .admin-sidebar{position:fixed;left:0;top:0;bottom:0;width:210px;z-index:60;background:#0E1012;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:16px 12px;box-sizing:border-box;overflow-y:auto}
+  .side-brand{display:flex;flex-direction:column;gap:2px;padding:4px 6px 14px;border-bottom:1px solid var(--line);margin-bottom:10px}
+  .side-brand b{font-family:var(--mono);font-size:14px;color:var(--accent);letter-spacing:.08em}
+  .side-brand span{font-size:10px;color:var(--dim)}
+  .side-nav{display:flex;flex-direction:column;gap:4px}
+  .side-item{background:transparent;border:1px solid transparent;color:#C9D2DC;text-align:left;font-size:12px;padding:7px 8px;cursor:pointer;font-family:var(--sans)}
+  .side-item:hover,.side-item.is-active{border-color:var(--line-strong);color:var(--accent);background:rgba(232,255,89,.05)}
+  .side-group{font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--dim);padding:10px 8px 3px}
+  .side-sub{padding-left:16px}
+  .side-account{margin-top:auto;border-top:1px solid var(--line);padding:12px 6px 4px;font-size:11px;color:#C9D2DC;display:flex;flex-direction:column;gap:6px}
+  .side-account .sa-name{font-size:12px;color:var(--text);word-break:break-all}
+  .side-account .sa-state{font-family:var(--mono);font-size:10px;color:var(--dim)}
+  .home-welcome{font-size:12px;color:var(--accent);font-family:var(--mono);margin:0 0 6px}
+  .riic-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+  .riic-head{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;justify-content:space-between;margin:0 0 10px}
+  .riic-head h2{margin:0;font-size:20px}
+  .riic-note{font-size:11px;color:var(--dim);margin:8px 0}
+  .riic-issues{border:1px solid var(--line);background:var(--panel);padding:10px 12px;margin:0 0 12px;font-size:12px;color:#F0CE8A}
+  .riic-issues ul{margin:4px 0 0;padding-left:18px}
+  .riic-issues .ok{color:#A8E6C0}
+  .riic-facilities{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-bottom:12px}
+  .riic-card{border:1px solid var(--line);background:var(--panel);padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0}
+  .riic-card-head{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+  .riic-card-head h3{margin:0;font-size:15px}
+  .riic-card-head .riic-tag{font-family:var(--mono);font-size:10px;color:var(--dim)}
+  .riic-shift{border-top:1px solid #1B1F24;padding-top:7px;display:flex;flex-direction:column;gap:5px}
+  .riic-shift-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-family:var(--mono);font-size:10px;color:var(--accent)}
+  .riic-members{display:flex;flex-wrap:wrap;gap:5px;min-height:24px}
+  .riic-member{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line-strong);background:#0E1012;padding:2px 5px;font-size:11px;color:#C9D2DC}
+  .riic-member img{width:20px;height:20px;object-fit:cover;border-radius:50%}
+  .riic-member button{background:transparent;border:0;color:var(--dim);cursor:pointer;font-family:var(--mono);padding:0 2px}
+  .riic-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px;color:#C9D2DC}
+  .riic-row select,.riic-row input[type=text],.riic-row input[type=number]{background:#0E1012;border:1px solid var(--line-strong);color:var(--text);font-size:11px;padding:4px 6px;min-width:0;box-sizing:border-box}
+  .riic-row input[type=text].riic-time{width:56px;font-family:var(--mono);text-align:center}
+  .riic-kv{font-size:11px;color:var(--dim);line-height:1.7}
+  .riic-roster-list{display:flex;flex-direction:column;gap:5px;max-height:320px;overflow:auto;margin:8px 0}
+  .riic-roster-item{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px solid var(--line);padding:5px 8px;font-size:12px;color:#C9D2DC}
+  .riic-roster-item input{accent-color:var(--accent)}
+  .riic-roster-meta{font-size:10px;color:var(--dim)}
+  .riic-report-sec{border:1px solid var(--line);background:var(--panel);padding:12px;margin:0 0 12px}
+  .riic-report-sec h3{margin:0 0 8px;font-size:14px}
+  .riic-report-sec table{width:100%;border-collapse:collapse;font-size:12px;min-width:0}
+  .riic-report-sec th,.riic-report-sec td{border-bottom:1px solid #1B1F24;padding:6px 8px;text-align:left;vertical-align:top;color:#C9D2DC}
+  .riic-report-sec th{font-family:var(--mono);font-size:10px;color:var(--muted);font-weight:400}
+  .riic-confirm{border:1px solid #E0B45E;background:rgba(224,180,94,.06);padding:10px;font-size:12px;color:#F0CE8A;margin:8px 0}
+  @media (max-width:900px){
+    body{padding-left:0}
+    .admin-sidebar{position:static;width:auto;flex-direction:row;flex-wrap:wrap;align-items:center;border-right:0;border-bottom:1px solid var(--line);padding:8px 12px;overflow:visible;gap:6px}
+    .side-brand{border-bottom:0;margin:0;padding:0 8px 0 0;flex-direction:row;align-items:baseline;gap:6px}
+    .side-nav{flex-direction:row;flex-wrap:wrap;gap:4px;flex:1 1 auto}
+    .side-group{display:none}
+    .side-account{margin:0;border-top:0;padding:0;flex-direction:row;flex-wrap:wrap;align-items:center}
+  }
+  @media (max-width:679px){
+    .riic-facilities{grid-template-columns:1fr}
+    .riic-toolbar{align-items:stretch}
+    .riic-toolbar .btn-ghost{flex:1 1 auto}
+    .riic-row select,.riic-row input[type=text]{max-width:100%}
+    .riic-roster-list{max-height:50vh}
+  }
   /* ---------- responsive ---------- */
   @media (max-width:1039px){
     .grid{grid-template-columns:repeat(2,1fr)}
@@ -708,6 +748,20 @@
 <body>
 <a class="skip" href="#main">跳到主要内容</a>
 
+<aside id="admin-sidebar" class="admin-sidebar" aria-label="项目侧边栏">
+  <div class="side-brand"><b>Endfield</b><span>管理员工作台</span></div>
+  <nav class="side-nav" aria-label="侧边栏导航">
+    <button class="side-item" type="button" data-side-target="home">首页</button>
+    <button class="side-item" type="button" data-side-target="comps">配队</button>
+    <button class="side-item" type="button" data-side-target="blueprints">基建蓝图库</button>
+    <button class="side-item" type="button" data-side-target="follow">蓝图关注</button>
+    <button class="side-item" type="button" data-side-target="oremap">矿点地图</button>
+    <button class="side-item" type="button" data-side-target="inventory">BOX &amp; 库存</button>
+    <div class="side-group">基建</div>
+    <button class="side-item side-sub" type="button" data-side-target="riic">基建排班</button>
+  </nav>
+  <div id="sidebar-account" class="side-account"></div>
+</aside>
 <header class="site-head">
   <div class="brand">
     <span class="ver">1.7</span>
@@ -725,11 +779,11 @@
   </div>
   <nav id="site-nav" class="site-nav" aria-label="主导航">
     <button class="nav-item is-active" type="button" data-nav="home" data-view="home" aria-current="page">首页</button>
-    <button class="nav-item" type="button" data-nav="archive" data-view="home">配队归档</button>
+    <button class="nav-item" type="button" data-nav="comps" data-view="comps">配队</button>
     <button class="nav-item" type="button" data-nav="blueprints" data-view="blueprints">基建蓝图库</button>
+    <button class="nav-item" type="button" data-nav="follow" data-view="follow">蓝图关注</button>
     <button class="nav-item" type="button" data-nav="oremap" data-view="oremap">矿点地图</button>
     <button class="nav-item" type="button" data-nav="inventory" data-view="inventory">BOX &amp; 库存</button>
-    <button class="nav-item" type="button" data-nav="healthcheck" data-view="healthcheck">体检中心</button>
     <button class="nav-item" type="button" data-nav="candidates" data-view="candidates">搜索候选</button>
   </nav>
 </header>
@@ -740,23 +794,26 @@
     <span id="stale-text"></span>
   </div>
 
-  <section id="view-home" class="view is-active" aria-label="流派总览">
+  <section id="view-home" class="view is-active" aria-label="首页">
+    <div id="home-root"></div>
+  </section>
+
+  <section id="view-comps" class="view" aria-label="配队" hidden>
     <div id="box-bar-home" class="boxbar"></div>
+    <p id="comps-style-filter" class="plan-note" hidden></p>
     <div class="grid" id="grid">
       <p class="loading">正在读取 comps.json…</p>
     </div>
-
     <button id="open-chars" class="card chars-entry" type="button">
       <span class="card-en">ALL OPERATORS</span>
       <span class="card-name">全部角色</span>
       <span class="card-line">1.7 全干员档案、主副能力、技能优先级与武器速查</span>
       <span class="card-go">进入 →</span>
     </button>
-
     <section id="roster-block" class="roster" aria-label="全角色装备武器速查"></section>
-
     <section id="cc-block" class="cc" aria-label="危机合约（未开启）"></section>
   </section>
+
 
   <section id="view-arch" class="view" aria-label="流派详情" hidden></section>
 
@@ -765,14 +822,23 @@
   <section id="view-blueprints" class="view" aria-label="基建蓝图库" hidden>
     <p class="view-placeholder">功能开发中</p>
   </section>
+  <section id="view-follow" class="view" aria-label="蓝图关注" hidden>
+    <p class="view-placeholder">功能开发中</p>
+  </section>
   <section id="view-oremap" class="view" aria-label="矿点地图" hidden>
     <p class="view-placeholder">功能开发中</p>
   </section>
   <section id="view-inventory" class="view" aria-label="BOX &amp; 库存" hidden>
     <p class="view-placeholder">功能开发中</p>
   </section>
-  <section id="view-healthcheck" class="view" aria-label="体检中心" hidden>
-    <p class="view-placeholder">功能开发中</p>
+  <section id="view-healthcheck" class="view" aria-label="体检中心（已移除）" hidden>
+    <p class="view-placeholder">本项目不再提供养成资源计算、材料规划功能</p>
+  </section>
+  <section id="view-riic" class="view" aria-label="基建排班" hidden>
+    <p class="view-placeholder">正在读取排班数据…</p>
+  </section>
+  <section id="view-riic-report" class="view" aria-label="排班报告" hidden>
+    <p class="view-placeholder">正在生成报告…</p>
   </section>
   <section id="view-candidates" class="view" aria-label="搜索候选" hidden>
     <p class="view-placeholder">功能开发中</p>
@@ -787,9 +853,12 @@
 <div class="modal" id="weapon-modal" role="dialog" aria-modal="true" aria-labelledby="weapon-title" hidden></div>
 <div class="modal" id="box-modal" role="dialog" aria-modal="true" aria-labelledby="box-modal-title" hidden></div>
 <div class="modal" id="plan-modal" role="dialog" aria-modal="true" aria-labelledby="plan-modal-title" hidden></div>
+<div class="modal" id="skland-modal" role="dialog" aria-modal="true" aria-labelledby="skland-title" hidden></div>
+<div class="modal" id="riic-roster-modal" role="dialog" aria-modal="true" aria-labelledby="riic-roster-title" hidden></div>
+<div class="modal" id="riic-prod-modal" role="dialog" aria-modal="true" aria-labelledby="riic-prod-title" hidden></div>
+<div class="modal" id="riic-gen-modal" role="dialog" aria-modal="true" aria-labelledby="riic-gen-title" hidden></div>
 <div class="modal" id="blueprint-modal" role="dialog" aria-modal="true" aria-labelledby="blueprint-title" hidden></div>
 <div class="modal" id="ore-modal" role="dialog" aria-modal="true" aria-labelledby="ore-title" hidden></div>
-<div class="modal" id="health-modal" role="dialog" aria-modal="true" aria-labelledby="health-title" hidden></div>
 <div id="poster-stage" class="poster-stage" aria-hidden="true"></div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
@@ -802,6 +871,7 @@
 
 <noscript><p style="padding:20px;color:#FFB4A8">本页需要 JavaScript 才能读取并展示 <code>comps.json</code>。</p></noscript>
 
+<script id="build-static">window.__BUILD_STATIC__ = {"buildTime": "2026-12-21 14:41 UTC", "blueprints": [], "orePoints": []};</script>
 <script id="comps-snapshot" type="application/json">{
   "version": "1.7",
   "lastUpdated": "2026-12-20",
@@ -6344,23 +6414,24 @@
   var reduceMQ = window.matchMedia("(prefers-reduced-motion: reduce)");
   var state = { data: null, view: "home", arch: null, token: 0 };
   var OWNED_KEY = "endfield_owned_ops";
+  var WEAPON_OWNED_KEY = "endfield_owned_weapons";
   var PLAN_KEY = "endfield_plan_ops";
   var MAX_PLAN = 12;
   var ownedFiles = [];   // 已拥有干员 file 数组（localStorage）
-  var planFiles = [];    // 养成计划干员 file 数组（localStorage）
+  var ownedWeapons = []; // 已拥有武器名称数组（localStorage）
+  var invWeaponQuery = "";
+  var sklandState = { sessionId: null, account: null, fields: {}, chars: [], weapons: [], preChars: null, preWeapons: null, qrTimer: null };
+  var planFiles = [];    // 角色计划干员 file 数组（localStorage）
   var onlyOwned = false;
   var charQuery = "";           // 全角色页搜索
   var charStar = "all";         // 星级筛选
   var charClass = "all";        // 职业筛选
   var INV_STORE_KEY = "ef_inventory_data";
-  var BOX_EXTRA_KEY = "ef_box_extra";
   var invTab = "box";           // 库存页当前 Tab：box / res
   var invCat = "all";           // 资源分类筛选
   var invQuery = "";            // 资源搜索
   var invDraft = null;
   var invLoaded = false;
-  var boxExtra = null;
-  var boxExtraLoaded = false;
   var compIndex = {};   // compId -> { comp, archName }
   var charIndex = {};   // 干员名 -> characters[] 条目（唯一来源）
   var charByFile = {};  // 干员 file -> characters[] 条目
@@ -6442,12 +6513,16 @@
       { name: name, stats: null, locations: [], priority: "" };
   }
 
-  /* ---------- 我的 Box / 养成计划：存储与联动 ---------- */
+  /* ---------- 我的 Box / 角色计划：存储与联动 ---------- */
   function loadStore() {
     try {
       var o = JSON.parse(localStorage.getItem(OWNED_KEY) || "[]");
       ownedFiles = Array.isArray(o) ? o.filter(function (x) { return typeof x === "string"; }) : [];
     } catch (e) { ownedFiles = []; }
+    try {
+      var wo = JSON.parse(localStorage.getItem(WEAPON_OWNED_KEY) || "[]");
+      ownedWeapons = Array.isArray(wo) ? wo.filter(function (x) { return typeof x === "string"; }) : [];
+    } catch (e) { ownedWeapons = []; }
     try {
       var pl = JSON.parse(localStorage.getItem(PLAN_KEY) || "[]");
       planFiles = Array.isArray(pl) ? pl.filter(function (x) { return typeof x === "string"; }).slice(0, MAX_PLAN) : [];
@@ -6455,6 +6530,31 @@
   }
   function saveOwned() {
     try { localStorage.setItem(OWNED_KEY, JSON.stringify(ownedFiles)); } catch (e) {}
+  }
+  function saveOwnedWeapons() {
+    try { localStorage.setItem(WEAPON_OWNED_KEY, JSON.stringify(ownedWeapons)); } catch (e) {}
+  }
+  function isOwnedWeapon(n) { return isOwnedWeaponList(n); }
+  function isOwnedWeaponList(n) { return !!n && ownedWeapons.indexOf(n) >= 0; }
+  function weaponNamesFromData() {
+    return Object.keys(weaponMap).sort(function (a, b) { return a.localeCompare(b, "zh-Hans-CN"); });
+  }
+  function matchWeaponNames(names) {
+    var out = [], ignored = 0;
+    (names || []).forEach(function (raw) {
+      if (raw == null) return;
+      var s = String(raw).trim();
+      if (!s) return;
+      var hit = null;
+      if (weaponMap[s]) hit = s;
+      if (!hit) {
+        var low = normName(s);
+        Object.keys(weaponMap).some(function (n) { if (normName(n) === low) { hit = n; return true; } return false; });
+      }
+      if (hit) { if (out.indexOf(hit) < 0) out.push(hit); }
+      else ignored++;
+    });
+    return { names: out, ignored: ignored };
   }
   function savePlan() {
     try { localStorage.setItem(PLAN_KEY, JSON.stringify(planFiles)); } catch (e) {}
@@ -6470,7 +6570,7 @@
       '<button class="btn-ghost" type="button" data-box-action="export">导出 Box</button>' +
       '<button class="btn-ghost" type="button" data-box-action="clear">清空</button>' +
       '<span class="box-sep"></span>' +
-      '<button class="btn-ghost" type="button" data-box-action="plan">养成计划 (' + planFiles.length + ')</button>' +
+      '<button class="btn-ghost" type="button" data-box-action="plan">角色计划 (' + planFiles.length + ')</button>' +
       (variant === "chars"
         ? '<label class="box-toggle"><input type="checkbox" id="only-owned"' + (onlyOwned ? ' checked' : '') + '> 只看已拥有</label>'
         : "");
@@ -6603,6 +6703,7 @@
     if (typeof obj === "object") {
       Object.keys(obj).forEach(function (k) {
         var v = obj[k];
+        if (/^(weapons?|ownedWeapons|weapon_names)$/i.test(k)) return;
         if (/^(name|cnName|charName|file|avatar|id|owned|names|characters|operators|roles|list)$/i.test(k)) {
           if (k === "owned" && Array.isArray(v)) { v.forEach(function (x) { out.push(x); }); }
           else collectTokensFromJSON(v, out, keyHit);
@@ -6621,18 +6722,36 @@
     }
     return t.split(/[\s,，;；、]+/).filter(Boolean);
   }
+  function parseBoxWeapons(text) {
+    var weapons = [];
+    try {
+      var j = JSON.parse(String(text || ""));
+      if (j && typeof j === "object" && !Array.isArray(j)) {
+        var arr = j.weapons || j.ownedWeapons || j.weapon_names;
+        if (Array.isArray(arr)) weapons = arr;
+      }
+    } catch (e) {}
+    return weapons;
+  }
+  function applyBoxImportText(text) {
+    var tokens = parseBoxText(text || "");
+    var m = matchNamesToFiles(tokens);
+    var wm = matchWeaponNames(parseBoxWeapons(text || ""));
+    if (!m.files.length && !wm.names.length) return { ok: false };
+    ownedFiles = m.files; ownedWeapons = wm.names; saveOwned(); saveOwnedWeapons();
+    return { ok: true, chars: m.files.length, charsIgnored: m.ignored, weapons: wm.names.length, weaponsIgnored: wm.ignored };
+  }
   function handleBoxFile(file) {
     if (!file) return;
     var reader = new FileReader();
     reader.onload = function () {
-      var tokens = parseBoxText(reader.result || "");
-      var m = matchNamesToFiles(tokens);
-      if (!m.files.length) {
-        setBoxStatus("未识别到本站干员，请检查格式或改用手动勾选", false);
+      var r = applyBoxImportText(reader.result || "");
+      if (!r.ok) {
+        setBoxStatus("未识别到本站干员或武器，请检查格式或改用手动勾选", false);
         return;
       }
-      ownedFiles = m.files; saveOwned(); refreshAfterOwned();
-      setBoxStatus("已从文件导入 " + m.files.length + " 名干员，忽略 " + m.ignored + " 个未识别项", false);
+      refreshAfterOwned();
+      setBoxStatus("已从文件导入 " + r.chars + " 名干员、" + r.weapons + " 把武器（忽略 " + r.charsIgnored + " 个干员项、" + r.weaponsIgnored + " 个武器项）", false);
     };
     reader.onerror = function () { setBoxStatus("文件读取失败，请重试或改用手动勾选", false); };
     reader.readAsText(file, "utf-8");
@@ -6651,7 +6770,7 @@
   function exportBox() {
     var names = ownedFiles.map(function (f) { return charByFile[f] ? charByFile[f].name : null; }).filter(Boolean);
     var payload = { version: (state.data && state.data.version) || "1.7", exportedAt: new Date().toISOString(),
-                    owned: ownedFiles.slice(), names: names };
+                    owned: ownedFiles.slice(), names: names, weapons: ownedWeapons.slice() };
     var text = JSON.stringify(payload, null, 2);
     var done = function () {
       try {
@@ -6672,32 +6791,18 @@
     } catch (e) {}
     done();
   }
-  /* ---------- 养成计划 ---------- */
+  /* ---------- 角色计划 ---------- */
   function planSummary() {
     var chars = planFiles.map(function (f) { return charByFile[f]; }).filter(Boolean);
-    var totals = {};
-    var pending = [];
-    chars.forEach(function (ch) {
-      var km = String(ch.keyMaterial || "").trim();
-      var m = /^(.+?)\s*[×xX*]\s*(\d+)\s*$/.exec(km);
-      if (m) {
-        var mat = m[1].trim();
-        totals[mat] = (totals[mat] || 0) + parseInt(m[2], 10);
-      } else {
-        pending.push(ch.name);
-      }
-    });
-    return { chars: chars, totals: totals, pending: pending };
+    return { chars: chars };
   }
   function renderPlanModal() {
     var m = $("#plan-modal");
     var sum = planSummary();
-    var mats = Object.keys(sum.totals);
-    var totalQty = mats.reduce(function (n, k) { return n + sum.totals[k]; }, 0);
     var html = '<div class="modal-box plan-modal-box">' +
       '<button class="modal-close" type="button" data-close="plan-modal">关闭</button>' +
-      '<h3 id="plan-modal-title">养成计划 (' + planFiles.length + ' / ' + MAX_PLAN + ')</h3>' +
-      '<p class="plan-note">在「全部角色」展开卡片后勾选「加入养成计划」；数据保存在本机 localStorage（key：endfield_plan_ops）。</p>';
+      '<h3 id="plan-modal-title">角色计划 (' + planFiles.length + ' / ' + MAX_PLAN + ')</h3>' +
+      '<p class="plan-note">在「全部角色」展开卡片后勾选「加入角色计划」；数据保存在本机 localStorage（key：endfield_plan_ops）。仅作为角色关注清单，不计算任何养成资源。</p>';
     if (!sum.chars.length) {
       html += '<p class="plan-note" style="margin-top:12px">还没有选择干员。</p></div>';
       m.innerHTML = html; m.hidden = false; return;
@@ -6705,37 +6810,10 @@
     html += '<div class="plan-sec">已选干员（' + sum.chars.length + '）</div><div class="plan-list">' +
       sum.chars.map(function (ch) {
         return '<span class="plan-pill">' + esc(ch.name) + '<button type="button" data-plan-remove="' + esc(ch.file) + '" title="移除">×</button></span>';
-      }).join("") + '</div>';
-    html += '<div class="plan-sec">精英化 / 关键材料合计</div>';
-    if (mats.length) {
-      html += '<p class="plan-note">合计需要 ' + totalQty + ' 份明确数量的材料：</p>' +
-        '<table class="plan-tbl"><thead><tr><th>材料</th><th>需要</th><th>已有</th><th>缺口</th></tr></thead><tbody>' +
-        mats.map(function (k) {
-          return '<tr><td>' + esc(k) + '</td><td data-need="' + esc(k) + '">' + sum.totals[k] + '</td>' +
-            '<td><input type="number" min="0" step="1" class="plan-have" data-mat="' + esc(k) + '" aria-label="' + esc(k) + ' 已有数量" value="0"></td>' +
-            '<td data-gap="' + esc(k) + '">' + sum.totals[k] + '</td></tr>';
-        }).join("") + '</tbody></table>';
-    }
-    if (sum.pending.length) {
-      html += '<div class="plan-sec">材料待确认</div><p class="plan-note">材料待确认，以游戏内为准：' +
-        esc(sum.pending.join("、")) + '</p>';
-    }
-    html += '<p class="plan-note">只汇总 keyMaterial 中有明确数量的材料；写「以游戏内为准」的不硬算、不编造数量。已有数量仅本地临时计算，不保存。</p></div>';
+      }).join("") + '</div></div>';
     m.innerHTML = html;
     m.hidden = false;
   }
-  function updatePlanGaps() {
-    $$("#plan-modal .plan-have").forEach(function (inp) {
-      var k = inp.getAttribute("data-mat");
-      var needEl = document.querySelector('#plan-modal [data-need="' + k + '"]');
-      var gapEl = document.querySelector('#plan-modal [data-gap="' + k + '"]');
-      if (!needEl || !gapEl) return;
-      var need = parseInt(needEl.textContent, 10) || 0;
-      var have = Math.max(0, parseInt(inp.value, 10) || 0);
-      gapEl.textContent = String(Math.max(0, need - have));
-    });
-  }
-
   function $(sel, root) { return (root || document).querySelector(sel); }
   function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
   function esc(v) {
@@ -6990,10 +7068,12 @@
       '</article>';
   }
 
-  /* ---------- 首页 ---------- */
-  function renderHome() {
+  /* ---------- 配队页（view-comps） ---------- */
+  var compsStyle = "all";
+  function renderComps() {
     var grid = $("#grid");
-    var list = state.data.archetypes || [];
+    if (!grid) return;
+    var list = (state.data && state.data.archetypes) || [];
     grid.innerHTML = list.map(function (a, i) {
       var n = (a.subComps || []).length;
       return '<button class="card" type="button" data-arch="' + esc(a.id) + '" style="--i:' + i + '" ' +
@@ -7009,6 +7089,97 @@
     $$(".card[data-arch]", grid).forEach(function (btn) {
       btn.addEventListener("click", function () { openArch(btn.dataset.arch); });
     });
+    applyCompsStyleFilter();
+  }
+  function applyCompsStyleFilter() {
+    var grid = $("#grid");
+    if (!grid) return;
+    var style = compsStyle || "all";
+    $$("#grid .card", grid).forEach(function (c) {
+      c.hidden = style !== "all" && c.getAttribute("data-arch") !== style;
+    });
+    var bar = $("#comps-style-filter");
+    if (bar) {
+      var a = (state.data && state.data.archetypes || []).filter(function (x) { return x.id === style; })[0];
+      bar.hidden = style === "all";
+      bar.innerHTML = style === "all" ? "" : '当前流派筛选：<b>' + esc(a ? a.name : style) + '</b> <button class="btn-ghost" type="button" data-comps-clear-style>清除筛选</button>';
+    }
+  }
+  function parseCompsHash() {
+    var h = String(location.hash || "");
+    var m = /^#comps(?:\?(.*))?$/.exec(h);
+    if (!m) return null;
+    var q = m[1] || "";
+    var sm = /(?:^|&)style=([^&]+)/.exec(q);
+    return sm ? decodeURIComponent(sm[1]) : "all";
+  }
+  function openComps(style, opts) {
+    opts = opts || {};
+    compsStyle = style || "all";
+    if (opts.updateHash !== false) {
+      var hash = "#comps" + (compsStyle !== "all" ? "?style=" + encodeURIComponent(compsStyle) : "");
+      if (location.hash !== hash) { try { history.replaceState(null, "", hash); } catch (e) { location.hash = hash; } }
+    }
+    if (state.view === "comps") { renderComps(); updateNav("comps"); window.scrollTo(0, 0); return; }
+    switchView("comps", function () { renderComps(); document.title = "配队 · 终末地 1.7"; }, "comps");
+  }
+
+  /* ---------- 首页（着陆页，仅概览/导航/森空岛模块） ---------- */
+  function homeStat(n) { return (typeof n === "number" && n > 0) ? String(n) : "暂无"; }
+  function renderHome() {
+    var root = $("#home-root");
+    if (!root) return;
+    var data = state.data || {};
+    var chars = data.characters || [];
+    var weapons = data.weapons || {};
+    var archs = data.archetypes || [];
+    var sb = window.__BUILD_STATIC__ || {};
+    var bpN = Array.isArray(sb.blueprints) ? sb.blueprints.length : 0;
+    var oreN = Array.isArray(sb.orePoints) ? sb.orePoints.length : 0;
+    var buildTime = sb.buildTime || "待注入";
+    var subsN = archs.reduce(function (n, a) { return n + ((a.subComps || []).length); }, 0);
+    var ownedN = 0, ownWeaponsN = 0;
+    try { ownedN = (JSON.parse(localStorage.getItem("endfield_owned_ops") || "[]") || []).length; } catch (e) {}
+    try { ownWeaponsN = (JSON.parse(localStorage.getItem("endfield_owned_weapons") || "[]") || []).length; } catch (e) {}
+    var candN = 0;
+    try { candN = (JSON.parse(localStorage.getItem("ef_blueprint_candidates") || "[]") || []).length; } catch (e) {}
+    var html = '<div class="home-hero">' +
+      '<p class="home-welcome">欢迎管理员进入项目</p>' +
+      '<h1>终末地 1.7 主流配队手册（社区整理版）</h1>' +
+      '<p class="home-sub">静态网页｜无后端｜数据随打包构建更新</p>' +
+      '<p class="home-meta">版本 1.7 · 构建更新时间：<code>' + esc(buildTime) + '</code></p>' +
+      '<p class="home-disclaimer">社区资料汇总，非官方结论，未核验内容标记待补/待确认</p></div>' +
+      '<div class="home-stats" id="home-stats">' +
+        '<span>干员：<b>' + homeStat(chars.length) + '</b></span>' +
+        '<span>武器：<b>' + homeStat(Object.keys(weapons).length) + '</b></span>' +
+        '<span>配队流派：<b>' + homeStat(archs.length) + '</b></span>' +
+        '<span>已核验蓝图：<b>' + homeStat(bpN) + '</b></span>' +
+        '<span>矿点点位：<b>' + homeStat(oreN) + '</b></span></div>' +
+      '<h2 class="home-sec">六大流派</h2><div class="home-styles" id="home-styles">' + archs.map(function (a) {
+        var core = [];
+        ((a.mainComp && a.mainComp.ops) || []).forEach(function (op) {
+          if (core.length < 3) { var nm = op && (op.ref || op.name); if (nm) core.push(nm); }
+        });
+        var n = (a.subComps || []).length;
+        return '<button class="home-style-card" type="button" data-home-style="' + esc(a.id) + '">' +
+          '<span class="hs-name">' + esc(a.name) + '</span>' +
+          '<span class="hs-core">核心干员：' + esc(core.join(" / ") || "待补") + '</span>' +
+          '<span class="hs-count">主方案 1 · 副方案 ' + n + '</span></button>';
+      }).join("") + '</div>' +
+      '<h2 class="home-sec">快捷功能</h2><div class="home-quick" id="home-quick">' +
+        '<button class="home-quick-card" type="button" data-home-go="comps"><b>配队归档</b><span>共 ' + esc(String(archs.length + subsN)) + ' 套方案</span></button>' +
+        '<button class="home-quick-card" type="button" data-home-go="blueprints"><b>基建蓝图库</b><span>已核验 ' + esc(homeStat(bpN)) + '</span></button>' +
+        '<button class="home-quick-card" type="button" data-home-go="follow"><b>蓝图关注</b><span>候选 ' + esc(homeStat(candN)) + '</span></button>' +
+        '<button class="home-quick-card" type="button" data-home-go="oremap"><b>矿点地图</b><span>矿点 ' + esc(homeStat(oreN)) + '</span></button>' +
+        '<button class="home-quick-card" type="button" data-home-go="inventory"><b>BOX &amp; 库存</b><span>已录入干员 ' + esc(String(ownedN)) + '</span></button>' +
+        '<button class="home-quick-card is-disabled" type="button" disabled aria-disabled="true"><b>搜索候选</b><span>功能开发中</span></button></div>' +
+      '<h2 class="home-sec">森空岛账号同步</h2><div id="home-skland">' + sklandPanelHTML() + '</div>' +
+      '<div class="home-footer"><p>社区来源：B站 / NGA / TapTap / 小黑盒 社区整理</p>' +
+      '<details id="home-changelog"><summary>更新记录</summary>' + (data.changelog || []).map(function (c) {
+        return '<p>' + esc(c.date || "") + '：' + esc(c.text || "") + '</p>';
+      }).join("") + '</details>' +
+      '<p>本项目不再提供养成资源计算功能</p></div>';
+    root.innerHTML = html;
   }
 
   /* ---------- 详情页 ---------- */
@@ -7038,7 +7209,7 @@
       btn.addEventListener("click", function () { toggleSub(btn); });
     });
     var back = $(".back", view);
-    if (back) back.addEventListener("click", goHome);
+    if (back) back.addEventListener("click", function () { openComps("all"); });
 
     compIndex = {};
     compIndex[a.mainComp.id] = { comp: a.mainComp, archName: a.name };
@@ -7067,11 +7238,12 @@
     }
   }
 
-  var NAV_VIEWS = ["home", "arch", "chars", "blueprints", "oremap", "inventory", "healthcheck", "candidates"];
-  var NAV_FOR_VIEW = { home: "home", arch: "archive", chars: "archive", blueprints: "blueprints",
-    oremap: "oremap", inventory: "inventory", healthcheck: "healthcheck", candidates: "candidates" };
-  var NAV_DOC_TITLES = { home: TITLE, blueprints: "基建蓝图库 · 终末地 1.7", oremap: "矿点地图 · 终末地 1.7",
-    inventory: "BOX & 库存 · 终末地 1.7", healthcheck: "体检中心 · 终末地 1.7", candidates: "搜索候选 · 终末地 1.7" };
+  var NAV_VIEWS = ["home", "comps", "arch", "chars", "blueprints", "follow", "oremap", "inventory", "riic", "riic-report", "candidates"];
+  var NAV_FOR_VIEW = { home: "home", comps: "comps", arch: "comps", chars: "comps", blueprints: "blueprints", follow: "follow",
+    oremap: "oremap", inventory: "inventory", riic: "riic", riicreport: "riic", candidates: "candidates" };
+  var NAV_DOC_TITLES = { home: TITLE, comps: "配队 · 终末地 1.7", blueprints: "基建蓝图库 · 终末地 1.7", follow: "蓝图关注 · 终末地 1.7",
+    oremap: "矿点地图 · 终末地 1.7", inventory: "BOX & 库存 · 终末地 1.7", riic: "基建排班 · 终末地 1.7", riicreport: "排班报告 · 终末地 1.7",
+    candidates: "搜索候选 · 终末地 1.7" };
   var currentNav = null;
   function updateNav(key) {
     currentNav = key || "home";
@@ -7087,29 +7259,27 @@
     if (!target || NAV_VIEWS.indexOf(target) < 0) return;
     if (target === "home") {
       if (state.view === "home") {
-        renderHome();
-        window.scrollTo(0, 0);
-        updateNav(key);
-        document.title = TITLE;
+        if (location.hash && location.hash !== "#home") { try { history.replaceState(null, "", "#home"); } catch (e) {} }
+        renderHome(); window.scrollTo(0, 0); updateNav(key); document.title = TITLE;
       } else {
+        if (location.hash && location.hash !== "#home") { try { history.replaceState(null, "", "#home"); } catch (e) {} }
         switchView("home", function () { renderHome(); document.title = TITLE; }, key);
       }
       return;
     }
+    if (target === "comps") { openComps("all"); return; }
     switchView(target, function () {
       document.title = NAV_DOC_TITLES[target] || TITLE;
       if (target === "inventory") renderInventory();
       if (target === "blueprints") renderBlueprints();
+      if (target === "follow") renderFollow();
       if (target === "oremap") renderOreMap();
-      if (target === "healthcheck") renderHealthcheck();
     }, key);
   }
 
   function goHome() {
-    switchView("home", function () {
-      renderHome();
-      document.title = TITLE;
-    });
+    if (location.hash && location.hash !== "#home") { try { history.replaceState(null, "", "#home"); } catch (e) {} }
+    switchView("home", function () { renderHome(); document.title = TITLE; }, "home");
   }
 
   function switchView(next, after, navKey) {
@@ -7133,9 +7303,9 @@
     var ms = fadeMs();
     if (ms === 0) swap(); else setTimeout(swap, ms);
     updateNav(navKey || NAV_FOR_VIEW[next] || "home");
-    var STATUS = { home: "已返回流派总览", arch: "已进入流派详情", chars: "已进入全部角色",
-      blueprints: "已进入基建蓝图库", oremap: "已进入矿点地图", inventory: "已进入 BOX & 库存",
-      healthcheck: "已进入体检中心", candidates: "已进入搜索候选" };
+    var STATUS = { home: "已进入首页", comps: "已进入配队", arch: "已进入流派详情", chars: "已进入全部角色",
+      blueprints: "已进入基建蓝图库", follow: "已进入蓝图关注", oremap: "已进入矿点地图", inventory: "已进入 BOX & 库存",
+      riic: "已进入基建排班", riicreport: "已进入排班报告", candidates: "已进入搜索候选" };
     $("#status").textContent = STATUS[next] || "";
   }
 
@@ -7207,20 +7377,12 @@
   }
 
   /* ---------- 基建蓝图库（view-blueprints）---------- */
-var BLUEPRINT_LIST = [
-    { id: "bp-001", name: "333 源石碎片满速产线", author: "社区整理组", version: "1.7", type: "高配", sourceVideo: "https://search.bilibili.com/all?keyword=%E7%BB%88%E6%9C%AB%E5%9C%B0%201.7%20%E6%BA%90%E7%9F%B3%E7%A2%8E%E7%89%87%20333%20%E4%BA%A7%E7%BA%BF", materialList: [{ name: "源石矿", qty: 120 }, { name: "钢制零件", qty: 40 }, { name: "源石碎片", qty: 20 }], note: "三班倒供电，稳定 333 产量；需先解锁二级传送带。", verifyStatus: "complete" },
-    { id: "bp-002", name: "新手起步：自动化零件小线", author: "阿岚", version: "1.7", type: "新手起步", sourceVideo: "https://search.bilibili.com/all?keyword=%E7%BB%88%E6%9C%AB%E5%9C%B0%201.7%20%E6%96%B0%E6%89%8B%20%E8%87%AA%E5%8A%A8%E5%8C%96%20%E9%9B%B6%E4%BB%B6%20%E4%BA%A7%E7%BA%BF", materialList: [{ name: "源石矿", qty: 30 }, { name: "钢制零件", qty: 12 }, { name: "源石碎片", qty: 6 }], note: "占地小，手动补料也能跑，适合刚开基建。", verifyStatus: "partial" },
-    { id: "bp-003", name: "过渡：双路晶体外壳产线", author: "北岛", version: "1.7", type: "过渡", sourceVideo: "https://search.bilibili.com/all?keyword=%E7%BB%88%E6%9C%AB%E5%9C%B0%201.7%20%E6%99%B6%E4%BD%93%E5%A4%96%E5%A3%B3%20%E5%8F%8C%E8%B7%AF%20%E4%BA%A7%E7%BA%BF", materialList: [{ name: "紫晶矿", qty: 60 }, { name: "高晶纤维", qty: 24 }, { name: "晶体外壳", qty: 12 }], note: "双路并联，可按需停一路，便于扩产。", verifyStatus: "pending" },
-    { id: "bp-004", name: "高配：武陵券自动产线", author: "社区整理组", version: "1.7", type: "高配", sourceVideo: "https://search.bilibili.com/all?keyword=%E7%BB%88%E6%9C%AB%E5%9C%B0%201.7%20%E6%AD%A6%E9%99%B5%E5%88%B8%20%E8%87%AA%E5%8A%A8%E4%BA%A7%E7%BA%BF", materialList: [{ name: "源石矿", qty: 200 }, { name: "紫晶矿", qty: 80 }, { name: "钢制零件", qty: 60 }, { name: "精密零件", qty: 30 }], note: "持续产出武陵券，注意留出检修通道。", verifyStatus: "complete" },
-    { id: "bp-005", name: "1.7 低耗电池产线", author: "阿岚", version: "1.7", type: "过渡", sourceVideo: "https://search.bilibili.com/all?keyword=%E7%BB%88%E6%9C%AB%E5%9C%B0%201.7%20%E7%94%B5%E6%B1%A0%20%E4%BD%8E%E8%80%97%20%E4%BA%A7%E7%BA%BF", materialList: [{ name: "源石矿", qty: 50 }, { name: "晶体外壳", qty: 20 }, { name: "源石碎片", qty: 10 }], note: "耗电较低，适合白天挂机。", verifyStatus: "partial" },
-    { id: "bp-006", name: "1.6 经典源石矿循环（参考）", author: "老K", version: "1.6", type: "过渡", sourceVideo: "https://search.bilibili.com/all?keyword=%E7%BB%88%E6%9C%AB%E5%9C%B0%201.6%20%E6%BA%90%E7%9F%B3%E7%9F%BF%20%E5%BE%AA%E7%8E%AF", materialList: [{ name: "源石矿", qty: 90 }, { name: "石料", qty: 40 }], note: "1.6 旧版布局，仅作参考，升级 1.7 后需复核传送带。", verifyStatus: "pending" },
-    { id: "bp-007", name: "新手起步：种植采集小循环", author: "北岛", version: "1.7", type: "新手起步", sourceVideo: "https://search.bilibili.com/all?keyword=%E7%BB%88%E6%9C%AB%E5%9C%B0%201.7%20%E7%A7%8D%E6%A4%8D%20%E9%87%87%E9%9B%86%20%E5%BE%AA%E7%8E%AF", materialList: [{ name: "红矛叶", qty: 12 }, { name: "苦叶", qty: 8 }, { name: "甜根", qty: 6 }], note: "无需供电的采集小循环，可放在基地角落。", verifyStatus: "partial" },
-    { id: "bp-008", name: "高配：装备原件全自动线", author: "老K", version: "1.7", type: "高配", sourceVideo: "https://search.bilibili.com/all?keyword=%E7%BB%88%E6%9C%AB%E5%9C%B0%201.7%20%E8%A3%85%E5%A4%87%E5%8E%9F%E4%BB%B6%20%E5%85%A8%E8%87%AA%E5%8A%A8%20%E4%BA%A7%E7%BA%BF", materialList: [{ name: "钢制零件", qty: 80 }, { name: "精密零件", qty: 40 }, { name: "装备原件", qty: 16 }], note: "满速运行需要稳定供电；建议预留缓冲仓。", verifyStatus: "complete" },
-  ];
-  var BP_TYPES = ["新手起步", "过渡", "高配"];
+  // 正式库：只收人工核对过、带真实链接/作者/原文摘录的条目；当前为空，禁止虚构数据。
+  var BLUEPRINT_CATEGORIES = ["新手开荒", "武陵完整体", "四号谷地完整体", "重建禁区阶段", "单品 / 模块蓝图", "优化 / 衍生", "历史版本"];
+  var BLUEPRINT_LIST = (window.__BUILD_STATIC__ && Array.isArray(window.__BUILD_STATIC__.blueprints)) ? window.__BUILD_STATIC__.blueprints : [];
   var BP_STATUS = { pending: { label: "待核验", cls: "pending" }, partial: { label: "部分核验", cls: "partial" }, complete: { label: "已核验", cls: "complete" } };
   var bpView = "card";
-  var bpFilters = { version: "all", type: "all", author: "all", query: "" };
+  var bpFilters = { category: "all", version: "all", author: "all", status: "all", query: "" };
   function bpStatus(s) { return BP_STATUS[s] || { label: s || "待核验", cls: "pending" }; }
   function bpUnique(key) {
     var out = [];
@@ -7236,17 +7398,25 @@ var BLUEPRINT_LIST = [
   function bpFiltered() {
     var q = (bpFilters.query || "").trim().toLowerCase();
     return BLUEPRINT_LIST.filter(function (b) {
+      if (bpFilters.category !== "all" && b.category !== bpFilters.category) return false;
       if (bpFilters.version !== "all" && b.version !== bpFilters.version) return false;
-      if (bpFilters.type !== "all" && b.type !== bpFilters.type) return false;
-      if (bpFilters.author !== "all" && b.author !== bpFilters.author) return false;
-      if (q && (b.name + " " + b.author + " " + b.note + " " + b.type).toLowerCase().indexOf(q) < 0) return false;
+      if (bpFilters.author !== "all" && b.sourceAuthor !== bpFilters.author) return false;
+      if (bpFilters.status !== "all" && b.verifyStatus !== bpFilters.status) return false;
+      if (q) {
+        var hay = [b.title, b.sourceAuthor, b.sourceSummary, b.mapType, (b.shareCodes || []).join(" "), b.pageNote || ""].join(" ").toLowerCase();
+        if (hay.indexOf(q) < 0) return false;
+      }
       return true;
     });
   }
   function bpTags(b) {
     var st = bpStatus(b.verifyStatus);
-    return '<div class="bp-tags"><span class="bp-tag type">' + esc(b.type) + '</span>' +
+    return '<div class="bp-tags"><span class="bp-tag type">' + esc(b.category || "未分类") + '</span>' +
       '<span class="bp-tag status-' + st.cls + '">' + esc(st.label) + '</span></div>';
+  }
+  function hotText(h) {
+    if (!h || (h.play == null && h.like == null && h.favorite == null)) return "热度待确认";
+    return "播放 " + (h.play == null ? "待确认" : h.play) + " / 点赞 " + (h.like == null ? "待确认" : h.like) + " / 收藏 " + (h.favorite == null ? "待确认" : h.favorite);
   }
   function renderBlueprints() {
     var view = document.getElementById("view-blueprints");
@@ -7257,11 +7427,12 @@ var BLUEPRINT_LIST = [
           '<button class="bp-view-btn' + (bpView === "card" ? " is-active" : "") + '" type="button" data-bp-view="card" aria-pressed="' + (bpView === "card" ? "true" : "false") + '">卡片视图</button>' +
           '<button class="bp-view-btn' + (bpView === "table" ? " is-active" : "") + '" type="button" data-bp-view="table" aria-pressed="' + (bpView === "table" ? "true" : "false") + '">表格视图</button>' +
         '</div>' +
+        bpSelectOptions("bp-filter-category", "全部分类", BLUEPRINT_CATEGORIES, bpFilters.category) +
         bpSelectOptions("bp-filter-version", "全部版本", bpUnique("version"), bpFilters.version) +
-        bpSelectOptions("bp-filter-type", "全部类型", BP_TYPES, bpFilters.type) +
-        bpSelectOptions("bp-filter-author", "全部作者", bpUnique("author"), bpFilters.author) +
-        '<input id="bp-search" class="bp-search" type="search" placeholder="搜索蓝图名称 / 作者 / 备注…" aria-label="搜索蓝图" value="' + esc(bpFilters.query) + '">' +
-        '<button class="btn-ghost" type="button" data-bp-action="import" disabled title="后续开放导入入口">导入蓝图（预留）</button>' +
+        bpSelectOptions("bp-filter-author", "全部作者", bpUnique("sourceAuthor"), bpFilters.author) +
+        bpSelectOptions("bp-filter-status", "全部核验状态", ["pending", "partial", "complete"], bpFilters.status) +
+        '<input id="bp-search" class="bp-search" type="search" placeholder="搜索标题 / 作者 / 蓝图码 / 简介…" aria-label="搜索蓝图" value="' + esc(bpFilters.query) + '">' +
+        '<button class="btn-ghost" type="button" data-bp-action="import" disabled title="正式库只收人工核对后的条目">导入蓝图（预留）</button>' +
         '<span id="bp-count" class="bp-count"></span>' +
       '</div>' +
       '<div id="bp-content"></div>';
@@ -7272,25 +7443,34 @@ var BLUEPRINT_LIST = [
     if (!box) return;
     var list = bpFiltered();
     var countEl = document.getElementById("bp-count");
-    if (countEl) countEl.textContent = "共 " + list.length + " 条蓝图";
-    if (!list.length) { box.innerHTML = '<p class="bp-empty">没有符合条件的蓝图。</p>'; return; }
+    if (countEl) countEl.textContent = "共 " + list.length + " 条已核对蓝图";
+    if (!list.length) {
+      var msg = bpFilters.category === "新手开荒"
+        ? "新手蓝图待核对：暂无已打开原文核对的新手视频；请导入 blueprint_candidates.json 并在「蓝图关注」逐条核对后录入。"
+        : "暂无已核对的正式蓝图；所有条目必须人工打开原文核对后才可录入。产能待确认 / 占地待确认 / 设备数量待确认（原文未写时不编造）。";
+      box.innerHTML = '<p class="bp-empty">' + esc(msg) + '</p>';
+      return;
+    }
     if (bpView === "table") {
       box.innerHTML = '<div class="bp-table-wrap"><table class="bp-table"><thead><tr>' +
-        '<th>名称</th><th>作者</th><th>版本</th><th>类型</th><th>核验状态</th><th>操作</th></tr></thead><tbody>' +
+        '<th>标题</th><th>UP 主</th><th>分类</th><th>地图</th><th>版本</th><th>核验状态</th><th>操作</th></tr></thead><tbody>' +
         list.map(function (b) {
           var st = bpStatus(b.verifyStatus);
-          return '<tr data-bp-open="' + esc(b.id) + '"><td>' + esc(b.name) + '</td><td>' + esc(b.author) + '</td><td>' + esc(b.version) +
-            '</td><td><span class="bp-tag type">' + esc(b.type) + '</span></td><td><span class="bp-tag status-' + st.cls + '">' + esc(st.label) + '</span></td>' +
+          return '<tr data-bp-open="' + esc(b.id) + '"><td>' + esc(b.title || b.name || "") + '</td><td>' + esc(b.sourceAuthor || "") + '</td>' +
+            '<td>' + esc(b.category || "") + '</td><td>' + esc(b.mapType || "待确认") + '</td><td>' + esc(b.version || "待确认") +
+            '</td><td><span class="bp-tag status-' + st.cls + '">' + esc(st.label) + '</span></td>' +
             '<td><button class="btn-ghost" type="button" data-bp-open-btn="' + esc(b.id) + '">详情</button> ' +
             '<button class="btn-ghost" type="button" data-bp-export="' + esc(b.id) + '">导出 JSON</button></td></tr>';
         }).join("") + '</tbody></table></div>';
       return;
     }
     box.innerHTML = '<div class="bp-grid">' + list.map(function (b) {
-      return '<article class="bp-card" data-bp-open="' + esc(b.id) + '" tabindex="0" role="button" aria-label="查看蓝图详情：' + esc(b.name) + '">' +
-        '<div class="bp-card-top"><h3>' + esc(b.name) + '</h3><span class="bp-version">v' + esc(b.version) + '</span></div>' +
-        '<div class="bp-meta">作者：' + esc(b.author) + '</div>' + bpTags(b) +
-        '<p class="bp-note">' + esc(b.note) + '</p>' +
+      return '<article class="bp-card" data-bp-open="' + esc(b.id) + '" tabindex="0" role="button" aria-label="查看蓝图详情：' + esc(b.title || b.name || "") + '">' +
+        '<div class="bp-card-top"><h3>' + esc(b.title || b.name || "") + '</h3><span class="bp-version">v' + esc(b.version || "待确认") + '</span></div>' +
+        '<div class="bp-meta">UP 主：' + esc(b.sourceAuthor || "待确认") + ' · 地图：' + esc(b.mapType || "待确认") + '</div>' + bpTags(b) +
+        '<div class="hc-stats">' + (b.shareCodes || []).map(function (c) { return '<span class="hc-stat">' + esc(c) + '</span>'; }).join("") + '</div>' +
+        '<p class="bp-note">' + esc(b.sourceSummary || "") + '</p>' +
+        '<p class="bp-note">' + esc(hotText(b.hot)) + '</p>' +
         '<div class="bp-actions"><button class="btn-ghost" type="button" data-bp-open-btn="' + esc(b.id) + '">查看详情</button>' +
         '<button class="btn-ghost" type="button" data-bp-export="' + esc(b.id) + '">导出 JSON</button></div>' +
         '</article>';
@@ -7300,54 +7480,56 @@ var BLUEPRINT_LIST = [
     return BLUEPRINT_LIST.filter(function (b) { return b.id === id; })[0] || null;
   }
   function openBlueprintModal(id) {
-    var bp = findBlueprint(id);
-    if (!bp) return;
+    var b = findBlueprint(id);
+    if (!b) return;
     var m = document.getElementById("blueprint-modal");
     if (!m) return;
-    var st = bpStatus(bp.verifyStatus);
-    var mats = (bp.materialList || []).map(function (x) {
-      return '<li><span>' + esc(x.name) + '</span><span>× ' + esc(String(x.qty)) + '</span></li>';
-    }).join("");
+    var st = bpStatus(b.verifyStatus);
+    var codes = (b.shareCodes && b.shareCodes.length) ? b.shareCodes.map(function (c) { return '<span class="hc-stat">' + esc(c) + '</span>'; }).join("") : '<span class="plan-note">蓝图码待确认</span>';
+    var imgs = (b.images && b.images.length) ? b.images.map(function (im) {
+      return '<figure class="bp-image"><img src="' + esc(im.url || "") + '" alt="布局图" loading="lazy"><figcaption>来源：' +
+        (im.sourceUrl ? '<a href="' + esc(im.sourceUrl) + '" target="_blank" rel="noopener noreferrer">原视频</a>' : "待确认") +
+        ' · 时间点：' + esc(im.time || "待确认") + '</figcaption></figure>';
+    }).join("") : '<p class="plan-note">原文未提供独立布局图</p>';
+    var checks = (b.pendingChecks || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join("");
     m.innerHTML = '<div class="modal-box bp-modal-box">' +
       '<button class="modal-close" type="button" data-close="blueprint-modal">关闭</button>' +
-      '<h3 id="blueprint-title">' + esc(bp.name) + '</h3>' +
-      bpTags(bp) +
-      '<div class="bp-detail-meta">作者：' + esc(bp.author) + ' · 版本：' + esc(bp.version) + ' · 类型：' + esc(bp.type) + ' · 核验：' + esc(st.label) + '</div>' +
-      '<div class="bp-sec">来源视频</div>' +
-      '<p class="bp-source"><a href="' + esc(bp.sourceVideo) + '" target="_blank" rel="noopener noreferrer">查看来源视频（B站搜索）</a></p>' +
-      '<div class="bp-sec">材料清单</div><ul class="bp-materials">' + (mats || '<li><span>材料待确认</span><span>—</span></li>') + '</ul>' +
-      '<div class="bp-sec">备注</div><p class="bp-note">' + esc(bp.note) + '</p>' +
-      '<div class="bp-actions"><button class="btn-ghost" type="button" data-bp-export="' + esc(bp.id) + '">导出 JSON</button></div>' +
+      '<h3 id="blueprint-title">' + esc(b.title || b.name || "") + '</h3>' +
+      bpTags(b) +
+      '<div class="bp-detail-meta">UP 主：' + esc(b.sourceAuthor || "待确认") + ' · 平台：' + esc(b.sourcePlatform || "待确认") +
+        ' · 地图：' + esc(b.mapType || "待确认") + ' · 蓝图类型：' + esc(b.blueprintType || "待确认") +
+        ' · 版本：' + esc(b.version || "待确认") + ' · 核验：' + esc(st.label) + '</div>' +
+      '<div class="bp-sec">全部蓝图码</div><div class="hc-stats">' + codes + '</div>' +
+      '<div class="bp-sec">对应布局图</div>' + imgs +
+      '<div class="bp-sec">来源简介</div><p class="bp-note">' + esc(b.sourceSummary || "原文简介待确认") + '</p>' +
+      '<div class="bp-sec">整理说明</div><p class="bp-note">' + esc(b.pageNote || "待确认") + '</p>' +
+      '<div class="bp-sec">待确认项</div><ul class="plan-note">' + (checks || "<li>待确认</li>") + '</ul>' +
+      '<div class="bp-sec">来源视频</div><p class="bp-source"><a href="' + esc(b.sourceUrl || "#") + '" target="_blank" rel="noopener noreferrer">' + esc(b.sourceUrl || "链接待确认") + '</a></p>' +
+      '<div class="bp-sec">产能 / 占地 / 设备 / 热度</div><p class="bp-note">产能：' + esc(b.capacity || "产能待确认") +
+        ' · 占地：' + esc(b.footprint || "待确认") + ' · 设备数量：' + esc(b.devices || "待确认") + ' · ' + esc(hotText(b.hot)) + '</p>' +
+      '<div class="bp-actions"><button class="btn-ghost" type="button" data-bp-export="' + esc(b.id) + '">导出 JSON</button></div>' +
       '</div>';
     m.hidden = false;
   }
   function exportBlueprintJson(id) {
-    var bp = findBlueprint(id);
-    if (!bp) return;
+    var b = findBlueprint(id);
+    if (!b) return;
     try {
-      var blob = new Blob([JSON.stringify(bp, null, 2)], { type: "application/json" });
+      var blob = new Blob([JSON.stringify(b, null, 2)], { type: "application/json" });
       var url = URL.createObjectURL(blob);
       var a = document.createElement("a");
-      a.href = url; a.download = bp.id + "-blueprint.json"; a.style.display = "none";
+      a.href = url; a.download = b.id + "-blueprint.json"; a.style.display = "none";
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
     } catch (e) {}
-    showToast("已导出蓝图 JSON（" + bp.id + "-blueprint.json）");
+    showToast("已导出蓝图 JSON（" + b.id + "-blueprint.json）");
   }
 
   /* ---------- 矿点地图（view-oremap）---------- */
-  var ORE_POINT_LIST = [
-    { id: "op-001", name: "谷地源石露头", region: "四号谷地", resource: ["ore_originium", "ore_stone"], refreshCycle: "每日 04:00", note: "路边露头，单人可采；建议带范围采集工具。", verifyStatus: "complete" },
-    { id: "op-002", name: "谷地紫晶矿脉", region: "四号谷地", resource: ["ore_purple", "ore_blue"], refreshCycle: "每日 04:00", note: "矿脉较分散，沿山壁走一圈。", verifyStatus: "partial" },
-    { id: "op-003", name: "武陵城郊铁矿点", region: "武陵城", resource: ["ore_blue", "ore_copper"], refreshCycle: "每日 04:00", note: "靠近传送点，适合日常顺手采。", verifyStatus: "complete" },
-    { id: "op-004", name: "清波寨铜矿群", region: "清波寨", resource: ["ore_copper", "ore_purple"], refreshCycle: "每日 04:00", note: "怪物较多，建议清怪后再采。", verifyStatus: "partial" },
-    { id: "op-005", name: "矿脉源区深层矿", region: "矿脉源区", resource: ["ore_blue", "ore_copper", "ore_stone"], refreshCycle: "每周一 04:00", note: "周常大矿点，刷新周期长。", verifyStatus: "pending" },
-    { id: "op-006", name: "试验园区周边露头", region: "试验园区", resource: ["ore_originium"], refreshCycle: "每日 04:00", note: "点位未完全核验，注意地形差。", verifyStatus: "pending" },
-    { id: "op-007", name: "供能高地晶簇", region: "供能高地", resource: ["ore_purple"], refreshCycle: "采集后 24h", note: "采集后按个人计时刷新。", verifyStatus: "partial" },
-    { id: "op-008", name: "谷地石料采掘场", region: "四号谷地", resource: ["ore_stone"], refreshCycle: "每日 04:00", note: "石料量大，适合基建前期。", verifyStatus: "complete" },
-    { id: "op-009", name: "武陵城源石富矿", region: "武陵城", resource: ["ore_originium", "ore_blue"], refreshCycle: "每周一 04:00", note: "周常富矿点。", verifyStatus: "partial" },
-    { id: "op-010", name: "清波寨晶矿小径", region: "清波寨", resource: ["ore_purple", "ore_stone"], refreshCycle: "采集后 24h", note: "点位待进一步核验。", verifyStatus: "pending" },
-  ];
+  // 只收攻略明确写过的区域/矿脉；无真实来源不录入，精确坐标未核到用 null。
+  var ORE_POINT_LIST = (window.__BUILD_STATIC__ && Array.isArray(window.__BUILD_STATIC__.orePoints)) ? window.__BUILD_STATIC__.orePoints : [];
+  var ORE_REFRESH_SOURCED = "服务器每日凌晨 4 点重置";
+  var ORE_CATEGORIES = ["原矿", "采集资源（荞花/砂叶，不属于矿点）"];
   var ORE_STATUS = { pending: { label: "待核验", cls: "pending" }, partial: { label: "部分核验", cls: "partial" }, complete: { label: "已核验", cls: "complete" } };
   var oreFilters = { region: "all", resource: "all", cycle: "all", query: "" };
   function oreStatus(s) { return ORE_STATUS[s] || { label: s || "待核验", cls: "pending" }; }
@@ -7360,9 +7542,11 @@ var BLUEPRINT_LIST = [
     }
     return id;
   }
-  function oreUnique(key) {
+  function oreCoord(o) { return (o && o.coordinate && String(o.coordinate).trim()) ? o.coordinate : "坐标待确认"; }
+  function oreRefresh(o) { return (o && o.refreshCycle && String(o.refreshCycle).trim()) ? o.refreshCycle : "刷新时间待确认"; }
+  function oreUnique(key, list) {
     var out = [];
-    ORE_POINT_LIST.forEach(function (o) { if (out.indexOf(o[key]) < 0) out.push(o[key]); });
+    (list || ORE_POINT_LIST).forEach(function (o) { if (out.indexOf(o[key]) < 0) out.push(o[key]); });
     return out;
   }
   function oreResourceIds() {
@@ -7386,9 +7570,9 @@ var BLUEPRINT_LIST = [
     return ORE_POINT_LIST.filter(function (o) {
       if (oreFilters.region !== "all" && o.region !== oreFilters.region) return false;
       if (oreFilters.resource !== "all" && (o.resource || []).indexOf(oreFilters.resource) < 0) return false;
-      if (oreFilters.cycle !== "all" && o.refreshCycle !== oreFilters.cycle) return false;
+      if (oreFilters.cycle !== "all" && oreRefresh(o) !== oreFilters.cycle) return false;
       if (q) {
-        var hay = (o.name + " " + o.region + " " + o.note + " " + (o.resource || []).map(invNameById).join(" ")).toLowerCase();
+        var hay = [o.name, o.region, o.excerpt, (o.resource || []).map(invNameById).join(" "), oreCoord(o)].join(" ").toLowerCase();
         if (hay.indexOf(q) < 0) return false;
       }
       return true;
@@ -7409,10 +7593,10 @@ var BLUEPRINT_LIST = [
         oreSelectOptions("ore-filter-resource", "全部资源", oreResourceIds(), oreFilters.resource, invNameById) +
         oreSelectOptions("ore-filter-cycle", "全部刷新周期", oreUnique("refreshCycle"), oreFilters.cycle) +
         '<input id="ore-search" class="ore-search" type="search" placeholder="搜索矿点名称 / 区域 / 备注…" aria-label="搜索矿点" value="' + esc(oreFilters.query) + '">' +
-        '<button class="btn-ghost" type="button" data-ore-action="import" disabled title="后续开放导入入口">导入矿点（预留）</button>' +
+        '<button class="btn-ghost" type="button" data-ore-action="import" disabled title="只收有真实来源的矿点">导入矿点（预留）</button>' +
         '<span id="ore-count" class="ore-count"></span>' +
       '</div>' +
-      '<div class="ore-board-wrap"><div class="ore-board-head">简易点位标记 <span>文字点位表 · 点击定位到对应矿点详情</span></div><div id="ore-board" class="ore-board"></div></div>' +
+      '<div class="ore-board-wrap"><div class="ore-board-head">简易点位标记 <span>文字点位表 · 仅显示已核实来源的矿点</span></div><div id="ore-board" class="ore-board"></div></div>' +
       '<div id="ore-list" class="ore-list"></div>';
     renderOreList();
   }
@@ -7425,19 +7609,22 @@ var BLUEPRINT_LIST = [
       board.innerHTML = list.length ? list.map(function (o) {
         return '<button class="ore-marker" type="button" data-ore-open="' + esc(o.id) + '" title="' + esc(o.name) + '">' +
           '<span class="ore-pin" aria-hidden="true">●</span>' + esc(o.id.toUpperCase()) + ' · ' + esc(o.name) +
-          ' <em>' + esc(o.region) + '</em></button>';
-      }).join("") : '<span class="plan-note">没有符合筛选的点位。</span>';
+          ' <em>' + esc(oreCoord(o)) + '</em></button>';
+      }).join("") : '<span class="plan-note">煤点待核对：暂无已核实来源的点位。</span>';
     }
     var box = document.getElementById("ore-list");
     if (!box) return;
-    if (!list.length) { box.innerHTML = '<p class="ore-empty">没有符合条件的矿点。</p>'; return; }
+    if (!list.length) {
+      box.innerHTML = '<p class="ore-empty">矿点待核对：暂无已核实来源的矿点；坐标待确认、刷新时间待确认（仅采用「服务器每日凌晨 4 点重置」，未核到不写）。只录攻略明确写过的区域/矿脉；荞花、砂叶属于采集资源，不放入矿点库；石料不当作已核实矿点产出。</p>';
+      return;
+    }
     box.innerHTML = list.map(function (o) {
       var st = oreStatus(o.verifyStatus);
       return '<article class="ore-row" data-ore-open="' + esc(o.id) + '" tabindex="0" role="button" aria-label="查看矿点详情：' + esc(o.name) + '">' +
         '<div class="ore-main"><span class="ore-name"><span class="ore-pin" aria-hidden="true">●</span><span>' + esc(o.name) + '</span></span>' +
-          '<span class="ore-sub">' + esc(o.id.toUpperCase()) + ' · 区域：' + esc(o.region) + '</span></div>' +
+          '<span class="ore-sub">' + esc(o.id.toUpperCase()) + ' · 区域：' + esc(o.region || "待确认") + ' · ' + esc(oreCoord(o)) + '</span></div>' +
         '<div class="ore-res">' + oreResChips(o) + '</div>' +
-        '<span class="ore-cycle">刷新：' + esc(o.refreshCycle) + '</span>' +
+        '<span class="ore-cycle">刷新：' + esc(oreRefresh(o)) + '</span>' +
         '<div class="ore-right"><span class="bp-tag status-' + st.cls + '">' + esc(st.label) + '</span>' +
           '<button class="btn-ghost" type="button" data-ore-open-btn="' + esc(o.id) + '">详情</button>' +
           '<button class="btn-ghost" type="button" data-ore-export="' + esc(o.id) + '">导出 JSON</button></div>' +
@@ -7456,14 +7643,20 @@ var BLUEPRINT_LIST = [
     var res = (o.resource || []).map(function (rid) {
       return '<li><span>' + esc(invNameById(rid)) + ' <code>' + esc(rid) + '</code></span><span>库存资源 ID 已对齐</span></li>';
     }).join("");
+    var checks = (o.pendingChecks || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join("");
     m.innerHTML = '<div class="modal-box ore-modal-box">' +
       '<button class="modal-close" type="button" data-close="ore-modal">关闭</button>' +
       '<h3 id="ore-title">' + esc(o.name) + '</h3>' +
-      '<div class="bp-tags"><span class="bp-tag status-' + st.cls + '">' + esc(st.label) + '</span><span class="bp-tag">' + esc(o.id.toUpperCase()) + '</span></div>' +
-      '<div class="ore-detail-meta">区域：' + esc(o.region) + ' · 刷新时间：' + esc(o.refreshCycle) + ' · 核验：' + esc(st.label) + '</div>' +
+      '<div class="bp-tags"><span class="bp-tag status-' + st.cls + '">' + esc(st.label) + '</span><span class="bp-tag">' + esc(String(o.id).toUpperCase()) + '</span></div>' +
+      '<div class="ore-detail-meta">区域：' + esc(o.region || "待确认") + ' · 坐标：' + esc(oreCoord(o)) + ' · 刷新时间：' + esc(oreRefresh(o)) + ' · 核验：' + esc(st.label) + '</div>' +
       '<div class="bp-sec">全部产出</div><ul class="ore-materials">' + (res || '<li><span>产出待确认</span><span>—</span></li>') + '</ul>' +
-      '<div class="bp-sec">备注</div><p class="bp-note">' + esc(o.note) + '</p>' +
-      '<div class="bp-sec">库存联动</div><p class="bp-note">产出资源 ID 与「BOX & 库存」资源常量对齐（如 ore_originium = 源石矿），后续可一键回填采集数量到 ef_inventory_data。</p>' +
+      '<div class="bp-sec">原文摘录</div><p class="bp-note">' + esc(o.excerpt || "原文摘录待确认") + '</p>' +
+      '<div class="bp-sec">备注</div><p class="bp-note">' + esc(o.note || "暂无备注") + '</p>' +
+      '<div class="bp-sec">地图截图</div>' + (o.mapImage && o.mapImage.url
+        ? '<p class="bp-note"><img src="' + esc(o.mapImage.url) + '" alt="地图截图" style="max-width:100%"><br>来源：' + esc(o.mapImage.sourceUrl || "待确认") + '</p>'
+        : '<p class="bp-note">原文未提供独立地图截图</p>') +
+      '<div class="bp-sec">待确认项</div><p class="bp-note">' + (checks || "坐标待确认、原文摘录待确认、地图截图待确认") + '</p>' +
+      '<div class="bp-sec">来源链接</div><p class="bp-source">' + (o.sourceUrl ? '<a href="' + esc(o.sourceUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(o.sourceUrl) + '</a>' : "链接待确认") + '</p>' +
       '<div class="bp-actions"><button class="btn-ghost" type="button" data-ore-export="' + esc(o.id) + '">导出 JSON</button>' +
       '<button class="btn-ghost" type="button" disabled title="后续开放：按资源 ID 回填库存">回填库存（预留）</button></div>' +
       '</div>';
@@ -7483,208 +7676,192 @@ var BLUEPRINT_LIST = [
     showToast("已导出矿点 JSON（" + o.id + "-orepoint.json）");
   }
 
-  /* ---------- 体检中心（view-healthcheck）---------- */
-  var HEALTH_CHARACTERS = [
-    { name: "明河", weapons: ["唤月", "聚合工业", "白夜新星"] },
-    { name: "弭弗", weapons: ["赤缨", "幻想苦痛", "典范"] },
-    { name: "陈千语", weapons: ["扶摇", "光荣记忆"] },
-    { name: "洁尔佩塔", weapons: ["使命必达", "作品：蚀迹"] },
-    { name: "小刻", weapons: ["甜美交易", "突击流星", "灯火使命", "J.E.T."] },
-    { name: "别礼", weapons: ["赫拉芬格", "破碎君王"] },
-    { name: "祀", weapons: ["玉中身", "悠久传承"] },
-    { name: "莱万汀", weapons: ["熔铸火焰", "黯色火炬", "白夜新星", "十二问"] },
-    { name: "洛茜", weapons: ["狼之绯", "光荣记忆"] },
-    { name: "庄方宜", weapons: ["孤舟", "雾中微光", "遗忘"] },
-    { name: "提弗洛斯", weapons: ["寒夜幽影", "苦难的尽头"] },
-    { name: "骏卫", weapons: ["不知归", "热熔切割器"] },
-    { name: "艾尔黛拉", weapons: ["沧溟星梦"] },
-  ];
-  var HEALTH_MATRIX_LIST = [
-    { id: "hm-001", name: "唤月·主基质", weapon: "唤月", slot: "主槽", statList: ["力量提升", "攻击提升", "巧技"], materialCost: [{ phase: "升级", id: "ore_originium", qty: 120 }, { phase: "升级", id: "craft_steel", qty: 40 }, { phase: "刻印", id: "cur_valley", qty: 200 }, { phase: "刻印", id: "grow_matrix", qty: 4 }], verifyStatus: "complete", note: "主属性强化，优先刻印主词条；库存不足时先补源石矿。" },
-    { id: "hm-002", name: "唤月·技能基质", weapon: "唤月", slot: "技能槽", statList: ["力量提升", "源石技艺强度提升", "附术"], materialCost: [{ phase: "升级", id: "ore_originium", qty: 80 }, { phase: "升级", id: "craft_precision", qty: 20 }, { phase: "刻印", id: "cur_credit", qty: 150 }, { phase: "刻印", id: "grow_skill", qty: 6 }], verifyStatus: "partial", note: "技能词条向，适合术师/混伤配装；附术词条需实战复核。" },
-    { id: "hm-003", name: "赤缨·主基质", weapon: "赤缨", slot: "主槽", statList: ["力量提升", "攻击提升", "巧技"], materialCost: [{ phase: "升级", id: "ore_blue", qty: 100 }, { phase: "升级", id: "craft_steel", qty: 30 }, { phase: "刻印", id: "cur_wuling", qty: 180 }, { phase: "刻印", id: "grow_matrix", qty: 4 }], verifyStatus: "complete", note: "弭弗专武主基质，攻击/巧技优先。" },
-    { id: "hm-004", name: "赤缨·副基质", weapon: "赤缨", slot: "副槽", statList: ["意志提升", "攻击提升", "流转"], materialCost: [{ phase: "升级", id: "ore_copper", qty: 80 }, { phase: "升级", id: "craft_shell", qty: 24 }, { phase: "刻印", id: "cur_dispatch", qty: 120 }, { phase: "刻印", id: "grow_break", qty: 3 }], verifyStatus: "pending", note: "副槽冷却向，待社区进一步验证。" },
-    { id: "hm-005", name: "甜美交易·主基质", weapon: "甜美交易", slot: "主槽", statList: ["敏捷提升", "攻击提升", "效益"], materialCost: [{ phase: "升级", id: "ore_purple", qty: 90 }, { phase: "升级", id: "craft_fiber", qty: 30 }, { phase: "刻印", id: "cur_valley", qty: 160 }, { phase: "刻印", id: "grow_exp", qty: 8 }], verifyStatus: "partial", note: "小刻专武基质，效益词条对循环有影响。" },
-    { id: "hm-006", name: "赫拉芬格·主基质", weapon: "赫拉芬格", slot: "主槽", statList: ["力量提升", "攻击提升", "迸发"], materialCost: [{ phase: "升级", id: "ore_originium", qty: 100 }, { phase: "升级", id: "craft_precision", qty: 18 }, { phase: "刻印", id: "cur_valley", qty: 160 }, { phase: "刻印", id: "grow_matrix", qty: 4 }], verifyStatus: "complete", note: "别礼专武基质，迸发词条优先。" },
-    { id: "hm-007", name: "玉中身·主基质", weapon: "玉中身", slot: "主槽", statList: ["智识提升", "源石技艺强度提升", "附术"], materialCost: [{ phase: "升级", id: "ore_purple", qty: 100 }, { phase: "升级", id: "craft_fiber", qty: 28 }, { phase: "刻印", id: "cur_wuling", qty: 180 }, { phase: "刻印", id: "grow_skill", qty: 6 }], verifyStatus: "partial", note: "祀专武基质，源石技艺/附术向。" },
-    { id: "hm-008", name: "熔铸火焰·主基质", weapon: "熔铸火焰", slot: "主槽", statList: ["智识提升", "攻击提升", "夜幕"], materialCost: [{ phase: "升级", id: "ore_copper", qty: 90 }, { phase: "升级", id: "craft_steel", qty: 36 }, { phase: "刻印", id: "cur_valley", qty: 180 }, { phase: "刻印", id: "grow_break", qty: 3 }], verifyStatus: "complete", note: "莱万汀专武基质，夜幕词条优先。" },
-    { id: "hm-009", name: "狼之绯·主基质", weapon: "狼之绯", slot: "主槽", statList: ["敏捷提升", "灼热伤害提升", "流转"], materialCost: [{ phase: "升级", id: "ore_originium", qty: 90 }, { phase: "升级", id: "craft_precision", qty: 22 }, { phase: "刻印", id: "cur_wuling", qty: 200 }, { phase: "刻印", id: "grow_matrix", qty: 5 }], verifyStatus: "pending", note: "洛茜专武基质，灼热伤害词条待复核。" },
-    { id: "hm-010", name: "孤舟·主基质", weapon: "孤舟", slot: "主槽", statList: ["智识提升", "源石技艺强度提升", "迸发"], materialCost: [{ phase: "升级", id: "ore_blue", qty: 100 }, { phase: "升级", id: "craft_fiber", qty: 30 }, { phase: "刻印", id: "cur_valley", qty: 180 }, { phase: "刻印", id: "grow_skill", qty: 6 }], verifyStatus: "complete", note: "庄方宜专武基质，迸发词条优先。" },
-    { id: "hm-011", name: "孤舟·副基质", weapon: "孤舟", slot: "副槽", statList: ["意志提升", "攻击提升", "流转"], materialCost: [{ phase: "升级", id: "ore_stone", qty: 70 }, { phase: "升级", id: "craft_shell", qty: 20 }, { phase: "刻印", id: "cur_dispatch", qty: 120 }, { phase: "刻印", id: "grow_exp", qty: 6 }], verifyStatus: "pending", note: "副槽回转向，待实战验证。" },
-    { id: "hm-012", name: "寒夜幽影·主基质", weapon: "寒夜幽影", slot: "主槽", statList: ["智识提升", "攻击提升", "附术"], materialCost: [{ phase: "升级", id: "ore_purple", qty: 90 }, { phase: "升级", id: "craft_steel", qty: 28 }, { phase: "刻印", id: "cur_valley", qty: 160 }, { phase: "刻印", id: "grow_break", qty: 3 }], verifyStatus: "partial", note: "提弗洛斯专武基质，附术词条需控轴。" },
-    { id: "hm-013", name: "不知归·主基质", weapon: "不知归", slot: "主槽", statList: ["力量提升", "攻击提升", "效益"], materialCost: [{ phase: "升级", id: "ore_originium", qty: 90 }, { phase: "升级", id: "craft_steel", qty: 32 }, { phase: "刻印", id: "cur_wuling", qty: 180 }, { phase: "刻印", id: "grow_matrix", qty: 4 }], verifyStatus: "complete", note: "骏卫专武基质，效益词条优先。" },
-    { id: "hm-014", name: "沧溟星梦·主基质", weapon: "沧溟星梦", slot: "主槽", statList: ["意志提升", "生命提升", "医疗"], materialCost: [{ phase: "升级", id: "ore_stone", qty: 80 }, { phase: "升级", id: "craft_shell", qty: 24 }, { phase: "刻印", id: "cur_credit", qty: 150 }, { phase: "刻印", id: "grow_exp", qty: 8 }], verifyStatus: "partial", note: "艾尔黛拉专武基质，医疗词条向。" },
-  ];
-  var HC_STATUS = { pending: { label: "待核验", cls: "pending" }, partial: { label: "部分核验", cls: "partial" }, complete: { label: "已核验", cls: "complete" } };
-  var hcView = "card";
-  var hcFilters = { character: "all", weapon: "all", slot: "all", status: "all", query: "" };
-  function hcStatus(s) { return HC_STATUS[s] || { label: s || "待核验", cls: "pending" }; }
-  function hcUnique(key) {
-    var out = [];
-    HEALTH_MATRIX_LIST.forEach(function (m) { if (out.indexOf(m[key]) < 0) out.push(m[key]); });
-    return out;
+  /* ---------- 蓝图关注（view-follow）---------- */
+  var FOLLOW_AUTHORS_DEFAULT = ["萧然 Q", "魔法 Zc 目录", "MR 流星飞", "曳光 UwU", "梦轩 dada", "Bio-Hazard", "金乌___", "良木", "粉红布丁", "倒不如黄粱一梦"];
+  var FOLLOW_CATEGORIES = ["新手开荒", "武陵完整体", "四号谷地完整体", "重建禁区", "模块单品", "优化衍生"];
+  var FOLLOW_STORE_KEY = "ef_follow_authors";
+  var CAND_STORE_KEY = "ef_blueprint_candidates";
+  var followAuthors = null;
+  var followCandidates = null;
+  var followLoaded = false;
+  var followFilters = { author: "all", category: "all", query: "", sort: "latest" };
+  function followNum(v) { return (typeof v === "number" && isFinite(v) && v >= 0) ? v : null; }
+  function followClassify(c) {
+    var t = String((c.title || "") + " " + (c.summary || c.description || "")).toLowerCase();
+    if (/优化|补丁|衍生/.test(t)) return "优化衍生";
+    if (/重建禁区/.test(t)) return "重建禁区";
+    if (/武陵/.test(t) && /完整体|毕业基建|终盘/.test(t)) return "武陵完整体";
+    if (/四号谷地|谷地/.test(t) && /完整体|毕业基建|终盘/.test(t)) return "四号谷地完整体";
+    if (/新手|开荒|前期|入门/.test(t)) return "新手开荒";
+    if (/单品|模块/.test(t)) return "模块单品";
+    if (/历史|旧版|1\.6/.test(t)) return "历史版本";
+    return c.category || "模块单品";
   }
-  function hcChar(name) {
-    return HEALTH_CHARACTERS.filter(function (c) { return c.name === name; })[0] || null;
+  function normalizeCandidate(c, i) {
+    c = c || {};
+    var hot = c.hot && typeof c.hot === "object" ? c.hot : {};
+    var play = followNum(c.play != null ? c.play : hot.play);
+    var like = followNum(c.like != null ? c.like : hot.like);
+    var favorite = followNum(c.favorite != null ? c.favorite : hot.favorite);
+    var codes = Array.isArray(c.shareCodes) ? c.shareCodes.filter(Boolean) : [];
+    if (!codes.length && c.code) codes = [c.code];
+    return {
+      id: c.id || ("cand-" + i),
+      title: c.title || "",
+      author: c.author || c.up || c.owner || "",
+      platform: c.platform || "B站",
+      url: c.url || c.sourceUrl || "",
+      pubdate: c.pubdate || c.publishTime || c.pubDate || "",
+      play: play, like: like, favorite: favorite,
+      cover: c.cover || c.pic || "",
+      summary: c.summary || c.description || c.desc || "",
+      shareCodes: codes,
+      category: c.category || followClassify(c),
+      hot: { play: play, like: like, favorite: favorite },
+      state: c.state || (c.verifyStatus === "rejected" ? "excluded" : "candidate"),
+      verifyStatus: c.verifyStatus || "pending",
+      rejectionReason: c.rejectionReason || "",
+      reviewDecision: c.reviewDecision || "",
+      pendingChecks: Array.isArray(c.pendingChecks) ? c.pendingChecks : [],
+      sourceNote: c.sourceNote || "",
+      attribution: c.attribution || ""
+    };
   }
-  function hcSelectOptions(id, label, values, cur, labelFor) {
-    return '<select id="' + id + '" aria-label="' + label + '">' +
-      '<option value="all">' + label + '</option>' +
-      values.map(function (v) { return '<option value="' + esc(v) + '"' + (v === cur ? " selected" : "") + '>' + esc(labelFor ? labelFor(v) : v) + '</option>'; }).join("") +
-      '</select>';
+  function ensureFollowStore() {
+    if (followLoaded) return;
+    var authors = null, cands = null;
+    try { authors = JSON.parse(localStorage.getItem(FOLLOW_STORE_KEY) || "null"); } catch (e) {}
+    try { cands = JSON.parse(localStorage.getItem(CAND_STORE_KEY) || "null"); } catch (e) {}
+    followAuthors = Array.isArray(authors) && authors.length ? authors : FOLLOW_AUTHORS_DEFAULT.slice();
+    followCandidates = Array.isArray(cands) ? cands.map(normalizeCandidate) : [];
+    followLoaded = true;
   }
-  function hcFiltered() {
-    var q = (hcFilters.query || "").trim().toLowerCase();
-    var ch = hcFilters.character !== "all" ? hcChar(hcFilters.character) : null;
-    return HEALTH_MATRIX_LIST.filter(function (m) {
-      if (ch && ch.weapons.indexOf(m.weapon) < 0) return false;
-      if (hcFilters.weapon !== "all" && m.weapon !== hcFilters.weapon) return false;
-      if (hcFilters.slot !== "all" && m.slot !== hcFilters.slot) return false;
-      if (hcFilters.status !== "all" && m.verifyStatus !== hcFilters.status) return false;
-      if (q) {
-        var hay = (m.name + " " + m.weapon + " " + m.slot + " " + (m.statList || []).join(" ") + " " + (m.note || "")).toLowerCase();
-        if (hay.indexOf(q) < 0) return false;
-      }
+  function saveFollowAuthors() { try { localStorage.setItem(FOLLOW_STORE_KEY, JSON.stringify(followAuthors)); } catch (e) {} }
+  function saveFollowCandidates() { try { localStorage.setItem(CAND_STORE_KEY, JSON.stringify(followCandidates)); } catch (e) {} }
+  function followScore(c) { return (c.play || 0) + (c.like || 0) * 10 + (c.favorite || 0) * 20; }
+  function followHasHeat(c) { return c.play != null || c.like != null || c.favorite != null; }
+  function followHotText(c) {
+    if (!followHasHeat(c)) return "热度待确认";
+    return "播放 " + (c.play == null ? "待确认" : c.play) + " / 点赞 " + (c.like == null ? "待确认" : c.like) +
+      " / 收藏 " + (c.favorite == null ? "待确认" : c.favorite) + " · score " + followScore(c);
+  }
+  function followFiltered() {
+    var q = (followFilters.query || "").trim().toLowerCase();
+    var list = followCandidates.filter(function (c) {
+      if (followFilters.author !== "all" && c.author !== followFilters.author) return false;
+      if (followFilters.category !== "all" && c.category !== followFilters.category) return false;
+      if (q && (c.title + " " + c.author + " " + c.summary + " " + (c.shareCodes || []).join(" ")).toLowerCase().indexOf(q) < 0) return false;
       return true;
     });
+    var val = function (c, k) { var v = k === "score" ? (followHasHeat(c) ? followScore(c) : null) : c[k]; return v == null ? -1 : v; };
+    if (followFilters.sort === "latest") list.sort(function (a, b) { return String(b.pubdate || "").localeCompare(String(a.pubdate || "")); });
+    else if (followFilters.sort === "score") list.sort(function (a, b) { return val(b, "score") - val(a, "score"); });
+    else list.sort(function (a, b) { return val(b, followFilters.sort) - val(a, followFilters.sort); });
+    return list;
   }
-  function hcCostSummary(list) {
-    var totals = {};
-    list.forEach(function (m) {
-      (m.materialCost || []).forEach(function (c) { totals[c.id] = (totals[c.id] || 0) + c.qty; });
-    });
-    return totals;
-  }
-  function hcDiff(id, need) {
-    var inv = invValue(id);
-    var have = inv === null ? 0 : inv;
-    return { inv: inv, have: have, gap: Math.max(0, need - have) };
-  }
-  function hcGapCell(diff) {
-    return '<span class="' + (diff.gap > 0 ? "gap-bad" : "gap-ok") + '">' + diff.gap + '</span>';
-  }
-  function renderHealthcheck() {
-    var view = document.getElementById("view-healthcheck");
-    if (!view) return;
-    view.innerHTML = '<div class="inv-head"><h2>体检中心</h2><span class="arch-en">HEALTH CHECK</span></div>' +
-      '<div class="hc-toolbar">' +
-        '<div class="bp-seg" role="group" aria-label="视图切换">' +
-          '<button class="bp-view-btn' + (hcView === "card" ? " is-active" : "") + '" type="button" data-hc-view="card" aria-pressed="' + (hcView === "card" ? "true" : "false") + '">卡片视图</button>' +
-          '<button class="bp-view-btn' + (hcView === "table" ? " is-active" : "") + '" type="button" data-hc-view="table" aria-pressed="' + (hcView === "table" ? "true" : "false") + '">表格视图</button>' +
-        '</div>' +
-        hcSelectOptions("hc-filter-character", "全部角色", HEALTH_CHARACTERS.map(function (c) { return c.name; }), hcFilters.character) +
-        hcSelectOptions("hc-filter-weapon", "全部武器", hcUnique("weapon"), hcFilters.weapon) +
-        hcSelectOptions("hc-filter-slot", "全部部位", hcUnique("slot"), hcFilters.slot) +
-        hcSelectOptions("hc-filter-status", "全部核验状态", ["pending", "partial", "complete"], hcFilters.status, function (v) { return hcStatus(v).label; }) +
-        '<input id="hc-search" class="hc-search" type="search" placeholder="搜索基质名称 / 武器 / 词条…" aria-label="搜索基质" value="' + esc(hcFilters.query) + '">' +
-        '<button class="btn-ghost" type="button" data-hc-action="import" disabled title="后续开放导入入口">导入基质（预留）</button>' +
-        '<span id="hc-count" class="hc-count"></span>' +
+  function followCardHTML(c, section) {
+    var codes = (c.shareCodes && c.shareCodes.length) ? c.shareCodes.map(function (x) { return '<span class="follow-code">' + esc(x) + '</span>'; }).join("") : '<span class="plan-note">蓝图码待确认</span>';
+    var cover = c.cover ? '<img src="' + esc(c.cover) + '" alt="封面" loading="lazy">' : "封面待确认";
+    var link = c.url ? '<a class="btn-ghost" href="' + esc(c.url) + '" target="_blank" rel="noopener noreferrer" data-follow-open="' + esc(c.id) + '">打开原文</a>' : '<button class="btn-ghost" type="button" disabled>链接待确认</button>';
+    var btns = "";
+    if (section === "candidate") btns = '<button class="btn-ghost" type="button" data-follow-state="check" data-follow-id="' + esc(c.id) + '">标记核对</button>' +
+      '<button class="btn-ghost" type="button" data-follow-state="exclude" data-follow-id="' + esc(c.id) + '">排除</button>';
+    else if (section === "checked") btns = '<button class="btn-ghost" type="button" data-follow-state="candidate" data-follow-id="' + esc(c.id) + '">退回候选</button>' +
+      '<button class="btn-ghost" type="button" data-follow-state="exclude" data-follow-id="' + esc(c.id) + '">排除</button>';
+    else btns = '<button class="btn-ghost" type="button" data-follow-state="candidate" data-follow-id="' + esc(c.id) + '">恢复候选</button>';
+    return '<article class="follow-card" data-follow-card="' + esc(c.id) + '" data-follow-cat="' + esc(c.category || "") + '">' +
+      '<div class="follow-cover">' + cover + '</div>' +
+      '<div class="follow-body">' +
+        '<h3 class="follow-title">' + esc(c.title || "标题待确认") + '</h3>' +
+        '<div class="follow-meta"><span>UP 主：' + esc(c.author || "待确认") + '</span><span>平台：' + esc(c.platform || "B站") + '</span>' +
+          '<span>发布时间：' + esc(c.pubdate || "待确认") + '</span><span>分类：' + esc(c.category || "待确认") + '</span>' +
+          '<span>核验：' + esc(c.verifyStatus || "pending") + '</span>' +
+          (c.attribution ? '<span>' + esc(c.attribution) + '</span>' : "") +
+          (c.rejectionReason ? '<span>排除原因：' + esc(c.rejectionReason) + '</span>' : "") + '</div>' +
+        '<div class="follow-codes">' + codes + '</div>' +
+        '<p class="bp-note">' + esc(c.summary || "简介待确认") + '</p>' +
+        '<div class="follow-hot">' + esc(followHotText(c)) + '</div>' +
       '</div>' +
-      '<div id="hc-summary" class="hc-summary"></div>' +
-      '<div id="hc-list"></div>';
-    renderHealthcheckList();
+      '<div class="follow-actions">' + link + btns + '</div>' +
+      '</article>';
   }
-  function renderHealthcheckList() {
-    var list = hcFiltered();
-    var countEl = document.getElementById("hc-count");
-    if (countEl) countEl.textContent = "共 " + list.length + " 条基质";
-    var sumEl = document.getElementById("hc-summary");
-    if (sumEl) {
-      var ch = hcFilters.character !== "all" ? hcChar(hcFilters.character) : null;
-      var hint = ch
-        ? '<p class="hc-hint"><b>已选角色：' + esc(ch.name) + '</b> · 适配武器：' + esc(ch.weapons.join(" / ")) + ' → 自动带出 <b>' + list.length + '</b> 条基质</p>'
-        : '<p class="hc-hint">选择角色后自动带出适配武器基质；当前显示筛选结果 <b>' + list.length + '</b> 条。</p>';
-      var statSet = [];
-      list.forEach(function (m) { (m.statList || []).forEach(function (s) { if (statSet.indexOf(s) < 0) statSet.push(s); }); });
-      var totals = hcCostSummary(list);
-      var costRows = Object.keys(totals).map(function (id) {
-        var need = totals[id];
-        var diff = hcDiff(id, need);
-        return '<tr><td>' + esc(invNameById(id)) + ' <code>' + esc(id) + '</code></td><td>' + need + '</td><td>' +
-          (diff.inv === null ? '<span style="color:var(--dim)">未录入</span>' : diff.inv) + '</td><td>' + hcGapCell(diff) + '</td></tr>';
-      }).join("");
-      sumEl.innerHTML = hint +
-        '<div class="hc-sec">词条预览（当前筛选 ' + list.length + ' 条基质）</div>' +
-        '<div class="hc-stats">' + (statSet.length ? statSet.map(function (s) { return '<span class="hc-stat">' + esc(s) + '</span>'; }).join("") : '<span class="plan-note">暂无词条</span>') + '</div>' +
-        '<div class="hc-sec">消耗材料汇总（升级 / 刻印合计）</div>' +
-        (costRows
-          ? '<div class="hc-cost-wrap"><table class="hc-cost-table"><thead><tr><th>材料</th><th>需求</th><th>当前库存</th><th>缺口</th></tr></thead><tbody>' + costRows + '</tbody></table></div>'
-          : '<p class="hc-note">当前筛选没有需要消耗的材料。</p>');
-    }
-    var box = document.getElementById("hc-list");
-    if (!box) return;
-    if (!list.length) { box.innerHTML = '<p class="hc-empty">没有符合条件的基质。</p>'; return; }
-    if (hcView === "table") {
-      box.innerHTML = '<div class="hc-table-wrap"><table class="hc-table"><thead><tr>' +
-        '<th>名称</th><th>武器</th><th>部位</th><th>词条</th><th>核验状态</th><th>操作</th></tr></thead><tbody>' +
-        list.map(function (m) {
-          var st = hcStatus(m.verifyStatus);
-          return '<tr data-hc-open="' + esc(m.id) + '"><td>' + esc(m.name) + '</td><td>' + esc(m.weapon) + '</td><td>' + esc(m.slot) + '</td>' +
-            '<td><div class="hc-stats">' + (m.statList || []).map(function (s) { return '<span class="hc-stat">' + esc(s) + '</span>'; }).join("") + '</div></td>' +
-            '<td><span class="bp-tag status-' + st.cls + '">' + esc(st.label) + '</span></td>' +
-            '<td><button class="btn-ghost" type="button" data-hc-open-btn="' + esc(m.id) + '">详情</button> ' +
-            '<button class="btn-ghost" type="button" data-hc-export="' + esc(m.id) + '">导出 JSON</button></td></tr>';
-        }).join("") + '</tbody></table></div>';
-      return;
-    }
-    box.innerHTML = '<div class="hc-grid">' + list.map(function (m) {
-      var st = hcStatus(m.verifyStatus);
-      return '<article class="hc-card" data-hc-open="' + esc(m.id) + '" tabindex="0" role="button" aria-label="查看基质详情：' + esc(m.name) + '">' +
-        '<h3>' + esc(m.name) + '</h3>' +
-        '<div class="hc-meta">武器：' + esc(m.weapon) + ' · 部位：' + esc(m.slot) + '</div>' +
-        '<div class="bp-tags"><span class="bp-tag type">' + esc(m.slot) + '</span><span class="bp-tag status-' + st.cls + '">' + esc(st.label) + '</span></div>' +
-        '<div class="hc-stats">' + (m.statList || []).map(function (s) { return '<span class="hc-stat">' + esc(s) + '</span>'; }).join("") + '</div>' +
-        '<p class="hc-note">' + esc(m.note || "") + '</p>' +
-        '<div class="bp-actions"><button class="btn-ghost" type="button" data-hc-open-btn="' + esc(m.id) + '">查看详情</button>' +
-        '<button class="btn-ghost" type="button" data-hc-export="' + esc(m.id) + '">导出 JSON</button></div>' +
-        '</article>';
-    }).join("") + '</div>';
+  function renderFollow() {
+    var view = document.getElementById("view-follow");
+    if (!view) return;
+    ensureFollowStore();
+    view.innerHTML = '<div class="inv-head"><h2>蓝图关注</h2><span class="arch-en">BLUEPRINT FOLLOW</span></div>' +
+      '<div class="follow-box">' +
+        '<div class="bp-sec">关注作者（点击按作者查看蓝图视频）</div>' +
+        '<div class="follow-authors">' + followAuthors.map(function (a) {
+          return '<span class="follow-author' + (followFilters.author === a ? " is-active" : "") + '">' +
+            '<button class="follow-author-btn" type="button" data-follow-author="' + esc(a) + '">' + esc(a) + '</button>' +
+            '<button class="follow-author-x" type="button" data-follow-remove="' + esc(a) + '" title="取消关注">×</button></span>';
+        }).join("") + '</div>' +
+        '<div class="follow-add"><input id="follow-input" type="text" placeholder="输入 UP 主名称添加关注" aria-label="添加关注作者">' +
+          '<button class="btn-ghost" type="button" data-follow-action="add-author">添加关注</button>' +
+          '<button class="btn-ghost" type="button" data-follow-action="reset-authors">恢复首批作者</button></div>' +
+      '</div>' +
+      '<div class="follow-toolbar">' +
+        '<select id="follow-filter-author" aria-label="作者筛选"><option value="all">全部作者</option>' + followAuthors.map(function (a) { return '<option value="' + esc(a) + '"' + (followFilters.author === a ? " selected" : "") + '>' + esc(a) + '</option>'; }).join("") + '</select>' +
+        '<select id="follow-filter-category" aria-label="分类筛选"><option value="all">全部分类</option>' + FOLLOW_CATEGORIES.map(function (c) { return '<option value="' + esc(c) + '"' + (followFilters.category === c ? " selected" : "") + '>' + esc(c) + '</option>'; }).join("") + '</select>' +
+        '<select id="follow-sort" aria-label="排序"><option value="latest"' + (followFilters.sort === "latest" ? " selected" : "") + '>最新发布</option>' +
+          '<option value="score"' + (followFilters.sort === "score" ? " selected" : "") + '>热度（score）</option>' +
+          '<option value="play"' + (followFilters.sort === "play" ? " selected" : "") + '>播放量</option>' +
+          '<option value="like"' + (followFilters.sort === "like" ? " selected" : "") + '>点赞</option>' +
+          '<option value="favorite"' + (followFilters.sort === "favorite" ? " selected" : "") + '>收藏</option></select>' +
+        '<input id="follow-search" type="search" placeholder="搜索标题 / UP 主 / 蓝图码…" aria-label="搜索候选" value="' + esc(followFilters.query) + '">' +
+        '<label class="follow-import-label">导入 blueprint_candidates.json<input type="file" id="follow-import" accept=".json"></label>' +
+        '<span id="follow-count" class="follow-count"></span>' +
+      '</div>' +
+      '<div class="bp-sec">候选区（pending，仅候选）</div><div class="follow-section" id="follow-candidate"></div>' +
+      '<div class="bp-sec">核对区（人工打开原文核对后）</div><div class="follow-section" id="follow-checked"></div>' +
+      '<div class="bp-sec">排除区</div><div class="follow-section" id="follow-excluded"></div>';
+    renderFollowLists();
   }
-  function findHealthMatrix(id) {
-    return HEALTH_MATRIX_LIST.filter(function (m) { return m.id === id; })[0] || null;
-  }
-  function openHealthModal(id) {
-    var m = findHealthMatrix(id);
-    if (!m) return;
-    var el = document.getElementById("health-modal");
-    if (!el) return;
-    var st = hcStatus(m.verifyStatus);
-    var grouped = {};
-    (m.materialCost || []).forEach(function (c) {
-      (grouped[c.phase] = grouped[c.phase] || []).push(c);
+  function renderFollowLists() {
+    ensureFollowStore();
+    var list = followFiltered();
+    var ext = document.getElementById("follow-count");
+    if (ext) ext.textContent = "共 " + list.length + " 条候选（当前筛选）";
+    var groups = { candidate: [], checked: [], excluded: [] };
+    list.forEach(function (c) { (groups[c.state] || groups.candidate).push(c); });
+    ["candidate", "checked", "excluded"].forEach(function (key) {
+      var box = document.getElementById("follow-" + key);
+      if (!box) return;
+      if (!groups[key].length) {
+        box.innerHTML = '<p class="follow-empty">' + (key === "candidate" ? "暂无候选；请导入抓取器生成的 blueprint_candidates.json。" : key === "checked" ? "暂无已核对条目。" : "暂无已排除条目。") + '</p>';
+      } else {
+        box.innerHTML = groups[key].map(function (c) { return followCardHTML(c, key); }).join("");
+      }
     });
-    var costHTML = Object.keys(grouped).map(function (phase) {
-      return grouped[phase].map(function (c) {
-        var diff = hcDiff(c.id, c.qty);
-        return '<li><span><span class="hc-phase">' + esc(phase) + '</span> ' + esc(invNameById(c.id)) + ' <code>' + esc(c.id) + '</code></span>' +
-          '<span>需求 ' + c.qty + ' · 库存 ' + (diff.inv === null ? "未录入" : diff.inv) + ' · 缺口 ' + hcGapCell(diff) + '</span></li>';
-      }).join("");
-    }).join("");
-    el.innerHTML = '<div class="modal-box hc-modal-box">' +
-      '<button class="modal-close" type="button" data-close="health-modal">关闭</button>' +
-      '<h3 id="health-title">' + esc(m.name) + '</h3>' +
-      '<div class="bp-tags"><span class="bp-tag type">' + esc(m.slot) + '</span><span class="bp-tag status-' + st.cls + '">' + esc(st.label) + '</span></div>' +
-      '<div class="hc-detail-meta">武器：' + esc(m.weapon) + ' · 部位：' + esc(m.slot) + ' · 核验：' + esc(st.label) + '</div>' +
-      '<div class="bp-sec">全部属性 / 词条</div><div class="hc-stats">' + (m.statList || []).map(function (s) { return '<span class="hc-stat">' + esc(s) + '</span>'; }).join("") + '</div>' +
-      '<div class="bp-sec">消耗清单与库存缺口</div><ul class="hc-cost-list">' + (costHTML || '<li><span>消耗待确认</span><span>—</span></li>') + '</ul>' +
-      '<div class="bp-sec">备注</div><p class="hc-note">' + esc(m.note || "暂无备注") + '</p>' +
-      '<div class="bp-actions"><button class="btn-ghost" type="button" data-hc-export="' + esc(m.id) + '">导出 JSON</button>' +
-      '<button class="btn-ghost" type="button" disabled title="后续开放：一键扣除 ef_inventory_data 对应材料">一键扣除库存（预留）</button></div>' +
-      '</div>';
-    el.hidden = false;
   }
-  function exportHealthJson(id) {
-    var m = findHealthMatrix(id);
-    if (!m) return;
+  function addFollowAuthor() {
+    var inp = document.getElementById("follow-input");
+    var name = (inp ? inp.value : "").trim();
+    if (!name) { showToast("请输入 UP 主名称"); return; }
+    ensureFollowStore();
+    if (followAuthors.indexOf(name) >= 0) { showToast("已在关注列表中"); return; }
+    followAuthors.push(name); saveFollowAuthors(); renderFollow();
+    showToast("已添加关注：" + name);
+  }
+  function removeFollowAuthor(name) {
+    ensureFollowStore();
+    followAuthors = followAuthors.filter(function (a) { return a !== name; });
+    if (followFilters.author === name) followFilters.author = "all";
+    saveFollowAuthors(); renderFollow();
+  }
+  function importFollowCandidates(text) {
     try {
-      var blob = new Blob([JSON.stringify(m, null, 2)], { type: "application/json" });
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement("a");
-      a.href = url; a.download = m.id + "-matrix.json"; a.style.display = "none";
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-    } catch (e) {}
-    showToast("已导出基质 JSON（" + m.id + "-matrix.json）");
+      var j = JSON.parse(text);
+      var arr = Array.isArray(j) ? j : (j && Array.isArray(j.candidates) ? j.candidates : null);
+      if (!arr) throw new Error("bad");
+      ensureFollowStore();
+      followCandidates = arr.map(function (c, i) { return normalizeCandidate(c, i); });
+      saveFollowCandidates(); renderFollowLists();
+      showToast("已导入 " + followCandidates.length + " 条候选（全部 pending）");
+    } catch (e) {
+      showToast("blueprint_candidates.json 解析失败", "error");
+    }
   }
 
   /* ---------- BOX & 库存（view-inventory）---------- */
@@ -7749,22 +7926,6 @@ var BLUEPRINT_LIST = [
     setInvStatus("res", "已保存库存：已录入 " + setN + " 项，未录入 " + (total - setN) + " 项（ef_inventory_data）");
     showToast("已保存库存");
   }
-  function ensureBoxExtra() {
-    if (boxExtraLoaded && boxExtra) return;
-    var raw = {};
-    try { raw = JSON.parse(localStorage.getItem(BOX_EXTRA_KEY) || "{}"); } catch (e) { raw = {}; }
-    if (!raw || typeof raw !== "object" || Array.isArray(raw)) raw = {};
-    boxExtra = raw; boxExtraLoaded = true;
-  }
-  function extraOf(file) {
-    ensureBoxExtra();
-    var e = boxExtra[file];
-    return (e && typeof e === "object") ? e : {};
-  }
-  function saveBoxExtra() {
-    ensureBoxExtra();
-    try { localStorage.setItem(BOX_EXTRA_KEY, JSON.stringify(boxExtra)); } catch (e) {}
-  }
   function updateInvQty(t) {
     ensureInvDraft();
     var id = t.getAttribute("data-inv-id");
@@ -7778,15 +7939,6 @@ var BLUEPRINT_LIST = [
     t.classList.toggle("is-unset", raw === "");
     var row = t.closest(".inv-row");
     if (row) row.classList.toggle("is-unset", raw === "");
-  }
-  function saveExtraField(t) {
-    var f = t.getAttribute("data-extra-file");
-    var field = t.getAttribute("data-extra-field");
-    if (!f || !field) return;
-    ensureBoxExtra();
-    if (!boxExtra[f] || typeof boxExtra[f] !== "object") boxExtra[f] = {};
-    boxExtra[f][field] = t.value;
-    saveBoxExtra();
   }
   function applyInventoryFilter() {
     var root = document.getElementById("view-inventory");
@@ -7812,14 +7964,271 @@ var BLUEPRINT_LIST = [
     var emptyEl = document.getElementById("inv-empty");
     if (emptyEl) emptyEl.hidden = anyShown;
   }
+  /* ---------- 森空岛扫码同步（前端只调用后端代理，不直连 skland、不持久化凭证） ---------- */
+  var SKLAND_PROXY_BASE = (typeof window !== "undefined" && window.__SKLAND_PROXY_BASE__) || "/api/skland";
+  function sklandSetStatus(msg, isErr) {
+    var el = document.getElementById("skland-status");
+    if (!el) el = document.getElementById("inv-box-status");
+    if (el) { el.textContent = msg || ""; el.classList.toggle("is-err", !!isErr); }
+  }
+  function sklandPick(fields, keys) {
+    for (var i = 0; i < keys.length; i++) {
+      var v = fields[keys[i]];
+      if (v !== undefined && v !== null && v !== "") return v;
+    }
+    return null;
+  }
+  function sklandShow(v) { return (v === undefined || v === null || v === "") ? "未知" : String(v); }
+  function renderSidebarAccount() {
+    var el = document.getElementById("sidebar-account");
+    if (!el) return;
+    var a = sklandState.account;
+    if (a) {
+      el.innerHTML = '<div class="sa-name">' + esc(a.nickname || "角色信息暂不可用") + '</div>' +
+        '<div class="sa-state">已连接</div>' +
+        '<div class="bp-actions"><button class="btn-ghost" type="button" data-skland-action="resync">重新同步</button>' +
+        '<button class="btn-ghost" type="button" data-skland-action="disconnect">断开连接</button></div>';
+    } else {
+      el.innerHTML = '<div class="sa-state">未登录森空岛</div>' +
+        '<div class="bp-actions"><button class="btn-ghost" type="button" data-skland-action="login">登录账号</button></div>';
+    }
+  }
+  function sklandPanelHTML() {
+    var a = sklandState.account;
+    var fixed = '<p class="plan-note">森空岛仅同步账号信息、干员与武器，材料、基质、资源库存暂不支持自动同步</p>';
+    if (!a) {
+      return '<div class="skland-panel"><div class="bp-actions"><button class="btn-ghost" type="button" data-skland-action="start">森空岛扫码导入角色&amp;武器</button></div>' + fixed + '</div>';
+    }
+    var f = sklandState.fields || {};
+    var level = sklandPick(f, ["level", "accountLevel", "roleLevel", "lv"]);
+    var sign = sklandPick(f, ["signature", "sign", "title", "titles"]);
+    var sanityCur = sklandPick(f, ["sanity", "currentSanity", "sanityCurrent", "current_sanity", "ap", "currentAp"]);
+    var sanityMax = sklandPick(f, ["sanityMax", "maxSanity", "sanityLimit", "sanity_max", "maxAp", "apMax"]);
+    var sanityRec = sklandPick(f, ["recoverTime", "recoveryTime", "sanityRecoverTime", "nextRecover", "recoverCountdown", "sanityRecover"]);
+    var story = sklandPick(f, ["chapter", "mainProgress", "storyProgress", "mainChapter", "progress"]);
+    var baseLv = sklandPick(f, ["baseLevel", "endfieldLevel", "homeLevel", "buildingLevel"]);
+    var createTime = sklandPick(f, ["createTime", "createdAt", "registerTime", "create_time"]);
+    var used = { level: 1, signature: 1, sign: 1, title: 1, titles: 1, sanity: 1, currentSanity: 1, sanityCurrent: 1, current_sanity: 1, ap: 1, currentAp: 1,
+      sanityMax: 1, maxSanity: 1, sanityLimit: 1, sanity_max: 1, maxAp: 1, apMax: 1, recoverTime: 1, recoveryTime: 1, sanityRecoverTime: 1, nextRecover: 1, recoverCountdown: 1, sanityRecover: 1,
+      chapter: 1, mainProgress: 1, storyProgress: 1, mainChapter: 1, progress: 1, baseLevel: 1, endfieldLevel: 1, homeLevel: 1, buildingLevel: 1,
+      createTime: 1, createdAt: 1, registerTime: 1, create_time: 1, nickname: 1, nickName: 1, roleName: 1, uid: 1, roleId: 1, hgUid: 1, server: 1, serverName: 1 };
+    var extraRows = [];
+    Object.keys(f).forEach(function (k) {
+      if (used[k]) return;
+      if (/cred|token|secret|cookie|auth|password|session/i.test(k)) return;
+      var v = f[k];
+      if (v === null || v === undefined || v === "") return;
+      if (typeof v === "object") return;
+      extraRows.push('<div><span>' + esc(k) + '：</span>' + esc(String(v)) + '</div>');
+    });
+    var sanityHtml;
+    if (sanityCur !== null || sanityMax !== null) {
+      sanityHtml = '<div><span>当前理智 / 上限：</span>' + esc(sklandShow(sanityCur)) + ' / ' + esc(sklandShow(sanityMax)) +
+        (sanityRec !== null ? ' <span>恢复倒计时：</span>' + esc(String(sanityRec)) : '') + '</div>';
+    } else {
+      sanityHtml = '<div><span>理智信息：</span>接口不支持</div>';
+    }
+    var progressHtml = '';
+    if (story !== null) progressHtml += '<div><span>主线 / 章节进度：</span>' + esc(String(story)) + '</div>';
+    if (baseLv !== null) progressHtml += '<div><span>终末地基建等级：</span>' + esc(String(baseLv)) + '</div>';
+    if (createTime !== null) progressHtml += '<div><span>账号创建时间：</span>' + esc(String(createTime)) + '</div>';
+    if (!progressHtml) progressHtml = '<div><span>主线 / 章节进度：</span>接口不支持</div><div><span>终末地基建等级：</span>接口不支持</div><div><span>账号创建时间：</span>接口不支持</div>';
+    return '<div class="skland-panel"><h3>森空岛账号</h3>' +
+      '<div class="bp-sec">A. 账号信息</div><div class="skland-kv">' +
+      '<div><span>昵称：</span>' + esc(sklandShow(a.nickname)) + '</div>' +
+      '<div><span>UID：</span>' + esc(sklandShow(a.uid)) + '</div>' +
+      '<div><span>服务器：</span>' + esc(sklandShow(a.server)) + '</div>' +
+      '<div><span>账号等级：</span>' + esc(level === null ? "未知" : String(level)) + '</div>' +
+      (sign !== null ? '<div><span>签名 / 称号：</span>' + esc(String(sign)) + '</div>' : '') +
+      '<div><span>同步干员总数：</span>' + esc(String(a.charactersTotal || 0)) + '</div>' +
+      '<div><span>同步武器总数：</span>' + esc(String(a.weaponsTotal || 0)) + '</div></div>' +
+      '<div class="bp-sec">B. 资源与进度（接口支持才渲染）</div><div class="skland-kv">' + sanityHtml + progressHtml + extraRows.join("") + '</div>' +
+      '<div class="bp-actions"><button class="btn-ghost" type="button" data-skland-action="resync">重新同步</button>' +
+      '<button class="btn-ghost" type="button" data-skland-action="clear">清除同步信息</button></div>' + fixed + '</div>';
+  }
+  function sklandStopPoll() {
+    if (sklandState.qrTimer) { clearTimeout(sklandState.qrTimer); sklandState.qrTimer = null; }
+  }
+  function sklandApi(path, opts) {
+    opts = opts || {};
+    var init = { method: opts.method || "GET", headers: { "Accept": "application/json" }, credentials: "omit" };
+    if (opts.body !== undefined) { init.headers["Content-Type"] = "application/json"; init.body = JSON.stringify(opts.body); }
+    return fetch(SKLAND_PROXY_BASE + path, init).then(function (r) {
+      return r.text().then(function (txt) {
+        var j = null; try { j = txt ? JSON.parse(txt) : null; } catch (e) {}
+        if (!r.ok || !j || j.error) throw new Error((j && j.error) || ("接口异常（HTTP " + r.status + "）"));
+        return j;
+      });
+    });
+  }
+  function openSklandModal() {
+    var m = document.getElementById("skland-modal");
+    if (!m) return;
+    sklandStopPoll();
+    m.innerHTML = '<div class="modal-box skland-modal-box">' +
+      '<button class="modal-close" type="button" data-close="skland-modal">关闭</button>' +
+      '<h3 id="skland-title">森空岛同步</h3>' +
+      '<p class="plan-note">非官方工具：森空岛仅同步账号信息、干员与武器，材料、基质、资源库存暂不支持自动同步；凭证只交给后端代理并留在服务端内存。</p>' +
+      '<label class="riic-row"><input type="checkbox" id="skland-terms"> 我已阅读并同意 <a href="#terms" onclick="return false">《服务条款》</a> 与 <a href="#privacy" onclick="return false">《隐私政策》</a></label>' +
+      '<div class="bp-sec">扫码登录</div>' +
+      '<div id="skland-qr-wrap" class="skland-qr">请先勾选服务条款与隐私政策</div>' +
+      '<p class="box-status" id="skland-status"></p>' +
+      '<div class="bp-actions"><button class="btn-ghost" type="button" data-skland-modal-action="qr" disabled>生成二维码</button>' +
+      '<button class="btn-ghost" type="button" data-skland-modal-action="retry">刷新二维码</button></div>' +
+      '<div class="bp-sec">凭证导入（备选）</div>' +
+      '<label class="riic-row">森空岛凭证（data.content）<input type="password" id="skland-cred" autocomplete="off" spellcheck="false" placeholder="粘贴凭证"></label>' +
+      '<p class="plan-note">凭证等同于登录权限；仅提交给后端代理换取会话，不写入 localStorage、URL、日志或分享快照。</p>' +
+      '<div class="bp-actions"><button class="btn-ghost" type="button" data-skland-modal-action="import-cred" disabled>导入凭证</button>' +
+      '<button class="btn-ghost" type="button" data-skland-modal-action="cancel">取消</button></div></div>';
+    m.hidden = false;
+  }
+  function sklandTermsOk() {
+    var cb = document.getElementById("skland-terms");
+    return !!(cb && cb.checked);
+  }
+  function sklandUpdateTermsButtons() {
+    var ok = sklandTermsOk();
+    var m = document.getElementById("skland-modal");
+    if (!m) return;
+    Array.prototype.forEach.call(m.querySelectorAll('[data-skland-modal-action="qr"],[data-skland-modal-action="import-cred"]'), function (b) { b.disabled = !ok; });
+    if (!ok) {
+      var wrap = document.getElementById("skland-qr-wrap");
+      if (wrap) wrap.textContent = "请先勾选服务条款与隐私政策";
+    }
+  }
+  function sklandImportCred() {
+    if (!sklandTermsOk()) { sklandSetStatus("请先勾选服务条款与隐私政策", true); return; }
+    var inp = document.getElementById("skland-cred");
+    var cred = (inp && inp.value || "").trim();
+    if (!cred) { sklandSetStatus("请粘贴森空岛凭证", true); return; }
+    sklandSetStatus("正在通过后端代理校验凭证…", false);
+    sklandApi("/token", { method: "POST", body: { cred: cred } }).then(function (d) {
+      if (inp) inp.value = "";
+      if (!d.sessionId) throw new Error("后端未返回会话");
+      sklandApplySyncData(d, d.sessionId);
+    }).catch(function (e) { if (inp) inp.value = ""; sklandFail(e); });
+  }
+  function sklandStartQr() {
+    if (!sklandTermsOk()) { sklandSetStatus("请先勾选服务条款与隐私政策", true); return; }
+    sklandStopPoll();
+    sklandState.sessionId = null;
+    var wrap = document.getElementById("skland-qr-wrap");
+    if (wrap) wrap.textContent = "正在生成二维码…";
+    sklandSetStatus("正在生成二维码…", false);
+    sklandApi("/qr/start", { method: "POST", body: {} }).then(function (d) {
+      sklandState.sessionId = d.sessionId || d.session || "";
+      if (!sklandState.sessionId) throw new Error("后端未返回会话");
+      var src = d.qrDataUrl || d.qrImage || d.qrUrl || "";
+      wrap = document.getElementById("skland-qr-wrap");
+      if (wrap) wrap.innerHTML = src ? '<img id="skland-qr-img" src="' + esc(src) + '" alt="森空岛登录二维码">' : '<span>二维码待确认</span>';
+      sklandSetStatus("请使用森空岛 App 扫码授权", false);
+      sklandPollQr(sklandState.sessionId);
+    }).catch(function (e) {
+      var msg = (e && e.message) || "";
+      if (/未配置|不支持|HTTP 503/.test(msg)) { sklandSetStatus("当前接口不支持扫码登录", true); }
+      else sklandFail(e);
+    });
+  }
+  function sklandPollQr(sid) {
+    sklandApi("/qr/status?sessionId=" + encodeURIComponent(sid)).then(function (d) {
+      var modal = document.getElementById("skland-modal");
+      if (!modal || modal.hidden) return;
+      var st = String(d.status || "").toLowerCase();
+      if (st === "confirmed" || st === "success") { sklandComplete(sid); return; }
+      if (st === "scanned") sklandSetStatus("已扫码，请在森空岛 App 中确认授权", false);
+      else if (st === "expired") { sklandSetStatus("二维码已过期，请点击刷新二维码", true); return; }
+      else if (st === "failed" || st === "error") { sklandFail(new Error(d.message || "扫码失败")); return; }
+      sklandState.qrTimer = setTimeout(function () { sklandPollQr(sid); }, 2000);
+    }).catch(function (e) { sklandFail(e); });
+  }
+  function sklandApplySyncData(d, sid) {
+    var acc = d.account || {};
+    var chars = Array.isArray(d.characters) ? d.characters : [];
+    var weapons = Array.isArray(d.weapons) ? d.weapons : [];
+    var cm = matchNamesToFiles(chars);
+    var wm = matchWeaponNames(weapons);
+    if (!cm.files.length && !wm.names.length) throw new Error("后端返回的干员与武器均未能匹配本站数据");
+    sklandState.preChars = ownedFiles.slice();
+    sklandState.preWeapons = ownedWeapons.slice();
+    sklandState.chars = cm.files;
+    sklandState.weapons = wm.names;
+    sklandState.sessionId = sid;
+    sklandState.fields = (d.fields && typeof d.fields === "object" && !Array.isArray(d.fields)) ? d.fields : {};
+    sklandState.account = {
+      nickname: acc.nickname || acc.name || null,
+      uid: acc.uid || acc.roleId || null,
+      server: acc.server || acc.serverName || acc.serverId || null,
+      charactersTotal: cm.files.length,
+      weaponsTotal: wm.names.length
+    };
+    // 同步返回的干员详情/设施等级只保存到内存供编辑名单与设施卡显示，不参与效率计算
+    (Array.isArray(d.operatorDetails) ? d.operatorDetails : []).forEach(function (op) {
+      if (!op || !op.name) return;
+      var ch = charIndex[op.name] || charByFile[op.name];
+      if (!ch) return;
+      if (typeof op.level === "number") ch.level = op.level;
+      if (op.elite !== undefined && op.elite !== null) ch.elite = op.elite;
+      if (Array.isArray(op.riicSkills)) ch.riicSkills = op.riicSkills.slice();
+      if (op.moodBase !== undefined && op.moodBase !== null) ch.moodBase = op.moodBase;
+      if (op.facilityLevel !== undefined && op.facilityLevel !== null) ch.facilityLevel = op.facilityLevel;
+      riicMeta[op.name] = { level: op.level, elite: op.elite, riicSkills: op.riicSkills, moodBase: op.moodBase, facilityLevel: op.facilityLevel };
+    });
+    if (d.facilityLevels && typeof d.facilityLevels === "object") riicFacilityLevels = d.facilityLevels;
+    ownedFiles = cm.files.slice();
+    ownedWeapons = wm.names.slice();
+    saveOwned(); saveOwnedWeapons();
+    sklandStopPoll();
+    var modal = document.getElementById("skland-modal");
+    if (modal) { modal.hidden = true; modal.innerHTML = ""; }
+    if (state.view === "home") renderHome();
+    else if (state.view === "inventory") renderInventory();
+    else if (state.view === "riic") renderRiic();
+    else if (state.view === "riic-report") renderRiicReport();
+    updateBoxBars(); renderSidebarAccount();
+    showToast("森空岛同步完成：干员 " + cm.files.length + "、武器 " + wm.names.length);
+  }
+  function sklandComplete(sid) {
+    sklandSetStatus("授权成功，正在同步账号与持有清单…", false);
+    sklandApi("/sync", { method: "POST", body: { sessionId: sid } }).then(function (d) {
+      sklandApplySyncData(d, sid);
+    }).catch(function (e) { sklandFail(e); });
+  }
+  function sklandFail(e) {
+    sklandStopPoll();
+    sklandSetStatus("同步失败：" + (e && e.message ? e.message : "接口异常") + "，原有 Box 数据未改动", true);
+    showToast("森空岛同步失败", "error");
+  }
+  function clearSklandSync() {
+    var sid = sklandState.sessionId;
+    if (sid) { try { sklandApi("/clear", { method: "POST", body: { sessionId: sid } }).catch(function () {}); } catch (e) {} }
+    if (sklandState.preChars) ownedFiles = sklandState.preChars.slice();
+    if (sklandState.preWeapons) ownedWeapons = sklandState.preWeapons.slice();
+    saveOwned(); saveOwnedWeapons();
+    sklandStopPoll();
+    sklandState = { sessionId: null, account: null, fields: {}, chars: [], weapons: [], preChars: null, preWeapons: null, qrTimer: null };
+    if (state.view === "home") renderHome(); else if (state.view === "inventory") renderInventory(); else if (state.view === "riic") renderRiic();
+    updateBoxBars(); renderSidebarAccount();
+    showToast("已清除同步信息，恢复手动操作状态");
+  }
+  function sklandClearModalOnClose() {
+    sklandStopPoll();
+    if (sklandState.account) {
+      var sid = sklandState.sessionId;
+      if (sid) { try { sklandApi("/clear", { method: "POST", body: { sessionId: sid } }).catch(function () {}); } catch (e) {} }
+    }
+  }
+
   function renderInventory() {
     var view = document.getElementById("view-inventory");
     if (!view || !state.data) return;
-    ensureInvDraft(); ensureBoxExtra();
+    ensureInvDraft();
     var chars = state.data.characters || [];
     var ownedChars = chars.filter(function (ch) { return isOwnedFile(ch.file); });
+    var weapons = weaponNamesFromData();
     var boxPane = '<div class="inv-pane" data-inv-pane="box"' + (invTab === "box" ? "" : " hidden") + '>' +
-      '<p class="box-guide">勾选你已拥有的干员（36 名），即时保存到 localStorage（endfield_owned_ops）；已选角色可在下方填写等级、基质解锁状态、武器练度（ef_box_extra）。</p>' +
+      '<p class="box-guide">BOX &amp; 库存仅作为持有清单：干员与武器用于配队筛选，资源库存仅手动记录。<b>本项目不再提供养成资源计算、材料规划功能。</b></p>' +
+      '<div id="skland-panel">' + sklandPanelHTML() + '</div>' +
+      '<div class="inv-sec">持有干员（' + ownedFiles.length + ' / ' + chars.length + '）</div>' +
       '<div class="inv-box-grid">' + chars.map(function (ch) {
         var own = isOwnedFile(ch.file);
         return '<label class="' + (own ? "is-owned" : "") + '"><input type="checkbox" class="inv-box-check" data-file="' + esc(ch.file) +
@@ -7827,23 +8236,21 @@ var BLUEPRINT_LIST = [
       }).join("") + '</div>' +
       '<div class="inv-bar inv-paste-row"><textarea id="inv-box-paste" rows="2" placeholder="粘贴名单导入：干员名用逗号或换行分隔"></textarea>' +
         '<button class="btn-ghost" type="button" data-inv-action="paste">按名单勾选</button></div>' +
+      '<div class="inv-sec">持有武器（' + ownedWeapons.length + ' / ' + weapons.length + '）</div>' +
+      '<details class="inv-weapon-box"><summary>展开 / 收起武器清单</summary>' +
+        '<input id="inv-weapon-search" class="inv-search" type="search" placeholder="搜索武器名称…" aria-label="搜索武器名称" value="' + esc(invWeaponQuery) + '">' +
+        '<div class="inv-weapon-grid" id="inv-weapon-grid">' + weapons.map(function (wn) {
+          var own = isOwnedWeaponList(wn);
+          return '<label class="' + (own ? "is-owned" : "") + '" data-weapon-label="' + esc(wn) + '"><input type="checkbox" class="inv-weapon-check" data-weapon-name="' + esc(wn) + '"' +
+            (own ? " checked" : "") + '>' + esc(wn) + '</label>';
+        }).join("") + '</div></details>' +
       '<div class="inv-bar">' +
         '<label class="inv-file-label">文件导入<input type="file" id="inv-box-file" accept=".json,.txt,.csv"></label>' +
         '<button class="btn-ghost" type="button" data-inv-action="export-box">导出 Box</button>' +
         '<button class="btn-ghost" type="button" data-inv-action="clear-box">清空</button>' +
-        '<button class="btn-ghost" type="button" data-inv-action="plan">养成计划 (' + planFiles.length + ')</button>' +
+        '<button class="btn-ghost" type="button" data-inv-action="plan">角色计划 (' + planFiles.length + ')</button>' +
       '</div>' +
       '<p class="box-status" id="inv-box-status"></p>' +
-      '<div class="inv-sec">已选角色养成字段（ef_box_extra）</div>' +
-      (ownedChars.length ? '<div class="inv-extra">' + ownedChars.map(function (ch) {
-        var ex = extraOf(ch.file);
-        return '<div class="inv-extra-row" data-extra-row="' + esc(ch.file) + '">' +
-          '<span class="inv-extra-name">' + esc(ch.name) + '</span>' +
-          '<input type="number" min="0" max="90" class="inv-extra-input" data-extra-file="' + esc(ch.file) + '" data-extra-field="level" value="' + esc(ex.level || "") + '" placeholder="等级" aria-label="' + esc(ch.name) + ' 等级">' +
-          '<input type="text" class="inv-extra-input" data-extra-file="' + esc(ch.file) + '" data-extra-field="matrix" value="' + esc(ex.matrix || "") + '" placeholder="基质解锁状态（未解锁/部分/已解锁）" aria-label="' + esc(ch.name) + ' 基质解锁状态">' +
-          '<input type="text" class="inv-extra-input" data-extra-file="' + esc(ch.file) + '" data-extra-field="weapon" value="' + esc(ex.weapon || "") + '" placeholder="武器练度" aria-label="' + esc(ch.name) + ' 武器练度">' +
-        '</div>';
-      }).join("") + '</div>' : '<p class="plan-note">还没有勾选角色；先在上方勾选，或使用粘贴/文件导入。</p>') +
     '</div>';
     var resPane = '<div class="inv-pane" data-inv-pane="res"' + (invTab === "res" ? "" : " hidden") + '>' +
       '<div class="inv-bar">' +
@@ -7885,11 +8292,10 @@ var BLUEPRINT_LIST = [
     if (!file) return;
     var reader = new FileReader();
     reader.onload = function () {
-      var tokens = parseBoxText(reader.result || "");
-      var m = matchNamesToFiles(tokens);
-      if (!m.files.length) { setInvStatus("box", "未识别到本站干员，请检查格式或改用手动勾选"); return; }
-      ownedFiles = m.files; saveOwned(); renderInventory();
-      setInvStatus("box", "已从文件导入 " + m.files.length + " 名干员，忽略 " + m.ignored + " 个未识别项");
+      var r = applyBoxImportText(reader.result || "");
+      if (!r.ok) { setInvStatus("box", "未识别到本站干员或武器，请检查格式或改用手动勾选"); return; }
+      refreshAfterOwned(); renderInventory();
+      setInvStatus("box", "已从文件导入 " + r.chars + " 名干员、" + r.weapons + " 把武器（忽略 " + r.charsIgnored + " 个干员项、" + r.weaponsIgnored + " 个武器项）");
     };
     reader.onerror = function () { setInvStatus("box", "文件读取失败，请重试或改用手动勾选"); };
     reader.readAsText(file, "utf-8");
@@ -8010,7 +8416,7 @@ var BLUEPRINT_LIST = [
         '</div>' +
         '<div class="char-checks">' +
           '<label><input type="checkbox" class="char-own-check" data-file="' + esc(ch.file || "") + '"' + (owned ? " checked" : "") + '> 已拥有</label>' +
-          '<label><input type="checkbox" class="char-plan-check" data-file="' + esc(ch.file || "") + '"' + (planFiles.indexOf(ch.file) >= 0 ? " checked" : "") + '> 加入养成计划</label>' +
+          '<label><input type="checkbox" class="char-plan-check" data-file="' + esc(ch.file || "") + '"' + (planFiles.indexOf(ch.file) >= 0 ? " checked" : "") + '> 加入角色计划</label>' +
         '</div>' +
         '<div><div class="char-sec">关联配队</div><div class="char-comps">' + compBtns + '</div></div>' +
         '<div><div class="char-sec">武器</div><div class="char-weapons">' +
@@ -8150,16 +8556,17 @@ var BLUEPRINT_LIST = [
     if (!box) return;
     var list = data.changelog || [];
     if (!list.length) { box.hidden = true; return; }
-    var latest = list[0];
     box.hidden = false;
-    box.innerHTML = '<span class="chg-label">更新记录</span>' +
-      '<span class="chg-text">' + esc((latest.date || "") + "：" + (latest.text || "")) + '</span>';
+    box.innerHTML = '<details class="chg-details"><summary>更新记录</summary>' + list.map(function (c) {
+      return '<p>' + esc((c.date || "") + "：" + (c.text || "")) + '</p>';
+    }).join("") + '</details><span class="chg-text" hidden>' + esc((list[0].date || "") + "：" + (list[0].text || "")) + '</span>';
   }
 
   /* ---------- 弹窗 ---------- */
   function closeModal(id) {
     var m = document.getElementById(id);
     if (!m) return;
+    if (id === "skland-modal") sklandClearModalOnClose();
     m.hidden = true;
     m.innerHTML = "";
   }
@@ -8261,16 +8668,95 @@ var BLUEPRINT_LIST = [
     if (!t || !t.closest) return;
     var navItem = t.closest("#site-nav [data-nav]");
     if (navItem) { openNavItem(navItem); return; }
+    var riicAct = t.closest("[data-riic-action]");
+    if (riicAct) {
+      var ra = riicAct.getAttribute("data-riic-action");
+      if (ra === "sync") { openSklandModal(); return; }
+      if (ra === "roster") { openRiicRosterModal(); return; }
+      if (ra === "prod") { openRiicProdModal(); return; }
+      if (ra === "gen") { openRiicGenModal(); return; }
+      if (ra === "gen-run") { riicRunGenerate(); return; }
+      if (ra === "report") { openRiicReport(); return; }
+      if (ra === "back-riic") { openRiic(); return; }
+      if (ra === "save") { riicSave(); showToast("排班已保存（ef_riic_schedule）"); return; }
+      if (ra === "export") { riicExportJson(); return; }
+      if (ra === "export-report-img") { exportRiicReportImage(); return; }
+      if (ra === "roster-save") {
+        var selected = $$("#riic-roster-modal .riic-roster-check:checked").map(function (x) { return x.getAttribute("data-name"); });
+        riicEnsure();
+        riicRoster = selected; riicSave();
+        var rm = document.getElementById("riic-roster-modal"); if (rm) { rm.hidden = true; rm.innerHTML = ""; }
+        renderRiic(); showToast("已保存排班名单（" + riicRoster.length + " 人）");
+        return;
+      }
+      if (ra === "prod-save") {
+        riicEnsure();
+        var pv = function (id) { var e = document.getElementById(id); return e && e.value ? e.value : null; };
+        riicSchedule.production = {
+          operatorExp: pv("riic-prod-operatorExp"), weaponExp: pv("riic-prod-weaponExp"), goldItem: pv("riic-prod-goldItem"),
+          cultureSlots: ($("#riic-prod-culture") || {}).value || null,
+          assistOperators: $$("#riic-prod-modal .riic-assist-check:checked").map(function (x) { return x.value; })
+        };
+        riicSave();
+        var pm = document.getElementById("riic-prod-modal"); if (pm) { pm.hidden = true; pm.innerHTML = ""; }
+        renderRiic(); showToast("生产配置已保存（不计算产量）");
+        return;
+      }
+    }
+    var riicRm = t.closest("[data-riic-remove]");
+    if (riicRm) {
+      var parts = riicRm.getAttribute("data-riic-remove").split("|");
+      var rf = riicFacility(parts[0]); var sk = parts[1] === "A" ? "shiftA" : "shiftB";
+      if (rf) rf[sk] = (rf[sk] || []).filter(function (n) { return n !== parts[2]; });
+      renderRiic(); return;
+    }
+    var riicTrustRm = t.closest("[data-riic-remove-trust]");
+    if (riicTrustRm) {
+      var cf = riicFacility("control");
+      if (cf) cf.trustSlots = (cf.trustSlots || []).filter(function (n) { return n !== riicTrustRm.getAttribute("data-riic-remove-trust"); });
+      renderRiic(); return;
+    }
+    var riicClear = t.closest("[data-riic-clear]");
+    if (riicClear) {
+      var cp = riicClear.getAttribute("data-riic-clear").split("|");
+      var cf2 = riicFacility(cp[0]); if (cf2) cf2[cp[1] === "A" ? "shiftA" : "shiftB"] = [];
+      renderRiic(); return;
+    }
+    var riicConfirm = t.closest("[data-riic-confirm]");
+    if (riicConfirm) {
+      if (riicConfirm.getAttribute("data-riic-confirm") === "yes" && riicPendingImport) {
+        riicSchedule = riicPendingImport.schedule;
+        if (riicPendingImport.roster) riicRoster = riicPendingImport.roster.filter(function (n) { return charIndex[n]; });
+        riicPendingImport = null; riicRosterLoaded = true;
+        riicEnsure(); riicSave(); renderRiic(); showToast("已导入排班（未自动保存，请确认后保存）");
+      } else { riicPendingImport = null; var box = document.getElementById("riic-import-confirm"); if (box) box.innerHTML = ""; }
+      return;
+    }
     var invTabBtn = t.closest("[data-inv-tab]");
     if (invTabBtn) { invTab = invTabBtn.getAttribute("data-inv-tab"); renderInventory(); return; }
     var invCatBtn = t.closest("[data-inv-cat-btn]");
     if (invCatBtn) { invCat = invCatBtn.getAttribute("data-inv-cat-btn"); applyInventoryFilter(); return; }
-    var hcExport = t.closest("[data-hc-export]");
-    if (hcExport) { exportHealthJson(hcExport.getAttribute("data-hc-export")); return; }
-    var hcViewBtn = t.closest("[data-hc-view]");
-    if (hcViewBtn) { hcView = hcViewBtn.getAttribute("data-hc-view"); renderHealthcheck(); return; }
-    var hcOpen = t.closest("[data-hc-open]");
-    if (hcOpen) { openHealthModal(hcOpen.getAttribute("data-hc-open")); return; }
+    var followAct = t.closest("[data-follow-action]");
+    if (followAct) {
+      var fa = followAct.getAttribute("data-follow-action");
+      if (fa === "add-author") { addFollowAuthor(); return; }
+      if (fa === "reset-authors") { followAuthors = FOLLOW_AUTHORS_DEFAULT.slice(); followFilters.author = "all"; saveFollowAuthors(); renderFollow(); return; }
+    }
+    var followAuth = t.closest("[data-follow-author]");
+    if (followAuth) { followFilters.author = followAuth.getAttribute("data-follow-author"); renderFollow(); return; }
+    var followRm = t.closest("[data-follow-remove]");
+    if (followRm) { removeFollowAuthor(followRm.getAttribute("data-follow-remove")); return; }
+    var followState = t.closest("[data-follow-state]");
+    if (followState) {
+      var fid = followState.getAttribute("data-follow-id");
+      var stt = followState.getAttribute("data-follow-state");
+      if (stt === "check") stt = "checked";
+      if (stt === "exclude") stt = "excluded";
+      ensureFollowStore();
+      followCandidates.forEach(function (c) { if (c.id === fid) c.state = stt; });
+      saveFollowCandidates(); renderFollowLists();
+      return;
+    }
     var oreExport = t.closest("[data-ore-export]");
     if (oreExport) { exportOreJson(oreExport.getAttribute("data-ore-export")); return; }
     var oreOpen = t.closest("[data-ore-open]");
@@ -8285,12 +8771,56 @@ var BLUEPRINT_LIST = [
     }
     var bpOpen = t.closest("[data-bp-open]");
     if (bpOpen) { openBlueprintModal(bpOpen.getAttribute("data-bp-open")); return; }
+    var sideTarget = t.closest("[data-side-target]");
+    if (sideTarget) {
+      var stv = sideTarget.getAttribute("data-side-target");
+      if (stv === "riic") { openRiic(); return; }
+      if (stv === "comps") { openComps("all"); return; }
+      if (stv === "home") { goHome(); return; }
+      var snb = document.querySelector('#site-nav [data-view="' + stv + '"]');
+      if (snb) openNavItem(snb);
+      return;
+    }
+    var homeStyle = t.closest("[data-home-style]");
+    if (homeStyle) { openComps(homeStyle.getAttribute("data-home-style")); return; }
+    var homeGo = t.closest("[data-home-go]");
+    if (homeGo) {
+      var gv = homeGo.getAttribute("data-home-go");
+      if (gv === "comps") { openComps("all"); return; }
+      var navBtn = document.querySelector('#site-nav [data-view="' + gv + '"]');
+      if (navBtn) openNavItem(navBtn);
+      return;
+    }
+    if (t.closest("[data-comps-clear-style]")) { compsStyle = "all"; if (location.hash.indexOf("#comps") === 0) { try { history.replaceState(null, "", "#comps"); } catch (e) {} } renderComps(); return; }
+    var sklandAct = t.closest("[data-skland-action]");
+    if (sklandAct) {
+      var sa = sklandAct.getAttribute("data-skland-action");
+      if (sa === "start" || sa === "resync" || sa === "login") { openSklandModal(); return; }
+      if (sa === "clear" || sa === "disconnect") { clearSklandSync(); if (sa === "disconnect") showToast("已断开森空岛连接"); return; }
+    }
+    var sklandModalAct = t.closest("[data-skland-modal-action]");
+    if (sklandModalAct) {
+      var sma = sklandModalAct.getAttribute("data-skland-modal-action");
+      if (sma === "qr" || sma === "retry") { sklandStartQr(); return; }
+      if (sma === "import-cred") { sklandImportCred(); return; }
+      if (sma === "cancel") { closeModal("skland-modal"); return; }
+    }
     var invBtn = t.closest("[data-inv-action]");
     if (invBtn) {
       var ia = invBtn.getAttribute("data-inv-action");
       if (ia === "paste") { pasteInventoryBoxNames(); return; }
       if (ia === "export-box") { exportBox(); setInvStatus("box", "已导出 Box（endfield-box.json）"); return; }
-      if (ia === "clear-box") { ownedFiles = []; saveOwned(); renderInventory(); setInvStatus("box", "已清空 Box"); return; }
+      if (ia === "clear-box") {
+        ownedFiles = []; ownedWeapons = []; saveOwned(); saveOwnedWeapons();
+        if (sklandState.account) {
+          var sid = sklandState.sessionId;
+          if (sid) { try { sklandApi("/clear", { method: "POST", body: { sessionId: sid } }).catch(function () {}); } catch (e) {} }
+        }
+        sklandStopPoll();
+        sklandState = { sessionId: null, account: null, fields: {}, chars: [], weapons: [], preChars: null, preWeapons: null, qrTimer: null };
+        renderInventory(); var gm=$("#box-modal"); if (gm && !gm.hidden) renderBoxModal("manual"); setInvStatus("box", "已清空 Box（干员与武器）");
+        return;
+      }
       if (ia === "plan") { renderPlanModal(); return; }
       if (ia === "save") { saveInventory(); return; }
       if (ia === "export-inv") { exportInventory(); return; }
@@ -8362,10 +8892,16 @@ var BLUEPRINT_LIST = [
       handleBoxFile(t.files && t.files[0]);
       return;
     }
-    if (t.id === "hc-filter-character") { hcFilters.character = t.value; renderHealthcheckList(); return; }
-    if (t.id === "hc-filter-weapon") { hcFilters.weapon = t.value; renderHealthcheckList(); return; }
-    if (t.id === "hc-filter-slot") { hcFilters.slot = t.value; renderHealthcheckList(); return; }
-    if (t.id === "hc-filter-status") { hcFilters.status = t.value; renderHealthcheckList(); return; }
+    if (t.id === "follow-filter-author") { followFilters.author = t.value; renderFollowLists(); return; }
+    if (t.id === "follow-filter-category") { followFilters.category = t.value; renderFollowLists(); return; }
+    if (t.id === "follow-sort") { followFilters.sort = t.value; renderFollowLists(); return; }
+    if (t.id === "follow-import") {
+      var ff = t.files && t.files[0];
+      if (ff) { var fr = new FileReader(); fr.onload = function () { importFollowCandidates(fr.result || ""); }; fr.readAsText(ff, "utf-8"); }
+      return;
+    }
+    if (t.id === "bp-filter-category") { bpFilters.category = t.value; renderBlueprintsList(); return; }
+    if (t.id === "bp-filter-status") { bpFilters.status = t.value; renderBlueprintsList(); return; }
     if (t.id === "ore-filter-region") { oreFilters.region = t.value; renderOreList(); return; }
     if (t.id === "ore-filter-resource") { oreFilters.resource = t.value; renderOreList(); return; }
     if (t.id === "ore-filter-cycle") { oreFilters.cycle = t.value; renderOreList(); return; }
@@ -8391,7 +8927,36 @@ var BLUEPRINT_LIST = [
       setInvStatus("box", "已更新 Box（endfield_owned_ops）");
       return;
     }
-    if (t.classList && t.classList.contains("inv-extra-input")) { saveExtraField(t); return; }
+    if (t.classList && t.classList.contains("inv-weapon-check")) {
+      var wn = t.getAttribute("data-weapon-name");
+      ownedWeapons = ownedWeapons.filter(function (x) { return x !== wn; });
+      if (t.checked) ownedWeapons.push(wn);
+      saveOwnedWeapons(); renderInventory();
+      setInvStatus("box", "已更新武器持有（endfield_owned_weapons）");
+      return;
+    }
+    if (t.id === "skland-terms") { sklandUpdateTermsButtons(); return; }
+    if (t.id === "riic-import-file") { riicHandleImportFile(t.files && t.files[0]); return; }
+    if (t.classList && t.classList.contains("riic-add-select")) {
+      var ap = t.getAttribute("data-riic-add").split(":"); var af = riicFacility(ap[0]);
+      if (af && t.value) {
+        var skey = ap[1] === "A" ? "shiftA" : "shiftB";
+        if ((af.shiftA || []).concat(af.shiftB || []).indexOf(t.value) >= 0) { showToast("该设施内已安排该干员（重复）", "error"); }
+        else if ((af[skey] || []).length >= af.slots) { showToast("超过设施人数上限（" + af.slots + "）", "error"); }
+        else af[skey].push(t.value);
+      }
+      renderRiic(); return;
+    }
+    if (t.classList && t.classList.contains("riic-trust-select")) {
+      var cf3 = riicFacility("control");
+      if (cf3 && t.value && (cf3.trustSlots || []).indexOf(t.value) < 0) cf3.trustSlots.push(t.value);
+      renderRiic(); return;
+    }
+    if (t.classList && t.classList.contains("riic-time")) {
+      var tp = t.getAttribute("data-riic-time").split(":"); var tf = riicFacility(tp[0]);
+      if (tf) tf[tp[1]] = t.value.trim();
+      renderRiic(); return;
+    }
     if (t.id === "only-owned") { onlyOwned = !!t.checked; applyCharFilter(charFilter); return; }
     if (t.classList && t.classList.contains("box-grid-check")) {
       var f = t.getAttribute("data-file");
@@ -8439,18 +9004,30 @@ var BLUEPRINT_LIST = [
   document.addEventListener("input", function (ev) {
     var t = ev.target;
     if (!t) return;
-    if (t.classList && t.classList.contains("plan-have")) updatePlanGaps();
     if (t.classList && t.classList.contains("inv-qty")) updateInvQty(t);
     if (t.id === "inv-search") { invQuery = t.value.trim().toLowerCase(); applyInventoryFilter(); }
+    if (t.id === "riic-roster-search") {
+      var rq = t.value.trim().toLowerCase();
+      Array.prototype.forEach.call(document.querySelectorAll("#riic-roster-modal .riic-roster-item[data-roster-name]"), function (lab) {
+        lab.hidden = !!rq && lab.getAttribute("data-roster-name").toLowerCase().indexOf(rq) < 0;
+      });
+      return;
+    }
+    if (t.id === "inv-weapon-search") {
+      invWeaponQuery = t.value;
+      var q = t.value.trim().toLowerCase();
+      Array.prototype.forEach.call(document.querySelectorAll("#inv-weapon-grid [data-weapon-label]"), function (lab) {
+        lab.hidden = !!q && lab.getAttribute("data-weapon-label").toLowerCase().indexOf(q) < 0;
+      });
+    }
     if (t.id === "bp-search") { bpFilters.query = t.value; renderBlueprintsList(); }
     if (t.id === "ore-search") { oreFilters.query = t.value; renderOreList(); }
-    if (t.id === "hc-search") { hcFilters.query = t.value; renderHealthcheckList(); }
-    if (t.classList && t.classList.contains("inv-extra-input")) saveExtraField(t);
+    if (t.id === "follow-search") { followFilters.query = t.value; renderFollowLists(); }
   });
 
   document.addEventListener("keydown", function (ev) {
     if (ev.key === "Escape") {
-      closeModal("poster-modal"); closeModal("weapon-modal"); closeModal("box-modal"); closeModal("plan-modal"); closeModal("blueprint-modal"); closeModal("ore-modal"); closeModal("health-modal");
+      closeModal("poster-modal"); closeModal("weapon-modal"); closeModal("box-modal"); closeModal("plan-modal"); closeModal("blueprint-modal"); closeModal("ore-modal"); closeModal("skland-modal"); closeModal("riic-roster-modal"); closeModal("riic-prod-modal"); closeModal("riic-gen-modal");
       return;
     }
     var t = ev.target;
@@ -8462,11 +9039,369 @@ var BLUEPRINT_LIST = [
       ev.preventDefault();
       openOreModal(t.closest(".ore-row").getAttribute("data-ore-open"));
     }
-    if (t && t.closest && t.closest(".hc-card") && (ev.key === "Enter" || ev.key === " ")) {
-      ev.preventDefault();
-      openHealthModal(t.closest(".hc-card").getAttribute("data-hc-open"));
-    }
   });
+
+  /* ---------- 基建排班（view-riic / view-riic-report） ---------- */
+  var RIIC_STORE_KEY = "ef_riic_schedule";
+  var RIIC_ROSTER_KEY = "ef_riic_roster";
+  var RIIC_FACILITY_DEFS = [
+    { id: "control", name: "总控中枢", slots: 3, trust: true },
+    { id: "reception", name: "会客室", slots: 2 },
+    { id: "grow", name: "培养舱", slots: 2 },
+    { id: "manufacture1", name: "制造舱 Ⅰ", slots: 3 },
+    { id: "manufacture2", name: "制造舱 Ⅱ", slots: 3 }
+  ];
+  var riicSchedule = null;
+  var riicRoster = null;
+  var riicRosterLoaded = false;
+  var riicMeta = {};
+  var riicFacilityLevels = {};
+  var riicRecommended = false;
+  var riicPendingImport = null;
+  var riicRosterDraft = [];
+  function riicDefaultSchedule() {
+    return {
+      facilities: RIIC_FACILITY_DEFS.map(function (f) {
+        return { id: f.id, name: f.name, slots: f.slots, shiftA: [], shiftB: [], startA: "00:00", endA: "13:00", startB: "13:00", endB: "24:00", trustSlots: [] };
+      }),
+      production: { operatorExp: null, weaponExp: null, goldItem: null, cultureSlots: null, assistOperators: [] },
+      moodLoopLoss: null
+    };
+  }
+  function riicEnsure() {
+    if (!riicSchedule) {
+      try { var raw = JSON.parse(localStorage.getItem(RIIC_STORE_KEY) || "null"); riicSchedule = raw && Array.isArray(raw.facilities) ? raw : null; } catch (e) { riicSchedule = null; }
+      if (!riicSchedule) riicSchedule = riicDefaultSchedule();
+      var defs = {};
+      riicSchedule.facilities.forEach(function (f) { defs[f.id] = 1; });
+      RIIC_FACILITY_DEFS.forEach(function (d) {
+        if (!defs[d.id]) {
+          riicSchedule.facilities.push({ id: d.id, name: d.name, slots: d.slots, shiftA: [], shiftB: [], startA: "00:00", endA: "13:00", startB: "13:00", endB: "24:00", trustSlots: [] });
+        }
+      });
+      riicSchedule.facilities.forEach(function (f) {
+        var d = RIIC_FACILITY_DEFS.filter(function (x) { return x.id === f.id; })[0];
+        if (d) { f.name = d.name; f.slots = d.slots; }
+        f.shiftA = Array.isArray(f.shiftA) ? f.shiftA : []; f.shiftB = Array.isArray(f.shiftB) ? f.shiftB : [];
+        f.startA = f.startA || "00:00"; f.endA = f.endA || "13:00"; f.startB = f.startB || "13:00"; f.endB = f.endB || "24:00";
+        f.trustSlots = Array.isArray(f.trustSlots) ? f.trustSlots : [];
+      });
+      if (!riicSchedule.production || typeof riicSchedule.production !== "object") riicSchedule.production = { operatorExp: null, weaponExp: null, goldItem: null, cultureSlots: null, assistOperators: [] };
+    }
+    if (!riicRosterLoaded) {
+      var names = null;
+      try { names = JSON.parse(localStorage.getItem(RIIC_ROSTER_KEY) || "null"); } catch (e) {}
+      var ownedNames = ownedFiles.map(function (f) { return charByFile[f] ? charByFile[f].name : null; }).filter(Boolean);
+      riicRoster = Array.isArray(names) ? names.filter(function (n) { return charIndex[n]; }) : ownedNames;
+      riicRosterLoaded = true;
+    }
+  }
+  function riicSave() {
+    riicEnsure();
+    try { localStorage.setItem(RIIC_STORE_KEY, JSON.stringify(riicSchedule)); } catch (e) {}
+    try { localStorage.setItem(RIIC_ROSTER_KEY, JSON.stringify(riicRoster)); } catch (e) {}
+  }
+  function riicOwnedNames() {
+    return ownedFiles.map(function (f) { return charByFile[f] ? charByFile[f].name : null; }).filter(Boolean);
+  }
+  function riicCharAvatar(name) {
+    var c = charIndex[name] || {};
+    return c.avatarLocal ? '<img src="' + esc(relSrc(c.avatarLocal)) + '" alt="" onerror="this.style.display=\'none\'">' : '';
+  }
+  function riicToMin(t) {
+    var m = /^(\d{1,2}):(\d{2})$/.exec(String(t || "").trim());
+    if (!m) return NaN;
+    var h = parseInt(m[1], 10), mi = parseInt(m[2], 10);
+    if (h === 24 && mi === 0) return 1440;
+    if (h < 0 || h > 23 || mi < 0 || mi > 59) return NaN;
+    return h * 60 + mi;
+  }
+  function riicValidate(sched) {
+    sched = sched || riicSchedule;
+    var issues = [];
+    var seen = {};
+    (sched.facilities || []).forEach(function (f) {
+      ["shiftA", "shiftB"].forEach(function (k) {
+        var arr = f[k] || [];
+        var local = {};
+        arr.forEach(function (n) {
+          if (local[n]) issues.push("同一设施重复添加干员：" + f.name + " / " + n);
+          local[n] = 1;
+          if (!seen[n]) seen[n] = [];
+          seen[n].push(f.name + (k === "shiftA" ? " A班" : " B班"));
+        });
+        if (arr.length > f.slots) issues.push("超过设施人数：" + f.name + "（" + arr.length + "/" + f.slots + "）");
+      });
+      var sA = riicToMin(f.startA), eA = riicToMin(f.endA), sB = riicToMin(f.startB), eB = riicToMin(f.endB);
+      if ([sA, eA, sB, eB].some(isNaN)) {
+        issues.push("时段格式无效：" + f.name);
+      } else {
+        if (eA <= sA || eB <= sB) issues.push("结束时间早于开始时间：" + f.name);
+        if (Math.max(sA, sB) < Math.min(eA, eB)) issues.push("A、B 班时段重叠：" + f.name);
+        var ints = [[sA, eA], [sB, eB]].filter(function (x) { return x[1] > x[0]; }).sort(function (a, b) { return a[0] - b[0]; });
+        var cur = 0, cov = true;
+        ints.forEach(function (iv) { if (iv[0] > cur) cov = false; cur = Math.max(cur, iv[1]); });
+        if (cur < 1440) cov = false;
+        if (!cov) issues.push("时段未覆盖 24 小时：" + f.name);
+      }
+      var names = (f.shiftA || []).concat(f.shiftB || [], f.trustSlots || []);
+      var uniq = [];
+      names.forEach(function (n) { if (uniq.indexOf(n) < 0) uniq.push(n); });
+      uniq.forEach(function (n) {
+        var meta = riicMeta[n] || (charIndex[n] || {});
+        var skills = meta.riicSkills;
+        if (!Array.isArray(skills) || !skills.length) issues.push("缺少基建技能数据（待确认）：" + n);
+      });
+    });
+    Object.keys(seen).forEach(function (n) {
+      if (seen[n].length > 1) issues.push("同一干员被安排到多个设施：" + n + "（" + seen[n].join("、") + "）");
+    });
+    return issues;
+  }
+  function riicFacility(id) {
+    riicEnsure();
+    return (riicSchedule.facilities || []).filter(function (f) { return f.id === id; })[0] || null;
+  }
+  function riicMemberHTML(name, f, shift) {
+    var meta = riicMeta[name] || {};
+    return '<span class="riic-member" data-riic-member="' + esc(name) + '" title="' + esc(name) + '">' + riicCharAvatar(name) + esc(name) +
+      '<button type="button" data-riic-remove="' + esc(f.id) + '|' + shift + '|' + esc(name) + '" aria-label="移除 ' + esc(name) + '">×</button></span>';
+  }
+  function riicShiftHTML(f, shift, label) {
+    var key = "shift" + shift;
+    var arr = f[key] || [];
+    var startKey = "start" + shift, endKey = "end" + shift;
+    var candidates = (riicRoster || []).filter(function (n) { return arr.indexOf(n) < 0; });
+    return '<div class="riic-shift" data-riic-shift="' + f.id + ':' + shift + '">' +
+      '<div class="riic-shift-head"><span>' + label + ' 班</span>' +
+        '<input type="text" class="riic-time" data-riic-time="' + f.id + ':' + startKey + '" value="' + esc(f[startKey] || "") + '" aria-label="' + esc(f.name + " " + label + " 开始时间") + '">' +
+        '<span>–</span>' +
+        '<input type="text" class="riic-time" data-riic-time="' + f.id + ':' + endKey + '" value="' + esc(f[endKey] || "") + '" aria-label="' + esc(f.name + " " + label + " 结束时间") + '">' +
+        '<button class="btn-ghost" type="button" data-riic-clear="' + f.id + '|' + shift + '">清空班组</button></div>' +
+      '<div class="riic-members">' + (arr.length ? arr.map(function (n) { return riicMemberHTML(n, f, shift); }).join("") : '<span class="riic-note">暂未安排干员</span>') + '</div>' +
+      '<div class="riic-row"><select class="riic-add-select" data-riic-add="' + f.id + ':' + shift + '" aria-label="为 ' + esc(f.name + " " + label + " 班添加干员") + '">' +
+        '<option value="">添加干员…</option>' + candidates.map(function (n) { return '<option value="' + esc(n) + '">' + esc(n) + '</option>'; }).join("") +
+      '</select></div></div>';
+  }
+  function renderRiic() {
+    var view = document.getElementById("view-riic");
+    if (!view) return;
+    riicEnsure();
+    var issues = riicValidate();
+    var fLevelText = function (f) {
+      var lv = riicFacilityLevels[f.id];
+      return (lv !== undefined && lv !== null) ? ("设施等级：" + esc(String(lv))) : "设施等级：接口不支持";
+    };
+    var html = '<div class="riic-head"><h2>基建排班</h2><span class="arch-en">RIIC SCHEDULE</span></div>' +
+      '<div class="riic-toolbar">' +
+        '<button class="btn-ghost" type="button" data-riic-action="sync">森空岛同步</button>' +
+        '<button class="btn-ghost" type="button" data-riic-action="roster">编辑名单</button>' +
+        '<button class="btn-ghost" type="button" data-riic-action="prod">生产配置</button>' +
+        '<button class="btn-ghost" type="button" data-riic-action="gen">生成排班</button>' +
+        '<button class="btn-ghost" type="button" data-riic-action="report">详细报告</button>' +
+        '<button class="btn-ghost" type="button" data-riic-action="save">保存排班</button>' +
+        '<button class="btn-ghost" type="button" data-riic-action="export">导出 JSON</button>' +
+        '<label class="follow-import-label">导入 JSON<input type="file" id="riic-import-file" accept=".json"></label>' +
+      '</div>' +
+      '<p class="riic-note">参与排班干员（' + riicRoster.length + '）：' + (riicRoster.length ? riicRoster.map(esc).join(" / ") : "暂无，请先编辑名单（来源 BOX 持有清单）") + '</p>' +
+      '<div id="riic-import-confirm"></div>' +
+      '<div class="riic-issues" id="riic-issues">' + (issues.length
+        ? '<b>校验提示（' + issues.length + '）</b><ul>' + issues.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join("") + '</ul>'
+        : '<span class="ok">基础校验通过：无重复/人数/时段问题（效率与心情待确认）</span>') + '</div>' +
+      '<div class="riic-facilities">' + riicSchedule.facilities.map(function (f) {
+        var lv = riicFacilityLevels[f.id];
+        return '<article class="riic-card" data-riic-facility="' + esc(f.id) + '">' +
+          '<div class="riic-card-head"><h3>' + esc(f.name) + '</h3><span class="riic-tag">' + (riicRecommended ? "推荐方案 · " : "") + '人数上限 ' + f.slots + ' · ' + fLevelText(f) + '</span></div>' +
+          riicShiftHTML(f, "A", "A") + riicShiftHTML(f, "B", "B") +
+          '<div class="riic-kv">整体效率：待确认 · 心情回复/消耗速率：待确认</div>' +
+          (f.id === "control" ? '<div class="riic-row"><span>信赖位：</span>' + ((f.trustSlots || []).length ? f.trustSlots.map(function (n) {
+            return '<span class="riic-member">' + esc(n) + '<button type="button" data-riic-remove-trust="' + esc(n) + '" aria-label="移除信赖位 ' + esc(n) + '">×</button></span>';
+          }).join("") : '<span class="riic-note">暂未设置</span>') +
+            '<select class="riic-trust-select" aria-label="添加信赖位干员"><option value="">添加信赖位…</option>' +
+            (riicRoster || []).filter(function (n) { return (f.trustSlots || []).indexOf(n) < 0; }).map(function (n) { return '<option value="' + esc(n) + '">' + esc(n) + '</option>'; }).join("") + '</select></div>' : '') +
+        '</article>';
+      }).join("") + '</div>' +
+      '<p class="riic-note">排班结果仅供参考，实际请以游戏内为准。</p>';
+    view.innerHTML = html;
+  }
+  function openRiic() {
+    var raw = parseCompsHash();
+    if (state.view === "riic") { renderRiic(); window.scrollTo(0, 0); return; }
+    switchView("riic", function () { renderRiic(); document.title = "基建排班 · 终末地 1.7"; }, "riic");
+  }
+  function openRiicRosterModal() {
+    riicEnsure();
+    var owned = riicOwnedNames();
+    riicRosterDraft = riicRoster.slice();
+    var m = document.getElementById("riic-roster-modal");
+    m.innerHTML = '<div class="modal-box"><button class="modal-close" type="button" data-close="riic-roster-modal">关闭</button>' +
+      '<h3 id="riic-roster-title">编辑排班名单（来源：BOX 持有清单）</h3>' +
+      '<p class="plan-note">仅列出 BOX 已拥有干员；未登录也可手动勾选。接口未返回等级/精英化/基建技能时显示「接口不支持」。</p>' +
+      '<input id="riic-roster-search" class="inv-search" type="search" placeholder="搜索干员名称…" aria-label="搜索干员名称">' +
+      '<div class="riic-roster-list">' + (owned.length ? owned.map(function (n) {
+        var c = charIndex[n] || {};
+        var meta = riicMeta[n] || {};
+        var ownedInDraft = riicRosterDraft.indexOf(n) >= 0;
+        var lv = meta.level !== undefined && meta.level !== null ? meta.level : null;
+        var elite = meta.elite !== undefined && meta.elite !== null ? meta.elite : null;
+        var skills = Array.isArray(meta.riicSkills) && meta.riicSkills.length ? meta.riicSkills.join(" / ") : "接口不支持";
+        return '<label class="riic-roster-item" data-roster-name="' + esc(n) + '"><input type="checkbox" class="riic-roster-check" data-name="' + esc(n) + '"' + (ownedInDraft ? " checked" : "") + '>' +
+          '<span>' + esc(n) + '</span><span class="riic-roster-meta">等级：' + esc(lv === null ? "接口不支持" : String(lv)) + ' · 精英化：' + esc(elite === null ? "接口不支持" : String(elite)) + ' · 基建技能：' + esc(skills) + '</span></label>';
+      }).join("") : '<p class="riic-note">BOX 持有清单为空，请先在 BOX 设置中勾选干员。</p>') + '</div>' +
+      '<div class="bp-actions"><button class="btn-ghost" type="button" data-riic-action="roster-save">保存名单</button>' +
+      '<button class="btn-ghost" type="button" data-close="riic-roster-modal">取消</button></div></div>';
+    m.hidden = false;
+  }
+  function openRiicProdModal() {
+    riicEnsure();
+    var p = riicSchedule.production || {};
+    var opt = function (id, label, val) {
+      var opts = [["", "待确认"], ["operatorExp", "干员经验"], ["weaponExp", "武器经验"], ["goldItem", "金色产物"]];
+      return '<label class="riic-row">' + label + '<select id="' + id + '">' + opts.map(function (o) { return '<option value="' + o[0] + '"' + ((val || "") === o[0] ? " selected" : "") + '>' + o[1] + '</option>'; }).join("") + '</select></label>';
+    };
+    var m = document.getElementById("riic-prod-modal");
+    m.innerHTML = '<div class="modal-box"><button class="modal-close" type="button" data-close="riic-prod-modal">关闭</button>' +
+      '<h3 id="riic-prod-title">生产配置</h3>' +
+      '<p class="plan-note">只保存配置，不根据第三方网站推算产量；未核对项显示「待确认」。</p>' +
+      opt("riic-prod-operatorExp", "干员经验制造产物", p.operatorExp) +
+      opt("riic-prod-weaponExp", "武器经验制造产物", p.weaponExp) +
+      opt("riic-prod-goldItem", "金色产物制造产物", p.goldItem) +
+      '<label class="riic-row">培养位分配<input type="text" id="riic-prod-culture" value="' + esc(p.cultureSlots || "") + '" placeholder="待确认（可填写核验后的分配）"></label>' +
+      '<div class="bp-sec">中枢助力干员</div><div class="riic-roster-list">' + riicRoster.map(function (n) {
+        return '<label class="riic-roster-item"><input type="checkbox" class="riic-assist-check" value="' + esc(n) + '"' + ((p.assistOperators || []).indexOf(n) >= 0 ? " checked" : "") + '>' + esc(n) + '</label>';
+      }).join("") + '</div>' +
+      '<div class="bp-actions"><button class="btn-ghost" type="button" data-riic-action="prod-save">保存配置</button>' +
+      '<button class="btn-ghost" type="button" data-close="riic-prod-modal">取消</button></div></div>';
+    m.hidden = false;
+  }
+  function openRiicGenModal() {
+    riicEnsure();
+    var chk = function (cls, n) { return '<label class="riic-roster-item"><input type="checkbox" class="' + cls + '" value="' + esc(n) + '">' + esc(n) + '</label>'; };
+    var m = document.getElementById("riic-gen-modal");
+    m.innerHTML = '<div class="modal-box"><button class="modal-close" type="button" data-close="riic-gen-modal">关闭</button>' +
+      '<h3 id="riic-gen-title">生成排班（推荐方案，非全局最优）</h3>' +
+      '<p class="plan-note">只按既定规则给出推荐：优先已勾选且未排除干员；必用干员进入排班；尽量避免跨设施重复；A/B 尽量覆盖 24 小时；缺少技能数据不计算加成（待确认）。</p>' +
+      '<label class="riic-row">优先目标<select id="riic-gen-priority"><option value="clue">线索</option><option value="operatorExp">干员经验</option><option value="weaponExp">武器经验</option></select></label>' +
+      '<label class="riic-row">工作时长（小时）<input type="number" id="riic-gen-hours" min="1" max="24" value="24"></label>' +
+      '<label class="riic-row">换班时间<input type="text" id="riic-gen-change" class="riic-time" value="13:00"></label>' +
+      '<div class="bp-sec">必用干员</div><div class="riic-roster-list">' + (riicRoster.length ? riicRoster.map(function (n) { return chk("riic-gen-required", n); }).join("") : '<p class="riic-note">名单为空</p>') + '</div>' +
+      '<div class="bp-sec">排除干员</div><div class="riic-roster-list">' + (riicRoster.length ? riicRoster.map(function (n) { return chk("riic-gen-excluded", n); }).join("") : '') + '</div>' +
+      '<div class="bp-actions"><button class="btn-ghost" type="button" data-riic-action="gen-run">生成推荐排班</button>' +
+      '<button class="btn-ghost" type="button" data-close="riic-gen-modal">取消</button></div></div>';
+    m.hidden = false;
+  }
+  function riicRunGenerate() {
+    riicEnsure();
+    var req = $$("#riic-gen-modal .riic-gen-required:checked").map(function (x) { return x.value; });
+    var exc = $$("#riic-gen-modal .riic-gen-excluded:checked").map(function (x) { return x.value; });
+    var change = ($("#riic-gen-change") || {}).value || "13:00";
+    if (isNaN(riicToMin(change)) || riicToMin(change) <= 0 || riicToMin(change) >= 1440) { showToast("换班时间格式无效（如 13:00）", "error"); return; }
+    var pool = (riicRoster || []).filter(function (n) { return exc.indexOf(n) < 0 || req.indexOf(n) >= 0; });
+    // 必用干员必进；冲突时优先必用
+    var ordered = req.slice();
+    pool.forEach(function (n) { if (ordered.indexOf(n) < 0) ordered.push(n); });
+    var idx = 0;
+    var usedFacility = {};
+    (riicSchedule.facilities || []).forEach(function (f) {
+      f.shiftA = []; f.shiftB = [];
+      f.startA = "00:00"; f.endA = change; f.startB = change; f.endB = "24:00";
+      ["shiftA", "shiftB"].forEach(function (k) {
+        for (var i = 0; i < f.slots; i++) {
+          if (idx >= ordered.length) break;
+          var n = ordered[idx++];
+          if ((f.shiftA || []).concat(f.shiftB || []).indexOf(n) < 0) f[k].push(n);
+        }
+      });
+    });
+    riicRecommended = true;
+    riicSave();
+    var m = document.getElementById("riic-gen-modal"); if (m) { m.hidden = true; m.innerHTML = ""; }
+    renderRiic();
+    showToast("已生成推荐排班（非最优，效率/心情待确认）");
+  }
+  function riicExportJson() {
+    riicEnsure();
+    var payload = { version: (state.data && state.data.version) || "1.7", exportedAt: new Date().toISOString(),
+      schedule: riicSchedule, roster: riicRoster.slice(), recommended: riicRecommended };
+    try {
+      var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url; a.download = "endfield-riic-schedule.json"; a.style.display = "none";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    } catch (e) {}
+    showToast("已导出排班 JSON（endfield-riic-schedule.json）");
+  }
+  function riicHandleImportFile(file) {
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var j = JSON.parse(reader.result || "{}");
+        var sched = j.schedule && Array.isArray(j.schedule.facilities) ? j.schedule : (j.facilities ? j : null);
+        if (!sched) throw new Error("bad");
+        riicPendingImport = { schedule: sched, roster: Array.isArray(j.roster) ? j.roster : null };
+        var box = document.getElementById("riic-import-confirm");
+        if (box) box.innerHTML = '<div class="riic-confirm">检测到导入的排班 JSON，将覆盖当前排班（不会自动保存）。<button class="btn-ghost" type="button" data-riic-confirm="yes">确认导入</button> <button class="btn-ghost" type="button" data-riic-confirm="no">取消</button></div>';
+      } catch (e) { showToast("排班 JSON 解析失败，原数据未改动", "error"); }
+    };
+    reader.onerror = function () { showToast("排班文件读取失败", "error"); };
+    reader.readAsText(file, "utf-8");
+  }
+  function openRiicReport() {
+    if (state.view === "riic-report") renderRiicReport();
+    else switchView("riic-report", function () { renderRiicReport(); document.title = "排班报告 · 终末地 1.7"; }, "riic");
+  }
+  function renderRiicReport() {
+    var view = document.getElementById("view-riic-report");
+    if (!view) return;
+    riicEnsure();
+    var issues = riicValidate();
+    var p = riicSchedule.production || {};
+    var prodText = function (v) { return v ? ({ operatorExp: "干员经验", weaponExp: "武器经验", goldItem: "金色产物" }[v] || v) : "待确认"; };
+    var facRows = (riicSchedule.facilities || []).map(function (f) {
+      var a = f.shiftA || [], b = f.shiftB || [];
+      return '<tr><td>' + esc(f.name) + '</td><td>' + esc(a.join("、") || "未安排") + '</td><td>' + esc(b.join("、") || "未安排") + '</td>' +
+        '<td>' + esc(f.startA + "–" + f.endA + " / " + f.startB + "–" + f.endB) + '</td>' +
+        '<td>' + esc((f.trustSlots || []).join("、") || "—") + '</td><td>待确认</td><td>待确认</td></tr>';
+    }).join("");
+    view.innerHTML = '<div class="riic-head"><h2>排班报告</h2><button class="btn-ghost" type="button" data-riic-action="back-riic">← 返回排班</button></div>' +
+      '<div id="riic-report-content">' +
+      '<div class="riic-report-sec"><h3>各设施 A / B 班</h3><table><thead><tr><th>设施</th><th>A班</th><th>B班</th><th>工作时段</th><th>信赖位</th><th>整体效率</th><th>心情速率</th></tr></thead><tbody>' + facRows + '</tbody></table></div>' +
+      '<div class="riic-report-sec"><h3>生产配置</h3><p class="riic-kv">制造产物：干员经验 ' + esc(prodText(p.operatorExp)) + ' · 武器经验 ' + esc(prodText(p.weaponExp)) + ' · 金色产物 ' + esc(prodText(p.goldItem)) + '</p>' +
+        '<p class="riic-kv">培养位分配：' + esc(p.cultureSlots || "待确认") + ' · 中枢助力：' + esc((p.assistOperators || []).join("、") || "待确认") + '</p>' +
+        '<p class="riic-kv">人数超限：' + esc(issues.filter(function (x) { return x.indexOf("超过设施人数") === 0; }).join("；") || "无") + '</p>' +
+        '<p class="riic-kv">时段重叠：' + esc(issues.filter(function (x) { return x.indexOf("时段重叠") >= 0; }).join("；") || "无") + '</p>' +
+        '<p class="riic-kv">未覆盖 24 小时：' + esc(issues.filter(function (x) { return x.indexOf("未覆盖 24 小时") >= 0; }).join("；") || "无") + '</p>' +
+        '<p class="riic-kv">干员重复：' + esc(issues.filter(function (x) { return x.indexOf("重复") >= 0 || x.indexOf("多个设施") >= 0; }).join("；") || "无") + '</p>' +
+        '<p class="riic-kv">缺少技能数据：' + esc(issues.filter(function (x) { return x.indexOf("缺少基建技能数据") === 0; }).join("；") || "无") + '</p></div>' +
+      '<div class="riic-report-sec"><h3>待确认数据</h3>' +
+        '<p class="riic-kv">整体效率：待确认 · 心情回复/消耗速率：待确认 · 每日心情循环损耗：待确认</p>' +
+        '<p class="riic-kv">探索等效日产出：待确认 · 干员经验等效日产出：待确认 · 武器经验等效日产出：待确认 · 金色产物等效日产出：待确认</p>' +
+        '<p class="riic-note">等效产出仅供参考，不等同实际物品数量。</p></div></div>' +
+      '<div class="bp-actions"><button class="btn-ghost" type="button" data-riic-action="export-report-img">导出排班图</button>' +
+      '<button class="btn-ghost" type="button" data-riic-action="export">导出 JSON</button></div>';
+  }
+  function exportRiicReportImage() {
+    var node = document.getElementById("riic-report-content");
+    if (!node) return;
+    if (!window.html2canvas) { showToast("截图生成失败，请直接截屏", "error"); return; }
+    window.html2canvas(node, { scale: 1, backgroundColor: "#0C0D0F", logging: false, useCORS: true }).then(function (canvas) {
+      var url = canvas.toDataURL("image/png");
+      var a = document.createElement("a");
+      a.href = url; a.download = "endfield-riic-report.png"; a.style.display = "none";
+      document.body.appendChild(a); a.click(); a.remove();
+      showToast("已导出排班图（endfield-riic-report.png）");
+    }).catch(function () { showToast("截图生成失败，请直接截屏", "error"); });
+  }
+  function riicEnsureCharFields() {
+    ((state.data && state.data.characters) || []).forEach(function (c) {
+      if (!Array.isArray(c.riicSkills)) c.riicSkills = [];
+      if (c.moodBase === undefined) c.moodBase = null;
+      if (c.facilityLevel === undefined) c.facilityLevel = null;
+    });
+  }
 
   /* ---------- 启动 ---------- */
   function showBootError(err) {
@@ -8539,6 +9474,7 @@ var BLUEPRINT_LIST = [
     document.body.dataset.source = source || "json";
     indexData(data);
     renderHome();
+    renderComps();
     renderRoster(data);
     renderCC(data);
     renderChangelog(data);
@@ -8546,6 +9482,8 @@ var BLUEPRINT_LIST = [
     if (state.view === "arch" && state.arch) {
       var still = (data.archetypes || []).some(function (a) { return a.id === state.arch.id; });
       if (still) openArch(state.arch.id); else goHome();
+    } else if (state.view === "comps") {
+      renderComps();
     } else if (state.view === "chars") {
       openChars();
     } else if (state.view === "inventory") {
@@ -8554,15 +9492,27 @@ var BLUEPRINT_LIST = [
       renderBlueprints();
     } else if (state.view === "oremap") {
       renderOreMap();
-    } else if (state.view === "healthcheck") {
-      renderHealthcheck();
+    } else if (state.view === "follow") {
+      renderFollow();
+    } else if (state.view === "riic") {
+      renderRiic();
+    } else if (state.view === "riic-report") {
+      renderRiicReport();
     }
   }
 
   function init(data, source) {
     renderAll(data, source);
+    riicEnsureCharFields();
+    renderSidebarAccount();
+    var hstyle = parseCompsHash();
+    if (hstyle !== null) openComps(hstyle, { updateHash: false });
     document.body.dataset.ready = "1";
   }
+  window.addEventListener("hashchange", function () {
+    var st = parseCompsHash();
+    if (st !== null) { compsStyle = st; if (state.view === "comps") { renderComps(); } else { openComps(st, { updateHash: false }); } }
+  });
 
   /* ---------- 顶部「更新」按钮：真实拉取 comps.json ---------- */
   var updateBusy = false;

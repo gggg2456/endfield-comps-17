@@ -1,0 +1,138 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""用 mock 上游验证 skland_proxy 契约：扫码→确认→同步→清除，凭证不出服务端。"""
+import json
+import os
+import sys
+import threading
+import time
+import urllib.request
+import urllib.error
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import skland_proxy as proxy  # noqa: E402
+
+CALLS = []
+QR_STATUS = {"status": "pending"}
+TOKEN = "SECRET-TOKEN-SHOULD-NEVER-LEAK"
+
+
+class MockUpstream(BaseHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+    def _json(self, status, obj):
+        raw = json.dumps(obj, ensure_ascii=False).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(raw)))
+        self.end_headers()
+        self.wfile.write(raw)
+
+    def do_POST(self):
+        CALLS.append(("POST", self.path))
+        n = int(self.headers.get("Content-Length") or 0)
+        if n:
+            self.rfile.read(n)
+        if self.path.startswith("/qr/start"):
+            self._json(200, {"data": {"qrId": "QR-1", "qrUrl": "https://example.invalid/qr/QR-1"}})
+        else:
+            self._json(404, {"error": "not found"})
+
+    def do_GET(self):
+        CALLS.append(("GET", self.path))
+        if self.path.startswith("/qr/status"):
+            if QR_STATUS["status"] == "confirmed":
+                self._json(200, {"data": {"status": "confirmed", "cred": TOKEN}})
+            else:
+                self._json(200, {"data": {"status": QR_STATUS["status"]}})
+        elif self.path.startswith("/binding"):
+            assert self.headers.get("cred") == TOKEN, "binding must use server-side cred"
+            self._json(200, {"code": 0, "data": {"list": [
+                {"appCode": "endfield", "roleId": "12345", "serverId": "1", "serverName": "官服", "nickname": "博士"}
+            ]}})
+        elif self.path.startswith("/card"):
+            assert self.headers.get("cred") == TOKEN, "card must use server-side cred"
+            self._json(200, {"code": 0, "data": {"detail": {
+                "nickname": "博士", "level": 60, "sanity": 120, "sanityMax": 240, "recoverTime": "00:12:30",
+                "chapter": "第三章", "baseLevel": 5, "createTime": "2025-01-02",
+                "chars": [{"name": "明河", "level": 80, "elite": 2, "riicSkills": ["测试技能"]}, {"name": "弭弗", "level": 70, "elite": 1}],
+                "weapons": [{"name": "唤月"}, {"name": "终点之声"}]
+            }}})
+        elif self.path.startswith("/materials") or self.path.startswith("/backpack"):
+            self._json(500, {"error": "must not request materials"})
+        else:
+            self._json(404, {"error": "not found"})
+
+
+def req(base, path, method="GET", body=None):
+    data = json.dumps(body).encode("utf-8") if body is not None else None
+    h = {"Accept": "application/json"}
+    if data is not None:
+        h["Content-Type"] = "application/json"
+    r = urllib.request.Request(base + path, data=data, method=method, headers=h)
+    try:
+        with urllib.request.urlopen(r, timeout=10) as resp:
+            return resp.status, json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as e:
+        return e.code, json.loads(e.read().decode("utf-8"))
+
+
+def main():
+    upstream = ThreadingHTTPServer(("127.0.0.1", 0), MockUpstream)
+    threading.Thread(target=upstream.serve_forever, daemon=True).start()
+    up = "http://127.0.0.1:%d" % upstream.server_address[1]
+    os.environ["SKLAND_QR_START_URL"] = up + "/qr/start"
+    os.environ["SKLAND_QR_STATUS_URL"] = up + "/qr/status?id={id}"
+    os.environ["SKLAND_BINDING_URL"] = up + "/binding"
+    os.environ["SKLAND_CARD_URL"] = up + "/card"
+    srv = proxy.make_server("127.0.0.1", 0)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    base = "http://127.0.0.1:%d" % srv.server_address[1]
+    results = []
+
+    def check(name, cond, detail=""):
+        results.append((name, bool(cond), detail))
+
+    s, j = req(base, "/api/skland/qr/start", "POST", {})
+    sid = j.get("sessionId", "")
+    check("qr/start 返回会话与二维码", s == 200 and bool(sid) and "qrUrl" in j, str(j)[:120])
+    s, j = req(base, "/api/skland/qr/status?sessionId=" + sid)
+    check("qr/status pending", s == 200 and j.get("status") == "pending", str(j))
+    s, j = req(base, "/api/skland/sync", "POST", {"sessionId": sid})
+    check("未确认前 sync 拒绝", s == 401 and "error" in j, str(j))
+    QR_STATUS["status"] = "confirmed"
+    s, j = req(base, "/api/skland/qr/status?sessionId=" + sid)
+    check("qr/status confirmed 且不下发凭证", s == 200 and j.get("status") == "confirmed" and TOKEN not in json.dumps(j), str(j))
+    s, j = req(base, "/api/skland/sync", "POST", {"sessionId": sid})
+    check("sync 返回账号/干员/武器", s == 200 and j.get("account", {}).get("nickname") == "博士"
+          and j.get("characters") == ["明河", "弭弗"] and j.get("weapons") == ["唤月", "终点之声"]
+          and j.get("fields", {}).get("sanity") == 120 and j.get("fields", {}).get("sanityMax") == 240
+          and j.get("fields", {}).get("level") == 60, str(j)[:160])
+    check("sync 响应不含凭证", TOKEN not in json.dumps(j), "")
+    check("未请求材料/背包接口", not any("/materials" in p or "/backpack" in p for _, p in CALLS), str(CALLS))
+    s, j = req(base, "/api/skland/clear", "POST", {"sessionId": sid})
+    check("clear 成功", s == 200 and j.get("ok") is True, str(j))
+    s, j = req(base, "/api/skland/sync", "POST", {"sessionId": sid})
+    check("clear 后会话失效", s == 404 and "error" in j, str(j))
+    # 凭证导入备选
+    s, j = req(base, "/api/skland/token", "POST", {"cred": TOKEN})
+    tsid = j.get("sessionId", "")
+    check("token 导入返回会话且不含凭证", s == 200 and bool(tsid) and TOKEN not in json.dumps(j) and j.get("account", {}).get("nickname") == "博士", str(j)[:120])
+    check("token 同步返回干员详情", any(d.get("name") == "明河" and d.get("level") == 80 for d in (j.get("operatorDetails") or [])), str(j.get("operatorDetails")))
+    s, j = req(base, "/api/skland/clear", "POST", {"sessionId": tsid})
+    check("token 会话可清除", s == 200 and j.get("ok") is True, str(j))
+    srv.shutdown(); srv.server_close(); upstream.shutdown(); upstream.server_close()
+
+    failed = 0
+    for name, ok, detail in results:
+        print(("PASS  " if ok else "FAIL  ") + name + ("" if ok else "  " + detail))
+        if not ok:
+            failed += 1
+    print("RESULT %s · %d/%d passed" % ("PASS" if not failed else "FAIL", len(results) - failed, len(results)))
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
