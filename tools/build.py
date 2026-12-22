@@ -65,7 +65,90 @@ def merge_candidates():
     return cur.get("candidates", [])
 
 
+def wiki_operators():
+    try:
+        raw = open("riic/data/ship-data.mjs", encoding="utf-8").read().strip()
+        raw = raw[len("export default "):].rstrip(";\n")
+        ship = json.loads(raw)
+        comps = json.load(open("comps.json", encoding="utf-8"))
+    except Exception:
+        return []
+    files = {c.get("name"): c.get("file") for c in (comps.get("characters") or []) if c.get("name")}
+    room_map = {"总控中枢": "总控中枢", "会客室(线索)": "会客室", "会客室": "会客室", "制造舱": "制造舱", "培养舱": "培养舱"}
+    out = []
+    for op in ship.get("operators") or []:
+        skills = op.get("shipSkills") or []
+        if not skills:
+            continue
+        rows = []
+        for sk in skills:
+            room = room_map.get(sk.get("roomName"), sk.get("roomName") or "")
+            unlock = sk.get("unlock")
+            desc = str(sk.get("desc") or "").replace("<", "").replace(">", "")
+            key = str((sk.get("effect") or {}).get("key") or "")
+            tags = []
+            def add(t):
+                if t not in tags: tags.append(t)
+            if room: add(room)
+            if "Mood" in key or "心情" in desc:
+                add("心情恢复" if ("恢复" in desc or "Recovery" in key) else "心情消耗")
+            if "Efficiency" in key or "效率" in desc: add("效率提升")
+            if "Clue" in key or "线索" in desc: add("线索")
+            if "Operator" in key or "干员经验" in desc: add("干员经验")
+            if "Weapon" in key or "武器经验" in desc: add("武器经验")
+            if "Grow" in key or "培养" in desc or room == "培养舱": add("培育")
+            if "Manufact" in key or room == "制造舱": add("制造")
+            rows.append({"name": sk.get("name") or "", "room": room, "unlock": ("E" + str(unlock)) if isinstance(unlock, int) and unlock > 0 else "初始",
+                         "desc": desc, "tags": tags})
+        out.append({"name": op.get("name") or "", "rarity": op.get("rarity"), "profession": op.get("professionName") or "",
+                    "file": files.get(op.get("name")) or "", "skills": rows})
+    return out
+
+
+def bilibili_blueprints():
+    arr = load_json("blueprints.json", [])
+    if not isinstance(arr, list):
+        return []
+    allowed_up = {"魔法ZC目录", "流星飞", "萧然Q"}
+    out = []
+    for b in arr:
+        if not isinstance(b, dict):
+            continue
+        up = str(b.get("up") or "").strip()
+        bv = str(b.get("bvId") or "").strip()
+        title = str(b.get("title") or "").strip()
+        if up not in allowed_up or not bv or not title:
+            continue
+        codes = [c for c in (b.get("blueprintCodes") or []) if isinstance(c, str) and re.fullmatch(r"EF01[0-9A-Za-z]{15,17}", c)]
+        region = str(b.get("region") or "").strip()
+        output = str(b.get("output") or "").strip()
+        notes = str(b.get("notes") or "").strip()
+        txt = region + " " + output + " " + notes + " " + title
+        if any(k in txt for k in ("重建", "水坝", "应龙关", "北部禁区")):
+            cat = "重建禁区阶段"
+        elif "四号谷地" in region:
+            cat = "四号谷地完整体"
+        elif "武陵" in region:
+            cat = "武陵完整体"
+        else:
+            cat = "优化 / 衍生"
+        url = "https://www.bilibili.com/video/" + bv
+        out.append({
+            "id": "bp-" + bv, "title": title, "name": title, "version": "1.7", "category": cat,
+            "sourcePlatform": "B站", "sourceAuthor": up, "sourceUrl": url, "sourceSummary": notes,
+            "pageNote": notes, "pendingChecks": [], "verifyStatus": "complete" if codes else "partial",
+            "mapType": region, "blueprintType": output, "shareCodes": codes, "images": [], "hot": None,
+            "sourceDate": str(b.get("sourceDate") or ""), "up": up, "region": region, "output": output,
+            "bvId": bv, "videoUrl": url, "blueprintCodes": codes, "notes": notes,
+        })
+    return out
+
+
 def verify_blueprints(cands):
+    real = bilibili_blueprints()
+    write_json("blueprint_verified.json", real)
+    if real:
+        return real
     out = []
     for c in cands:
         if c.get("verifyStatus") not in ("partial", "verified"):
@@ -98,10 +181,10 @@ def verify_ores():
     return out
 
 
-def inject_static(blueprints, ores, build_time):
+def inject_static(blueprints, ores, build_time, wiki=None):
     p = "index.html"
     s = open(p, encoding="utf-8").read()
-    static = {"buildTime": build_time, "blueprints": blueprints, "orePoints": ores}
+    static = {"buildTime": build_time, "blueprints": blueprints, "orePoints": ores, "wiki": wiki or []}
     tag = '<script id="build-static">window.__BUILD_STATIC__ = ' + json.dumps(static, ensure_ascii=False) + ';</script>'
     s2, n = re.subn(r'<script id="build-static">.*?</script>', lambda m: tag, s, count=1, flags=re.S)
     if n != 1:
@@ -115,8 +198,9 @@ def main():
     bps = verify_blueprints(cands)
     ores = verify_ores()
     build_time = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-    inject_static(bps, ores, build_time)
-    log("已内联 buildTime=%s，正式蓝图=%d，矿点=%d" % (build_time, len(bps), len(ores)))
+    wiki = wiki_operators()
+    inject_static(bps, ores, build_time, wiki)
+    log("已内联 buildTime=%s，正式蓝图=%d，矿点=%d，技能Wiki=%d" % (build_time, len(bps), len(ores), len(wiki)))
     r = subprocess.run([sys.executable, "tools/verify_data.py"])
     if r.returncode != 0:
         log("verify_data 校验失败，终止打包"); return 1

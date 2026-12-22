@@ -341,3 +341,18 @@ python tools/make_report.py        # 回填 P0-EXEC.yml（90 行 P0）/ P1-TARGE
 - 普通用户弹窗不出现任何 Render/部署按钮或文案；部署说明仅保留在 README。
 - 中性失败提示：`自动同步暂未接入，请使用手动勾选 / 文件导入完成 Box 设置。`
 - 站长回填 `window.__SKLAND_PROXY_BASE__` 后，所有用户直接勾选协议即可扫码/贴凭证同步。
+
+
+## B站指定 UP 终末地 1.7 蓝图抓取
+
+- 数据源仅限三位 UP：魔法ZC目录、流星飞（MR流星飞）、萧然Q（萧然）；确认视频：BV1WVzWBuEoF、BV1sfzxBjEhJ（魔法ZC，简介全部 EF01 码）；BV1j1yBzwE8z / BV12xy6zXEuN（流星飞水坝/重建一至三阶段，BV12 为国际服复刻并已按 EF01 规范化）；BV1E6yBzvEk1、BV16QCbzGEyR（萧然Q 重建一/二/三阶段、应龙关与武陵毕业基建，b23.tv/NVgREgl → BV16QCbzGEyR 并注明实际 B 站作者）。
+- 抓取脚本 `scripts/fetch_bilibili_blueprints.mjs`（Node，非前端直连）：按 UP 关键词调用 B 站搜索接口 `web-interface/search/type?search_type=video&order=pubdate`（每 UP 最多取 10 条）、逐条 `view` 详情与 `reply` 评论区提取 EF01 蓝图码；请求间低频 sleep，触发 -352/-412 时保留已有确认结果不清空；结果落盘为 `blueprints.json`（字段：`up, title, bvId, videoUrl, region, output, blueprintCodes, notes, sourceDate`）。运行：`node scripts/fetch_bilibili_blueprints.mjs --sleep 1000 --limit 10`。
+- `tools/build.py` 直接读取 `blueprints.json` 生成蓝图库静态数据；`tools/verify_data.py` 校验仅三位 UP、BV 链接一致、蓝图码 EF01 格式与无码标注「码在简介/评论区」。
+- 蓝图库卡片展示 UP 主、区域/产物、蓝图码（点击一键复制）、查看原视频（新窗口 B 站外链，不内嵌视频、不弹地图）；无公开蓝图码条目只显示视频链接并标注「码在简介/评论区」。
+
+
+## 技能 Wiki 与基建求解器增强
+
+- 技能 Wiki（主导航「技能 Wiki」）：从 RIIC-Web / ship-data 提取 35 名终末地干员帝江号技能；构建时写入 `window.__BUILD_STATIC__.wiki`。支持按星级（6/5/4）、职业、工作房间（总控中枢/会客室/制造舱/培养舱）、技能标签与关键词（干员名/技能名/效果）筛选、清除筛选；卡片显示真实头像、干员名、星级、职业、房间标签、技能名、解锁阶段（E1/E3…）与效果描述；手机端筛选横向滚动不撑宽。
+- 基建排班（帝江号）：浏览器 Web Worker 运行 RIIC-Web 终末地求解器；输入支持「我的 Box」或「使用示例 Box」、精英化阶段（跟随账号/Box 或 E0–E4）、设施等级、制造布局、产物优先级与培养舱产物槽位配置；输出排班表（设施/班次/干员/加成/产出/心情消耗恢复），支持重新计算、微调（`evaluateManual` 重验）、导出 JSON。
+- 森空岛同步入口在侧栏底部与「我的 Box」始终可见，支持扫码/凭证与手动/文件/粘贴兜底；未配置后端时仅显示中性提示，不出现部署引导、405 红错或空白二维码框。

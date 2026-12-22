@@ -2869,7 +2869,7 @@ def run_checks(env, only):
         cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
         cdp.js("var b=document.querySelector('#site-nav [data-nav=\"home\"]'); if (b) b.click(); return 1;")
         cdp.wait_for("!document.getElementById('view-home').hidden", 8)
-        labels = ["首页","配队","基建排班（帝江号）","BOX & 库存","基建蓝图库","蓝图关注","矿点地图","搜索候选"]
+        labels = ["首页","配队","基建排班（帝江号）","技能 Wiki","基建蓝图库","BOX & 库存","蓝图关注","矿点地图","搜索候选"]
         nav = cdp.jsjson("""
           const items = [...document.querySelectorAll('#site-nav .nav-item')];
           const more = document.querySelector('#site-nav details.side-more');
@@ -2929,9 +2929,9 @@ def run_checks(env, only):
         cdp.send("Emulation.setDeviceMetricsOverride", {"width": 1440, "height": 900, "deviceScaleFactor": 1, "mobile": False})
         time.sleep(0.3)
         starts = [x.split(" ")[0] for x in []]  # placeholder
-        ok = (len(nav["labels"]) == 8
-              and all(nav["labels"][i].startswith(labels[i]) for i in range(8))
-              and nav["navCount"] == 1 and nav["moreExists"] and not nav["moreOpen"] and nav["moreItems"] == 4
+        ok = (len(nav["labels"]) == 9
+              and all(nav["labels"][i].startswith(labels[i]) for i in range(9))
+              and nav["navCount"] == 1 and nav["moreExists"] and not nav["moreOpen"] and nav["moreItems"] == 3
               and nav["sideDup"] == 0 and nav["accountArea"] and "账号登录 / 森空岛同步" in nav["accountText"]
               and nav["active"] == ["首页"] and nav["labels"][0] == "首页"
               and all(newviews[v]["exists"] and newviews[v]["hidden"] and newviews[v]["text"] == "功能开发中" for v in newviews)
@@ -3052,54 +3052,68 @@ def run_checks(env, only):
         okOpen = cdp.wait_for("!document.getElementById('view-blueprints').hidden && !!document.getElementById('bp-count')", 8)
         d0 = cdp.jsjson("""
           const v = document.getElementById('view-blueprints');
-          const content = document.getElementById('bp-content');
+          const cards = [...v.querySelectorAll('.bp-card')];
           const html = document.documentElement.innerHTML;
-          return { catOpts: [...v.querySelectorAll('#bp-filter-category option')].map(o => o.value),
-                   viewBtns: [...v.querySelectorAll('[data-bp-view]')].map(b => b.textContent.trim()),
-                   count: (document.getElementById('bp-count') || {}).textContent || '',
-                   cards: v.querySelectorAll('.bp-card').length,
-                   rows: v.querySelectorAll('table tbody tr').length,
-                   contentText: content ? content.textContent : '',
-                   importBtn: !!v.querySelector('[data-bp-action="import"]'),
-                   fake: ['333 源石碎片满速产线','新手起步：自动化零件小线','过渡：双路晶体外壳产线','武陵券自动产线','1.7 低耗电池产线','1.6 经典源石矿循环（参考）','新手起步：种植采集小循环','装备原件全自动线'].filter(x => html.indexOf(x) >= 0),
-                   hasField: ['sourcePlatform','sourceAuthor','sourceUrl','sourceSummary','pageNote','pendingChecks','verifyStatus','mapType','blueprintType','images','hot','产能待确认'].every(k => html.indexOf(k) >= 0),
-                   listEmpty: html.indexOf('var BLUEPRINT_LIST = (window.__BUILD_STATIC__') >= 0,
-                   newbieHint: false };
-        """)
-        cdp.js("const el=document.getElementById('bp-filter-category'); el.value='新手开荒'; el.dispatchEvent(new Event('change',{bubbles:true})); return 1;")
-        newbie = cdp.js("return document.getElementById('bp-content').textContent;")
-        cdp.js("const el=document.getElementById('bp-filter-category'); el.value='all'; el.dispatchEvent(new Event('change',{bubbles:true})); return 1;")
-        cdp.js("const el=document.getElementById('bp-search'); el.value='333'; el.dispatchEvent(new Event('input',{bubbles:true})); return 1;")
-        searchEmpty = cdp.jsjson("return { rows: document.querySelectorAll('#view-blueprints table tbody tr').length, cards: document.querySelectorAll('#view-blueprints .bp-card').length, text: document.getElementById('bp-content').textContent };")
+          const videoLinks = [...v.querySelectorAll('a[data-bp-video]')];
+          const copyBtns = [...v.querySelectorAll('[data-bp-copy]')];
+          return { count: (document.getElementById('bp-count') || {}).textContent || '',
+                   cards: cards.length,
+                   text: document.getElementById('bp-content').textContent,
+                   authors: ['魔法ZC目录','流星飞','萧然Q'].filter(a => document.getElementById('bp-content').textContent.indexOf(a) >= 0),
+                   videoLinks: videoLinks.map(a => a.getAttribute('href')),
+                   videoTargets: videoLinks.map(a => a.getAttribute('target')),
+                   videoRel: videoLinks.map(a => a.getAttribute('rel')),
+                   copyCount: copyBtns.length,
+                   firstCopy: copyBtns[0] ? copyBtns[0].getAttribute('data-bp-copy') : '',
+                   iframes: v.querySelectorAll('iframe').length,
+                   hasMap: !!v.querySelector('.map,canvas'),
+                   codeHintSource: html.indexOf('码在简介/评论区') >= 0,
+                   fake: ['333 源石碎片满速产线','新手起步：自动化零件小线','过渡：双路晶体外壳产线','武陵券自动产线','1.7 低耗电池产线','1.6 经典源石矿循环（参考）','新手起步：种植采集小循环','装备原件全自动线'].filter(x => html.indexOf(x) >= 0) };""")
+        # 一键复制
+        cdp.js("""
+          window.__copied = '';
+          try { Object.defineProperty(navigator, 'clipboard', { value: { writeText: function (t) { window.__copied = String(t); return Promise.resolve(); } }, configurable: true }); } catch (e) {}
+          const b = document.querySelector('#view-blueprints [data-bp-copy]'); if (b) b.click(); return 1;""")
+        okCopy = cdp.wait_for("window.__copied && window.__copied.indexOf('EF01') === 0", 4)
+        copied = cdp.jsjson("""
+          return { copied: window.__copied, toast: (document.getElementById('toast') || {}).textContent || '' };""")
+        # 按 UP 筛选
+        cdp.js("const el=document.getElementById('bp-filter-author'); el.value='魔法ZC目录'; el.dispatchEvent(new Event('change',{bubbles:true})); return 1;")
+        filt = cdp.jsjson("""return { cards: document.querySelectorAll('#view-blueprints .bp-card').length, text: document.getElementById('bp-content').textContent };""")
+        cdp.js("const el=document.getElementById('bp-filter-author'); el.value='all'; el.dispatchEvent(new Event('change',{bubbles:true})); return 1;")
+        # 搜索蓝图码
+        cdp.js("const el=document.getElementById('bp-search'); el.value='EF01eaAoI2IAE4aoAi8'; el.dispatchEvent(new Event('input',{bubbles:true})); return 1;")
+        searched = cdp.jsjson("""return { cards: document.querySelectorAll('#view-blueprints .bp-card').length, text: document.getElementById('bp-content').textContent };""")
         cdp.js("const el=document.getElementById('bp-search'); el.value=''; el.dispatchEvent(new Event('input',{bubbles:true})); return 1;")
+        # 表格视图
         cdp.js("document.querySelector('#view-blueprints [data-bp-view=\"table\"]').click(); return 1;")
         table = cdp.jsjson("""
           const v = document.getElementById('view-blueprints');
-          return { rows: v.querySelectorAll('table tbody tr').length, cards: v.querySelectorAll('.bp-card').length,
-                   active: ([...v.querySelectorAll('[data-bp-view].is-active')].map(b => b.textContent.trim())[0] || ''),
-                   text: document.getElementById('bp-content').textContent };""")
+          return { rows: v.querySelectorAll('table tbody tr').length, active: ([...v.querySelectorAll('[data-bp-view].is-active')].map(b => b.textContent.trim())[0] || '') };""")
         cdp.js("document.querySelector('#view-blueprints [data-bp-view=\"card\"]').click(); return 1;")
+        # 375px
         cdp.send("Emulation.setDeviceMetricsOverride", {"width": 375, "height": 812, "deviceScaleFactor": 2, "mobile": True})
         time.sleep(0.4)
         mob = cdp.js("return document.documentElement.scrollWidth - document.documentElement.clientWidth;")
         cdp.send("Emulation.setDeviceMetricsOverride", {"width": 1440, "height": 900, "deviceScaleFactor": 1, "mobile": False})
         time.sleep(0.3)
-        cdp.js("""
-          const b = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim() === '首页');
-          b.click(); return 1;""")
+        cdp.js("document.querySelector('#view-blueprints [data-bp-export]'); return 1;")
+        cdp.js("""const b=[...document.querySelectorAll('#site-nav .nav-item')].find(x=>x.textContent.trim()==='首页'); if(b)b.click(); return 1;""")
         time.sleep(0.25)
-        ok = (okOpen and d0["catOpts"] == ["all", "新手开荒", "武陵完整体", "四号谷地完整体", "重建禁区阶段", "单品 / 模块蓝图", "优化 / 衍生", "历史版本"]
-              and d0["viewBtns"] == ["卡片视图", "表格视图"] and d0["cards"] == 0 and d0["rows"] == 0
-              and d0["count"] == "共 0 条已核对蓝图"
-              and "暂无收录（建设中）" in d0["contentText"] and "产能待确认" in d0["contentText"]
-              and not d0["importBtn"] and not d0["fake"] and d0["hasField"] and d0["listEmpty"]
-              and "新手蓝图待核对" in newbie
-              and searchEmpty["rows"] == 0 and searchEmpty["cards"] == 0 and "暂无收录（建设中）" in searchEmpty["text"]
-              and table["rows"] == 0 and table["cards"] == 0 and table["active"] == "表格视图" and "暂无收录（建设中）" in table["text"]
-              and mob <= 1)
-        return ok, "蓝图正式库空数组；分类=%s；空态含「暂无已核对/产能待确认」；新手开荒=「新手蓝图待核对」；虚构名称残留 %d；字段检查=%s；375px 溢出 %d" % (
-            "/".join(d0["catOpts"][1:]), len(d0["fake"]), d0["hasField"], mob)
-    do("P0-86", "基建蓝图库真实化：删除虚构蓝图、7 分类、空态/新手蓝图待核对、真实字段与 375px", p0_86)
+        needBvs = ["BV1WVzWBuEoF","BV1sfzxBjEhJ","BV1j1yBzwE8z","BV12xy6zXEuN","BV1E6yBzvEk1","BV16QCbzGEyR"]
+        ok = (okOpen and d0["cards"] == 6 and d0["count"] == "共 6 条已核对蓝图"
+              and d0["authors"] == ["魔法ZC目录","流星飞","萧然Q"]
+              and all("https://www.bilibili.com/video/" + bv in d0["videoLinks"] for bv in needBvs)
+              and all(t == "_blank" for t in d0["videoTargets"]) and all("noopener" in r for r in d0["videoRel"])
+              and d0["copyCount"] >= 40 and d0["firstCopy"].startswith("EF01")
+              and not d0["iframes"] and not d0["hasMap"] and d0["codeHintSource"] and not d0["fake"]
+              and okCopy and copied["copied"] == d0["firstCopy"] and "已复制蓝图码" in copied["toast"]
+              and filt["cards"] == 2 and "魔法ZC目录" in filt["text"]
+              and searched["cards"] >= 1 and "核心武陵" not in searched["text"]
+              and table["rows"] == 6 and table["active"] == "表格视图" and mob <= 1)
+        return ok, "蓝图条目=%d（%s）；视频外链=%d 且 target=_blank；复制按钮=%d，复制=%s（toast=%s）；按 UP 筛选=%d；按码搜索=%d；表格=%d；无 iframe/地图=%s/%s；375px 溢出=%d" % (
+            d0["cards"], "/".join(d0["authors"]), len(d0["videoLinks"]), d0["copyCount"], copied["copied"], copied["toast"][:14], filt["cards"], searched["cards"], table["rows"], not d0["iframes"], not d0["hasMap"], mob)
+    do("P0-86", "基建蓝图库：指定三位 UP 蓝图卡片、产物/区域、蓝图码一键复制、查看原视频外链、筛选/搜索/表格视图与 375px", p0_86)
 
     def p0_87():
         _ensure_home()
@@ -3563,6 +3577,8 @@ def run_checks(env, only):
           const v = document.getElementById('view-riic');
           const t = v.textContent;
           return { levels: v.querySelectorAll('[id^=riic2-lv-]').length, mfg: !!document.getElementById('riic2-mfg'),
+                   elite: !!document.getElementById('riic2-elite'), priority: !!document.getElementById('riic2-priority'),
+                   grow: !!document.getElementById('riic2-grow-0') && !!document.getElementById('riic2-grow-1') && !!document.getElementById('riic2-grow-2'),
                    oldFake: [ 'A班 00:00-13:00','心情回复/消耗速率：待确认','接口不支持','添加干员','待确认' ].filter(x => t.indexOf(x) >= 0),
                    btns: [...v.querySelectorAll('[data-ric2]')].map(b => b.textContent.trim()) };""")
         cdp.js("document.querySelector('#view-riic [data-ric2=\"demo\"]').click(); return 1;")
@@ -3617,13 +3633,13 @@ def run_checks(env, only):
         cdp.send("Emulation.setDeviceMetricsOverride", {"width": 1440, "height": 900, "deviceScaleFactor": 1, "mobile": False})
         time.sleep(0.3)
         cdp.js("const b=[...document.querySelectorAll('#site-nav .nav-item')].find(x=>x.textContent.trim()==='首页'); if(b)b.click(); return 1;")
-        ok = (okOpen and d0["levels"] == 5 and d0["mfg"] and not d0["oldFake"]
+        ok = (okOpen and d0["levels"] == 5 and d0["mfg"] and d0["elite"] and d0["priority"] and d0["grow"] and not d0["oldFake"]
               and okRows and d1["rows"] >= 5 and d1["hasCenter"] and d1["hasGuest"] and d1["hasMfg"] and d1["hasGrow"]
               and d1["hasMood"] and d1["hasVerify"] and d1["hasSolver"] and d1["hasScore"] and not d1["bad"]
               and okExp and exp["name"] == "endfield-riic-schedule.json" and exp["rooms"] >= 4 and exp["hasCenter"] and not exp["token"]
               and edit["count"] >= 1 and okEdit and okRe and mob["overflow"] <= 1)
-        return ok, "RIIC-Web 求解器：配置项=%d+布局；旧假表单残留=%d；结果行=%d（总控/会客室/制造/培养=%s/%s/%s/%s），心情=%s 校验通过=%s 求解器标记=%s 评分=%s 占位残留=%s；导出 %s rooms=%d center=%s token=%s；微调控件=%d 应用=%s 重算=%s；375px 溢出=%d" % (
-            d0["levels"], len(d0["oldFake"]), d1["rows"], d1["hasCenter"], d1["hasGuest"], d1["hasMfg"], d1["hasGrow"],
+        return ok, "RIIC-Web 求解器：配置项=%d+布局+精英化/产物优先级/培养槽=%s/%s/%s；旧假表单残留=%d；结果行=%d（总控/会客室/制造/培养=%s/%s/%s/%s），心情=%s 校验通过=%s 求解器标记=%s 评分=%s 占位残留=%s；导出 %s rooms=%d center=%s token=%s；微调控件=%d 应用=%s 重算=%s；375px 溢出=%d" % (
+            d0["levels"], d0["elite"], d0["priority"], d0["grow"], len(d0["oldFake"]), d1["rows"], d1["hasCenter"], d1["hasGuest"], d1["hasMfg"], d1["hasGrow"],
             d1["hasMood"], d1["hasVerify"], d1["hasSolver"], d1["hasScore"], "/".join(d1["bad"]) or "无",
             exp["name"], exp["rooms"], exp["hasCenter"], exp["token"], edit["count"], okEdit, okRe, mob["overflow"])
     do("P0-91", "基建排班（帝江号）：移植 RIIC-Web 求解器/数据，自动排班结果表、微调、重算、导出、375px，无假表单/待确认", p0_91)
@@ -3758,6 +3774,61 @@ def run_checks(env, only):
             okLogin, login["sideText"], not login["credInStorage"], not login["credInUrl"], not login["inHtml"], login["credInputLeft"] == "",
             cleared["sideText"], cleared["hasStart"], cleared["kv"] == 0)
     do("P0-92", "森空岛用户端：协议未勾选阻断/可点开真实条款、无部署内容、高级设置折叠、侧栏登录入口、中性提示、凭证不落地", p0_92)
+    def p0_97():
+        _ensure_home()
+        cdp.js("const b=[...document.querySelectorAll('#site-nav .nav-item')].find(x=>x.textContent.trim()==='技能 Wiki'); if(b)b.click(); return 1;")
+        okOpen = cdp.wait_for("!document.getElementById('view-wiki').hidden && !!document.getElementById('wiki-count')", 8)
+        d0 = cdp.jsjson("""
+          const v = document.getElementById('view-wiki');
+          const cards = [...v.querySelectorAll('.wiki-card')];
+          return { count: (document.getElementById('wiki-count') || {}).textContent || '',
+                   cards: cards.length,
+                   filters: ['wiki-filter-rarity','wiki-filter-class','wiki-filter-room','wiki-filter-tag','wiki-search'].map(id => !!document.getElementById(id)),
+                   rooms: [...v.querySelectorAll('#wiki-filter-room option')].map(o => o.value),
+                   tags: v.querySelectorAll('#wiki-filter-tag option').length,
+                   imgs: cards.map(c => { const i = c.querySelector('img'); return i ? (i.getAttribute('src') || '') : ''; }),
+                   unlocks: [...v.querySelectorAll('.wiki-unlock')].map(e => e.textContent.trim()),
+                   hasSkill: cards.some(c => c.querySelector('.wiki-skill')),
+                   overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth };""")
+        cdp.js("const el=document.getElementById('wiki-filter-rarity'); el.value='6'; el.dispatchEvent(new Event('change',{bubbles:true})); return 1;")
+        r6 = cdp.jsjson("""return { cards: [...document.querySelectorAll('#view-wiki .wiki-card')].map(c => c.getAttribute('data-wiki-rarity')), count: document.getElementById('wiki-count').textContent };""")
+        cdp.js("const el=document.getElementById('wiki-filter-rarity'); el.value='all'; el.dispatchEvent(new Event('change',{bubbles:true})); return 1;")
+        cdp.js("const el=document.getElementById('wiki-filter-class'); el.value='术师'; el.dispatchEvent(new Event('change',{bubbles:true})); return 1;")
+        rc = cdp.jsjson("""return { cards: [...document.querySelectorAll('#view-wiki .wiki-card')].map(c => c.getAttribute('data-wiki-class')) };""")
+        cdp.js("const el=document.getElementById('wiki-filter-class'); el.value='all'; el.dispatchEvent(new Event('change',{bubbles:true})); return 1;")
+        cdp.js("const el=document.getElementById('wiki-filter-room'); el.value='制造舱'; el.dispatchEvent(new Event('change',{bubbles:true})); return 1;")
+        rr = cdp.jsjson("""return { rooms: [...document.querySelectorAll('#view-wiki .wiki-skill')].map(e => e.getAttribute('data-wiki-skill-room')), cards: document.querySelectorAll('#view-wiki .wiki-card').length };""")
+        cdp.js("const el=document.getElementById('wiki-filter-room'); el.value='all'; el.dispatchEvent(new Event('change',{bubbles:true})); return 1;")
+        cdp.js("const el=document.getElementById('wiki-filter-tag'); el.value=el.options[1] ? el.options[1].value : 'all'; el.dispatchEvent(new Event('change',{bubbles:true})); return 1;")
+        rt = cdp.jsjson("""return { tag: document.getElementById('wiki-filter-tag').value, cards: document.querySelectorAll('#view-wiki .wiki-card').length, skills: document.querySelectorAll('#view-wiki .wiki-skill').length };""")
+        cdp.js("const el=document.getElementById('wiki-filter-tag'); el.value='all'; el.dispatchEvent(new Event('change',{bubbles:true})); return 1;")
+        cdp.js("const el=document.getElementById('wiki-search'); el.value='明河'; el.dispatchEvent(new Event('input',{bubbles:true})); return 1;")
+        rs = cdp.jsjson("""return { cards: document.querySelectorAll('#view-wiki .wiki-card').length, text: document.getElementById('wiki-count').textContent, names: [...document.querySelectorAll('#view-wiki .wiki-card')].map(c => c.getAttribute('data-wiki-op')) };""")
+        cdp.js("document.querySelector('#view-wiki [data-wiki-clear]').click(); return 1;")
+        rclear = cdp.jsjson("""return { cards: document.querySelectorAll('#view-wiki .wiki-card').length, count: document.getElementById('wiki-count').textContent };""")
+        cdp.send("Emulation.setDeviceMetricsOverride", {"width": 375, "height": 812, "deviceScaleFactor": 2, "mobile": True})
+        time.sleep(0.4)
+        mob = cdp.js("return document.documentElement.scrollWidth - document.documentElement.clientWidth;")
+        cdp.send("Emulation.setDeviceMetricsOverride", {"width": 1440, "height": 900, "deviceScaleFactor": 1, "mobile": False})
+        time.sleep(0.3)
+        cdp.js("const b=[...document.querySelectorAll('#site-nav .nav-item')].find(x=>x.textContent.trim()==='首页'); if(b)b.click(); return 1;")
+        time.sleep(0.25)
+        ok = (okOpen and d0["cards"] == 35 and "共 35 名干员" in d0["count"] and all(d0["filters"])
+              and d0["rooms"] == ["all","总控中枢","会客室","制造舱","培养舱"]
+              and d0["tags"] >= 3 and d0["hasSkill"]
+              and all(x.startswith("images/characters/") for x in d0["imgs"])
+              and any(x.startswith("E") or x == "初始" for x in d0["unlocks"])
+              and len(r6["cards"]) > 0 and all(x == "6" for x in r6["cards"])
+              and len(rc["cards"]) > 0 and all(x == "术师" for x in rc["cards"])
+              and len(rr["rooms"]) > 0 and all(x == "制造舱" for x in rr["rooms"]) and rr["cards"] > 0
+              and rt["cards"] > 0 and rt["skills"] > 0
+              and rs["cards"] == 1 and rs["names"] == ["明河"]
+              and rclear["cards"] == 35 and "共 35 名干员" in rclear["count"] and mob <= 1)
+        return ok, "技能Wiki=%d 名干员（全库 35）；筛选控件=%s；房间=%s；标签数=%d；头像=%s；解锁阶段样例=%s；6星=%d；术师=%d；制造舱技能=%d；标签=%s→%d 卡/%d 技能；搜索明河=%s；清除=%d；375px 溢出=%d" % (
+            d0["cards"], all(d0["filters"]), "/".join(d0["rooms"][1:]), d0["tags"], all(x.startswith("images/characters/") for x in d0["imgs"]),
+            d0["unlocks"][:4], len(r6["cards"]), len(rc["cards"]), len(rr["rooms"]), rt["tag"], rt["cards"], rt["skills"], rs["names"], rclear["cards"], mob)
+    do("P0-97", "技能 Wiki：35 名干员基建技能，星级/职业/房间/标签/关键词筛选，头像/解锁阶段/描述与 375px", p0_97)
+
     def p0_93():
         cdp.js("window.scrollTo(0,0); const b=[...document.querySelectorAll('#site-nav .nav-item')].find(x=>x.textContent.trim().indexOf('配队')===0); if(b)b.click(); return 1;")
         cdp.wait_for("!document.getElementById('view-comps').hidden", 6)

@@ -476,7 +476,62 @@ def main():
         if not isinstance(obj.get("pvUrl"), str):
             err("%s.pvUrl 必须是字符串（可为空，页面走搜索兜底）" % cc)
 
+    bp_path = os.path.join(ROOT, "blueprints.json")
+    bp_count = 0
+    if os.path.exists(bp_path):
+        try:
+            bps = json.load(open(bp_path, encoding="utf-8"))
+        except Exception as exc:
+            err("blueprints.json 解析失败: %s" % exc); bps = []
+        if not isinstance(bps, list):
+            err("blueprints.json 必须是数组"); bps = []
+        allowed_up = {"魔法ZC目录", "流星飞", "萧然Q"}
+        seen_bv = set()
+        for i, b in enumerate(bps):
+            where = "blueprints[%d]" % i
+            if not isinstance(b, dict):
+                err(where + " 必须是对象"); continue
+            for k in ("up", "title", "bvId", "videoUrl", "region", "output", "blueprintCodes", "notes", "sourceDate"):
+                if k not in b:
+                    err(where + " 缺少字段 " + k)
+            if b.get("up") not in allowed_up:
+                err(where + " UP 不在指定三位内: %s" % b.get("up"))
+            bv = str(b.get("bvId") or "")
+            if not re.fullmatch(r"BV[0-9A-Za-z]{10}", bv):
+                err(where + " bvId 非法")
+            if b.get("videoUrl") != "https://www.bilibili.com/video/" + bv:
+                err(where + " videoUrl 与 bvId 不一致")
+            if bv in seen_bv:
+                err(where + " bvId 重复: " + bv)
+            seen_bv.add(bv)
+            codes = b.get("blueprintCodes")
+            if not isinstance(codes, list):
+                err(where + " blueprintCodes 必须是数组"); codes = []
+            for c in codes:
+                if not isinstance(c, str) or not re.fullmatch(r"EF01[0-9A-Za-z]{15,17}", c):
+                    err(where + " 蓝图码格式非法: %r" % (c,))
+            notes = str(b.get("notes") or "")
+            if not codes and "码在简介/评论区" not in notes:
+                err(where + " 无蓝图码时必须标注「码在简介/评论区」")
+            if not DATE.match(str(b.get("sourceDate") or "")):
+                err(where + " sourceDate 必须为 YYYY-MM-DD")
+        bp_count = len(bps)
+    try:
+        html = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
+        import re as _re
+        m = _re.search(r"window\.__BUILD_STATIC__ = (\{.*?\});</script>", html, _re.S)
+        if m:
+            sb = json.loads(m.group(1))
+            wiki = sb.get("wiki") or []
+            stats["wiki"] = len(wiki)
+            if wiki and len(wiki) != 35:
+                err("技能 Wiki 干员数应为 35, 实际 %d" % len(wiki))
+            if not wiki:
+                err("build-static 缺少技能 Wiki 数据（应为 35 名干员）")
+    except Exception as exc:
+        err("build-static 解析失败: %s" % exc)
     stats.update({
+        "blueprints": bp_count,
         "archetypes": len(archetypes),
         "main_comps": len(archetypes),
         "sub_comps": subs,
