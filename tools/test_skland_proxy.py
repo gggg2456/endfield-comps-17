@@ -134,7 +134,13 @@ def main():
     check("后端 /health 返回 200", 'url.pathname === "/health"' in srv and 'ok: true' in srv, "")
     check("CORS 白名单含 Pages 与 localhost/127", "https://gggg2456.github.io" in srv and "localhost" in srv and "127" in srv and '"OPTIONS"' in srv, "")
     check("skland-kit 依赖与 start 脚本", pkg.get("dependencies", {}).get("skland-kit") == "0.3.5" and pkg.get("scripts", {}).get("start") == "node server/skland-proxy.mjs", "")
-    check("render.yaml / vercel.json 就绪", (root / "render.yaml").exists() and (root / "vercel.json").exists(), "")
+    ry = (root / "render.yaml").read_text(encoding="utf-8") if (root / "render.yaml").exists() else ""
+    check("render.yaml / vercel.json 就绪", bool(ry) and (root / "vercel.json").exists()
+          and all(x in ry for x in ["runtime: node", "plan: free", "buildCommand: npm install", "startCommand: node server/skland-proxy.mjs", "healthCheckPath: /health"])
+          and 'NODE_VERSION' in ry and 'value: "20"' in ry, "")
+    check("Vercel 环境 /qr 明确拒绝并引导 Render/常驻 Node", "VERCEL_QR_UNSUPPORTED" in srv and "请使用 Render/常驻 Node 部署" in srv, "")
+    readme = (root / "README.md").read_text(encoding="utf-8")
+    check("README 顶部 Render Deploy Button 与 Vercel 限制说明", readme.startswith("[![Deploy to Render]") and "render.com/deploy?repo=https://github.com/gggg2456/endfield-comps-17" in readme and "Vercel Serverless 无法稳定保存扫码" in readme, "")
     check("后端复用 skland-kit 真实设备方案", "skland-kit" in srv and "generateScanLoginUrl" in srv and "getEndfieldDetails" in srv, "")
     # 签名算法向量：md5(hex(hmac_sha256(token, path+query+body+timestamp+JSON(headers))))
     token = "test-token"; path = "/api/v1/game/player/binding"; query = ""; body = ""

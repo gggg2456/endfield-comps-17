@@ -129,6 +129,9 @@ async function fetchPayload(client, role) {
 async function handle(req, res, url, origin) {
   purge();
   if (req.method === "OPTIONS") { res.writeHead(204, cors(origin)); res.end(); return; }
+  if (process.env.VERCEL && url.pathname.startsWith("/api/skland/qr")) {
+    return send(res, 501, { error: "Vercel Serverless 无法稳定保存扫码轮询会话，请使用 Render/常驻 Node 部署", code: "VERCEL_QR_UNSUPPORTED" }, origin);
+  }
   if (req.method === "GET" && (url.pathname === "/health" || url.pathname === "/api/skland/health")) return send(res, 200, { ok: true, service: "skland-proxy", backend: "skland-kit", version: "0.3.5" }, origin);
   if (req.method === "GET" && url.pathname === "/api/skland/qr/check") {
     const ticket = url.searchParams.get("ticket") || "";

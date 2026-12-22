@@ -1,3 +1,5 @@
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/gggg2456/endfield-comps-17)
+
 # 终末地 1.7 · 主流配队手册
 
 静态页面：首页六个流派 → 点进流派看主方案 + 副方案 → 点副方案原地展开；另有「全部角色」档案页（36 名干员）、
@@ -315,6 +317,9 @@ python tools/make_report.py        # 回填 P0-EXEC.yml（90 行 P0）/ P1-TARGE
   - 凭证导入格式为 `cred,token`（skland-kit/RIIC-Web 导出的完整凭证），仅提交给配置的代理。
 - **构建门禁修复**：`tools/build.py` 在正式蓝图/矿点为空时记录“建设中”提示但不再阻断，保留 GitHub Pages 正常发布；冒烟由 CI 独立步骤执行。
 
+
+
+> **部署建议**：森空岛扫码需要服务端内存保存轮询/会话，**推荐使用 Render（免费 Free 实例即可，支持冷启动唤醒）或任意常驻 Node 托管**。`vercel.json` 仅作保留/参考：Vercel Serverless 无法稳定保存扫码轮询内存会话，检测到 `VERCEL` 环境时 `/api/skland/qr/*` 会直接返回「请使用 Render/常驻 Node 部署」，请不要把 Vercel 作为主推方案。Render 免费实例休眠后首次请求可能需 30–60 秒唤醒，前端会提示「后端正在唤醒，请稍候重试」。
 
 ## 森空岛代理部署与启用（Render / Vercel / 任意 Node 托管）
 

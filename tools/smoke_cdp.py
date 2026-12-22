@@ -3647,8 +3647,11 @@ def run_checks(env, only):
           const m = document.getElementById('skland-modal');
           const q = m.querySelector('[data-skland-modal-action=\"qr\"]');
           const t = m.querySelector('[data-skland-modal-action=\"import-cred\"]');
+          const dep = m.querySelector('a[href*="render.com/deploy"]');
           return { hasTerms: !!document.getElementById('skland-terms'), qr: !!q, cred: !!t,
                    proxyInput: !!document.getElementById('skland-proxy-input'),
+                   deployLink: dep ? dep.getAttribute('href') : '',
+                   deployText: m.textContent.indexOf('一键部署后端（Render）') >= 0,
                    qrDisabled: q ? q.disabled : true, impDisabled: t ? t.disabled : true };""")
         cdp.js("document.querySelector('#skland-modal [data-skland-modal-action=\"qr\"]').click(); return 1;")
         okUnsup = cdp.wait_for("(() => { const el = document.getElementById('skland-status'); return el && el.textContent.indexOf('请先启动或部署 skland-proxy 后端') >= 0; })()", 6)

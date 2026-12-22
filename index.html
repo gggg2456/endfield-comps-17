@@ -8205,12 +8205,25 @@
     opts = opts || {};
     var init = { method: opts.method || "GET", headers: { "Accept": "application/json" }, credentials: "omit" };
     if (opts.body !== undefined) { init.headers["Content-Type"] = "application/json"; init.body = JSON.stringify(opts.body); }
+    var ctrl = null, timer = null;
+    if (typeof AbortController !== "undefined") { ctrl = new AbortController(); init.signal = ctrl.signal; }
+    if (ctrl) timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 30000);
     return fetch(sklandApiBase() + path, init).then(function (r) {
+      if (timer) { clearTimeout(timer); timer = null; }
       return r.text().then(function (txt) {
         var j = null; try { j = txt ? JSON.parse(txt) : null; } catch (e) {}
-        if (!r.ok || !j || j.error) throw new Error((j && j.error) || ("接口异常（HTTP " + r.status + "）"));
+        if (!r.ok || !j || j.error) {
+          var msg = (j && j.error) || ("接口异常（HTTP " + r.status + "）");
+          if (!(j && j.error) && (r.status === 502 || r.status === 504)) msg = "后端正在唤醒，请稍候重试";
+          throw new Error(msg);
+        }
         return j;
       });
+    }).catch(function (e) {
+      if (timer) { clearTimeout(timer); timer = null; }
+      if (e && (e.name === "AbortError" || /timed? out|timeout/i.test(String(e.message || "")))) throw new Error("后端正在唤醒，请稍候重试");
+      if (e && e.name === "TypeError" && /fetch|network/i.test(String(e.message || ""))) throw new Error("后端正在唤醒，请稍候重试");
+      throw e;
     });
   }
   function openSklandModal() {
@@ -8224,6 +8237,7 @@
       '<div class="bp-sec">代理地址</div>' +
       '<div class="riic-row"><input type="text" id="skland-proxy-input" style="flex:1 1 220px" value="' + esc(sklandProxyBase()) + '" placeholder="http://127.0.0.1:8787 或已部署的 HTTPS 代理地址"><button class="btn-ghost" type="button" data-skland-modal-action="save-proxy">保存代理地址</button></div>' +
       '<p class="plan-note">未启动/未配置代理时，请先启动或部署 skland-proxy 后端，或填写可用的 HTTPS 代理地址；也可改用手动勾选 / 文件导入。</p>' +
+      '<p class="plan-note">还没有后端？<a href="https://render.com/deploy?repo=https://github.com/gggg2456/endfield-comps-17" target="_blank" rel="noopener noreferrer">一键部署后端（Render）</a>，部署完成后把 Render 提供的 HTTPS 地址复制回上方「代理地址」并保存。Render 免费实例冷启动约 30–60 秒，请稍候重试。</p>' +
       '<div class="bp-sec">扫码登录</div>' +
       '<div id="skland-qr-wrap" class="skland-qr">点击「生成二维码」后在此显示真实二维码</div>' +
       '<p class="skland-countdown" id="skland-countdown"></p>' +
@@ -8287,9 +8301,11 @@
       sklandCountdownStart();
       sklandPollQr(ticket, device);
     }).catch(function (e) {
+      var msg = (e && e.message) || "";
+      var wake = msg.indexOf("唤醒") >= 0;
       var wrap2 = document.getElementById("skland-qr-wrap");
-      if (wrap2) wrap2.innerHTML = '<span>代理不可用：请先启动/部署后端或检查代理地址</span>';
-      sklandSetStatus(sklandNeutralConnectMsg(), false);
+      if (wrap2) wrap2.innerHTML = '<span>' + (wake ? "后端正在唤醒，请稍候重试" : "代理不可用：请先启动/部署后端或检查代理地址") + '</span>';
+      sklandSetStatus(wake ? "后端正在唤醒，请稍候重试" : sklandNeutralConnectMsg(), false);
     });
   }
   function sklandPollQr(ticket, device) {
@@ -8315,9 +8331,15 @@
       else if (st === "failed" || st === "error") { sklandSetStatus("当前无法自动同步，请使用手动勾选 / 文件导入", false); return; }
       sklandState.qrTimer = setTimeout(function () { sklandPollQr(ticket, device); }, 2000);
     }).catch(function (e) {
-      var wrap2 = document.getElementById("skland-qr-wrap");
-      if (wrap2) wrap2.innerHTML = '<span>代理不可用：请先启动/部署后端或检查代理地址</span>';
-      sklandSetStatus(sklandNeutralConnectMsg(), false);
+      var remain = (sklandState.qrExpiresAt || 0) - Date.now();
+      if (remain > 0) {
+        sklandSetStatus("后端正在唤醒，请稍候重试", false);
+        sklandState.qrTimer = setTimeout(function () { sklandPollQr(ticket, device); }, 3000);
+      } else {
+        var wrap2 = document.getElementById("skland-qr-wrap");
+        if (wrap2) wrap2.innerHTML = '<span>代理不可用：请先启动/部署后端或检查代理地址</span>';
+        sklandSetStatus(sklandNeutralConnectMsg(), false);
+      }
     });
   }
   function sklandComplete(sid) {
@@ -8383,7 +8405,8 @@
     sklandStopPoll(); sklandCountdownStop();
     var el = document.getElementById("skland-status");
     if (el) el.classList.remove("is-err");
-    sklandSetStatus(sklandNeutralConnectMsg(), false);
+    var msg = (e && e.message) || "";
+    sklandSetStatus(msg.indexOf("唤醒") >= 0 ? "后端正在唤醒，请稍候重试" : sklandNeutralConnectMsg(), false);
   }
   function clearSklandSync() {
     var sid = sklandState.sessionId;
