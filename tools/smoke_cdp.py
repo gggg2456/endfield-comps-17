@@ -3845,7 +3845,7 @@ def run_checks(env, only):
         ok = (okOpen and d0["cards"] == 35 and "共 35 名干员" in d0["count"] and all(d0["filters"])
               and d0["rooms"] == ["all","总控中枢","会客室","制造舱","培养舱"]
               and d0["tags"] >= 3 and d0["hasSkill"]
-              and all(x.startswith("images/characters/") for x in d0["imgs"])
+              and all(x.startswith("images/characters/") and x.endswith(".png") for x in d0["imgs"])
               and any(x.startswith("E") or x == "初始" for x in d0["unlocks"])
               and len(r6["cards"]) > 0 and all(x == "6" for x in r6["cards"])
               and len(rc["cards"]) > 0 and all(x == "术师" for x in rc["cards"])

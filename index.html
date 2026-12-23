@@ -9772,7 +9772,7 @@
       var o = it.op;
       var stars = Array(Math.max(0, Math.min(6, Number(o.rarity) || 0)) + 1).join("★");
       return '<article class="wiki-card" data-wiki-op="' + esc(o.name) + '" data-wiki-rarity="' + esc(String(o.rarity)) + '" data-wiki-class="' + esc(o.profession) + '">' +
-        (o.file ? '<img src="images/characters/' + esc(o.file) + '" alt="' + esc(o.name) + '" loading="lazy">' : '') +
+        (o.file ? '<img src="images/characters/' + esc(o.file) + '.png" alt="' + esc(o.name) + '" loading="lazy">' : '') +
         '<div class="wiki-body"><div class="wiki-head"><b>' + esc(o.name) + '</b><span>' + esc(stars) + '</span><span>' + esc(o.profession || "") + '</span></div>' +
         it.skills.map(function (sk) {
           return '<div class="wiki-skill" data-wiki-skill-room="' + esc(sk.room) + '"><span class="wiki-room">' + esc(sk.room) + '</span><b>' + esc(sk.name) + '</b><span class="wiki-unlock">' + esc(sk.unlock || "初始") + '</span>' +
