@@ -673,6 +673,25 @@
   .wiki-unlock{display:inline-block;font-family:var(--mono);font-size:10px;color:#F0CE8A;margin-left:4px}
   .wiki-tag{display:inline-block;font-size:10px;color:#9BA6B2;margin-right:5px}
   @media(max-width:640px){.wiki-grid{grid-template-columns:1fr}.wiki-filters{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.wiki-filters>*{flex:0 0 auto}}
+
+  .global-search{position:relative;margin:0 0 8px}
+  .global-search input{width:100%;box-sizing:border-box;background:#0E1012;border:1px solid var(--line-strong);color:var(--text);font:11px var(--mono);padding:8px 9px}
+  .global-search input:focus{outline:none;border-color:var(--accent)}
+  .gs-results{position:absolute;left:0;right:0;top:100%;z-index:130;margin-top:4px;border:1px solid var(--line-strong);background:#0D1013;max-height:60vh;overflow:auto;box-shadow:0 12px 36px rgba(0,0,0,.5)}
+  .gs-group{padding:5px 8px 2px;font:10px var(--mono);color:var(--dim);border-top:1px solid #1B1F24}
+  .gs-group:first-child{border-top:0}
+  .gs-item{display:block;width:100%;text-align:left;background:none;border:0;color:var(--text);font:12px/1.5 inherit;padding:6px 8px;cursor:pointer}
+  .gs-item:hover,.gs-item.is-active{background:rgba(124,196,255,.10)}
+  .gs-item small{display:block;color:var(--dim);font-size:10px}
+  .gs-empty{padding:8px;color:var(--dim);font-size:11px}
+  .fx-event-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin:0 0 14px}
+  .fx-event-card{flex:1 1 260px;border:1px solid var(--line);background:linear-gradient(135deg,rgba(124,196,255,.06),rgba(224,180,94,.04));padding:10px 12px}
+  .fx-event-kicker{font:10px var(--mono);color:var(--accent);letter-spacing:.04em}
+  .fx-event-clock{font:700 20px/1.3 var(--mono);color:var(--text);margin:4px 0 2px}
+  .fx-event-name{font-size:11px;color:#9BA6B2}
+  .fx-event-set{font-size:10px;color:var(--dim);margin-top:4px}
+  .fx-event-set input,.fx-event-set button{background:#0E1012;border:1px solid var(--line-strong);color:var(--text);font:10px var(--mono);padding:3px 6px;margin-left:4px}
+  .fx-event-set button{cursor:pointer}
   /* ---------- 管理员侧边栏 ---------- */
   body{padding-left:210px}
   .admin-sidebar{position:fixed;left:0;top:0;bottom:0;width:210px;z-index:60;background:#0E1012;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:16px 12px;box-sizing:border-box;overflow-y:auto}
@@ -844,6 +863,7 @@
 <div id="nav-overlay" class="nav-overlay"></div>
 <aside id="admin-sidebar" class="admin-sidebar" aria-label="项目侧边栏">
   <div class="side-brand"><b>Endfield</b><span>终末地 1.7</span></div>
+  <div class="global-search"><input id="global-search" type="search" placeholder="搜索干员 / 武器 / 流派 / 蓝图 / 技能…" aria-label="全站搜索" autocomplete="off"><div id="global-search-results" class="gs-results" hidden></div></div>
   <nav id="site-nav" class="site-nav" aria-label="主导航">
     <button class="nav-item is-active" type="button" data-nav="home" data-view="home" aria-current="page">首页</button>
     <button class="nav-item" type="button" data-nav="comps" data-view="comps">配队</button>
@@ -7385,6 +7405,7 @@
         '<span>配队流派：<b>' + homeStat(archs.length) + '</b></span>' +
         '<span>已核验蓝图：<b>' + homeStat(bpN) + '</b></span>' +
         '</div>' +
+      '<div class="fx-event-bar"><div class="fx-event-card"><div class="fx-event-kicker">活动倒计时</div><div id="event-countdown" class="fx-event-clock">活动时间待公布</div><div id="event-name" class="fx-event-name"></div><details class="fx-event-set"><summary>设置活动时间</summary><input id="event-end-input" type="datetime-local"><button type="button" data-event-save="1">保存</button></details></div></div>' +
       '<div id="fx-carousel" class="fx-carousel" aria-label="流派透视轮播"><div class="fx-carousel-bg"></div><div class="fx-carousel-stage"></div><div class="fx-carousel-nav"><button type="button" data-fx-carousel="prev">‹</button><button type="button" data-fx-carousel="next">›</button></div></div>' +
       '<h2 class="home-sec">六大流派</h2><div class="home-styles" id="home-styles">' + archs.map(function (a) {
         var core = [];
@@ -9048,6 +9069,13 @@
       applyCharFilter(); return;
     }
     if (t.closest("[data-char-tag-clear]")) { charTags = []; applyCharFilter(); return; }
+    var gsItem = t.closest("[data-gs-type]");
+    if (gsItem) { runGlobalSearchAction(gsItem.getAttribute("data-gs-type"), gsItem.getAttribute("data-gs-id"), gsItem.getAttribute("data-gs-label")); return; }
+    if (t.closest("[data-event-save]")) {
+      var ei = document.getElementById("event-end-input");
+      if (ei && ei.value) { var dt = new Date(ei.value); if (isFinite(dt.getTime())) { try { localStorage.setItem("ef_event_end_at", dt.toISOString()); } catch (e) {} } }
+      renderEventCountdown(); return;
+    }
     if (t.closest("#nav-toggle")) {
       var sb = document.getElementById("admin-sidebar"), ov = document.getElementById("nav-overlay");
       var open = sb && sb.classList.toggle("is-open");
@@ -9369,6 +9397,7 @@
       });
     }
     if (t.id === "bp-search") { bpFilters.query = t.value; renderBlueprintsList(); }
+    if (t.id === "global-search") { renderGlobalSearch(t.value); }
     if (t.id === "wiki-search") { wikiFilters.q = t.value; renderWiki(); }
     if (t.id === "follow-search") { followFilters.query = t.value; renderFollowLists(); }
   });
@@ -9742,6 +9771,76 @@
       '<p class="riic-note" id="wiki-count">共 ' + opCount + ' 名干员 · ' + skillCount + ' 条技能（全库 ' + all.length + ' 名）</p>' +
       (cards ? '<div class="wiki-grid">' + cards + '</div>' : '<p class="bp-empty">没有符合当前筛选的技能。</p>');
   }
+  /* ---------- 全站搜索 + 活动倒计时 ---------- */
+  var eventCountdownTimer = null;
+  function eventEndAt() {
+    var fromData = state.data && state.data.activityCountdown && state.data.activityCountdown.endAt;
+    if (fromData) { var t0 = new Date(fromData).getTime(); if (isFinite(t0)) return t0; }
+    try { var raw = localStorage.getItem("ef_event_end_at"); if (raw) { var t = new Date(raw).getTime(); if (isFinite(t)) return t; } } catch (e) {}
+    return 0;
+  }
+  function eventName() {
+    var n = state.data && state.data.activityCountdown && state.data.activityCountdown.name;
+    return n || "当前活动";
+  }
+  function formatEventCountdown(ms) {
+    if (ms <= 0) return "活动已结束";
+    var sec = Math.floor(ms / 1000), d = Math.floor(sec / 86400), h = Math.floor((sec % 86400) / 3600), m = Math.floor((sec % 3600) / 60), s2 = sec % 60;
+    return "距活动结束：" + d + " 天 " + String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0") + ":" + String(s2).padStart(2, "0");
+  }
+  function renderEventCountdown() {
+    var clock = document.getElementById("event-countdown"); if (!clock) return;
+    var nameEl = document.getElementById("event-name"); if (nameEl) nameEl.textContent = eventEndAt() ? "活动：" + eventName() : "活动结束时间待官方公布，可在下方设置本机提醒时间";
+    var t = eventEndAt();
+    clock.textContent = t ? formatEventCountdown(t - Date.now()) : "活动时间待公布";
+    var inp = document.getElementById("event-end-input");
+    if (inp && t && !inp.value) { try { var d = new Date(t); inp.value = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); } catch (e) {} }
+  }
+  function startEventCountdown() {
+    if (eventCountdownTimer) clearInterval(eventCountdownTimer);
+    renderEventCountdown();
+    eventCountdownTimer = setInterval(renderEventCountdown, 1000);
+  }
+  function globalSearchIndex() {
+    var out = [];
+    var chars = (state.data && state.data.characters) || [];
+    chars.forEach(function (c) { out.push({ group: "干员", label: c.name, sub: (c.tags || []).slice(0, 5).join(" / "), type: "char", id: c.file, hay: [c.name, (c.tags || []).join(" "), c.profession || "", c.element || ""].join(" ").toLowerCase() }); });
+    var weapons = (state.data && state.data.weapons) || {};
+    Object.keys(weapons).forEach(function (n) { out.push({ group: "武器", label: n, sub: "查看武器基质/属性", type: "weapon", id: n, hay: [n, (weapons[n] || {}).type || ""].join(" ").toLowerCase() }); });
+    ((state.data && state.data.archetypes) || []).forEach(function (a) { out.push({ group: "配队流派", label: a.name, sub: a.tagline || "查看主方案/副方案", type: "arch", id: a.id, hay: [a.name, a.tagline || "", a.nameEn || "", (a.mainComp && a.mainComp.ops || []).map(function (o) { return o.ref || o.name || ""; }).join(" ")].join(" ").toLowerCase() }); });
+    (BLUEPRINT_LIST || []).forEach(function (b) {
+      var codes = (b.blueprintCodes || []).join(" "), labels = (b.items || []).map(function (x) { return x.label || ""; }).join(" ");
+      out.push({ group: "基建蓝图", label: (b.map || "") + (b.region ? " · " + b.region : "") + " · " + (b.output || b.title || ""), sub: (b.up || "") + (codes ? " · " + codes.slice(0, 46) : " · 码在简介/评论区"), type: "bp", id: b.id, hay: [b.title, b.up, b.map, b.region, b.output, b.notes, codes, labels].join(" ").toLowerCase() });
+    });
+    ((window.__BUILD_STATIC__ && window.__BUILD_STATIC__.wiki) || []).forEach(function (o) {
+      (o.skills || []).forEach(function (sk) { out.push({ group: "技能 Wiki", label: o.name + " · " + sk.name, sub: "[" + sk.room + "] " + sk.unlock + " · " + sk.desc.slice(0, 36), type: "wiki", id: o.name, hay: [o.name, o.profession || "", sk.name, sk.room, sk.desc, (sk.tags || []).join(" ")].join(" ").toLowerCase() }); });
+    });
+    [["首页", "home"], ["配队", "comps"], ["技能 Wiki", "wiki"], ["基建蓝图库", "blueprints"], ["BOX & 库存", "inventory"], ["基建排班（帝江号）", "riic"]].forEach(function (x) { out.push({ group: "页面", label: x[0], sub: "打开页面", type: "page", id: x[1], hay: x[0].toLowerCase() }); });
+    return out;
+  }
+  function renderGlobalSearch(q) {
+    var box = document.getElementById("global-search-results"); if (!box) return;
+    q = (q || "").trim().toLowerCase();
+    if (!q) { box.hidden = true; box.innerHTML = ""; return; }
+    var hits = globalSearchIndex().filter(function (x) { return x.hay.indexOf(q) >= 0; }).slice(0, 24);
+    if (!hits.length) { box.hidden = false; box.innerHTML = '<div class="gs-empty">没有匹配结果</div>'; return; }
+    var html = "", last = "";
+    hits.forEach(function (h, i) {
+      if (h.group !== last) { html += '<div class="gs-group">' + esc(h.group) + '</div>'; last = h.group; }
+      html += '<button type="button" class="gs-item" data-gs-type="' + h.type + '" data-gs-id="' + esc(h.id) + '" data-gs-label="' + esc(h.label) + '"><b>' + esc(h.label) + '</b><small>' + esc(h.sub || "") + '</small></button>';
+    });
+    box.innerHTML = html; box.hidden = false;
+  }
+  function runGlobalSearchAction(type, id, label) {
+    var box = document.getElementById("global-search-results"); if (box) { box.hidden = true; }
+    var gi = document.getElementById("global-search");
+    if (type === "char") { openChars(); charFilter = "all"; charStar = "all"; charClass = "all"; charTags = []; charQuery = label; applyCharFilter(); var si = document.getElementById("char-search"); if (si) si.value = label; return; }
+    if (type === "weapon") { openWeaponModal(id); return; }
+    if (type === "arch") { openArch(id); return; }
+    if (type === "bp") { switchView("blueprints", function () { renderBlueprints(); openBlueprintModal(id); }, "blueprints"); return; }
+    if (type === "wiki") { wikiFilters = { rarity: "all", cls: "all", room: "all", tag: "all", q: id }; switchView("wiki", function () { renderWiki(); }, "wiki"); return; }
+    if (type === "page") { var nb = document.querySelector('#site-nav [data-view="' + id + '"]'); if (nb) openNavItem(nb); return; }
+  }
   /* ---------- 视觉增强：流体导航 / 追光 / 错落浮现 / 原位展开 / 磁吸 / 总览 / 透视轮播 / 玻璃停靠栏 ---------- */
   var fxCarouselIndex = 0, fxCarouselTimer = null, fxObserver = null, fxExpanding = false, fxEnhancedTimer = null;
   function fxIsOverviewOpen() { var el = document.getElementById("fx-overview"); return !!(el && !el.hidden); }
@@ -9890,6 +9989,7 @@
   document.addEventListener("click", function (e) {
     var t = e.target;
     if (!t || !t.closest) return;
+    if (!t.closest(".global-search")) { var gsBox = document.getElementById("global-search-results"); if (gsBox) gsBox.hidden = true; }
     if (t.closest("#fx-overview-btn")) { if (fxIsOverviewOpen()) fxHideOverview(); else fxShowOverview(); return; }
     if (t.closest("[data-fx-overview-close]")) { fxHideOverview(); return; }
     var go = t.closest("[data-fx-overview-go]");
@@ -9974,6 +10074,7 @@
     document.body.dataset.source = source || "json";
     indexData(data);
     renderHome();
+    startEventCountdown();
     renderComps();
     renderRoster(data);
     renderCC(data);

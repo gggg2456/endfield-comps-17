@@ -3880,6 +3880,55 @@ def run_checks(env, only):
             d0["dockItems"], bool(d0["dockBlur"] and "blur" in d0["dockBlur"]), d0["overviewBtn"], ov["cards"], ovClosed, d0["slides"], d0["activeSlides"], car2["active"], d0["perspective"], d0["spot"], d0["reveal"], d0["magnetic"], d0["fluid"], d0["expandBtn"], okExp, okClose, mob)
     do("P0-98", "视觉增强：流体导航/卡片追光/错落浮现/原位展开/磁吸按钮/一键总览/透视轮播/玻璃停靠栏与 375px", p0_98)
 
+    def p0_99():
+        _ensure_home()
+        cdp.js("try { localStorage.removeItem('ef_event_end_at'); } catch(e){} const b=[...document.querySelectorAll('#site-nav .nav-item')].find(x=>x.textContent.trim()==='首页'); if(b)b.click(); return 1;")
+        time.sleep(0.5)
+        d0 = cdp.jsjson("""
+          const c = document.getElementById('event-countdown');
+          const gs = document.getElementById('global-search');
+          return { countdown: !!c, text: c ? c.textContent : '', search: !!gs, placeholder: gs ? gs.getAttribute('placeholder') : '' };""")
+        # 设置活动时间并验证倒计时
+        cdp.js("""
+          const d = new Date(Date.now() + 2 * 86400000);
+          const inp = document.getElementById('event-end-input');
+          inp.value = new Date(d.getTime() - d.getTimezoneOffset()*60000).toISOString().slice(0,16);
+          document.querySelector('[data-event-save]').click(); return 1;""")
+        okCd = cdp.wait_for("(() => { const el=document.getElementById('event-countdown'); return el && /距活动结束：\\d+ 天 \\d{2}:\\d{2}:\\d{2}/.test(el.textContent); })()", 5)
+        cd = cdp.jsjson("""return { text: document.getElementById('event-countdown').textContent, stored: localStorage.getItem('ef_event_end_at') || '', name: (document.getElementById('event-name')||{}).textContent || '' };""")
+        # 全站搜索：干员
+        cdp.js("const el=document.getElementById('global-search'); el.value='明河'; el.dispatchEvent(new Event('input',{bubbles:true})); return 1;")
+        sr = cdp.jsjson("""const box=document.getElementById('global-search-results'); return { hidden: box.hidden, groups: [...box.querySelectorAll('.gs-group')].map(x=>x.textContent), items: block = [...box.querySelectorAll('.gs-item')].map(x=>x.textContent.trim()), count: box.querySelectorAll('.gs-item').length };""".replace("items: block = ","items: "))
+        cdp.js("const it=document.querySelector('#global-search-results [data-gs-type=\"char\"]'); if(it) it.click(); return 1;")
+        okChar = cdp.wait_for("!document.getElementById('view-chars').hidden && document.getElementById('char-search') && document.getElementById('char-search').value === '明河'", 6)
+        # 返回首页搜索武器/蓝图
+        cdp.js("const b=[...document.querySelectorAll('#site-nav .nav-item')].find(x=>x.textContent.trim()==='首页'); if(b)b.click(); return 1;")
+        time.sleep(0.3)
+        cdp.js("const el=document.getElementById('global-search'); el.value='唤月'; el.dispatchEvent(new Event('input',{bubbles:true})); return 1;")
+        wItems = cdp.jsjson("""return [...document.querySelectorAll('#global-search-results .gs-item')].map(x => x.getAttribute('data-gs-type'));""")
+        cdp.js("const el=document.getElementById('global-search'); el.value='重建禁区一阶段'; el.dispatchEvent(new Event('input',{bubbles:true})); return 1;")
+        bpItems = cdp.jsjson("""return { items: [...document.querySelectorAll('#global-search-results .gs-item')].map(x => x.getAttribute('data-gs-type')), text: document.getElementById('global-search-results').textContent };""")
+        cdp.js("const el=document.getElementById('global-search'); el.value='佩丽卡'; el.dispatchEvent(new Event('input',{bubbles:true})); return 1;")
+        wikiItems = cdp.jsjson("""return [...document.querySelectorAll('#global-search-results .gs-item')].map(x => x.getAttribute('data-gs-type')).includes('wiki');""")
+        cdp.js("const el=document.getElementById('global-search'); el.value='重建禁区一阶段'; el.dispatchEvent(new Event('input',{bubbles:true})); return 1;")
+        cdp.js("const eb=document.querySelector('#global-search-results [data-gs-type=\"bp\"]'); if(eb) eb.click(); return 1;")
+        okBp = cdp.wait_for("!document.getElementById('view-blueprints').hidden && !document.getElementById('blueprint-modal').hidden", 8)
+        cdp.js("const c=document.querySelector('#blueprint-modal [data-close]'); if(c)c.click(); return 1;")
+        cdp.send("Emulation.setDeviceMetricsOverride", {"width": 375, "height": 812, "deviceScaleFactor": 2, "mobile": True})
+        time.sleep(0.4)
+        mob = cdp.js("return document.documentElement.scrollWidth - document.documentElement.clientWidth;")
+        cdp.send("Emulation.setDeviceMetricsOverride", {"width": 1440, "height": 900, "deviceScaleFactor": 1, "mobile": False})
+        time.sleep(0.3)
+        cdp.js("try { localStorage.removeItem('ef_event_end_at'); } catch(e){} const b=[...document.querySelectorAll('#site-nav .nav-item')].find(x=>x.textContent.trim()==='首页'); if(b)b.click(); return 1;")
+        ok = (d0["countdown"] and d0["search"] and "搜索" in (d0["placeholder"] or "")
+              and okCd and "天" in cd["text"] and ":" in cd["text"] and cd["stored"]
+              and not sr["hidden"] and sr["count"] > 0 and any("干员" in g for g in sr["groups"]) and any("明河" in i for i in sr["items"])
+              and okChar and "weapon" in wItems and bpItems["items"] and "bp" in bpItems["items"] and "重建" in bpItems["text"]
+              and wikiItems and okBp and mob <= 1)
+        return ok, "活动倒计时=%s（%s；设置后=%s/%s）；全站搜索=%s（%s，明河命中 %d，武器=%s，蓝图=%s，技能Wiki=%s）；点干员→全角色筛选明河=%s；点蓝图→详情=%s；375px 溢出=%d" % (
+            d0["countdown"], d0["text"], cd["text"][:28], bool(cd["stored"]), d0["search"], d0["placeholder"], sr["count"], "weapon" in wItems, "bp" in bpItems["items"], wikiItems, okChar, okBp, mob)
+    do("P0-99", "活动倒计时（可设置并每秒更新）与全站搜索（干员/武器/流派/蓝图/技能/页面）", p0_99)
+
     def p0_93():
         cdp.js("window.scrollTo(0,0); const b=[...document.querySelectorAll('#site-nav .nav-item')].find(x=>x.textContent.trim().indexOf('配队')===0); if(b)b.click(); return 1;")
         cdp.wait_for("!document.getElementById('view-comps').hidden", 6)
