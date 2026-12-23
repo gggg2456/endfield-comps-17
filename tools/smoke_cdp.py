@@ -3909,20 +3909,19 @@ def run_checks(env, only):
 
     def p0_99():
         _ensure_home()
-        cdp.js("try { localStorage.removeItem('ef_event_end_at'); } catch(e){} const b=[...document.querySelectorAll('#site-nav .nav-item')].find(x=>x.textContent.trim()==='首页'); if(b)b.click(); return 1;")
-        time.sleep(0.5)
+        cdp.js("const b=[...document.querySelectorAll('#site-nav .nav-item')].find(x=>x.textContent.trim()==='首页'); if(b)b.click(); return 1;")
+        okBoard = cdp.wait_for("document.querySelectorAll('#event-board .ev-card').length >= 6 && document.querySelectorAll('#event-board .ev-flow-row').length >= 6", 8)
         d0 = cdp.jsjson("""
-          const c = document.getElementById('event-countdown');
+          const b = document.getElementById('event-board');
           const gs = document.getElementById('global-search');
-          return { countdown: !!c, text: c ? c.textContent : '', search: !!gs, placeholder: gs ? gs.getAttribute('placeholder') : '' };""")
-        # 设置活动时间并验证倒计时
-        cdp.js("""
-          const d = new Date(Date.now() + 2 * 86400000);
-          const inp = document.getElementById('event-end-input');
-          inp.value = new Date(d.getTime() - d.getTimezoneOffset()*60000).toISOString().slice(0,16);
-          document.querySelector('[data-event-save]').click(); return 1;""")
-        okCd = cdp.wait_for("(() => { const el=document.getElementById('event-countdown'); return el && /距活动结束：\\d+ 天 \\d{2}:\\d{2}:\\d{2}/.test(el.textContent); })()", 5)
-        cd = cdp.jsjson("""return { text: document.getElementById('event-countdown').textContent, stored: localStorage.getItem('ef_event_end_at') || '', name: (document.getElementById('event-name')||{}).textContent || '' };""")
+          return { board: !!b, cards: b ? b.querySelectorAll('.ev-card').length : 0,
+                   clocks: b ? [...b.querySelectorAll('.ev-clock')].map(x => x.textContent) : [],
+                   rows: b ? b.querySelectorAll('.ev-flow-row').length : 0,
+                   bars: b ? b.querySelectorAll('.ev-bar').length : 0,
+                   link: b && b.querySelector('.ev-board-head a') ? b.querySelector('.ev-board-head a').getAttribute('href') : '',
+                   search: !!gs, placeholder: gs ? gs.getAttribute('placeholder') : '' };""")
+        okCd = cdp.wait_for("(() => { const b=document.getElementById('event-board'); return !!b && [...b.querySelectorAll('.ev-clock')].some(x => /距结束：\\d+ 天 \\d{2}:\\d{2}:\\d{2}/.test(x.textContent) || /距开始：/.test(x.textContent) || /已结束/.test(x.textContent)); })()", 5)
+        cd = cdp.jsjson("""return { clocks: [...document.querySelectorAll('#event-board .ev-clock')].map(x => x.textContent) };""")
         # 全站搜索：干员
         cdp.js("const el=document.getElementById('global-search'); el.value='明河'; el.dispatchEvent(new Event('input',{bubbles:true})); return 1;")
         sr = cdp.jsjson("""const box=document.getElementById('global-search-results'); return { hidden: box.hidden, groups: [...box.querySelectorAll('.gs-group')].map(x=>x.textContent), items: block = [...box.querySelectorAll('.gs-item')].map(x=>x.textContent.trim()), count: box.querySelectorAll('.gs-item').length };""".replace("items: block = ","items: "))
@@ -3946,15 +3945,17 @@ def run_checks(env, only):
         mob = cdp.js("return document.documentElement.scrollWidth - document.documentElement.clientWidth;")
         cdp.send("Emulation.setDeviceMetricsOverride", {"width": 1440, "height": 900, "deviceScaleFactor": 1, "mobile": False})
         time.sleep(0.3)
-        cdp.js("try { localStorage.removeItem('ef_event_end_at'); } catch(e){} const b=[...document.querySelectorAll('#site-nav .nav-item')].find(x=>x.textContent.trim()==='首页'); if(b)b.click(); return 1;")
-        ok = (d0["countdown"] and d0["search"] and "搜索" in (d0["placeholder"] or "")
-              and okCd and "天" in cd["text"] and ":" in cd["text"] and cd["stored"]
+        cdp.js("const b=[...document.querySelectorAll('#site-nav .nav-item')].find(x=>x.textContent.trim()==='首页'); if(b)b.click(); return 1;")
+        ok = (okBoard and d0["board"] and d0["cards"] >= 6 and d0["rows"] >= 6 and d0["bars"] >= 6
+              and "endfield.hypergryph.com/news" in d0["link"]
+              and d0["search"] and "搜索" in (d0["placeholder"] or "")
+              and okCd and any(("距结束：" in x or "距开始：" in x or "已结束" in x) for x in cd["clocks"])
               and not sr["hidden"] and sr["count"] > 0 and any("干员" in g for g in sr["groups"]) and any("明河" in i for i in sr["items"])
               and okChar and "weapon" in wItems and bpItems["items"] and "bp" in bpItems["items"] and "重建" in bpItems["text"]
               and wikiItems and okBp and mob <= 1)
-        return ok, "活动倒计时=%s（%s；设置后=%s/%s）；全站搜索=%s（%s，明河命中 %d，武器=%s，蓝图=%s，技能Wiki=%s）；点干员→全角色筛选明河=%s；点蓝图→详情=%s；375px 溢出=%d" % (
-            d0["countdown"], d0["text"], cd["text"][:28], bool(cd["stored"]), d0["search"], d0["placeholder"], sr["count"], "weapon" in wItems, "bp" in bpItems["items"], wikiItems, okChar, okBp, mob)
-    do("P0-99", "活动倒计时（可设置并每秒更新）与全站搜索（干员/武器/流派/蓝图/技能/页面）", p0_99)
+        return ok, "活动倒计时/流程图=%s（卡片 %d、流程 %d、倒计时示例 %s）；全站搜索=%s（%s，明河命中 %d，武器=%s，蓝图=%s，技能Wiki=%s）；点干员→全角色筛选明河=%s；点蓝图→详情=%s；375px 溢出=%d" % (
+            okBoard, d0["cards"], d0["rows"], cd["clocks"][0][:24], d0["search"], d0["placeholder"], sr["count"], "weapon" in wItems, "bp" in bpItems["items"], wikiItems, okChar, okBp, mob)
+    do("P0-99", "活动倒计时与流程图（多活动卡片/进度条/官方公告链接）与全站搜索（干员/武器/流派/蓝图/技能/页面）", p0_99)
 
     def p0_100():
         _ensure_home()
