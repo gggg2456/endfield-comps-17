@@ -158,6 +158,14 @@ def main():
     fe = (root / "index.html").read_text(encoding="utf-8")
     check("前端每次流程生成 X-Session-Id 且不使用随机 dId", "X-Session-Id" in fe and "sklandNewFlowSid" in fe and "randomUUID" in fe and "generateScanLoginUrl" in nf_txt, "")
     check("README 记录 EdgeOne Node Functions 部署", (root / "README.md").read_text(encoding="utf-8").find("node-functions/[[default]].js") >= 0, "")
+    build_py = (root / "tools" / "build.py").read_text(encoding="utf-8")
+    check("build.py 兼容低版本 Python UTC tzinfo 回退", "from datetime import datetime, tzinfo, timedelta" in build_py and "class _UTCTZ(tzinfo)" in build_py and "utc_build_stamp()" in build_py and "datetime.now(_UTC_TZ)" in build_py, "")
+    cf = root / "cloud-functions" / "[[default]].js"
+    cf_txt = cf.read_text(encoding="utf-8") if cf.exists() else ""
+    check("cloud-functions 占位入口返回 503", bool(cf_txt) and "export default handler" in cf_txt and "503" in cf_txt, "")
+    eo = root / "edgeone.json"
+    eo_txt = eo.read_text(encoding="utf-8") if eo.exists() else ""
+    check("edgeone.json includeFiles 含静态资源", bool(eo_txt) and "cloudFunctions" in eo_txt and all(x in eo_txt for x in ['"comps.json"', '"blueprints.json"', '"images/**"']), "")
     check("HMAC-SHA256 + MD5 签名向量", len(expected) == 32 and all(c in "0123456789abcdef" for c in expected), expected[:12])
     failed = 0
     for name, ok, detail in results:

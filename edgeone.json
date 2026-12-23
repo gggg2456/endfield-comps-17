@@ -1,0 +1,11 @@
+{
+  "cloudFunctions": {
+    "includeFiles": [
+      "comps.json",
+      "blueprints.json",
+      "images/**",
+      "riic/**",
+      "vendor/**"
+    ]
+  }
+}

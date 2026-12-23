@@ -2,7 +2,31 @@
 # -*- coding: utf-8 -*-
 """打包流水线：抓取候选 → 合并 → 门禁 → 校验 → 内联 → 冒烟；正式列表为空则终止发布。"""
 import json, os, re, subprocess, sys, time
-from datetime import datetime, timezone
+from datetime import datetime, tzinfo, timedelta
+
+# EdgeOne / 低版本 Python 兼容：优先使用 datetime.timezone，不可用时回退自定义 UTC tzinfo
+try:
+    from datetime import timezone as _timezone_cls
+    _UTC_TZ = _timezone_cls.utc
+except ImportError:  # pragma: no cover - 低版本 Python 回退
+    class _UTCTZ(tzinfo):
+        def utcoffset(self, dt):
+            return timedelta(0)
+        def tzname(self, dt):
+            return "UTC"
+        def dst(self, dt):
+            return timedelta(0)
+    _UTC_TZ = _UTCTZ()
+
+
+def utc_now():
+    """统一的 UTC 当前时间获取逻辑（兼容低版本 Python）。"""
+    return datetime.now(_UTC_TZ)
+
+
+def utc_build_stamp():
+    """统一的构建时间格式：YYYY-MM-DD HH:MM UTC。"""
+    return utc_now().strftime("%Y-%m-%d %H:%M UTC")
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
@@ -197,7 +221,7 @@ def main():
     cands = merge_candidates()
     bps = verify_blueprints(cands)
     ores = verify_ores()
-    build_time = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    build_time = utc_build_stamp()
     wiki = wiki_operators()
     inject_static(bps, ores, build_time, wiki)
     log("已内联 buildTime=%s，正式蓝图=%d，矿点=%d，技能Wiki=%d" % (build_time, len(bps), len(ores), len(wiki)))
