@@ -169,7 +169,7 @@ async function handleWeb(request) {
   if (!sid) return jsonResponse(400, { error: "会话标识缺失或无效，请重新打开森空岛同步弹窗" }, origin);
   const path = url.pathname;
   if (options.rejectQrOnVercel && path.startsWith("/api/skland/qr")) {
-    return jsonResponse(501, { error: "Vercel Serverless 无法稳定保存扫码轮询会话，请使用 Render/常驻 Node 部署", code: "VERCEL_QR_UNSUPPORTED" }, origin);
+    return jsonResponse(501, { error: "当前部署不支持扫码轮询，请使用下方代码/凭证输入；如需扫码请使用本地常驻 Node 后端", code: "VERCEL_QR_UNSUPPORTED" }, origin);
   }
   const isQrCreate = request.method === "POST" && path === "/api/skland/qr/create";
   const isToken = request.method === "POST" && path === "/api/skland/token";

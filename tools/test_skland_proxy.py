@@ -139,7 +139,7 @@ def main():
     check("render.yaml / vercel.json 就绪", bool(ry) and (root / "vercel.json").exists()
           and all(x in ry for x in ["runtime: node", "plan: free", "buildCommand: npm install", "startCommand: node server/skland-proxy.mjs", "healthCheckPath: /health"])
           and 'NODE_VERSION' in ry and 'value: "20"' in ry, "")
-    check("Vercel 环境 /qr 明确拒绝并引导 Render/常驻 Node", "VERCEL_QR_UNSUPPORTED" in core and "请使用 Render/常驻 Node 部署" in core, "")
+    check("Vercel 环境 /qr 明确拒绝并引导 Render/常驻 Node", "VERCEL_QR_UNSUPPORTED" in core and "当前部署不支持扫码轮询" in core and "代码/凭证输入" in core, "")
     readme = (root / "README.md").read_text(encoding="utf-8")
     check("README 顶部 Render Deploy Button 与 Vercel 限制说明", readme.startswith("[![Deploy to Render]") and "render.com/deploy?repo=https://github.com/gggg2456/endfield-comps-17" in readme and "Vercel Serverless 无法稳定保存扫码" in readme, "")
     check("共享核心复用 skland-kit 真实设备方案", "skland-kit" in core and "generateScanLoginUrl" in core and "getEndfieldDetails" in core, "")

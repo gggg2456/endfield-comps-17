@@ -8325,9 +8325,10 @@
     }).catch(function (e) {
       var msg = (e && e.message) || "";
       var wake = msg.indexOf("唤醒") >= 0;
+      var noQr = msg.indexOf("扫码") >= 0 || msg.indexOf("Serverless") >= 0 || msg.indexOf("凭证输入") >= 0;
       var wrap2 = document.getElementById("skland-qr-wrap");
-      if (wrap2) wrap2.innerHTML = '<span>' + (wake ? "后端正在唤醒，请稍候重试" : sklandNeutralConnectMsg()) + '</span>';
-      sklandSetStatus(wake ? "后端正在唤醒，请稍候重试" : sklandNeutralConnectMsg(), false);
+      if (wrap2) wrap2.innerHTML = '<span>' + (wake ? "后端正在唤醒，请稍候重试" : (noQr ? "当前部署不支持扫码，请使用代码/凭证输入" : sklandNeutralConnectMsg())) + '</span>';
+      sklandSetStatus(wake ? "后端正在唤醒，请稍候重试" : (noQr ? msg : sklandNeutralConnectMsg()), false);
     });
   }
   function sklandPollQr(ticket, device) {

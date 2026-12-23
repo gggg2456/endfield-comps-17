@@ -310,7 +310,6 @@ python tools/make_report.py        # 回填 P0-EXEC.yml（90 行 P0）/ P1-TARGE
 
 
 
-> **部署建议**：森空岛扫码需要服务端内存保存轮询/会话，**推荐使用 Render（免费 Free 实例即可，支持冷启动唤醒）或任意常驻 Node 托管**。`vercel.json` 仅作保留/参考：Vercel Serverless 无法稳定保存扫码轮询内存会话，检测到 `VERCEL` 环境时 `/api/skland/qr/*` 会直接返回「请使用 Render/常驻 Node 部署」，请不要把 Vercel 作为主推方案。Render 免费实例休眠后首次请求可能需 30–60 秒唤醒，前端会提示「后端正在唤醒，请稍候重试」。
 
 ## 森空岛代理部署与启用（Render / Vercel / 任意 Node 托管）
 
@@ -365,3 +364,10 @@ python tools/make_report.py        # 回填 P0-EXEC.yml（90 行 P0）/ P1-TARGE
 
 - 首页新增「活动倒计时」卡片：读取 `comps.json` 的 `activityCountdown`（若提供）或本机 `localStorage["ef_event_end_at"]`，每秒刷新「距活动结束：X 天 HH:MM:SS」；未设置官方时间时显示「活动时间待公布」，可在卡片内设置本机提醒时间，不编造官方日期。
 - 侧边栏新增全站搜索框：一次搜索干员、武器、配队流派、基建蓝图（地图/地区/码/中文标签）、技能 Wiki 与页面；结果按类分组，点击干员跳全角色筛选、武器打开基质弹窗、蓝图打开详情、技能跳 Wiki 筛选、页面直接切换。
+
+## Vercel 免费部署（无需信用卡；仅代码/凭证同步）
+
+- Vercel Serverless 无法稳定保存扫码轮询内存会话，因此本部署只推荐用「代码 / 凭证输入」（`data.content`、OAuth 代码或 `cred,token`）；「生成二维码」会返回中性提示「当前部署不支持扫码轮询，请使用下方代码/凭证输入；如需扫码请使用本地常驻 Node 后端」。
+- 步骤：打开 `https://vercel.com/new/clone?repository-url=https://github.com/gggg2456/endfield-comps-17`（或 Vercel 控制台 New Project 选该仓库）→ 用 GitHub 登录 → 直接 Deploy（不要改 Build Command；`vercel-build` 已跳过构建，`vercel.json` 已把全部路由交给 `server/skland-proxy.mjs`）→ 得到 `https://xxxx.vercel.app`。
+- 打开 `https://xxxx.vercel.app/health` 应为 200；回到站点「我的 Box → 森空岛同步」，代理地址填该 Vercel 地址并保存；粘贴凭证即可同步干员（无需扫码）。扫码请在本机运行 `npm start` + 代理地址 `http://127.0.0.1:8787`。
+- `vercel.json` 若被 Vercel 新版识别异常，可在项目 Settings → Build & Development Settings 选择 Framework Preset: Other，Root Directory `./`，Build Command 覆盖为 `echo skip`，Output Directory 留空后重新部署。
