@@ -151,7 +151,9 @@ def main():
     expected = hashlib.md5(mac.encode()).hexdigest()
     nf = root / "node-functions" / "[[default]].js"
     nf_txt = nf.read_text(encoding="utf-8") if nf.exists() else ""
-    check("EdgeOne Node Functions 导出 Express 实例且不 app.listen", bool(nf_txt) and 'import express from "express"' in nf_txt and "const app = express()" in nf_txt and "export default app" in nf_txt and "app.listen" not in nf_txt, "")
+    check("EdgeOne Node Functions 导出 Web 标准 onRequest(context)", bool(nf_txt) and "export async function onRequest(context)" in nf_txt and "export default onRequest" in nf_txt and "new Response(" in nf_txt and "res.headersSent" not in nf_txt, "")
+    nf_pkg = (root / "node-functions" / "package.json").read_text(encoding="utf-8") if (root / "node-functions" / "package.json").exists() else ""
+    check("node-functions 目录内含 skland-kit 依赖", bool(nf_pkg) and "skland-kit" in nf_pkg, "")
     check("EdgeOne 覆盖 /api/skland 路由与 /health", all(p in nf_txt for p in ["/api/skland/qr/create", "/api/skland/qr/check", "/api/skland/auth/exchange", "/api/skland/box/fetch", "/api/skland/token", '"/health"']), "")
     check("EdgeOne X-Session-Id 会话隔离 + 限流 + CORS 白名单", "X-Session-Id" in nf_txt and "allowRate" in nf_txt and "429" in nf_txt and "https://gggg2456.github.io" in nf_txt and "sessions.get(sid" in nf_txt, "")
     check("EdgeOne 不下发 scanCode/token/cred", "out.scanCode" not in nf_txt and "scanCode," not in nf_txt and "cred:" not in nf_txt.split("return send(res, 200, { ...payload")[0][-200:], "")

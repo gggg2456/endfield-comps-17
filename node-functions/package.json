@@ -1,0 +1,8 @@
+{
+  "name": "skland-edgeone-functions",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "skland-kit": "0.3.5"
+  }
+}

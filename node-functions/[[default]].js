@@ -1,18 +1,17 @@
-// 腾讯云 EdgeOne Pages Node Functions 入口（[[default]].js 捕获全部 /api/* 路径）
-// 保留 server/skland-proxy.mjs 作为 Render/本地常驻 Node 入口；本文件在 EdgeOne 下提供同等协议 +
-// 多用户会话隔离（X-Session-Id）、IP+Session 限流、严格 CORS；token/cred/scanCode 仅存服务端内存且不下发前端。
-import express from "express";
+// EdgeOne Pages Node Functions：Web 标准 onRequest(context) 导出。
+// 兼容 context = Request 或 { request }；不依赖 Node (req,res)/Express，返回标准 Response。
+// 复用 skland-kit@0.3.5 真实设备 dId、签名与扫码/凭证协议；按 X-Session-Id 隔离会话，IP+session 限流。
 import { createClient, STORAGE_CREDENTIAL_KEY, STORAGE_OAUTH_TOKEN_KEY } from "skland-kit";
 
 const ALLOWED_ORIGINS = new Set(["https://gggg2456.github.io"]);
 const ALLOW_LOCAL_RE = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 const TTL = 10 * 60 * 1000;
-const sessions = new Map(); // key: sid|sessionId -> { client, created }
-const scans = new Map();    // key: sid|ticket -> { client, created, scanCode }
+const sessions = new Map();
+const scans = new Map();
 const rateBuckets = new Map();
 const rid = () => (globalThis.crypto?.randomUUID ? crypto.randomUUID().replace(/-/g, "") : Math.random().toString(36).slice(2) + Date.now().toString(36));
 
-function cors(origin) {
+function corsHeaders(origin) {
   const ok = !!origin && (ALLOWED_ORIGINS.has(origin) || ALLOW_LOCAL_RE.test(origin));
   return {
     "Access-Control-Allow-Origin": ok ? origin : "",
@@ -23,49 +22,41 @@ function cors(origin) {
     Vary: "Origin",
   };
 }
-function send(res, status, obj, origin, extra) {
-  const raw = JSON.stringify(obj);
-  const headers = { "Content-Type": "application/json; charset=utf-8", "Content-Length": Buffer.byteLength(raw), ...cors(origin), ...(extra || {}) };
-  if (typeof res.writeHead === "function") { res.writeHead(status, headers); res.end(raw); return; }
-  if (typeof res.status === "function") { res.status(status); for (const [k, v] of Object.entries(headers)) { if (v) res.setHeader?.(k, v); } res.end(raw); return; }
-  if (typeof res.setHeader === "function") { for (const [k, v] of Object.entries(headers)) { if (v) res.setHeader(k, v); } }
-  res.statusCode = status; res.end(raw);
+function jsonResponse(status, obj, origin, extra) {
+  const headers = { "Content-Type": "application/json; charset=utf-8", ...corsHeaders(origin), ...(extra || {}) };
+  for (const k of Object.keys(headers)) if (!headers[k]) delete headers[k];
+  return new Response(JSON.stringify(obj), { status, headers });
 }
-async function readBody(req) {
-  if (req && typeof req.body === "object" && req.body !== null) return req.body;
-  if (typeof req.body === "string" && req.body.trim()) { try { return JSON.parse(req.body); } catch { return null; } }
-  return new Promise((resolve) => {
-    let n = 0; const chunks = [];
-    if (!req || typeof req.on !== "function") { resolve({}); return; }
-    req.on("data", (c) => { n += c.length; if (n > 65536) { req.destroy(); resolve(null); } else chunks.push(c); });
-    req.on("end", () => { try { resolve(JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}")); } catch { resolve(null); } });
-    req.on("error", () => resolve(null));
-  });
-}
+function originAllowed(origin) { return !origin || ALLOWED_ORIGINS.has(origin) || ALLOW_LOCAL_RE.test(origin); }
 function purge() {
   const now = Date.now();
   for (const [k, v] of sessions) if (now - v.created > TTL) sessions.delete(k);
   for (const [k, v] of scans) if (now - v.created > TTL) scans.delete(k);
   for (const [k, v] of rateBuckets) if (now - v.start > 120000) rateBuckets.delete(k);
 }
-function getSid(req) {
-  const raw = req?.headers?.["x-session-id"] ?? req?.headers?.get?.("x-session-id") ?? "";
-  const v = String(Array.isArray(raw) ? raw[0] : raw || "").trim();
+function getSid(headers) {
+  const v = String(headers.get("x-session-id") || "").trim();
   return /^[A-Za-z0-9_-]{8,128}$/.test(v) ? v : "";
 }
-function clientIp(req) {
-  const xff = String(req?.headers?.["x-forwarded-for"] ?? req?.headers?.get?.("x-forwarded-for") ?? "").split(",")[0].trim();
-  return xff || req?.socket?.remoteAddress || req?.connection?.remoteAddress || "unknown";
+function getIp(headers) {
+  return String(headers.get("x-forwarded-for") || headers.get("cf-connecting-ip") || "").split(",")[0].trim() || "unknown";
 }
-function allowRate(req, sid, limit) {
-  const key = clientIp(req) + "|" + sid;
+function allowRate(headers, sid, limit) {
+  const key = getIp(headers) + "|" + sid;
   const now = Date.now();
   let b = rateBuckets.get(key);
   if (!b || now - b.start > 60000) { b = { start: now, count: 0 }; rateBuckets.set(key, b); }
   b.count++;
-  return b.count <= (limit || 90);
+  return b.count <= limit;
 }
-function originOk(origin) { return !origin || ALLOWED_ORIGINS.has(origin) || ALLOW_LOCAL_RE.test(origin); }
+async function readJson(request) {
+  try {
+    const text = await request.text();
+    if (!text) return {};
+    if (text.length > 65536) return null;
+    return JSON.parse(text);
+  } catch { return null; }
+}
 
 function pick(obj, keys) {
   if (!obj || typeof obj !== "object") return undefined;
@@ -161,30 +152,31 @@ async function fetchPayload(client, role) {
   if (!acct.nickname) acct.nickname = chosen.name;
   return { ...out, account: acct, roles, selectedRole: chosen };
 }
-async function handle(req, res, url, origin) {
+async function handleWeb(request) {
   purge();
-  if (req.method === "OPTIONS") {
-    if (origin && !originOk(origin)) return send(res, 403, { error: "origin not allowed" }, origin);
-    return send(res, 204, {}, origin, { "Content-Length": "0" });
+  const origin = request.headers.get("origin") || "";
+  const url = new URL(request.url || "/", "http://localhost");
+  if (request.method === "OPTIONS") {
+    if (!originAllowed(origin)) return jsonResponse(403, { error: "origin not allowed" }, origin);
+    return new Response(null, { status: 204, headers: corsHeaders(origin) });
   }
-  if (origin && !originOk(origin)) return send(res, 403, { error: "origin not allowed" }, origin);
-  if (req.method === "GET" && (url.pathname === "/health" || url.pathname === "/api/skland/health")) {
-    return send(res, 200, { ok: true, service: "skland-proxy", runtime: "edgeone-node-functions", backend: "skland-kit", version: "0.3.5" }, origin);
+  if (!originAllowed(origin)) return jsonResponse(403, { error: "origin not allowed" }, origin);
+  if (request.method === "GET" && (url.pathname === "/health" || url.pathname === "/api/skland/health")) {
+    return jsonResponse(200, { ok: true, service: "skland-proxy", runtime: "edgeone-node-functions", backend: "skland-kit", version: "0.3.5" }, origin);
   }
-  const sid = getSid(req);
-  if (!sid) return send(res, 400, { error: "缺少 X-Session-Id 会话标识" }, origin);
+  const sid = getSid(request.headers);
+  if (!sid) return jsonResponse(400, { error: "缺少 X-Session-Id 会话标识" }, origin);
   const path = url.pathname;
-  const isQrCreate = req.method === "POST" && path === "/api/skland/qr/create";
-  const isToken = req.method === "POST" && path === "/api/skland/token";
-  const limit = (isQrCreate || isToken) ? 12 : 90;
-  if (!allowRate(req, sid, limit)) {
-    return send(res, 429, { error: "请求过于频繁，请稍后再试" }, origin, { "Retry-After": "60" });
+  const isQrCreate = request.method === "POST" && path === "/api/skland/qr/create";
+  const isToken = request.method === "POST" && path === "/api/skland/token";
+  if (!allowRate(request.headers, sid, (isQrCreate || isToken) ? 12 : 90)) {
+    return jsonResponse(429, { error: "请求过于频繁，请稍后再试" }, origin, { "Retry-After": "60" });
   }
-  if (req.method === "GET" && path === "/api/skland/qr/check") {
+  if (request.method === "GET" && path === "/api/skland/qr/check") {
     const ticket = url.searchParams.get("ticket") || "";
     const key = sid + "|" + ticket;
     const scan = scans.get(key);
-    if (!scan) return send(res, 404, { error: "会话不存在或已过期" }, origin);
+    if (!scan) return jsonResponse(404, { error: "会话不存在或已过期" }, origin);
     try {
       const st = await scan.client.collections.hypergryph.getScanStatus(ticket);
       const raw = String(st?.scanStatus ?? st?.status ?? "").toLowerCase();
@@ -196,64 +188,63 @@ async function handle(req, res, url, origin) {
       else if (raw.includes("expire")) status = "expired";
       else if (raw.includes("cancel")) status = "canceled";
       else if (raw.includes("fail") || raw.includes("error")) status = "failed";
-      // 不向前端返回 scanCode（仅服务端内存保存，供交换接口使用）
-      return send(res, 200, { status }, origin);
-    } catch (e) { return send(res, 502, { error: "扫码状态查询失败，请刷新重试" }, origin); }
+      return jsonResponse(200, { status }, origin);
+    } catch (e) { return jsonResponse(502, { error: "扫码状态查询失败，请刷新重试" }, origin); }
   }
-  if (req.method !== "POST") return send(res, 404, { error: "not found" }, origin);
-  const b = await readBody(req);
-  if (b === null) return send(res, 400, { error: "请求体不是合法 JSON" }, origin);
+  if (request.method !== "POST") return jsonResponse(404, { error: "not found" }, origin);
+  const b = await readJson(request);
+  if (b === null) return jsonResponse(400, { error: "请求体不是合法 JSON" }, origin);
   if (path === "/api/skland/qr/create") {
     try {
       const client = createClient({ timeout: 30000 });
       const data = await client.collections.hypergryph.generateScanLoginUrl();
       const ticket = data.scanId || data.scan_id || data.ticket;
       const qrUrl = data.scanUrl || data.scan_url || data.qrUrl || data.url;
-      if (!ticket || !qrUrl) return send(res, 502, { error: "扫码接口返回异常" }, origin);
+      if (!ticket || !qrUrl) return jsonResponse(502, { error: "扫码接口返回异常" }, origin);
       for (const [k, v] of scans) if (k.startsWith(sid + "|") && Date.now() - v.created > 2 * 60 * 1000) scans.delete(k);
       scans.set(sid + "|" + ticket, { client, created: Date.now(), scanCode: "" });
-      return send(res, 200, { ticket, qrUrl, device: "skland-kit" }, origin);
-    } catch (e) { return send(res, 502, { error: "扫码上游不可用，请稍后重试" }, origin); }
+      return jsonResponse(200, { ticket, qrUrl, device: "skland-kit" }, origin);
+    } catch (e) { return jsonResponse(502, { error: "扫码上游不可用，请稍后重试" }, origin); }
   }
   if (path === "/api/skland/auth/exchange") {
     const ticket = String(b.ticket || "");
-    if (!ticket) return send(res, 400, { error: "缺少扫码票据" }, origin);
+    if (!ticket) return jsonResponse(400, { error: "缺少扫码票据" }, origin);
     const key = sid + "|" + ticket;
     const scan = scans.get(key);
-    if (!scan) return send(res, 404, { error: "会话不存在或已过期" }, origin);
+    if (!scan) return jsonResponse(404, { error: "会话不存在或已过期" }, origin);
     try {
       if (!scan.scanCode) {
         const st = await scan.client.collections.hypergryph.getScanStatus(ticket);
         scan.scanCode = st?.scanCode || st?.scan_code || "";
       }
-      if (!scan.scanCode) return send(res, 400, { error: "扫码尚未确认" }, origin);
+      if (!scan.scanCode) return jsonResponse(400, { error: "扫码尚未确认" }, origin);
       const oauth = await scan.client.collections.hypergryph.getOAuthTokenByScanCode(scan.scanCode);
       const grant = await scan.client.collections.hypergryph.grantAuthorizeCode(oauth);
       const auth = await scan.client.signIn(grant.code);
       scans.delete(key);
       const sessionId = rid();
       sessions.set(sid + "|" + sessionId, { client: scan.client, created: Date.now() });
-      return send(res, 200, { ok: true, sessionId }, origin);
-    } catch (e) { return send(res, 502, { error: "登录凭证换取失败，请重新扫码" }, origin); }
+      return jsonResponse(200, { ok: true, sessionId }, origin);
+    } catch (e) { return jsonResponse(502, { error: "登录凭证换取失败，请重新扫码" }, origin); }
   }
   if (path === "/api/skland/box/fetch") {
     const sessionId = String(b.sessionId || "");
     const s = sessions.get(sid + "|" + sessionId);
-    if (!s) return send(res, 404, { error: "会话不存在或已过期" }, origin);
+    if (!s) return jsonResponse(404, { error: "会话不存在或已过期" }, origin);
     try {
       const payload = await fetchPayload(s.client, b.role);
-      if (!payload.characters.length) return send(res, 404, { error: "该账号终末地角色未返回干员列表" }, origin);
-      return send(res, 200, { ...payload, sessionId }, origin);
-    } catch (e) { return send(res, 502, { error: "角色卡查询失败，请稍后重试" }, origin); }
+      if (!payload.characters.length) return jsonResponse(404, { error: "该账号终末地角色未返回干员列表" }, origin);
+      return jsonResponse(200, { ...payload, sessionId }, origin);
+    } catch (e) { return jsonResponse(502, { error: "角色卡查询失败，请稍后重试" }, origin); }
   }
   if (path === "/api/skland/token") {
     let raw = String(b.cred || "").trim();
-    if (!raw) return send(res, 400, { error: "缺少凭证代码" }, origin);
+    if (!raw) return jsonResponse(400, { error: "缺少凭证代码" }, origin);
     try {
       if (raw.startsWith("{")) { const j = JSON.parse(raw); raw = String(j?.data?.content || j?.content || "").trim(); }
     } catch (e) {}
     if (raw.length >= 2 && ((raw[0] === '"' && raw.endsWith('"')) || (raw[0] === "'" && raw.endsWith("'")))) raw = raw.slice(1, -1).trim();
-    if (!raw) return send(res, 400, { error: "缺少凭证代码" }, origin);
+    if (!raw) return jsonResponse(400, { error: "缺少凭证代码" }, origin);
     const parts = raw.split(",");
     try {
       let client;
@@ -268,29 +259,29 @@ async function handle(req, res, url, origin) {
       const payload = await fetchPayload(client, b.role);
       const sessionId = rid();
       sessions.set(sid + "|" + sessionId, { client, created: Date.now() });
-      return send(res, 200, { ...payload, sessionId }, origin);
-    } catch (e) { return send(res, 502, { error: "凭证无效或上游不可用" }, origin); }
+      return jsonResponse(200, { ...payload, sessionId }, origin);
+    } catch (e) { return jsonResponse(502, { error: "凭证无效或上游不可用" }, origin); }
   }
   if (path === "/api/skland/clear") {
     const sessionId = String(b.sessionId || "");
     if (sessionId) sessions.delete(sid + "|" + sessionId);
     for (const k of [...sessions.keys()]) if (sessionId === "" && k.startsWith(sid + "|")) sessions.delete(k);
     for (const k of [...scans.keys()]) if (k.startsWith(sid + "|")) scans.delete(k);
-    return send(res, 200, { ok: true }, origin);
+    return jsonResponse(200, { ok: true }, origin);
   }
-  return send(res, 404, { error: "not found" }, origin);
+  return jsonResponse(404, { error: "not found" }, origin);
 }
 
-// EdgeOne Node Functions 规范：导出 Express 实例（由平台自动接管，不调用 app.listen）
-const app = express();
-app.disable("x-powered-by");
-app.use(async (req, res) => {
-  const origin = String(req?.headers?.origin || "");
-  const url = new URL(String(req.originalUrl || req.url || "/"), "http://localhost");
-  try {
-    await handle(req, res, url, origin);
-  } catch (e) {
-    if (!res.headersSent) send(res, 502, { error: "代理暂时不可用" }, origin);
+export async function onRequest(context) {
+  const request = context && typeof context === "object" && context.request ? context.request : context;
+  if (!request || typeof request !== "object" || typeof request.headers?.get !== "function") {
+    return new Response(JSON.stringify({ error: "无效的请求上下文" }), { status: 500, headers: { "Content-Type": "application/json; charset=utf-8" } });
   }
-});
-export default app;
+  const origin = request.headers.get("origin") || "";
+  try {
+    return await handleWeb(request);
+  } catch (e) {
+    return jsonResponse(502, { error: "代理暂时不可用" }, origin);
+  }
+}
+export default onRequest;
