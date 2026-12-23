@@ -3838,8 +3838,7 @@ def run_checks(env, only):
           const dock = document.querySelector('.glass-dock');
           const car = document.getElementById('fx-carousel');
           const slides = car ? [...car.querySelectorAll('.fx-slide')] : [];
-          return { dock: !!dock, dockItems: dock ? dock.querySelectorAll('.glass-dock-item').length : 0,
-                   dockBlur: dock ? getComputedStyle(dock).backdropFilter || getComputedStyle(dock).webkitBackdropFilter : '',
+          return { noDock: !dock,
                    overviewBtn: !!document.getElementById('fx-overview-btn'), overviewPanel: !!document.getElementById('fx-overview'),
                    carousel: !!car, slides: slides.length, activeSlides: slides.filter(x => x.classList.contains('is-active')).length,
                    perspective: car ? getComputedStyle(car).perspective : '',
@@ -3870,15 +3869,15 @@ def run_checks(env, only):
         mob = cdp.js("return document.documentElement.scrollWidth - document.documentElement.clientWidth;")
         cdp.send("Emulation.setDeviceMetricsOverride", {"width": 1440, "height": 900, "deviceScaleFactor": 1, "mobile": False})
         time.sleep(0.3)
-        ok = (d0["dock"] and d0["dockItems"] >= 6 and "blur" in (d0["dockBlur"] or "") and d0["overviewBtn"] and d0["overviewPanel"]
+        ok = (d0["noDock"] and d0["overviewBtn"] and d0["overviewPanel"]
               and d0["carousel"] and d0["slides"] >= 4 and d0["activeSlides"] == 1 and d0["perspective"] != "none"
               and d0["reveal"] > 0 and d0["spot"] > 0 and d0["magnetic"] > 0 and d0["fluid"]
               and ov["open"] and ov["cards"] == 6 and ov["body"] and not ovClosed
               and okExp and exp["overlay"] and exp["cards"] == 1 and okClose
               and isinstance(car2["active"], int) and car2["active"] >= 0 and mob <= 1)
-        return ok, "停靠栏=%d 项 blur=%s；总览按钮/面板=%s（打开 %d 卡/关闭 %s）；轮播 %d 张当前=%s 下一张=%s perspective=%s；追光=%d 浮现=%d 磁吸=%d 流体导航=%s 展开按钮=%s；原位展开=%s 关闭=%s；375px 溢出=%d" % (
-            d0["dockItems"], bool(d0["dockBlur"] and "blur" in d0["dockBlur"]), d0["overviewBtn"], ov["cards"], ovClosed, d0["slides"], d0["activeSlides"], car2["active"], d0["perspective"], d0["spot"], d0["reveal"], d0["magnetic"], d0["fluid"], d0["expandBtn"], okExp, okClose, mob)
-    do("P0-98", "视觉增强：流体导航/卡片追光/错落浮现/原位展开/磁吸按钮/一键总览/透视轮播/玻璃停靠栏与 375px", p0_98)
+        return ok, "玻璃停靠栏已删除=%s；总览按钮/面板=%s（打开 %d 卡/关闭 %s）；轮播 %d 张当前=%s 下一张=%s perspective=%s；追光=%d 浮现=%d 磁吸=%d 流体导航=%s 展开按钮=%s；原位展开=%s 关闭=%s；375px 溢出=%d" % (
+            d0["noDock"], d0["overviewBtn"], ov["cards"], ovClosed, d0["slides"], d0["activeSlides"], car2["active"], d0["perspective"], d0["spot"], d0["reveal"], d0["magnetic"], d0["fluid"], d0["expandBtn"], okExp, okClose, mob)
+    do("P0-98", "视觉增强：流体导航/卡片追光/错落浮现/原位展开/磁吸按钮/一键总览/透视轮播与 375px（停靠栏已删除）", p0_98)
 
     def p0_99():
         _ensure_home()
