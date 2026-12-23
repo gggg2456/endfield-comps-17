@@ -4,7 +4,7 @@
   "private": true,
   "description": "终末地 1.7 主流配队手册（静态站点）",
   "scripts": {
-    "build": "echo skip",
+    "build": "python tools/build.py",
     "smoke": "python tools/smoke_cdp.py",
     "verify": "python tools/verify_data.py && python tools/test_skland_proxy.py",
     "skland-proxy": "node server/skland-proxy.mjs",
@@ -12,8 +12,7 @@
     "start": "node server/skland-proxy.mjs"
   },
   "dependencies": {
-    "skland-kit": "0.3.5",
-    "express": "^4.19.2"
+    "skland-kit": "0.3.5"
   },
   "engines": {
     "node": ">=20.18.0"

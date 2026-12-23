@@ -491,7 +491,7 @@ def main():
             where = "blueprints[%d]" % i
             if not isinstance(b, dict):
                 err(where + " 必须是对象"); continue
-            for k in ("up", "title", "bvId", "videoUrl", "region", "output", "blueprintCodes", "notes", "sourceDate"):
+            for k in ("up", "title", "bvId", "videoUrl", "map", "region", "output", "blueprintCodes", "notes", "sourceDate", "items"):
                 if k not in b:
                     err(where + " 缺少字段 " + k)
             if b.get("up") not in allowed_up:
@@ -501,15 +501,26 @@ def main():
                 err(where + " bvId 非法")
             if b.get("videoUrl") != "https://www.bilibili.com/video/" + bv:
                 err(where + " videoUrl 与 bvId 不一致")
-            if bv in seen_bv:
-                err(where + " bvId 重复: " + bv)
-            seen_bv.add(bv)
+            uniq = bv + "|" + str(b.get("map") or "") + "|" + str(b.get("region") or "")
+            if uniq in seen_bv:
+                err(where + " 同视频同地图/地区条目重复: " + uniq)
+            seen_bv.add(uniq)
             codes = b.get("blueprintCodes")
             if not isinstance(codes, list):
                 err(where + " blueprintCodes 必须是数组"); codes = []
             for c in codes:
                 if not isinstance(c, str) or not re.fullmatch(r"EF01[0-9A-Za-z]{15,17}", c):
                     err(where + " 蓝图码格式非法: %r" % (c,))
+            items = b.get("items")
+            if not isinstance(items, list):
+                err(where + " items 必须是数组"); items = []
+            for it in items:
+                if not isinstance(it, dict) or not it.get("label") or not it.get("code"):
+                    err(where + " items 条目需含 label/code")
+                elif it.get("code") not in codes:
+                    err(where + " items 蓝图码不在 blueprintCodes 中: %s" % it.get("code"))
+            if len(items) != len(codes):
+                err(where + " items 数量与 blueprintCodes 不一致")
             notes = str(b.get("notes") or "")
             if not codes and "码在简介/评论区" not in notes:
                 err(where + " 无蓝图码时必须标注「码在简介/评论区」")

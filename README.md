@@ -69,11 +69,6 @@ launcher.py                 Windows 便携启动器源码
 - 视图：卡片视图 / 表格视图切换；点击卡片/表格行/详情打开 `#health-modal`，展示全部属性、升级/刻印逐项消耗与库存缺口、备注；单条导出 `hm-xxx-matrix.json`。
 - 预留：工具栏「导入基质（预留）」与详情「一键扣除库存（预留）」均为禁用占位；搜索候选视图仍为「功能开发中」。
 
-## 矿点地图（view-oremap）
-
-- 正式库 `ORE_POINT_LIST = []`：只录攻略明确写过的区域/矿脉；删除虚构 OP-001～OP-010、采集后 24h、每周一 04:00、谷地石料采掘场等无来源内容。
-- 字段：id / name / region / coordinate（未核到为 null）/ resource（库存资源 ID）/ refreshCycle（仅「服务器每日凌晨 4 点重置」）/ sourceUrl / excerpt / mapImage / pendingChecks / verifyStatus。
-- 无坐标显示「坐标待确认」，刷新未核到显示「刷新时间待确认」；荞花、砂叶属采集资源不放入矿点；不把石料当已核实矿点产出；列表+文字点位标记、详情弹窗、单条导出、禁用导入（预留）；当前空库显示「矿点待核对」。
 
 ## 基建蓝图库（view-blueprints）
 
@@ -91,8 +86,6 @@ launcher.py                 Windows 便携启动器源码
 
 ## 顶部导航
 
-- 头部全局导航 7 项：首页｜配队归档｜基建蓝图库｜矿点地图｜BOX & 库存｜体检中心｜搜索候选。
-- 首页 → `view-home`；配队归档 → 复用 `view-home`/`view-arch`（流派卡与详情）；`基建蓝图库` → `view-blueprints`（正式库空、7 分类）；`蓝图关注` → `view-follow`（候选导入/作者关注/核对）；`矿点地图` → `view-oremap`（空库待核对）；`BOX & 库存` → `view-inventory`；`体检中心` → `view-healthcheck`；`view-candidates` 仍仅占位文字「功能开发中」。
 - 切换由 `switchView` 统一处理：仅当前视图可见、滚动到顶部、当前导航高亮；PC 横向排列，手机端 `flex-wrap:nowrap + overflow-x:auto` 可横向滚动不撑宽。原有 home / arch / chars 路由与渲染保持不变。
 
 ## 页面结构
@@ -285,7 +278,6 @@ python tools/make_report.py        # 回填 P0-EXEC.yml（90 行 P0）/ P1-TARGE
 
 ## 管理员侧边栏与基建排班（view-riic）
 
-- 新增管理员风格侧边栏：首页 / 配队 / 基建蓝图库 / 蓝图关注 / 矿点地图 / BOX & 库存，以及「基建 → 基建排班」；底部账号区未同步显示「未登录森空岛」「登录账号」，同步成功显示角色名 + 「已连接」并可断开连接。首页显示「欢迎管理员进入项目」，不展示排班功能。
 - 排班页面：五个设施（总控中枢/会客室/培养舱/制造舱 Ⅰ/制造舱 Ⅱ），每卡 A/B 班、干员头像名称、工作时段、整体效率「待确认」、心情回复/消耗速率「待确认」、总控信赖位；顶部：森空岛同步、编辑名单、生产配置、生成排班、详细报告、保存、导出/导入 JSON。
 - 手动排班校验：跨设施重复、同设施重复、A/B 时段重叠、未覆盖 24 小时、超过设施人数、结束早于开始；仅提示不阻止编辑。导入 JSON 先确认再覆盖；数据存 `ef_riic_schedule`、名单 `ef_riic_roster`，不含任一 token。
 - 编辑名单来自 BOX 持有清单，可搜索/勾选；等级/精英化/基建技能接口未返回时显示「接口不支持」。生产配置只保存选择不推算产量；生成排班仅按既定规则给出「推荐方案」；报告固定显示效率/心情/等效产出「待确认」，注明「等效产出仅供参考，不等同实际物品数量。」，支持导出排班图与 JSON。
@@ -300,7 +292,6 @@ python tools/make_report.py        # 回填 P0-EXEC.yml（90 行 P0）/ P1-TARGE
 - **我的 Box 模拟模式**：临时勾选/取消不写 localStorage；实时预览「可组队伍 X / 25」与缺员干员/缺失方案；退出模拟丢弃，点击「应用到我的 Box」才持久化并联动刷新。
 - **范围说明**：仓库仅有终末地干员/武器/配队数据，本轮 4 项增强基于终末地数据实现，保留原有「明日方舟危机合约」外链卡片不变；不虚构明日方舟角色/Box 数据。
 - **森空岛 Worker**：新增 `worker/skland-proxy.js` + `wrangler.toml`（Cloudflare Worker：`/qr/create`、`/qr/check`、`/auth/exchange`、`/box/fetch`、`/clear`、`/token`，签名在 Worker 内完成，凭证仅服务端内存）；前端未配置 `window.__SKLAND_PROXY_BASE__` 时隐藏扫码入口并引导手动/文件/粘贴，不再出现 405 红错与空白二维码框；移除假条款勾选，凭证仅提交给配置的代理。
-- **导航与空模块**：单一主导航 `#site-nav` 位于侧边栏，主级为首页/配队/BOX & 库存；基建蓝图库、蓝图关注、矿点地图、基建排班、搜索候选收进「更多 / 建设中」折叠区并隐藏不可用预留按钮；空态文案不再裸露抓取器 json 文件名。
 - **专武基质补漏**：补 唤月（意志提升/攻击提升/附术；应龙关/首墩/源石研究园/供能高地）、玉中身、寒夜幽影、甜美交易、孤舟的公开攻略属性与地点；其余无公开数据武器保持待确认。
 
 
@@ -345,7 +336,7 @@ python tools/make_report.py        # 回填 P0-EXEC.yml（90 行 P0）/ P1-TARGE
 
 ## B站指定 UP 终末地 1.7 蓝图抓取
 
-- 数据源仅限三位 UP：魔法ZC目录、流星飞（MR流星飞）、萧然Q（萧然）；确认视频：BV1WVzWBuEoF、BV1sfzxBjEhJ（魔法ZC，简介全部 EF01 码）；BV1j1yBzwE8z / BV12xy6zXEuN（流星飞水坝/重建一至三阶段，BV12 为国际服复刻并已按 EF01 规范化）；BV1E6yBzvEk1、BV16QCbzGEyR（萧然Q 重建一/二/三阶段、应龙关与武陵毕业基建，b23.tv/NVgREgl → BV16QCbzGEyR 并注明实际 B 站作者）。
+- 数据源仅限三位 UP：魔法ZC目录、流星飞（MR流星飞）、萧然Q（萧然）；确认视频：BV1WVzWBuEoF、BV1sfzxBjEhJ（魔法ZC）；BV1j1yBzwE8z / BV12xy6zXEuN（流星飞重建/水坝阶段，BV12 为国际服复刻并已按 EF01 规范化）；BV1E6yBzvEk1、BV16QCbzGEyR（萧然Q 重建一/二/三阶段、应龙关与武陵毕业基建，b23.tv/NVgREgl → BV16QCbzGEyR 并注明实际 B 站作者）。蓝图库已按地图/地区拆分为 11 条并标记新手蓝图，详见下文。
 - 抓取脚本 `scripts/fetch_bilibili_blueprints.mjs`（Node，非前端直连）：按 UP 关键词调用 B 站搜索接口 `web-interface/search/type?search_type=video&order=pubdate`（每 UP 最多取 10 条）、逐条 `view` 详情与 `reply` 评论区提取 EF01 蓝图码；请求间低频 sleep，触发 -352/-412 时保留已有确认结果不清空；结果落盘为 `blueprints.json`（字段：`up, title, bvId, videoUrl, region, output, blueprintCodes, notes, sourceDate`）。运行：`node scripts/fetch_bilibili_blueprints.mjs --sleep 1000 --limit 10`。
 - `tools/build.py` 直接读取 `blueprints.json` 生成蓝图库静态数据；`tools/verify_data.py` 校验仅三位 UP、BV 链接一致、蓝图码 EF01 格式与无码标注「码在简介/评论区」。
 - 蓝图库卡片展示 UP 主、区域/产物、蓝图码（点击一键复制）、查看原视频（新窗口 B 站外链，不内嵌视频、不弹地图）；无公开蓝图码条目只显示视频链接并标注「码在简介/评论区」。
@@ -358,18 +349,14 @@ python tools/make_report.py        # 回填 P0-EXEC.yml（90 行 P0）/ P1-TARGE
 - 森空岛同步入口在侧栏底部与「我的 Box」始终可见，支持扫码/凭证与手动/文件/粘贴兜底；未配置后端时仅显示中性提示，不出现部署引导、405 红错或空白二维码框。
 - **移动端导航与首页**：≤679px 显示「☰ 导航」抽屉按钮与遮罩，侧栏滑入抽屉，点击导航/遮罩/Esc 自动收起；首页移除重复“欢迎管理员”大卡与“无后端”矛盾文案，副标题改为「静态网页｜数据随打包构建更新｜蓝图与排班离线可用」。
 
+## 蓝图地图/地区分类与新手蓝图
 
-## 腾讯云 EdgeOne Pages Node Functions
+- `blueprints.json` 按地图/地区拆分为 11 条（来源仍为三位指定 UP 的 6 个确认视频，73 个码位组合去重后 64 个唯一码）：四号谷地、武陵（武陵城/首墩/旧水坝）、北部禁区（重建禁区/水坝亚服）、应龙关。
+- 每条记录含 `map`（大地图）、`region`（地区）、`items`（每个蓝图码的中文名称、code、是否新手）与 `blueprintCodes`；卡片显示地图/地区与每个码的名称，一键复制。
+- 蓝图库新增「全部地图」筛选与「新手蓝图」分类：新手码（前期/中期简易基地、植物自循环、热能池、低/中容电池等）标注「新手」并可在分类中单独筛选。
 
-- 服务端入口：`node-functions/[[default]].js`（捕获全部 `/api/*` 与 `/health`），导出 Web 标准 `onRequest(context)`（兼容 `Request` 或 `{ request }`，返回标准 `Response`，不使用 Node `res.headersSent`）；直接复用 `skland-kit@0.3.5` 真实设备 dId/签名协议，覆盖 `/api/skland/qr/create|qr/check|auth/exchange|box/fetch|token|clear` 与 `/health`。
-- 多用户隔离：前端每次扫码/凭证流程用 `crypto.randomUUID()` 生成随机 `X-Session-Id`，写入当前页面内存并备份到 `sessionStorage["ef_skland_sid"]`，所有代理请求带该请求头；后端按 `sid|ticket` / `sid|sessionId` 隔离扫码状态、轮询结果、会话与凭据，10 分钟 TTL 清理；缺失/非法 sessionId 返回中性 400，不共用全局会话；`scanCode` 仅服务端内存保存，`/qr/check` 不返回，`/auth/exchange` 只收票据；`/box/fetch` 成功后立即释放会话，凭证流程返回即释放；token/cred/scanCode/data.content 不写日志、不返回前端、不持久化。
-- 限流与 CORS：按 `IP + X-Session-Id` 60 秒窗口限流（扫码创建/凭证 10 次/分，其余 20 次/分；单 session 最多 3 个活跃扫码、单 IP 最多 20 个活跃扫码；超限 429 + Retry-After 中性提示）；CORS 仅允许 `https://gggg2456.github.io`、`https://endfield-comps-17-dpaq2k110evm.edgeone.run`、`http://localhost:*`、`http://127.0.0.1:*`，`Access-Control-Allow-Headers: Content-Type, Accept, X-Session-Id`。
-- `server/skland-proxy.mjs` 保持原有 0.0.0.0/PORT/`/health`/Vercel 行为，供 Render 与本地 `npm start`/`node server/skland-proxy.mjs`；前端兼容两种后端（票据交换 / 旧 Node scanCode 响应），代理地址 `window.__SKLAND_PROXY_BASE__` 保持空待 EdgeOne HTTPS 地址部署后回填。
+## 视觉增强与交互优化
 
-
-## EdgeOne 公开地址与默认代理
-
-- EdgeOne 预览地址：`https://endfield-comps-17-dpaq2k110evm.edgeone.run`。当前该预览域名直接访问 `/health`、`/api/skland/health` 会返回 `401 eo_time missing`（平台临时访问校验）；需要在 EdgeOne 控制台**绑定正式默认域名并关闭预览访问校验**后，公共访问才不依赖 `eo_token/eo_time`。不要把临时 `eo_token` 写死进页面。正式域名确定后，同步更新 `window.__SKLAND_PROXY_BASE__` 与 CORS 白名单即可。
-- 前端默认 `window.__SKLAND_PROXY_BASE__` 已指向该地址；从 EdgeOne 域名直接打开页面时优先走同源相对路径 `/api/skland/...`，弹窗「代理地址」仍可手动覆盖并保存到 `localStorage["ef_skland_proxy_base"]`。
-- CORS 白名单：`https://gggg2456.github.io`、`https://endfield-comps-17-dpaq2k110evm.edgeone.run`、本地 `http://localhost:*` / `http://127.0.0.1:*`；允许请求头 `X-Session-Id, Content-Type`，支持 OPTIONS 预检。
-- 若 EdgeOne 项目的默认域名后续更换或启用了访问校验，请在 EdgeOne 控制台绑定正式默认域名/关闭访问校验，并同步修改 `window.__SKLAND_PROXY_BASE__` 与 CORS 白名单；不要把临时 `eo_token` 写死进页面。
+- 已删除矿点查询页面（导航、视图、首页统计/快捷入口、弹窗与相关脚本全部清理）。
+- 新增 8 项轻量视觉增强：流体导航高亮、卡片鼠标追光、滚动错落浮现、卡片原位全屏展开（⤢ 按钮，Esc/遮罩关闭）、磁吸按钮、一键总览面板（点击导航）、六大流派 3D 透视轮播、毛玻璃底部停靠栏（波浪式图标放大）；375px 下不横向溢出。
+- 蓝图库按地图/地区拆分并加入新手蓝图：11 条分组（四号谷地/武陵/北部禁区/应龙关等）、每个码显示中文名并可复制、新手码带「新手」标签与「新手蓝图」分类筛选，原视频外链与 6 个 BV 来源全部保留。

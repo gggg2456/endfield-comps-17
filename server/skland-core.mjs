@@ -1,10 +1,10 @@
 // 可复用森空岛代理核心：skland-kit 真实设备 dId/签名、扫码/凭证流程、多用户 X-Session-Id 会话隔离、TTL、限流与 CORS。
-// Node 适配器（server/skland-proxy.mjs / Render / 本地）与 EdgeOne Pages（node-functions/[[default]].js）共用本模块。
+// Node 适配器（server/skland-proxy.mjs / Render / 本地）复用本模块。
 // token/cred/scanCode/data.content 只驻留服务端内存，不写日志、不返回前端、不持久化。
 import { createClient, STORAGE_CREDENTIAL_KEY, STORAGE_OAUTH_TOKEN_KEY } from "skland-kit";
 
 export function createSklandCore(options = {}) {
-const ALLOWED_ORIGINS = new Set(["https://gggg2456.github.io", "https://endfield-comps-17-dpaq2k110evm.edgeone.run"]);
+const ALLOWED_ORIGINS = new Set(["https://gggg2456.github.io"]);
 const ALLOW_LOCAL_RE = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 const TTL = 10 * 60 * 1000;
 const sessions = new Map();
@@ -163,7 +163,7 @@ async function handleWeb(request) {
   }
   if (!originAllowed(origin)) return jsonResponse(403, { error: "origin not allowed" }, origin);
   if (request.method === "GET" && (url.pathname === "/health" || url.pathname === "/api/skland/health")) {
-    return jsonResponse(200, { ok: true, service: "skland-proxy", runtime: "edgeone-node-functions", backend: "skland-kit", version: "0.3.5" }, origin);
+    return jsonResponse(200, { ok: true, service: "skland-proxy", runtime: "node", backend: "skland-kit", version: "0.3.5" }, origin);
   }
   const sid = getSid(request.headers);
   if (!sid) return jsonResponse(400, { error: "会话标识缺失或无效，请重新打开森空岛同步弹窗" }, origin);

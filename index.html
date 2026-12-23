@@ -782,6 +782,51 @@
     .cc-card{min-height:84px}
   }
 
+
+  /* ---------- 视觉增强（流体导航/追光/浮现/展开/磁吸/总览/3D轮播/玻璃停靠栏） ---------- */
+  #site-nav{position:relative}
+  .nav-fluid{position:absolute;left:0;top:0;width:10px;height:10px;border-radius:6px;background:linear-gradient(120deg,rgba(124,196,255,.20),rgba(224,180,94,.16));box-shadow:0 0 18px rgba(124,196,255,.18);pointer-events:none;z-index:0;transition:transform .45s cubic-bezier(.18,1.35,.28,1),width .35s ease,height .35s ease,opacity .25s;opacity:0}
+  .nav-item{position:relative;z-index:1;transition:transform .2s cubic-bezier(.2,.8,.2,1),color .2s}
+  .fx-spot{position:relative;overflow:hidden}
+  .fx-spot::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity .28s ease;background:radial-gradient(220px circle at var(--fx-mx,50%) var(--fx-my,50%),rgba(124,196,255,.16),rgba(224,180,94,.06) 42%,transparent 68%)}
+  .fx-spot:hover::before{opacity:1}
+  .fx-spot>*{position:relative;z-index:1}
+  .fx-reveal{opacity:0}
+  .fx-reveal.is-in{opacity:1;animation:fxRise .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--fx-i,0)*45ms)}
+  @keyframes fxRise{from{opacity:0;translate:0 18px}to{opacity:1;translate:0 0}}
+  .fx-magnetic{transition:transform .18s cubic-bezier(.2,.9,.25,1.2);will-change:transform}
+  .fx-expand-overlay{position:fixed;inset:0;z-index:260;background:rgba(5,7,9,.82);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:18px;animation:fxFade .18s ease}
+  .fx-expand-card{background:var(--panel);border:1px solid var(--line-strong);border-radius:8px;max-width:min(940px,94vw);max-height:88vh;overflow:auto;padding:16px;box-shadow:0 24px 80px rgba(0,0,0,.55)}
+  .fx-expand-close{position:sticky;top:0;float:right;z-index:2}
+  .fx-expand-btn{position:absolute;right:8px;top:8px;z-index:3;border:1px solid var(--line);background:#0E1012;color:#C9D2DC;font-size:11px;padding:3px 7px;cursor:pointer;border-radius:4px}
+  .fx-expand-btn:hover{border-color:var(--accent);color:var(--accent)}
+  @keyframes fxFade{from{opacity:0}to{opacity:1}}
+  .fx-overview-btn{display:none;position:fixed;right:12px;top:10px;z-index:112;background:#111418;border:1px solid var(--line-strong);color:var(--text);font:12px var(--mono);padding:7px 10px;cursor:pointer}
+  body.fx-overview-on .fx-overview-btn{display:inline-flex}
+  .fx-overview{position:fixed;inset:0;z-index:150;background:rgba(7,9,12,.94);backdrop-filter:blur(12px);padding:24px;display:flex;flex-direction:column;gap:14px;overflow:auto}
+  .fx-overview h2{margin:0;font-size:16px;color:var(--text)}
+  .fx-overview-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+  .fx-overview-card{border:1px solid var(--line-strong);background:var(--panel);color:var(--text);padding:14px;text-align:left;cursor:pointer;font-family:inherit;font-size:13px;transition:transform .2s,border-color .2s}
+  .fx-overview-card:hover{transform:translateY(-3px) scale(1.02);border-color:var(--accent)}
+  .fx-overview-card small{display:block;color:var(--dim);font-size:10px;margin-top:4px}
+  .fx-carousel{position:relative;height:150px;margin:10px 0 18px;perspective:900px;overflow:hidden;border:1px solid var(--line);background:linear-gradient(135deg,rgba(124,196,255,.06),rgba(224,180,94,.04));}
+  .fx-carousel-stage{position:absolute;inset:0;transform-style:preserve-3d}
+  .fx-slide{position:absolute;left:50%;top:50%;width:min(420px,72%);min-height:96px;margin-left:calc(min(420px,72%)/-2);margin-top:-48px;padding:12px 14px;border:1px solid var(--line-strong);background:rgba(17,20,24,.92);color:var(--text);border-radius:8px;transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .45s,filter .45s;opacity:0;pointer-events:none;backface-visibility:hidden;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+  .fx-slide.is-active{transform:translateX(0) rotateY(0deg) scale(1);opacity:1;pointer-events:auto}
+  .fx-slide.is-prev{transform:translateX(-58%) rotateY(32deg) scale(.86);opacity:.55;filter:brightness(.7)}
+  .fx-slide.is-next{transform:translateX(58%) rotateY(-32deg) scale(.86);opacity:.55;filter:brightness(.7)}
+  .fx-slide.is-hidden{transform:translateX(0) rotateY(0deg) scale(.7);opacity:0}
+  .fx-slide h4{margin:0 0 4px;font-size:13px}
+  .fx-slide p{margin:0;font-size:11px;color:#9BA6B2;line-height:1.6}
+  .fx-carousel-nav{position:absolute;bottom:6px;right:8px;display:flex;gap:6px;z-index:2}
+  .fx-carousel-nav button{background:#111418;border:1px solid var(--line-strong);color:var(--text);font-size:11px;padding:2px 8px;cursor:pointer}
+  .fx-carousel-bg{position:absolute;inset:0;transition:background .6s ease;background:radial-gradient(ellipse at 30% 20%,rgba(124,196,255,.10),transparent 60%)}
+  .glass-dock{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:120;display:flex;align-items:flex-end;gap:4px;padding:7px 10px;border-radius:18px;border:1px solid rgba(255,255,255,.14);background:rgba(16,19,24,.62);backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%);box-shadow:0 10px 34px rgba(0,0,0,.42)}
+  .glass-dock-item{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;color:#B9C3CE;font:10px var(--mono);cursor:pointer;padding:3px 7px;transform-origin:bottom center;transition:transform .22s cubic-bezier(.2,.9,.3,1.4),color .2s,filter .2s;text-decoration:none}
+  .glass-dock-item b{font-size:17px;line-height:1;font-weight:400}
+  .glass-dock-item:hover,.glass-dock-item.is-active{color:var(--accent);filter:drop-shadow(0 0 8px rgba(124,196,255,.35))}
+  @media (max-width:679px){.fx-carousel{height:140px}.fx-carousel .fx-slide{width:82%;margin-left:-41%}.glass-dock{gap:1px;padding:6px 6px;bottom:8px;max-width:96vw}.glass-dock-item{padding:3px 5px;font-size:9px}main{padding-bottom:76px}}
+  @media (prefers-reduced-motion:reduce){.fx-reveal{opacity:1;transform:none;transition:none}.fx-slide{transition:none}.glass-dock-item,.fx-spot::before{transition:none}}
   /* ---------- reduced motion ---------- */
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.001ms !important;animation-delay:0ms !important;transition-duration:.001ms !important}
@@ -794,6 +839,8 @@
 <a class="skip" href="#main">跳到主要内容</a>
 
 <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="admin-sidebar">☰ 导航</button>
+<button id="fx-overview-btn" class="fx-overview-btn" type="button" aria-label="一键总览">▦ 总览</button>
+<div id="fx-overview" class="fx-overview" hidden></div>
 <div id="nav-overlay" class="nav-overlay"></div>
 <aside id="admin-sidebar" class="admin-sidebar" aria-label="项目侧边栏">
   <div class="side-brand"><b>Endfield</b><span>终末地 1.7</span></div>
@@ -807,7 +854,6 @@
     <details class="side-more">
       <summary>更多 / 建设中</summary>
       <button class="nav-item" type="button" data-nav="follow" data-view="follow">蓝图关注 <em>建设中</em></button>
-      <button class="nav-item" type="button" data-nav="oremap" data-view="oremap">矿点地图 <em>暂无收录</em></button>
       <button class="nav-item" type="button" data-nav="candidates" data-view="candidates">搜索候选 <em>建设中</em></button>
     </details>
   </nav>
@@ -869,9 +915,6 @@
   <section id="view-follow" class="view" aria-label="蓝图关注" hidden>
     <p class="view-placeholder">功能开发中</p>
   </section>
-  <section id="view-oremap" class="view" aria-label="矿点地图" hidden>
-    <p class="view-placeholder">功能开发中</p>
-  </section>
   <section id="view-inventory" class="view" aria-label="BOX &amp; 库存" hidden>
     <p class="view-placeholder">功能开发中</p>
   </section>
@@ -904,7 +947,6 @@
 <div class="modal" id="riic-prod-modal" role="dialog" aria-modal="true" aria-labelledby="riic-prod-title" hidden></div>
 <div class="modal" id="riic-gen-modal" role="dialog" aria-modal="true" aria-labelledby="riic-gen-title" hidden></div>
 <div class="modal" id="blueprint-modal" role="dialog" aria-modal="true" aria-labelledby="blueprint-title" hidden></div>
-<div class="modal" id="ore-modal" role="dialog" aria-modal="true" aria-labelledby="ore-title" hidden></div>
 <div id="poster-stage" class="poster-stage" aria-hidden="true"></div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
@@ -917,8 +959,8 @@
 
 <noscript><p style="padding:20px;color:#FFB4A8">本页需要 JavaScript 才能读取并展示 <code>comps.json</code>。</p></noscript>
 
-<script id="skland-proxy-default">window.__SKLAND_PROXY_BASE__ = "https://endfield-comps-17-dpaq2k110evm.edgeone.run";</script>
-<script id="build-static">window.__BUILD_STATIC__ = {"buildTime": "2026-12-23 04:35 UTC", "blueprints": [{"id": "bp-BV1WVzWBuEoF", "title": "【终末地】基建蓝图一键攻略！胶囊+装备原件+电池蓝图分享！幸运萝卜位置大全  《明日方舟：终末地》|魔法Zc目录", "name": "【终末地】基建蓝图一键攻略！胶囊+装备原件+电池蓝图分享！幸运萝卜位置大全  《明日方舟：终末地》|魔法Zc目录", "version": "1.7", "category": "四号谷地完整体", "sourcePlatform": "B站", "sourceAuthor": "魔法ZC目录", "sourceUrl": "https://www.bilibili.com/video/BV1WVzWBuEoF", "sourceSummary": "蓝图码来自简介（共 33 个）", "pageNote": "蓝图码来自简介（共 33 个）", "pendingChecks": [], "verifyStatus": "complete", "mapType": "四号谷地 / 武陵", "blueprintType": "胶囊 / 装备原件 / 电池 / 植物自循环 / 幸运萝卜位置", "shareCodes": ["EF01eaAoI2IAE4aoAi8", "EF01u28U74O860UA9OU", "EF018OIeiE4I01eUi73", "EF01i1UIua9U52O74U4", "EF01i1UIua9U52ee7aU4", "EF01A67u3O375EeO9ieO", "EF01U9e386ae2OO71a8", "EF013Eo7e1eo6a10579", "EF01U9e386ae2O276a8", "EF013Eo7e25o9au90179", "EF01eaAoI06AO4aIoui8", "EF014AE69i7EI3U5E71A", "EF0170i8o4oi255eO2Ai", "EF015i216eU2ouaIeioe", "EF01U9e386ae2OEo71a8", "EF01eaAoI06AO4eo9i8", "EF018OIei6iI91IUI73", "EF015i216eU2ou9Ueioe", "EF01u28U74O860aEA9OU", "EF018OIei6iI912oUI73", "EF012UO90AeOu85Oe4Oo", "EF0170i8o91iE554O2Ai", "EF01eaAoI2IAE4aAoAi8", "EF01081O5A51UiUE179", "EF01U9e386ae2O2571a8", "EF01o5uiA9Au06EEIieO", "EF013Eo7e25o9au50579", "EF01i1UIua9U52oo7aU4", "EF01u28U74O860a7AIOU", "EF01u28U7a7810e9AoOU", "EF018OIei6iI915aUI73", "EF0170i8o91iE559O2Ai", "EF0170i8o91iE585O2Ai"], "images": [], "hot": null, "sourceDate": "2026-01-22", "up": "魔法ZC目录", "region": "四号谷地 / 武陵", "output": "胶囊 / 装备原件 / 电池 / 植物自循环 / 幸运萝卜位置", "bvId": "BV1WVzWBuEoF", "videoUrl": "https://www.bilibili.com/video/BV1WVzWBuEoF", "blueprintCodes": ["EF01eaAoI2IAE4aoAi8", "EF01u28U74O860UA9OU", "EF018OIeiE4I01eUi73", "EF01i1UIua9U52O74U4", "EF01i1UIua9U52ee7aU4", "EF01A67u3O375EeO9ieO", "EF01U9e386ae2OO71a8", "EF013Eo7e1eo6a10579", "EF01U9e386ae2O276a8", "EF013Eo7e25o9au90179", "EF01eaAoI06AO4aIoui8", "EF014AE69i7EI3U5E71A", "EF0170i8o4oi255eO2Ai", "EF015i216eU2ouaIeioe", "EF01U9e386ae2OEo71a8", "EF01eaAoI06AO4eo9i8", "EF018OIei6iI91IUI73", "EF015i216eU2ou9Ueioe", "EF01u28U74O860aEA9OU", "EF018OIei6iI912oUI73", "EF012UO90AeOu85Oe4Oo", "EF0170i8o91iE554O2Ai", "EF01eaAoI2IAE4aAoAi8", "EF01081O5A51UiUE179", "EF01U9e386ae2O2571a8", "EF01o5uiA9Au06EEIieO", "EF013Eo7e25o9au50579", "EF01i1UIua9U52oo7aU4", "EF01u28U74O860a7AIOU", "EF01u28U7a7810e9AoOU", "EF018OIei6iI915aUI73", "EF0170i8o91iE559O2Ai", "EF0170i8o91iE585O2Ai"], "notes": "蓝图码来自简介（共 33 个）"}, {"id": "bp-BV1sfzxBjEhJ", "title": "【终末地】基建蓝图一键攻略·武陵篇！息壤+金装备原件+芽针针剂分享！《明日方舟：终末地》|魔法Zc目录", "name": "【终末地】基建蓝图一键攻略·武陵篇！息壤+金装备原件+芽针针剂分享！《明日方舟：终末地》|魔法Zc目录", "version": "1.7", "category": "武陵完整体", "sourcePlatform": "B站", "sourceAuthor": "魔法ZC目录", "sourceUrl": "https://www.bilibili.com/video/BV1sfzxBjEhJ", "sourceSummary": "蓝图码来自简介（共 12 个）", "pageNote": "蓝图码来自简介（共 12 个）", "pendingChecks": [], "verifyStatus": "complete", "mapType": "武陵", "blueprintType": "息壤 / 金装备原件 / 芽针针剂 / 武陵电池", "shareCodes": ["EF013Eo7e25o9au50579", "EF01u28U74O860a7AIOU", "EF01u28U7a7810e9AoOU", "EF018OIei6iI915aUI73", "EF0170i8o91iE559O2Ai", "EF0170i8o91iE585O2Ai", "EF0170i8o4oi2556O0Ai", "EF01i1UIua9U52oo7aU4", "EF01i1UIua9U52oa72U4", "EF01o5uiAO2ua6E0IieO", "EF01A67u3O375EeO9ieO", "EF014AE69i7EI3U5E71A"], "images": [], "hot": null, "sourceDate": "2026-01-25", "up": "魔法ZC目录", "region": "武陵", "output": "息壤 / 金装备原件 / 芽针针剂 / 武陵电池", "bvId": "BV1sfzxBjEhJ", "videoUrl": "https://www.bilibili.com/video/BV1sfzxBjEhJ", "blueprintCodes": ["EF013Eo7e25o9au50579", "EF01u28U74O860a7AIOU", "EF01u28U7a7810e9AoOU", "EF018OIei6iI915aUI73", "EF0170i8o91iE559O2Ai", "EF0170i8o91iE585O2Ai", "EF0170i8o4oi2556O0Ai", "EF01i1UIua9U52oo7aU4", "EF01i1UIua9U52oa72U4", "EF01o5uiAO2ua6E0IieO", "EF01A67u3O375EeO9ieO", "EF014AE69i7EI3U5E71A"], "notes": "蓝图码来自简介（共 12 个）"}, {"id": "bp-BV1j1yBzwE8z", "title": "【终末地】1.7最好抄北部禁区流程基建！自配平旧产能拉满进度？！", "name": "【终末地】1.7最好抄北部禁区流程基建！自配平旧产能拉满进度？！", "version": "1.7", "category": "重建禁区阶段", "sourcePlatform": "B站", "sourceAuthor": "流星飞", "sourceUrl": "https://www.bilibili.com/video/BV1j1yBzwE8z", "sourceSummary": "蓝图码来自简介（共 5 个）", "pageNote": "蓝图码来自简介（共 5 个）", "pendingChecks": [], "verifyStatus": "complete", "mapType": "北部禁区 / 水坝", "blueprintType": "重建禁区一 / 二 / 三阶段 / 息壤小模块", "shareCodes": ["EF01o5uI54ie96u8IieO", "EF018OIei6iI919aUI73", "EF018OIoO5e761OIUI73", "EF018OIoO5e761e7UI73", "EF01i1UA16IoE28e7aU4"], "images": [], "hot": null, "sourceDate": "2026-11-25", "up": "流星飞", "region": "北部禁区 / 水坝", "output": "重建禁区一 / 二 / 三阶段 / 息壤小模块", "bvId": "BV1j1yBzwE8z", "videoUrl": "https://www.bilibili.com/video/BV1j1yBzwE8z", "blueprintCodes": ["EF01o5uI54ie96u8IieO", "EF018OIei6iI919aUI73", "EF018OIoO5e761OIUI73", "EF018OIoO5e761e7UI73", "EF01i1UA16IoE28e7aU4"], "notes": "蓝图码来自简介（共 5 个）"}, {"id": "bp-BV12xy6zXEuN", "title": "流星飞1.7新蓝图国际服复刻", "name": "流星飞1.7新蓝图国际服复刻", "version": "1.7", "category": "重建禁区阶段", "sourcePlatform": "B站", "sourceAuthor": "流星飞", "sourceUrl": "https://www.bilibili.com/video/BV12xy6zXEuN", "sourceSummary": "BV12xy6zXEuN 为国际服复刻转载（B站UP：夢魘大可汗），简介注明蓝图来源 @MR流星飞 并链接 b23.tv/YkHDvJR → BV1j1yBzwE8z；本条目按用户指定归入流星飞水坝阶段码；源简介前缀写作 EFO01，已按 EF01 规范化；蓝图码共 4 个，来自简介/评论区", "pageNote": "BV12xy6zXEuN 为国际服复刻转载（B站UP：夢魘大可汗），简介注明蓝图来源 @MR流星飞 并链接 b23.tv/YkHDvJR → BV1j1yBzwE8z；本条目按用户指定归入流星飞水坝阶段码；源简介前缀写作 EFO01，已按 EF01 规范化；蓝图码共 4 个，来自简介/评论区", "pendingChecks": [], "verifyStatus": "complete", "mapType": "北部禁区 / 水坝（亚服）", "blueprintType": "水坝一 / 二 / 三阶段", "shareCodes": ["EF017i89a627O526O0Ai", "EF01A7u19a5A2EAA9ieO", "EF01602I3oi6U7auO83e", "EF01iUIa60Oi42Ee72U4"], "images": [], "hot": null, "sourceDate": "2026-11-25", "up": "流星飞", "region": "北部禁区 / 水坝（亚服）", "output": "水坝一 / 二 / 三阶段", "bvId": "BV12xy6zXEuN", "videoUrl": "https://www.bilibili.com/video/BV12xy6zXEuN", "blueprintCodes": ["EF017i89a627O526O0Ai", "EF01A7u19a5A2EAA9ieO", "EF01602I3oi6U7auO83e", "EF01iUIa60Oi42Ee72U4"], "notes": "BV12xy6zXEuN 为国际服复刻转载（B站UP：夢魘大可汗），简介注明蓝图来源 @MR流星飞 并链接 b23.tv/YkHDvJR → BV1j1yBzwE8z；本条目按用户指定归入流星飞水坝阶段码；源简介前缀写作 EFO01，已按 EF01 规范化；蓝图码共 4 个，来自简介/评论区"}, {"id": "bp-BV1E6yBzvEk1", "title": "【终末地1.7】保姆级北部禁区重建基建全三阶段攻略 摆完挂机 简单好抄 重建家园任务 铜封明壤原件 铜封重装组件 明状赤铜 暗状息壤", "name": "【终末地1.7】保姆级北部禁区重建基建全三阶段攻略 摆完挂机 简单好抄 重建家园任务 铜封明壤原件 铜封重装组件 明状赤铜 暗状息壤", "version": "1.7", "category": "重建禁区阶段", "sourcePlatform": "B站", "sourceAuthor": "萧然Q", "sourceUrl": "https://www.bilibili.com/video/BV1E6yBzvEk1", "sourceSummary": "蓝图码来自简介（共 6 个）", "pageNote": "蓝图码来自简介（共 6 个）", "pendingChecks": [], "verifyStatus": "complete", "mapType": "北部禁区 / 重建禁区 / 应龙关", "blueprintType": "重建一 / 二 / 三阶段 / 应龙关", "shareCodes": ["EF018OI44856O12I0UI73", "EF01eaA66e12a4aiaoAi8", "EF01I43EEI20497605o08", "EF01u28OOuEa20a83AoOU", "EF01eaA66e12a4aI8oAi8", "EF013Eo553O1EauU60579"], "images": [], "hot": null, "sourceDate": "2026-11-25", "up": "萧然Q", "region": "北部禁区 / 重建禁区 / 应龙关", "output": "重建一 / 二 / 三阶段 / 应龙关", "bvId": "BV1E6yBzvEk1", "videoUrl": "https://www.bilibili.com/video/BV1E6yBzvEk1", "blueprintCodes": ["EF018OI44856O12I0UI73", "EF01eaA66e12a4aiaoAi8", "EF01I43EEI20497605o08", "EF01u28OOuEa20a83AoOU", "EF01eaA66e12a4aI8oAi8", "EF013Eo553O1EauU60579"], "notes": "蓝图码来自简介（共 6 个）"}, {"id": "bp-BV16QCbzGEyR", "title": "【终末地1.7】武陵最终版 模块化自适应 毕业基建！再见了所有的武陵集成工业！", "name": "【终末地1.7】武陵最终版 模块化自适应 毕业基建！再见了所有的武陵集成工业！", "version": "1.7", "category": "重建禁区阶段", "sourcePlatform": "B站", "sourceAuthor": "萧然Q", "sourceUrl": "https://www.bilibili.com/video/BV16QCbzGEyR", "sourceSummary": "b23.tv/NVgREgl 指向 BV16QCbzGEyR（B站UP：夏后曦和）；按用户指定归入萧然Q 武陵毕业基建，码来自简介；蓝图码共 13 个，来自简介/评论区", "pageNote": "b23.tv/NVgREgl 指向 BV16QCbzGEyR（B站UP：夏后曦和）；按用户指定归入萧然Q 武陵毕业基建，码来自简介；蓝图码共 13 个，来自简介/评论区", "pendingChecks": [], "verifyStatus": "complete", "mapType": "武陵 / 首墩 / 旧水坝 / 应龙关", "blueprintType": "武陵毕业基建（模块化自适应）", "shareCodes": ["EF01ao605U994A91eoe5e", "EF015i2O13EE6uaOIeIoe", "EF014AE568OO937u9Ea1A", "EF0170iU84AAo55aIO0Ai", "EF011I9a47002U20834O7", "EF015i2O13EE6ua83e1oe", "EF01A67iuOee3EIuA9ieO", "EF015i2O13EE6ua8UeIoe", "EF01Oe4Eau221I37A94e4", "EF016u012eaaE7106O83e", "EF01u28IUaoo70aEuAoOU", "EF0170iU84AAo550iO0Ai", "EF01A67iuOee3EI1A91eO"], "images": [], "hot": null, "sourceDate": "2026-12-08", "up": "萧然Q", "region": "武陵 / 首墩 / 旧水坝 / 应龙关", "output": "武陵毕业基建（模块化自适应）", "bvId": "BV16QCbzGEyR", "videoUrl": "https://www.bilibili.com/video/BV16QCbzGEyR", "blueprintCodes": ["EF01ao605U994A91eoe5e", "EF015i2O13EE6uaOIeIoe", "EF014AE568OO937u9Ea1A", "EF0170iU84AAo55aIO0Ai", "EF011I9a47002U20834O7", "EF015i2O13EE6ua83e1oe", "EF01A67iuOee3EIuA9ieO", "EF015i2O13EE6ua8UeIoe", "EF01Oe4Eau221I37A94e4", "EF016u012eaaE7106O83e", "EF01u28IUaoo70aEuAoOU", "EF0170iU84AAo550iO0Ai", "EF01A67iuOee3EI1A91eO"], "notes": "b23.tv/NVgREgl 指向 BV16QCbzGEyR（B站UP：夏后曦和）；按用户指定归入萧然Q 武陵毕业基建，码来自简介；蓝图码共 13 个，来自简介/评论区"}], "orePoints": [], "wiki": [{"name": "佩丽卡", "rarity": 5, "profession": "术师", "file": "Perlica", "skills": [{"name": "监督·α", "room": "总控中枢", "unlock": "E1", "desc": "进驻总控中枢时，所有干员心情恢复提升8%", "tags": ["总控中枢", "心情恢复"]}, {"name": "监督·β", "room": "总控中枢", "unlock": "E3", "desc": "进驻总控中枢时，所有干员心情恢复提升12%", "tags": ["总控中枢", "心情恢复"]}, {"name": "协议调度·β", "room": "制造舱", "unlock": "E2", "desc": "进驻制造舱时，武器经验素材的生产效率提升20%", "tags": ["制造舱", "效率提升", "武器经验", "制造"]}, {"name": "协议调度·γ", "room": "制造舱", "unlock": "E4", "desc": "进驻制造舱时，武器经验素材的生产效率提升30%", "tags": ["制造舱", "效率提升", "武器经验", "制造"]}]}, {"name": "陈千语", "rarity": 5, "profession": "近卫", "file": "ChenQianyu", "skills": [{"name": "名剑选评·α", "room": "制造舱", "unlock": "E1", "desc": "进驻制造舱时，武器经验素材的生产效率提升10%", "tags": ["制造舱", "效率提升", "武器经验", "制造"]}, {"name": "名剑选评·β", "room": "制造舱", "unlock": "E3", "desc": "进驻制造舱时，武器经验素材的生产效率提升20%", "tags": ["制造舱", "效率提升", "武器经验", "制造"]}, {"name": "琢玉·β", "room": "培养舱", "unlock": "E2", "desc": "进驻培养舱时，矿物质料的培养速度提升20%", "tags": ["培养舱", "培育"]}, {"name": "琢玉·γ", "room": "培养舱", "unlock": "E4", "desc": "进驻培养舱时，矿物质料的培养速度提升30%", "tags": ["培养舱", "培育"]}]}, {"name": "狼卫", "rarity": 5, "profession": "术师", "file": "Wulfgard", "skills": [{"name": "狼群的技巧·α", "room": "制造舱", "unlock": "E1", "desc": "进驻制造舱时，干员经验素材的生产效率提升10%", "tags": ["制造舱", "效率提升", "干员经验", "制造"]}, {"name": "狼群的技巧·β", "room": "制造舱", "unlock": "E3", "desc": "进驻制造舱时，干员经验素材的生产效率提升20%", "tags": ["制造舱", "效率提升", "干员经验", "制造"]}, {"name": "荒野卓识·β", "room": "培养舱", "unlock": "E2", "desc": "进驻培养舱时，矿物质料的培养速度提升20%", "tags": ["培养舱", "培育"]}, {"name": "荒野卓识·γ", "room": "培养舱", "unlock": "E4", "desc": "进驻培养舱时，矿物质料的培养速度提升30%", "tags": ["培养舱", "培育"]}]}, {"name": "弧光", "rarity": 5, "profession": "先锋", "file": "Arclight", "skills": [{"name": "荒野锋刃·α", "room": "制造舱", "unlock": "E1", "desc": "进驻制造舱时，武器经验素材的生产效率提升10%", "tags": ["制造舱", "效率提升", "武器经验", "制造"]}, {"name": "荒野锋刃·β", "room": "制造舱", "unlock": "E3", "desc": "进驻制造舱时，武器经验素材的生产效率提升20%", "tags": ["制造舱", "效率提升", "武器经验", "制造"]}, {"name": "歌谣传唱·α", "room": "会客室", "unlock": "初始", "desc": "进驻会客室时，干员收集到线索6——众生长地的概率小幅提升（进驻即生效，同类不可叠加）", "tags": ["会客室", "线索"]}, {"name": "歌谣传唱·β", "room": "会客室", "unlock": "初始", "desc": "进驻会客室时，干员收集到线索6——众生长地的概率提升（进驻即生效，同类不可叠加）", "tags": ["会客室", "线索"]}]}, {"name": "余烬", "rarity": 6, "profession": "重装", "file": "Ember", "skills": [{"name": "北地特训·β", "room": "制造舱", "unlock": "E1", "desc": "进驻制造舱时，干员经验素材的生产效率提升20%", "tags": ["制造舱", "效率提升", "干员经验", "制造"]}, {"name": "北地特训·γ", "room": "制造舱", "unlock": "E3", "desc": "进驻制造舱时，干员经验素材的生产效率提升30%", "tags": ["制造舱", "效率提升", "干员经验", "制造"]}, {"name": "同袍相系·α", "room": "会客室", "unlock": "初始", "desc": "进驻会客室时，干员收集到线索4——铁誓军的概率小幅提升（进驻即生效，同类不可叠加）", "tags": ["会客室", "线索"]}, {"name": "同袍相系·β", "room": "会客室", "unlock": "初始", "desc": "进驻会客室时，干员收集到线索4——铁誓军的概率提升（进驻即生效，同类不可叠加）", "tags": ["会客室", "线索"]}]}, {"name": "赛希", "rarity": 5, "profession": "辅助", "file": "Xaihi", "skills": [{"name": "标准化编译·α", "room": "制造舱", "unlock": "E1", "desc": "进驻制造舱时，干员经验素材的生产效率提升10%", "tags": ["制造舱", "效率提升", "干员经验", "制造"]}, {"name": "标准化编译·β", "room": "制造舱", "unlock": "E3", "desc": "进驻制造舱时，干员经验素材的生产效率提升20%", "tags": ["制造舱", "效率提升", "干员经验", "制造"]}, {"name": "会话与细语·α", "room": "会客室", "unlock": "初始", "desc": "进驻会客室时，干员收集到线索5——寂语修会的概率小幅提升（进驻即生效，同类不可叠加）", "tags": ["会客室", "线索"]}, {"name": "会话与细语·β", "room": "会客室", "unlock": "初始", "desc": "进驻会客室时，干员收集到线索5——寂语修会的概率提升（进驻即生效，同类不可叠加）", "tags": ["会客室", "线索"]}]}, {"name": "艾维文娜", "rarity": 5, "profession": "突击", "file": "Avywenna", "skills": [{"name": "居家顾问·α", "room": "总控中枢", "unlock": "E1", "desc": "进驻总控中枢时，所有干员心情恢复提升8%", "tags": ["总控中枢", "心情恢复"]}, {"name": "居家顾问·β", "room": "总控中枢", "unlock": "E3", "desc": "进驻总控中枢时，所有干员心情恢复提升12%", "tags": ["总控中枢", "心情恢复"]}, {"name": "信使的秘密·α", "room": "会客室", "unlock": "初始", "desc": "进驻会客室时，干员收集到线索2——环塔商会的概率小幅提升（进驻即生效，同类不可叠加）", "tags": ["会客室", "线索"]}, {"name": "信使的秘密·β", "room": "会客室", "unlock": "初始", "desc": "进驻会客室时，干员收集到线索2——环塔商会的概率提升（进驻即生效，同类不可叠加）", "tags": ["会客室", "线索"]}]}, {"name": "洁尔佩塔", "rarity": 6, "profession": "辅助", "file": "Gilberta", "skills": [{"name": "信使的加工艺术·β", "room": "制造舱", "unlock": "E1", "desc": "进驻制造舱时，舱室内干员心情消耗降低14%", "tags": ["制造舱", "心情消耗", "制造"]}, {"name": "信使的加工艺术·γ", "room": "制造舱", "unlock": "E3", "desc": "进驻制造舱时，舱室内干员心情消耗降低18%", "tags": ["制造舱", "心情消耗", "制造"]}, {"name": "信使的武器知识·β", "room": "制造舱", "unlock": "E2", "desc": "进驻制造舱时，武器经验素材的生产效率提升20%", "tags": ["制造舱", "效率提升", "武器经验", "制造"]}, {"name": "信使的武器知识·γ", "room": "制造舱", "unlock": "E4", "desc": "进驻制造舱时，武器经验素材的生产效率提升30%", "tags": ["制造舱", "效率提升", "武器经验", "制造"]}]}, {"name": "昼雪", "rarity": 5, "profession": "重装", "file": "Snowshine", "skills": [{"name": "救援者的恒心·α", "room": "制造舱", "unlock": "E1", "desc": "进驻制造舱时，舱室内干员心情消耗降低10%", "tags": ["制造舱", "心情消耗", "制造"]}, {"name": "救援者的恒心·β", "room": "制造舱", "unlock": "E3", "desc": "进驻制造舱时，舱室内干员心情消耗降低14%", "tags": ["制造舱", "心情消耗", "制造"]}, {"name": "乐天派·β", "room": "总控中枢", "unlock": "E2", "desc": "进驻总控中枢时，所有干员心情恢复提升12%", "tags": ["总控中枢", "心情恢复"]}, {"name": "乐天派·γ", "room": "总控中枢", "unlock": "E4", "desc": "进驻总控中枢时，所有干员心情恢复提升16%", "tags": ["总控中枢", "心情恢复"]}]}, {"name": "黎风", "rarity": 6, "profession": "近卫", "file": "Lifeng", "skills": [{"name": "少年意气·β", "room": "总控中枢", "unlock": "E1", "desc": "进驻总控中枢时，所有干员心情恢复提升12%", "tags": ["总控中枢", "心情恢复"]}, {"name": "少年意气·γ", "room": "总控中枢", "unlock": "E3", "desc": "进驻总控中枢时，所有干员心情恢复提升16%", "tags": ["总控中枢", "心情恢复"]}, {"name": "小大人·α", "room": "会客室", "unlock": "初始", "desc": "进驻会客室时，干员收集到线索3——宏山科学院的概率小幅提升（进驻即生效，同类不可叠加）", "tags": ["会客室", "线索"]}, {"name": "小大人·β", "room": "会客室", "unlock": "初始", "desc": "进驻会客室时，干员收集到线索3——宏山科学院的概率提升（进驻即生效，同类不可叠加）", "tags": ["会客室", "线索"]}]}, {"name": "莱万汀", "rarity": 6, "profession": "突击", "file": "Laevatain", "skills": [{"name": "记忆熔炉·β", "room": "制造舱", "unlock": "E1", "desc": "进驻制造舱时，干员经验素材的生产效率提升20%", "tags": ["制造舱", "效率提升", "干员经验", "制造"]}, {"name": "记忆熔炉·γ", "room": "制造舱", "unlock": "E3", "desc": "进驻制造舱时，干员经验素材的生产效率提升30%", "tags": ["制造舱", "效率提升", "干员经验", "制造"]}, {"name": "不熄炎火·β", "room": "制造舱", "unlock": "E2", "desc": "进驻制造舱时，舱室内干员心情消耗降低14%", "tags": ["制造舱", "心情消耗", "制造"]}, {"name": "不熄炎火·γ", "room": "制造舱", "unlock": "E4", "desc": "进驻制造舱时，舱室内干员心情消耗降低18%", "tags": ["制造舱", "心情消耗", "制造"]}]}, {"name": "伊冯", "rarity": 6, "profession": "突击", "file": "Yvonne", "skills": [{"name": "菌类颜料提取·β", "room": "培养舱", "unlock": "E1", "desc": "进驻培养舱时，菌类质料的培养速度提升20%", "tags": ["培养舱", "培育"]}, {"name": "菌类颜料提取·γ", "room": "培养舱", "unlock": "E3", "desc": "进驻培养舱时，菌类质料的培养速度提升30%", "tags": ["培养舱", "培育"]}, {"name": "时尚达人·β", "room": "培养舱", "unlock": "E2", "desc": "进驻培养舱时，舱室内干员心情消耗降低14%", "tags": ["培养舱", "心情消耗", "培育"]}, {"name": "时尚达人·γ", "room": "培养舱", "unlock": "E4", "desc": "进驻培养舱时，舱室内干员心情消耗降低18%", "tags": ["培养舱", "心情消耗", "培育"]}]}, {"name": "大潘", "rarity": 5, "profession": "突击", "file": "DaPan", "skills": [{"name": "擅烹山珍·α", "room": "培养舱", "unlock": "E1", "desc": "进驻培养舱时，菌类质料的培养速度提升10%", "tags": ["培养舱", "培育"]}, {"name": "擅烹山珍·β", "room": "培养舱", "unlock": "E3", "desc": "进驻培养舱时，菌类质料的培养速度提升20%", "tags": ["培养舱", "培育"]}, {"name": "人情练达·β", "room": "总控中枢", "unlock": "E2", "desc": "进驻总控中枢时，所有干员心情恢复提升12%", "tags": ["总控中枢", "心情恢复"]}, {"name": "人情练达·γ", "room": "总控中枢", "unlock": "E4", "desc": "进驻总控中枢时，所有干员心情恢复提升16%", "tags": ["总控中枢", "心情恢复"]}]}, {"name": "秋栗", "rarity": 4, "profession": "先锋", "file": "Akekuri", "skills": [{"name": "咖啡或茶·α", "room": "制造舱", "unlock": "E1", "desc": "进驻制造舱时，舱室内干员心情消耗降低10%", "tags": ["制造舱", "心情消耗", "制造"]}, {"name": "咖啡或茶·β", "room": "制造舱", "unlock": "E3", "desc": "进驻制造舱时，舱室内干员心情消耗降低14%", "tags": ["制造舱", "心情消耗", "制造"]}, {"name": "破冰游戏·β", "room": "会客室", "unlock": "E2", "desc": "进驻会客室时，舱室内干员心情消耗降低14%", "tags": ["会客室", "心情消耗"]}, {"name": "破冰游戏·γ", "room": "会客室", "unlock": "E4", "desc": "进驻会客室时，舱室内干员心情消耗降低18%", "tags": ["会客室", "心情消耗"]}]}, {"name": "卡契尔", "rarity": 4, "profession": "重装", "file": "Catcher", "skills": [{"name": "缄默关怀·α", "room": "总控中枢", "unlock": "E1", "desc": "进驻总控中枢时，所有干员心情恢复提升8%", "tags": ["总控中枢", "心情恢复"]}, {"name": "缄默关怀·β", "room": "总控中枢", "unlock": "E3", "desc": "进驻总控中枢时，所有干员心情恢复提升12%", "tags": ["总控中枢", "心情恢复"]}, {"name": "务实心态·β", "room": "培养舱", "unlock": "E2", "desc": "进驻培养舱时，舱室内干员心情消耗降低14%", "tags": ["培养舱", "心情消耗", "培育"]}, {"name": "务实心态·γ", "room": "培养舱", "unlock": "E4", "desc": "进驻培养舱时，舱室内干员心情消耗降低18%", "tags": ["培养舱", "心情消耗", "培育"]}]}, {"name": "埃特拉", "rarity": 4, "profession": "近卫", "file": "Estella", "skills": [{"name": "碎片化休息·α", "room": "总控中枢", "unlock": "E1", "desc": "进驻总控中枢时，所有干员心情恢复提升8%", "tags": ["总控中枢", "心情恢复"]}, {"name": "碎片化休息·β", "room": "总控中枢", "unlock": "E3", "desc": "进驻总控中枢时，所有干员心情恢复提升12%", "tags": ["总控中枢", "心情恢复"]}, {"name": "监听频段·β", "room": "会客室", "unlock": "E2", "desc": "进驻会客室时，干员收集线索的效率提升20%", "tags": ["会客室", "效率提升", "线索"]}, {"name": "监听频段·γ", "room": "会客室", "unlock": "E4", "desc": "进驻会客室时，干员收集线索的效率提升30%", "tags": ["会客室", "效率提升", "线索"]}]}, {"name": "萤石", "rarity": 4, "profession": "术师", "file": "Fluorite", "skills": [{"name": "荒芜行者·α", "room": "培养舱", "unlock": "E1", "desc": "进驻培养舱时，矿物质料的培养速度提升10%", "tags": ["培养舱", "培育"]}, {"name": "荒芜行者·β", "room": "培养舱", "unlock": "E3", "desc": "进驻培养舱时，矿物质料的培养速度提升20%", "tags": ["培养舱", "培育"]}, {"name": "知人所想·β", "room": "总控中枢", "unlock": "E2", "desc": "进驻总控中枢时，所有干员心情恢复提升12%", "tags": ["总控中枢", "心情恢复"]}, {"name": "知人所想·γ", "room": "总控中枢", "unlock": "E4", "desc": "进驻总控中枢时，所有干员心情恢复提升16%", "tags": ["总控中枢", "心情恢复"]}]}, {"name": "安塔尔", "rarity": 4, "profession": "辅助", "file": "Antal", "skills": [{"name": "实验性施术单元·α", "room": "制造舱", "unlock": "E1", "desc": "进驻制造舱时，武器经验素材的生产效率提升10%", "tags": ["制造舱", "效率提升", "武器经验", "制造"]}, {"name": "实验性施术单元·β", "room": "制造舱", "unlock": "E3", "desc": "进驻制造舱时，武器经验素材的生产效率提升20%", "tags": ["制造舱", "效率提升", "武器经验", "制造"]}, {"name": "冷笑话学习·β", "room": "培养舱", "unlock": "E2", "desc": "进驻培养舱时，舱室内干员心情消耗降低14%", "tags": ["培养舱", "心情消耗", "培育"]}, {"name": "冷笑话学习·γ", "room": "培养舱", "unlock": "E4", "desc": "进驻培养舱时，舱室内干员心情消耗降低18%", "tags": ["培养舱", "心情消耗", "培育"]}]}, {"name": "阿列什", "rarity": 5, "profession": "先锋", "file": "Alesh", "skills": [{"name": "悠闲垂钓·α", "room": "总控中枢", "unlock": "E1", "desc": "进驻总控中枢时，所有干员心情恢复提升8%", "tags": ["总控中枢", "心情恢复"]}, {"name": "悠闲垂钓·β", "room": "总控中枢", "unlock": "E3", "desc": "进驻总控中枢时，所有干员心情恢复提升12%", "tags": ["总控中枢", "心情恢复"]}, {"name": "钓友情报网·α", "room": "会客室", "unlock": "初始", "desc": "进驻会客室时，干员收集到线索1——联盟工团的概率小幅提升（进驻即生效，同类不可叠加）", "tags": ["会客室", "线索"]}, {"name": "钓友情报网·β", "room": "会客室", "unlock": "初始", "desc": "进驻会客室时，干员收集到线索1——联盟工团的概率提升（进驻即生效，同类不可叠加）", "tags": ["会客室", "线索"]}]}, {"name": "艾尔黛拉", "rarity": 6, "profession": "辅助", "file": "Ardelia", "skills": [{"name": "大地的故事·β", "room": "会客室", "unlock": "E1", "desc": "进驻会客室时，干员收集线索的效率提升20%", "tags": ["会客室", "效率提升", "线索"]}, {"name": "大地的故事·γ", "room": "会客室", "unlock": "E3", "desc": "进驻会客室时，干员收集线索的效率提升30%", "tags": ["会客室", "效率提升", "线索"]}, {"name": "多利先生的游戏·β", "room": "会客室", "unlock": "E2", "desc": "进驻会客室时，舱室内干员心情消耗降低14%", "tags": ["会客室", "心情消耗"]}, {"name": "多利先生的游戏·γ", "room": "会客室", "unlock": "E4", "desc": "进驻会客室时，舱室内干员心情消耗降低18%", "tags": ["会客室", "心情消耗"]}]}, {"name": "别礼", "rarity": 6, "profession": "突击", "file": "LastRite", "skills": [{"name": "墓地园艺·β", "room": "培养舱", "unlock": "E1", "desc": "进驻培养舱时，晶植质料的培养速度提升20%", "tags": ["培养舱", "培育"]}, {"name": "墓地园艺·γ", "room": "培养舱", "unlock": "E3", "desc": "进驻培养舱时，晶植质料的培养速度提升30%", "tags": ["培养舱", "培育"]}, {"name": "王庭盛名·α", "room": "会客室", "unlock": "初始", "desc": "进驻会客室时，干员收集到线索7——塞什卡的概率小幅提升（进驻即生效，同类不可叠加）", "tags": ["会客室", "线索"]}, {"name": "王庭盛名·β", "room": "会客室", "unlock": "初始", "desc": "进驻会客室时，干员收集到线索7——塞什卡的概率提升（进驻即生效，同类不可叠加）", "tags": ["会客室", "线索"]}]}, {"name": "骏卫", "rarity": 6, "profession": "先锋", "file": "Pogranichnik", "skills": [{"name": "先利其器·β", "room": "制造舱", "unlock": "E1", "desc": "进驻制造舱时，武器经验素材的生产效率提升20%", "tags": ["制造舱", "效率提升", "武器经验", "制造"]}, {"name": "先利其器·γ", "room": "制造舱", "unlock": "E3", "desc": "进驻制造舱时，武器经验素材的生产效率提升30%", "tags": ["制造舱", "效率提升", "武器经验", "制造"]}, {"name": "鼓舞士气·β", "room": "制造舱", "unlock": "E2", "desc": "进驻制造舱时，舱室内干员心情消耗降低14%", "tags": ["制造舱", "心情消耗", "制造"]}, {"name": "鼓舞士气·γ", "room": "制造舱", "unlock": "E4", "desc": "进驻制造舱时，舱室内干员心情消耗降低18%", "tags": ["制造舱", "心情消耗", "制造"]}]}, {"name": "汤汤", "rarity": 6, "profession": "术师", "file": "Tangtang", "skills": [{"name": "大当家·β", "room": "培养舱", "unlock": "E1", "desc": "进驻培养舱时，舱室内干员心情消耗降低14%", "tags": ["培养舱", "心情消耗", "培育"]}, {"name": "大当家·γ", "room": "培养舱", "unlock": "E3", "desc": "进驻培养舱时，舱室内干员心情消耗降低18%", "tags": ["培养舱", "心情消耗", "培育"]}, {"name": "河流的女儿·β", "room": "培养舱", "unlock": "E2", "desc": "进驻培养舱时，晶植质料的培养速度提升20%", "tags": ["培养舱", "培育"]}, {"name": "河流的女儿·γ", "room": "培养舱", "unlock": "E4", "desc": "进驻培养舱时，晶植质料的培养速度提升30%", "tags": ["培养舱", "培育"]}]}, {"name": "洛茜", "rarity": 6, "profession": "近卫", "file": "Rossi", "skills": [{"name": "氏族的礼仪·β", "room": "会客室", "unlock": "E1", "desc": "进驻会客室时，舱室内干员心情消耗降低14%", "tags": ["会客室", "心情消耗"]}, {"name": "氏族的礼仪·γ", "room": "会客室", "unlock": "E3", "desc": "进驻会客室时，舱室内干员心情消耗降低18%", "tags": ["会客室", "心情消耗"]}, {"name": "狩猎嗅觉·β", "room": "会客室", "unlock": "E2", "desc": "进驻会客室时，干员收集线索的效率提升20%", "tags": ["会客室", "效率提升", "线索"]}, {"name": "狩猎嗅觉·γ", "room": "会客室", "unlock": "E4", "desc": "进驻会客室时，干员收集线索的效率提升30%", "tags": ["会客室", "效率提升", "线索"]}]}, {"name": "庄方宜", "rarity": 6, "profession": "突击", "file": "ZhuangFangyi", "skills": [{"name": "管代经验·β", "room": "制造舱", "unlock": "E1", "desc": "进驻制造舱时，舱室内干员心情消耗降低14%", "tags": ["制造舱", "心情消耗", "制造"]}, {"name": "管代经验·γ", "room": "制造舱", "unlock": "E3", "desc": "进驻制造舱时，舱室内干员心情消耗降低18%", "tags": ["制造舱", "心情消耗", "制造"]}, {"name": "天师养气法·β", "room": "制造舱", "unlock": "E2", "desc": "进驻制造舱时，干员经验素材的生产效率提升20%", "tags": ["制造舱", "效率提升", "干员经验", "制造"]}, {"name": "天师养气法·γ", "room": "制造舱", "unlock": "E4", "desc": "进驻制造舱时，干员经验素材的生产效率提升30%", "tags": ["制造舱", "效率提升", "干员经验", "制造"]}]}, {"name": "弭弗", "rarity": 6, "profession": "近卫", "file": "MiFu", "skills": [{"name": "暗桩眼线·α", "room": "会客室", "unlock": "初始", "desc": "进驻会客室时，干员收集到线索3——宏山科学院的概率小幅提升（进驻即生效，同类不可叠加）", "tags": ["会客室", "线索"]}, {"name": "暗桩眼线·β", "room": "会客室", "unlock": "初始", "desc": "进驻会客室时，干员收集到线索3——宏山科学院的概率提升（进驻即生效，同类不可叠加）", "tags": ["会客室", "线索"]}, {"name": "草药偏方·β", "room": "培养舱", "unlock": "E2", "desc": "进驻培养舱时，菌类质料的培养速度提升20%", "tags": ["培养舱", "培育"]}, {"name": "草药偏方·γ", "room": "培养舱", "unlock": "E4", "desc": "进驻培养舱时，菌类质料的培养速度提升30%", "tags": ["培养舱", "培育"]}]}, {"name": "诀", "rarity": 6, "profession": "术师", "file": "Arcane", "skills": [{"name": "摘山煮海·β", "room": "培养舱", "unlock": "E1", "desc": "进驻培养舱时，矿物质料的培养速度提升20%", "tags": ["培养舱", "培育"]}, {"name": "摘山煮海·γ", "room": "培养舱", "unlock": "E3", "desc": "进驻培养舱时，矿物质料的培养速度提升30%", "tags": ["培养舱", "培育"]}, {"name": "多识草木·β", "room": "培养舱", "unlock": "E2", "desc": "进驻培养舱时，晶植质料的培养速度提升20%", "tags": ["培养舱", "培育"]}, {"name": "多识草木·γ", "room": "培养舱", "unlock": "E4", "desc": "进驻培养舱时，晶植质料的培养速度提升30%", "tags": ["培养舱", "培育"]}]}, {"name": "卡缪", "rarity": 6, "profession": "先锋", "file": "Camille", "skills": [{"name": "血晶层析·β", "room": "培养舱", "unlock": "E1", "desc": "进驻培养舱时，晶植质料的培养速度提升20%", "tags": ["培养舱", "培育"]}, {"name": "血晶层析·γ", "room": "培养舱", "unlock": "E3", "desc": "进驻培养舱时，晶植质料的培养速度提升30%", "tags": ["培养舱", "培育"]}, {"name": "看护人手册·β", "room": "制造舱", "unlock": "E2", "desc": "进驻制造舱时，干员经验素材的生产效率提升20%", "tags": ["制造舱", "效率提升", "干员经验", "制造"]}, {"name": "看护人手册·γ", "room": "制造舱", "unlock": "E4", "desc": "进驻制造舱时，干员经验素材的生产效率提升30%", "tags": ["制造舱", "效率提升", "干员经验", "制造"]}]}, {"name": "提弗洛斯", "rarity": 6, "profession": "突击", "file": "Typhoeus", "skills": [{"name": "晶石低语·β", "room": "培养舱", "unlock": "E1", "desc": "进驻培养舱时，矿物质料的培养速度提升20%", "tags": ["培养舱", "培育"]}, {"name": "晶石低语·γ", "room": "培养舱", "unlock": "E3", "desc": "进驻培养舱时，矿物质料的培养速度提升30%", "tags": ["培养舱", "培育"]}, {"name": "孢子生灵·β", "room": "培养舱", "unlock": "E2", "desc": "进驻培养舱时，菌类质料的培养速度提升20%", "tags": ["培养舱", "培育"]}, {"name": "孢子生灵·γ", "room": "培养舱", "unlock": "E4", "desc": "进驻培养舱时，菌类质料的培养速度提升30%", "tags": ["培养舱", "培育"]}]}, {"name": "噗切娜", "rarity": 5, "profession": "重装", "file": "Purrchena", "skills": [{"name": "形象代言人·α", "room": "会客室", "unlock": "初始", "desc": "进驻会客室时，干员收集到线索2——环塔商会的概率小幅提升（进驻即生效，同类不可叠加）", "tags": ["会客室", "线索"]}, {"name": "形象代言人·β", "room": "会客室", "unlock": "初始", "desc": "进驻会客室时，干员收集到线索2——环塔商会的概率提升（进驻即生效，同类不可叠加）", "tags": ["会客室", "线索"]}, {"name": "任务后的点心·β", "room": "制造舱", "unlock": "E2", "desc": "进驻制造舱时，干员经验素材的生产效率提升20%", "tags": ["制造舱", "效率提升", "干员经验", "制造"]}, {"name": "任务后的点心·γ", "room": "制造舱", "unlock": "E4", "desc": "进驻制造舱时，干员经验素材的生产效率提升30%", "tags": ["制造舱", "效率提升", "干员经验", "制造"]}]}, {"name": "梨诺", "rarity": 6, "profession": "辅助", "file": "Liino", "skills": [{"name": "偶像的热忱·β", "room": "会客室", "unlock": "E1", "desc": "进驻会客室时，舱室内干员心情消耗降低14%", "tags": ["会客室", "心情消耗"]}, {"name": "偶像的热忱·γ", "room": "会客室", "unlock": "E3", "desc": "进驻会客室时，舱室内干员心情消耗降低18%", "tags": ["会客室", "心情消耗"]}, {"name": "演出余韵·β", "room": "总控中枢", "unlock": "E2", "desc": "进驻总控中枢时，所有干员心情恢复提升12%", "tags": ["总控中枢", "心情恢复"]}, {"name": "演出余韵·γ", "room": "总控中枢", "unlock": "E4", "desc": "进驻总控中枢时，所有干员心情恢复提升16%", "tags": ["总控中枢", "心情恢复"]}]}, {"name": "祀", "rarity": 6, "profession": "辅助", "file": "Si", "skills": [{"name": "点器为伥·β", "room": "会客室", "unlock": "E1", "desc": "进驻会客室时，干员收集线索的效率提升20%", "tags": ["会客室", "效率提升", "线索"]}, {"name": "点器为伥·γ", "room": "会客室", "unlock": "E3", "desc": "进驻会客室时，干员收集线索的效率提升30%", "tags": ["会客室", "效率提升", "线索"]}, {"name": "墨魉代劳·β", "room": "会客室", "unlock": "E2", "desc": "进驻会客室时，舱室内干员心情消耗降低14%", "tags": ["会客室", "心情消耗"]}, {"name": "墨魉代劳·γ", "room": "会客室", "unlock": "E4", "desc": "进驻会客室时，舱室内干员心情消耗降低18%", "tags": ["会客室", "心情消耗"]}]}, {"name": "明河", "rarity": 6, "profession": "近卫", "file": "ArgentFlow", "skills": [{"name": "百兵一理·β", "room": "制造舱", "unlock": "E1", "desc": "进驻制造舱时，干员经验素材的生产效率提升20%", "tags": ["制造舱", "效率提升", "干员经验", "制造"]}, {"name": "百兵一理·γ", "room": "制造舱", "unlock": "E3", "desc": "进驻制造舱时，干员经验素材的生产效率提升30%", "tags": ["制造舱", "效率提升", "干员经验", "制造"]}, {"name": "因势应物·β", "room": "制造舱", "unlock": "E2", "desc": "进驻制造舱时，舱室内干员心情消耗降低14%", "tags": ["制造舱", "心情消耗", "制造"]}, {"name": "因势应物·γ", "room": "制造舱", "unlock": "E4", "desc": "进驻制造舱时，舱室内干员心情消耗降低18%", "tags": ["制造舱", "心情消耗", "制造"]}]}, {"name": "小刻", "rarity": 6, "profession": "先锋", "file": "Kay", "skills": [{"name": "野路子铁匠·β", "room": "制造舱", "unlock": "E1", "desc": "进驻制造舱时，武器经验素材的生产效率提升20%", "tags": ["制造舱", "效率提升", "武器经验", "制造"]}, {"name": "野路子铁匠·γ", "room": "制造舱", "unlock": "E3", "desc": "进驻制造舱时，武器经验素材的生产效率提升30%", "tags": ["制造舱", "效率提升", "武器经验", "制造"]}, {"name": "蜜饼小歇·β", "room": "制造舱", "unlock": "E2", "desc": "进驻制造舱时，舱室内干员心情消耗降低14%", "tags": ["制造舱", "心情消耗", "制造"]}, {"name": "蜜饼小歇·γ", "room": "制造舱", "unlock": "E4", "desc": "进驻制造舱时，舱室内干员心情消耗降低18%", "tags": ["制造舱", "心情消耗", "制造"]}]}, {"name": "米米诺", "rarity": 5, "profession": "辅助", "file": "Mimino", "skills": [{"name": "光荣的劳动者·α", "room": "培养舱", "unlock": "E1", "desc": "进驻培养舱时，舱室内干员心情消耗降低10%", "tags": ["培养舱", "心情消耗", "培育"]}, {"name": "光荣的劳动者·β", "room": "培养舱", "unlock": "E3", "desc": "进驻培养舱时，舱室内干员心情消耗降低14%", "tags": ["培养舱", "心情消耗", "培育"]}, {"name": "团结的胜利·β", "room": "总控中枢", "unlock": "E2", "desc": "进驻总控中枢时，所有干员心情恢复提升12%", "tags": ["总控中枢", "心情恢复"]}, {"name": "团结的胜利·γ", "room": "总控中枢", "unlock": "E4", "desc": "进驻总控中枢时，所有干员心情恢复提升16%", "tags": ["总控中枢", "心情恢复"]}]}]};</script>
+<script id="skland-proxy-default">window.__SKLAND_PROXY_BASE__ = "";</script>
+<script id="build-static">window.__BUILD_STATIC__ = {"buildTime": "2026-12-23 10:06 UTC", "blueprints": [{"id": "bp-BV1WVzWBuEoF-0", "title": "【终末地】基建蓝图一键攻略！胶囊+装备原件+电池蓝图分享！幸运萝卜位置大全  《明日方舟：终末地》|魔法Zc目录", "name": "【终末地】基建蓝图一键攻略！胶囊+装备原件+电池蓝图分享！幸运萝卜位置大全  《明日方舟：终末地》|魔法Zc目录", "version": "1.7", "category": "新手蓝图", "sourcePlatform": "B站", "sourceAuthor": "魔法ZC目录", "sourceUrl": "https://www.bilibili.com/video/BV1WVzWBuEoF", "sourceSummary": "含新手蓝图；按地区分组（四号谷地 / 四号谷地），蓝图码来自简介/评论区", "pageNote": "含新手蓝图；按地区分组（四号谷地 / 四号谷地），蓝图码来自简介/评论区", "pendingChecks": [], "verifyStatus": "complete", "mapType": "四号谷地", "map": "四号谷地", "region": "四号谷地", "blueprintType": "简易基地 / 植物自循环 / 热能池 / 电池 / 装备原件 / 荞愈胶囊", "shareCodes": ["EF01eaAoI2IAE4aoAi8", "EF01u28U74O860UA9OU", "EF018OIeiE4I01eUi73", "EF01i1UIua9U52O74U4", "EF01i1UIua9U52ee7aU4", "EF01A67u3O375EeO9ieO", "EF01U9e386ae2OO71a8", "EF013Eo7e1eo6a10579", "EF01U9e386ae2O276a8", "EF013Eo7e25o9au90179", "EF01eaAoI06AO4aIoui8", "EF014AE69i7EI3U5E71A", "EF0170i8o4oi255eO2Ai", "EF015i216eU2ouaIeioe", "EF01U9e386ae2OEo71a8", "EF01eaAoI06AO4eo9i8", "EF018OIei6iI91IUI73", "EF015i216eU2ou9Ueioe", "EF01u28U74O860aEA9OU", "EF018OIei6iI912oUI73", "EF012UO90AeOu85Oe4Oo", "EF0170i8o91iE554O2Ai", "EF01eaAoI2IAE4aAoAi8", "EF01081O5A51UiUE179", "EF01U9e386ae2O2571a8", "EF01o5uiA9Au06EEIieO"], "images": [], "hot": null, "beginner": true, "sourceDate": "2026-01-22", "up": "魔法ZC目录", "output": "简易基地 / 植物自循环 / 热能池 / 电池 / 装备原件 / 荞愈胶囊", "bvId": "BV1WVzWBuEoF", "videoUrl": "https://www.bilibili.com/video/BV1WVzWBuEoF", "blueprintCodes": ["EF01eaAoI2IAE4aoAi8", "EF01u28U74O860UA9OU", "EF018OIeiE4I01eUi73", "EF01i1UIua9U52O74U4", "EF01i1UIua9U52ee7aU4", "EF01A67u3O375EeO9ieO", "EF01U9e386ae2OO71a8", "EF013Eo7e1eo6a10579", "EF01U9e386ae2O276a8", "EF013Eo7e25o9au90179", "EF01eaAoI06AO4aIoui8", "EF014AE69i7EI3U5E71A", "EF0170i8o4oi255eO2Ai", "EF015i216eU2ouaIeioe", "EF01U9e386ae2OEo71a8", "EF01eaAoI06AO4eo9i8", "EF018OIei6iI91IUI73", "EF015i216eU2ou9Ueioe", "EF01u28U74O860aEA9OU", "EF018OIei6iI912oUI73", "EF012UO90AeOu85Oe4Oo", "EF0170i8o91iE554O2Ai", "EF01eaAoI2IAE4aAoAi8", "EF01081O5A51UiUE179", "EF01U9e386ae2O2571a8", "EF01o5uiA9Au06EEIieO"], "notes": "含新手蓝图；按地区分组（四号谷地 / 四号谷地），蓝图码来自简介/评论区", "items": [{"label": "前期简易基地", "code": "EF01eaAoI2IAE4aoAi8", "beginner": true}, {"label": "中期简易基地", "code": "EF01u28U74O860UA9OU", "beginner": true}, {"label": "植物自循环", "code": "EF018OIeiE4I01eUi73", "beginner": true}, {"label": "植物自循环粉末", "code": "EF01i1UIua9U52O74U4", "beginner": true}, {"label": "炸弹", "code": "EF01i1UIua9U52ee7aU4", "beginner": true}, {"label": "热能池单元", "code": "EF01A67u3O375EeO9ieO", "beginner": true}, {"label": "热能池3拖12", "code": "EF01U9e386ae2OO71a8", "beginner": false}, {"label": "中容电池发电站·总线", "code": "EF013Eo7e1eo6a10579", "beginner": true}, {"label": "紫晶装备原件", "code": "EF01U9e386ae2O276a8", "beginner": false}, {"label": "蓝铁装备原件·核心", "code": "EF013Eo7e25o9au90179", "beginner": false}, {"label": "蓝铁装备原件·总线", "code": "EF01eaAoI06AO4aIoui8", "beginner": false}, {"label": "高晶装备原件·总线", "code": "EF014AE69i7EI3U5E71A", "beginner": false}, {"label": "高晶零件线", "code": "EF0170i8o4oi255eO2Ai", "beginner": false}, {"label": "荞愈胶囊·核心", "code": "EF015i216eU2ouaIeioe", "beginner": false}, {"label": "荞愈胶囊·总线", "code": "EF01U9e386ae2OEo71a8", "beginner": false}, {"label": "优选荞愈胶囊·核心", "code": "EF01eaAoI06AO4eo9i8", "beginner": false}, {"label": "优选荞愈胶囊·总线", "code": "EF018OIei6iI91IUI73", "beginner": false}, {"label": "精选荞愈胶囊·核心", "code": "EF015i216eU2ou9Ueioe", "beginner": false}, {"label": "精选荞愈胶囊·总线", "code": "EF01u28U74O860aEA9OU", "beginner": false}, {"label": "精选荞愈胶囊·核心（在满级副基地使用）", "code": "EF018OIei6iI912oUI73", "beginner": false}, {"label": "低容电池", "code": "EF012UO90AeOu85Oe4Oo", "beginner": true}, {"label": "中容电池·核心", "code": "EF0170i8o91iE554O2Ai", "beginner": true}, {"label": "中容电池·核心（多一个热能池，宽1格）", "code": "EF01eaAoI2IAE4aAoAi8", "beginner": true}, {"label": "中容电池·总线", "code": "EF01081O5A51UiUE179", "beginner": true}, {"label": "高容电池·核心", "code": "EF01U9e386ae2O2571a8", "beginner": false}, {"label": "高容电池·总线", "code": "EF01o5uiA9Au06EEIieO", "beginner": false}]}, {"id": "bp-BV1WVzWBuEoF-1", "title": "【终末地】基建蓝图一键攻略！胶囊+装备原件+电池蓝图分享！幸运萝卜位置大全  《明日方舟：终末地》|魔法Zc目录", "name": "【终末地】基建蓝图一键攻略！胶囊+装备原件+电池蓝图分享！幸运萝卜位置大全  《明日方舟：终末地》|魔法Zc目录", "version": "1.7", "category": "武陵完整体", "sourcePlatform": "B站", "sourceAuthor": "魔法ZC目录", "sourceUrl": "https://www.bilibili.com/video/BV1WVzWBuEoF", "sourceSummary": "按地区分组（武陵 / 武陵），蓝图码来自简介/评论区", "pageNote": "按地区分组（武陵 / 武陵），蓝图码来自简介/评论区", "pendingChecks": [], "verifyStatus": "complete", "mapType": "武陵", "map": "武陵", "region": "武陵", "blueprintType": "水培植物自循环 / 核心芽针线 / 息壤 / 金装备 / 武陵电池", "shareCodes": ["EF013Eo7e25o9au50579", "EF01i1UIua9U52oo7aU4", "EF01u28U74O860a7AIOU", "EF01u28U7a7810e9AoOU", "EF018OIei6iI915aUI73", "EF0170i8o91iE559O2Ai", "EF0170i8o91iE585O2Ai"], "images": [], "hot": null, "beginner": false, "sourceDate": "2026-01-22", "up": "魔法ZC目录", "output": "水培植物自循环 / 核心芽针线 / 息壤 / 金装备 / 武陵电池", "bvId": "BV1WVzWBuEoF", "videoUrl": "https://www.bilibili.com/video/BV1WVzWBuEoF", "blueprintCodes": ["EF013Eo7e25o9au50579", "EF01i1UIua9U52oo7aU4", "EF01u28U74O860a7AIOU", "EF01u28U7a7810e9AoOU", "EF018OIei6iI915aUI73", "EF0170i8o91iE559O2Ai", "EF0170i8o91iE585O2Ai"], "notes": "按地区分组（武陵 / 武陵），蓝图码来自简介/评论区", "items": [{"label": "水培植物自循环", "code": "EF013Eo7e25o9au50579", "beginner": false}, {"label": "核心芽针线", "code": "EF01i1UIua9U52oo7aU4", "beginner": false}, {"label": "息壤产线", "code": "EF01u28U74O860a7AIOU", "beginner": false}, {"label": "金装备线", "code": "EF01u28U7a7810e9AoOU", "beginner": false}, {"label": "核心武陵电池", "code": "EF018OIei6iI915aUI73", "beginner": false}, {"label": "总线武陵电池1", "code": "EF0170i8o91iE559O2Ai", "beginner": false}, {"label": "总线武陵电池2", "code": "EF0170i8o91iE585O2Ai", "beginner": false}]}, {"id": "bp-BV1sfzxBjEhJ-2", "title": "【终末地】基建蓝图一键攻略·武陵篇！息壤+金装备原件+芽针针剂分享！《明日方舟：终末地》|魔法Zc目录", "name": "【终末地】基建蓝图一键攻略·武陵篇！息壤+金装备原件+芽针针剂分享！《明日方舟：终末地》|魔法Zc目录", "version": "1.7", "category": "武陵完整体", "sourcePlatform": "B站", "sourceAuthor": "魔法ZC目录", "sourceUrl": "https://www.bilibili.com/video/BV1sfzxBjEhJ", "sourceSummary": "按地区分组（武陵 / 武陵），蓝图码来自简介/评论区", "pageNote": "按地区分组（武陵 / 武陵），蓝图码来自简介/评论区", "pendingChecks": [], "verifyStatus": "complete", "mapType": "武陵", "map": "武陵", "region": "武陵", "blueprintType": "息壤 / 金装备原件 / 武陵电池 / 芽针针剂 / 液化息壤 / 发电单元", "shareCodes": ["EF013Eo7e25o9au50579", "EF01u28U74O860a7AIOU", "EF01u28U7a7810e9AoOU", "EF018OIei6iI915aUI73", "EF0170i8o91iE559O2Ai", "EF0170i8o91iE585O2Ai", "EF0170i8o4oi2556O0Ai", "EF01i1UIua9U52oo7aU4", "EF01i1UIua9U52oa72U4", "EF01o5uiAO2ua6E0IieO", "EF01A67u3O375EeO9ieO", "EF014AE69i7EI3U5E71A"], "images": [], "hot": null, "beginner": false, "sourceDate": "2026-01-25", "up": "魔法ZC目录", "output": "息壤 / 金装备原件 / 武陵电池 / 芽针针剂 / 液化息壤 / 发电单元", "bvId": "BV1sfzxBjEhJ", "videoUrl": "https://www.bilibili.com/video/BV1sfzxBjEhJ", "blueprintCodes": ["EF013Eo7e25o9au50579", "EF01u28U74O860a7AIOU", "EF01u28U7a7810e9AoOU", "EF018OIei6iI915aUI73", "EF0170i8o91iE559O2Ai", "EF0170i8o91iE585O2Ai", "EF0170i8o4oi2556O0Ai", "EF01i1UIua9U52oo7aU4", "EF01i1UIua9U52oa72U4", "EF01o5uiAO2ua6E0IieO", "EF01A67u3O375EeO9ieO", "EF014AE69i7EI3U5E71A"], "notes": "按地区分组（武陵 / 武陵），蓝图码来自简介/评论区", "items": [{"label": "水培植物自循环", "code": "EF013Eo7e25o9au50579", "beginner": false}, {"label": "息壤", "code": "EF01u28U74O860a7AIOU", "beginner": false}, {"label": "金装备线", "code": "EF01u28U7a7810e9AoOU", "beginner": false}, {"label": "核心武陵电池", "code": "EF018OIei6iI915aUI73", "beginner": false}, {"label": "总线武陵电池1", "code": "EF0170i8o91iE559O2Ai", "beginner": false}, {"label": "总线武陵电池2", "code": "EF0170i8o91iE585O2Ai", "beginner": false}, {"label": "芽针针剂核心", "code": "EF0170i8o4oi2556O0Ai", "beginner": false}, {"label": "芽针针剂总线", "code": "EF01i1UIua9U52oo7aU4", "beginner": false}, {"label": "液化息壤", "code": "EF01i1UIua9U52oa72U4", "beginner": false}, {"label": "液化息壤储罐", "code": "EF01o5uiAO2ua6E0IieO", "beginner": false}, {"label": "小发电单元", "code": "EF01A67u3O375EeO9ieO", "beginner": false}, {"label": "高晶装备原件·优化版", "code": "EF014AE69i7EI3U5E71A", "beginner": false}]}, {"id": "bp-BV1j1yBzwE8z-3", "title": "【终末地】1.7最好抄北部禁区流程基建！自配平旧产能拉满进度？！", "name": "【终末地】1.7最好抄北部禁区流程基建！自配平旧产能拉满进度？！", "version": "1.7", "category": "重建禁区阶段", "sourcePlatform": "B站", "sourceAuthor": "流星飞", "sourceUrl": "https://www.bilibili.com/video/BV1j1yBzwE8z", "sourceSummary": "按地区分组（北部禁区 / 重建禁区），蓝图码来自简介/评论区", "pageNote": "按地区分组（北部禁区 / 重建禁区），蓝图码来自简介/评论区", "pendingChecks": [], "verifyStatus": "complete", "mapType": "北部禁区", "map": "北部禁区", "region": "重建禁区", "blueprintType": "重建禁区一 / 二 / 三阶段 / 息壤小模块", "shareCodes": ["EF01o5uI54ie96u8IieO", "EF018OIei6iI919aUI73", "EF018OIoO5e761OIUI73", "EF018OIoO5e761e7UI73", "EF01i1UA16IoE28e7aU4"], "images": [], "hot": null, "beginner": false, "sourceDate": "2026-11-25", "up": "流星飞", "output": "重建禁区一 / 二 / 三阶段 / 息壤小模块", "bvId": "BV1j1yBzwE8z", "videoUrl": "https://www.bilibili.com/video/BV1j1yBzwE8z", "blueprintCodes": ["EF01o5uI54ie96u8IieO", "EF018OIei6iI919aUI73", "EF018OIoO5e761OIUI73", "EF018OIoO5e761e7UI73", "EF01i1UA16IoE28e7aU4"], "notes": "按地区分组（北部禁区 / 重建禁区），蓝图码来自简介/评论区", "items": [{"label": "息壤补满仓小模块", "code": "EF01o5uI54ie96u8IieO", "beginner": false}, {"label": "重建禁区一阶段", "code": "EF018OIei6iI919aUI73", "beginner": false}, {"label": "重建禁区二阶段", "code": "EF018OIoO5e761OIUI73", "beginner": false}, {"label": "重建禁区三阶段", "code": "EF018OIoO5e761e7UI73", "beginner": false}, {"label": "重建禁区三阶段（补充）", "code": "EF01i1UA16IoE28e7aU4", "beginner": false}]}, {"id": "bp-BV12xy6zXEuN-4", "title": "流星飞1.7新蓝图国际服复刻", "name": "流星飞1.7新蓝图国际服复刻", "version": "1.7", "category": "重建禁区阶段", "sourcePlatform": "B站", "sourceAuthor": "流星飞", "sourceUrl": "https://www.bilibili.com/video/BV12xy6zXEuN", "sourceSummary": "按地区分组（北部禁区 / 水坝（亚服）），蓝图码来自简介/评论区；国际服复刻（UP：夢魘大可汗，简介标注来源 @MR流星飞；源简介前缀 EFO01 已规范化为 EF01）", "pageNote": "按地区分组（北部禁区 / 水坝（亚服）），蓝图码来自简介/评论区；国际服复刻（UP：夢魘大可汗，简介标注来源 @MR流星飞；源简介前缀 EFO01 已规范化为 EF01）", "pendingChecks": [], "verifyStatus": "complete", "mapType": "北部禁区", "map": "北部禁区", "region": "水坝（亚服）", "blueprintType": "水坝一 / 二 / 三阶段（亚服）", "shareCodes": ["EF017i89a627O526O0Ai", "EF01A7u19a5A2EAA9ieO", "EF01602I3oi6U7auO83e", "EF01iUIa60Oi42Ee72U4"], "images": [], "hot": null, "beginner": false, "sourceDate": "2026-11-25", "up": "流星飞", "output": "水坝一 / 二 / 三阶段（亚服）", "bvId": "BV12xy6zXEuN", "videoUrl": "https://www.bilibili.com/video/BV12xy6zXEuN", "blueprintCodes": ["EF017i89a627O526O0Ai", "EF01A7u19a5A2EAA9ieO", "EF01602I3oi6U7auO83e", "EF01iUIa60Oi42Ee72U4"], "notes": "按地区分组（北部禁区 / 水坝（亚服）），蓝图码来自简介/评论区；国际服复刻（UP：夢魘大可汗，简介标注来源 @MR流星飞；源简介前缀 EFO01 已规范化为 EF01）", "items": [{"label": "水坝一阶段", "code": "EF017i89a627O526O0Ai", "beginner": false}, {"label": "水坝二阶段", "code": "EF01A7u19a5A2EAA9ieO", "beginner": false}, {"label": "三阶段右边", "code": "EF01602I3oi6U7auO83e", "beginner": false}, {"label": "三阶段左边", "code": "EF01iUIa60Oi42Ee72U4", "beginner": false}]}, {"id": "bp-BV1E6yBzvEk1-5", "title": "【终末地1.7】保姆级北部禁区重建基建全三阶段攻略 摆完挂机 简单好抄 重建家园任务 铜封明壤原件 铜封重装组件 明状赤铜 暗状息壤", "name": "【终末地1.7】保姆级北部禁区重建基建全三阶段攻略 摆完挂机 简单好抄 重建家园任务 铜封明壤原件 铜封重装组件 明状赤铜 暗状息壤", "version": "1.7", "category": "重建禁区阶段", "sourcePlatform": "B站", "sourceAuthor": "萧然Q", "sourceUrl": "https://www.bilibili.com/video/BV1E6yBzvEk1", "sourceSummary": "按地区分组（北部禁区 / 重建禁区），蓝图码来自简介/评论区", "pageNote": "按地区分组（北部禁区 / 重建禁区），蓝图码来自简介/评论区", "pendingChecks": [], "verifyStatus": "complete", "mapType": "北部禁区", "map": "北部禁区", "region": "重建禁区", "blueprintType": "重建禁区一 / 二 / 三阶段", "shareCodes": ["EF018OI44856O12I0UI73", "EF01eaA66e12a4aiaoAi8", "EF01I43EEI20497605o08", "EF01u28OOuEa20a83AoOU"], "images": [], "hot": null, "beginner": false, "sourceDate": "2026-11-25", "up": "萧然Q", "output": "重建禁区一 / 二 / 三阶段", "bvId": "BV1E6yBzvEk1", "videoUrl": "https://www.bilibili.com/video/BV1E6yBzvEk1", "blueprintCodes": ["EF018OI44856O12I0UI73", "EF01eaA66e12a4aiaoAi8", "EF01I43EEI20497605o08", "EF01u28OOuEa20a83AoOU"], "notes": "按地区分组（北部禁区 / 重建禁区），蓝图码来自简介/评论区", "items": [{"label": "1.7重建一阶段", "code": "EF018OI44856O12I0UI73", "beginner": false}, {"label": "1.7重建二阶段", "code": "EF01eaA66e12a4aiaoAi8", "beginner": false}, {"label": "1.7重建三阶段上", "code": "EF01I43EEI20497605o08", "beginner": false}, {"label": "1.7重建三阶段下", "code": "EF01u28OOuEa20a83AoOU", "beginner": false}]}, {"id": "bp-BV1E6yBzvEk1-6", "title": "【终末地1.7】保姆级北部禁区重建基建全三阶段攻略 摆完挂机 简单好抄 重建家园任务 铜封明壤原件 铜封重装组件 明状赤铜 暗状息壤", "name": "【终末地1.7】保姆级北部禁区重建基建全三阶段攻略 摆完挂机 简单好抄 重建家园任务 铜封明壤原件 铜封重装组件 明状赤铜 暗状息壤", "version": "1.7", "category": "重建禁区阶段", "sourcePlatform": "B站", "sourceAuthor": "萧然Q", "sourceUrl": "https://www.bilibili.com/video/BV1E6yBzvEk1", "sourceSummary": "按地区分组（应龙关 / 应龙关），蓝图码来自简介/评论区", "pageNote": "按地区分组（应龙关 / 应龙关），蓝图码来自简介/评论区", "pendingChecks": [], "verifyStatus": "complete", "mapType": "应龙关", "map": "应龙关", "region": "应龙关", "blueprintType": "重建应龙关上 / 下", "shareCodes": ["EF01eaA66e12a4aI8oAi8", "EF013Eo553O1EauU60579"], "images": [], "hot": null, "beginner": false, "sourceDate": "2026-11-25", "up": "萧然Q", "output": "重建应龙关上 / 下", "bvId": "BV1E6yBzvEk1", "videoUrl": "https://www.bilibili.com/video/BV1E6yBzvEk1", "blueprintCodes": ["EF01eaA66e12a4aI8oAi8", "EF013Eo553O1EauU60579"], "notes": "按地区分组（应龙关 / 应龙关），蓝图码来自简介/评论区", "items": [{"label": "重建应龙关上", "code": "EF01eaA66e12a4aI8oAi8", "beginner": false}, {"label": "重建应龙关下", "code": "EF013Eo553O1EauU60579", "beginner": false}]}, {"id": "bp-BV16QCbzGEyR-7", "title": "【终末地1.7】武陵最终版 模块化自适应 毕业基建！再见了所有的武陵集成工业！", "name": "【终末地1.7】武陵最终版 模块化自适应 毕业基建！再见了所有的武陵集成工业！", "version": "1.7", "category": "武陵完整体", "sourcePlatform": "B站", "sourceAuthor": "萧然Q", "sourceUrl": "https://www.bilibili.com/video/BV16QCbzGEyR", "sourceSummary": "按地区分组（武陵 / 武陵城），蓝图码来自简介/评论区；b23.tv/NVgREgl 指向 BV16QCbzGEyR（B站UP：夏后曦和）", "pageNote": "按地区分组（武陵 / 武陵城），蓝图码来自简介/评论区；b23.tv/NVgREgl 指向 BV16QCbzGEyR（B站UP：夏后曦和）", "pendingChecks": [], "verifyStatus": "complete", "mapType": "武陵", "map": "武陵", "region": "武陵城", "blueprintType": "五重息壤三灼铜 / 五明晦息壤铜", "shareCodes": ["EF01ao605U994A91eoe5e", "EF015i2O13EE6uaOIeIoe", "EF014AE568OO937u9Ea1A", "EF0170iU84AAo55aIO0Ai", "EF011I9a47002U20834O7"], "images": [], "hot": null, "beginner": false, "sourceDate": "2026-12-08", "up": "萧然Q", "output": "五重息壤三灼铜 / 五明晦息壤铜", "bvId": "BV16QCbzGEyR", "videoUrl": "https://www.bilibili.com/video/BV16QCbzGEyR", "blueprintCodes": ["EF01ao605U994A91eoe5e", "EF015i2O13EE6uaOIeIoe", "EF014AE568OO937u9Ea1A", "EF0170iU84AAo55aIO0Ai", "EF011I9a47002U20834O7"], "notes": "按地区分组（武陵 / 武陵城），蓝图码来自简介/评论区；b23.tv/NVgREgl 指向 BV16QCbzGEyR（B站UP：夏后曦和）", "items": [{"label": "十二核息壤", "code": "EF01ao605U994A91eoe5e", "beginner": false}, {"label": "十二核升十六核", "code": "EF015i2O13EE6uaOIeIoe", "beginner": false}, {"label": "息壤固转气", "code": "EF014AE568OO937u9Ea1A", "beginner": false}, {"label": "八核赤铜块", "code": "EF0170iU84AAo55aIO0Ai", "beginner": false}, {"label": "高武电池带发电", "code": "EF011I9a47002U20834O7", "beginner": false}]}, {"id": "bp-BV16QCbzGEyR-8", "title": "【终末地1.7】武陵最终版 模块化自适应 毕业基建！再见了所有的武陵集成工业！", "name": "【终末地1.7】武陵最终版 模块化自适应 毕业基建！再见了所有的武陵集成工业！", "version": "1.7", "category": "优化 / 衍生", "sourcePlatform": "B站", "sourceAuthor": "萧然Q", "sourceUrl": "https://www.bilibili.com/video/BV16QCbzGEyR", "sourceSummary": "按地区分组（武陵 / 首墩），蓝图码来自简介/评论区；b23.tv/NVgREgl 指向 BV16QCbzGEyR（B站UP：夏后曦和）", "pageNote": "按地区分组（武陵 / 首墩），蓝图码来自简介/评论区；b23.tv/NVgREgl 指向 BV16QCbzGEyR（B站UP：夏后曦和）", "pendingChecks": [], "verifyStatus": "complete", "mapType": "武陵", "map": "武陵", "region": "首墩", "blueprintType": "五重息壤三灼铜 / 五明晦息壤铜", "shareCodes": ["EF015i2O13EE6ua83e1oe", "EF01A67iuOee3EIuA9ieO"], "images": [], "hot": null, "beginner": false, "sourceDate": "2026-12-08", "up": "萧然Q", "output": "五重息壤三灼铜 / 五明晦息壤铜", "bvId": "BV16QCbzGEyR", "videoUrl": "https://www.bilibili.com/video/BV16QCbzGEyR", "blueprintCodes": ["EF015i2O13EE6ua83e1oe", "EF01A67iuOee3EIuA9ieO"], "notes": "按地区分组（武陵 / 首墩），蓝图码来自简介/评论区；b23.tv/NVgREgl 指向 BV16QCbzGEyR（B站UP：夏后曦和）", "items": [{"label": "首墩右", "code": "EF015i2O13EE6ua83e1oe", "beginner": false}, {"label": "首墩左", "code": "EF01A67iuOee3EIuA9ieO", "beginner": false}]}, {"id": "bp-BV16QCbzGEyR-9", "title": "【终末地1.7】武陵最终版 模块化自适应 毕业基建！再见了所有的武陵集成工业！", "name": "【终末地1.7】武陵最终版 模块化自适应 毕业基建！再见了所有的武陵集成工业！", "version": "1.7", "category": "重建禁区阶段", "sourcePlatform": "B站", "sourceAuthor": "萧然Q", "sourceUrl": "https://www.bilibili.com/video/BV16QCbzGEyR", "sourceSummary": "按地区分组（北部禁区 / 旧水坝），蓝图码来自简介/评论区；b23.tv/NVgREgl 指向 BV16QCbzGEyR（B站UP：夏后曦和）", "pageNote": "按地区分组（北部禁区 / 旧水坝），蓝图码来自简介/评论区；b23.tv/NVgREgl 指向 BV16QCbzGEyR（B站UP：夏后曦和）", "pendingChecks": [], "verifyStatus": "complete", "mapType": "北部禁区", "map": "北部禁区", "region": "旧水坝", "blueprintType": "五重息壤三灼铜 / 五明晦息壤铜", "shareCodes": ["EF015i2O13EE6ua8UeIoe", "EF01Oe4Eau221I37A94e4", "EF016u012eaaE7106O83e", "EF01u28IUaoo70aEuAoOU"], "images": [], "hot": null, "beginner": false, "sourceDate": "2026-12-08", "up": "萧然Q", "output": "五重息壤三灼铜 / 五明晦息壤铜", "bvId": "BV16QCbzGEyR", "videoUrl": "https://www.bilibili.com/video/BV16QCbzGEyR", "blueprintCodes": ["EF015i2O13EE6ua8UeIoe", "EF01Oe4Eau221I37A94e4", "EF016u012eaaE7106O83e", "EF01u28IUaoo70aEuAoOU"], "notes": "按地区分组（北部禁区 / 旧水坝），蓝图码来自简介/评论区；b23.tv/NVgREgl 指向 BV16QCbzGEyR（B站UP：夏后曦和）", "items": [{"label": "重建禁区一阶段", "code": "EF015i2O13EE6ua8UeIoe", "beginner": false}, {"label": "重建禁区二阶段", "code": "EF01Oe4Eau221I37A94e4", "beginner": false}, {"label": "重建禁区三阶段", "code": "EF016u012eaaE7106O83e", "beginner": false}, {"label": "重建禁区四阶段", "code": "EF01u28IUaoo70aEuAoOU", "beginner": false}]}, {"id": "bp-BV16QCbzGEyR-10", "title": "【终末地1.7】武陵最终版 模块化自适应 毕业基建！再见了所有的武陵集成工业！", "name": "【终末地1.7】武陵最终版 模块化自适应 毕业基建！再见了所有的武陵集成工业！", "version": "1.7", "category": "重建禁区阶段", "sourcePlatform": "B站", "sourceAuthor": "萧然Q", "sourceUrl": "https://www.bilibili.com/video/BV16QCbzGEyR", "sourceSummary": "按地区分组（应龙关 / 应龙关），蓝图码来自简介/评论区；b23.tv/NVgREgl 指向 BV16QCbzGEyR（B站UP：夏后曦和）", "pageNote": "按地区分组（应龙关 / 应龙关），蓝图码来自简介/评论区；b23.tv/NVgREgl 指向 BV16QCbzGEyR（B站UP：夏后曦和）", "pendingChecks": [], "verifyStatus": "complete", "mapType": "应龙关", "map": "应龙关", "region": "应龙关", "blueprintType": "五重息壤三灼铜 / 五明晦息壤铜", "shareCodes": ["EF0170iU84AAo550iO0Ai", "EF01A67iuOee3EI1A91eO"], "images": [], "hot": null, "beginner": false, "sourceDate": "2026-12-08", "up": "萧然Q", "output": "五重息壤三灼铜 / 五明晦息壤铜", "bvId": "BV16QCbzGEyR", "videoUrl": "https://www.bilibili.com/video/BV16QCbzGEyR", "blueprintCodes": ["EF0170iU84AAo550iO0Ai", "EF01A67iuOee3EI1A91eO"], "notes": "按地区分组（应龙关 / 应龙关），蓝图码来自简介/评论区；b23.tv/NVgREgl 指向 BV16QCbzGEyR（B站UP：夏后曦和）", "items": [{"label": "五重息壤三灼铜", "code": "EF0170iU84AAo550iO0Ai", "beginner": false}, {"label": "五明晦息壤铜", "code": "EF01A67iuOee3EI1A91eO", "beginner": false}]}], "orePoints": [], "wiki": [{"name": "佩丽卡", "rarity": 5, "profession": "术师", "file": "Perlica", "skills": [{"name": "监督·α", "room": "总控中枢", "unlock": "E1", "desc": "进驻总控中枢时，所有干员心情恢复提升8%", "tags": ["总控中枢", "心情恢复"]}, {"name": "监督·β", "room": "总控中枢", "unlock": "E3", "desc": "进驻总控中枢时，所有干员心情恢复提升12%", "tags": ["总控中枢", "心情恢复"]}, {"name": "协议调度·β", "room": "制造舱", "unlock": "E2", "desc": "进驻制造舱时，武器经验素材的生产效率提升20%", "tags": ["制造舱", "效率提升", "武器经验", "制造"]}, {"name": "协议调度·γ", "room": "制造舱", "unlock": "E4", "desc": "进驻制造舱时，武器经验素材的生产效率提升30%", "tags": ["制造舱", "效率提升", "武器经验", "制造"]}]}, {"name": "陈千语", "rarity": 5, "profession": "近卫", "file": "ChenQianyu", "skills": [{"name": "名剑选评·α", "room": "制造舱", "unlock": "E1", "desc": "进驻制造舱时，武器经验素材的生产效率提升10%", "tags": ["制造舱", "效率提升", "武器经验", "制造"]}, {"name": "名剑选评·β", "room": "制造舱", "unlock": "E3", "desc": "进驻制造舱时，武器经验素材的生产效率提升20%", "tags": ["制造舱", "效率提升", "武器经验", "制造"]}, {"name": "琢玉·β", "room": "培养舱", "unlock": "E2", "desc": "进驻培养舱时，矿物质料的培养速度提升20%", "tags": ["培养舱", "培育"]}, {"name": "琢玉·γ", "room": "培养舱", "unlock": "E4", "desc": "进驻培养舱时，矿物质料的培养速度提升30%", "tags": ["培养舱", "培育"]}]}, {"name": "狼卫", "rarity": 5, "profession": "术师", "file": "Wulfgard", "skills": [{"name": "狼群的技巧·α", "room": "制造舱", "unlock": "E1", "desc": "进驻制造舱时，干员经验素材的生产效率提升10%", "tags": ["制造舱", "效率提升", "干员经验", "制造"]}, {"name": "狼群的技巧·β", "room": "制造舱", "unlock": "E3", "desc": "进驻制造舱时，干员经验素材的生产效率提升20%", "tags": ["制造舱", "效率提升", "干员经验", "制造"]}, {"name": "荒野卓识·β", "room": "培养舱", "unlock": "E2", "desc": "进驻培养舱时，矿物质料的培养速度提升20%", "tags": ["培养舱", "培育"]}, {"name": "荒野卓识·γ", "room": "培养舱", "unlock": "E4", "desc": "进驻培养舱时，矿物质料的培养速度提升30%", "tags": ["培养舱", "培育"]}]}, {"name": "弧光", "rarity": 5, "profession": "先锋", "file": "Arclight", "skills": [{"name": "荒野锋刃·α", "room": "制造舱", "unlock": "E1", "desc": "进驻制造舱时，武器经验素材的生产效率提升10%", "tags": ["制造舱", "效率提升", "武器经验", "制造"]}, {"name": "荒野锋刃·β", "room": "制造舱", "unlock": "E3", "desc": "进驻制造舱时，武器经验素材的生产效率提升20%", "tags": ["制造舱", "效率提升", "武器经验", "制造"]}, {"name": "歌谣传唱·α", "room": "会客室", "unlock": "初始", "desc": "进驻会客室时，干员收集到线索6——众生长地的概率小幅提升（进驻即生效，同类不可叠加）", "tags": ["会客室", "线索"]}, {"name": "歌谣传唱·β", "room": "会客室", "unlock": "初始", "desc": "进驻会客室时，干员收集到线索6——众生长地的概率提升（进驻即生效，同类不可叠加）", "tags": ["会客室", "线索"]}]}, {"name": "余烬", "rarity": 6, "profession": "重装", "file": "Ember", "skills": [{"name": "北地特训·β", "room": "制造舱", "unlock": "E1", "desc": "进驻制造舱时，干员经验素材的生产效率提升20%", "tags": ["制造舱", "效率提升", "干员经验", "制造"]}, {"name": "北地特训·γ", "room": "制造舱", "unlock": "E3", "desc": "进驻制造舱时，干员经验素材的生产效率提升30%", "tags": ["制造舱", "效率提升", "干员经验", "制造"]}, {"name": "同袍相系·α", "room": "会客室", "unlock": "初始", "desc": "进驻会客室时，干员收集到线索4——铁誓军的概率小幅提升（进驻即生效，同类不可叠加）", "tags": ["会客室", "线索"]}, {"name": "同袍相系·β", "room": "会客室", "unlock": "初始", "desc": "进驻会客室时，干员收集到线索4——铁誓军的概率提升（进驻即生效，同类不可叠加）", "tags": ["会客室", "线索"]}]}, {"name": "赛希", "rarity": 5, "profession": "辅助", "file": "Xaihi", "skills": [{"name": "标准化编译·α", "room": "制造舱", "unlock": "E1", "desc": "进驻制造舱时，干员经验素材的生产效率提升10%", "tags": ["制造舱", "效率提升", "干员经验", "制造"]}, {"name": "标准化编译·β", "room": "制造舱", "unlock": "E3", "desc": "进驻制造舱时，干员经验素材的生产效率提升20%", "tags": ["制造舱", "效率提升", "干员经验", "制造"]}, {"name": "会话与细语·α", "room": "会客室", "unlock": "初始", "desc": "进驻会客室时，干员收集到线索5——寂语修会的概率小幅提升（进驻即生效，同类不可叠加）", "tags": ["会客室", "线索"]}, {"name": "会话与细语·β", "room": "会客室", "unlock": "初始", "desc": "进驻会客室时，干员收集到线索5——寂语修会的概率提升（进驻即生效，同类不可叠加）", "tags": ["会客室", "线索"]}]}, {"name": "艾维文娜", "rarity": 5, "profession": "突击", "file": "Avywenna", "skills": [{"name": "居家顾问·α", "room": "总控中枢", "unlock": "E1", "desc": "进驻总控中枢时，所有干员心情恢复提升8%", "tags": ["总控中枢", "心情恢复"]}, {"name": "居家顾问·β", "room": "总控中枢", "unlock": "E3", "desc": "进驻总控中枢时，所有干员心情恢复提升12%", "tags": ["总控中枢", "心情恢复"]}, {"name": "信使的秘密·α", "room": "会客室", "unlock": "初始", "desc": "进驻会客室时，干员收集到线索2——环塔商会的概率小幅提升（进驻即生效，同类不可叠加）", "tags": ["会客室", "线索"]}, {"name": "信使的秘密·β", "room": "会客室", "unlock": "初始", "desc": "进驻会客室时，干员收集到线索2——环塔商会的概率提升（进驻即生效，同类不可叠加）", "tags": ["会客室", "线索"]}]}, {"name": "洁尔佩塔", "rarity": 6, "profession": "辅助", "file": "Gilberta", "skills": [{"name": "信使的加工艺术·β", "room": "制造舱", "unlock": "E1", "desc": "进驻制造舱时，舱室内干员心情消耗降低14%", "tags": ["制造舱", "心情消耗", "制造"]}, {"name": "信使的加工艺术·γ", "room": "制造舱", "unlock": "E3", "desc": "进驻制造舱时，舱室内干员心情消耗降低18%", "tags": ["制造舱", "心情消耗", "制造"]}, {"name": "信使的武器知识·β", "room": "制造舱", "unlock": "E2", "desc": "进驻制造舱时，武器经验素材的生产效率提升20%", "tags": ["制造舱", "效率提升", "武器经验", "制造"]}, {"name": "信使的武器知识·γ", "room": "制造舱", "unlock": "E4", "desc": "进驻制造舱时，武器经验素材的生产效率提升30%", "tags": ["制造舱", "效率提升", "武器经验", "制造"]}]}, {"name": "昼雪", "rarity": 5, "profession": "重装", "file": "Snowshine", "skills": [{"name": "救援者的恒心·α", "room": "制造舱", "unlock": "E1", "desc": "进驻制造舱时，舱室内干员心情消耗降低10%", "tags": ["制造舱", "心情消耗", "制造"]}, {"name": "救援者的恒心·β", "room": "制造舱", "unlock": "E3", "desc": "进驻制造舱时，舱室内干员心情消耗降低14%", "tags": ["制造舱", "心情消耗", "制造"]}, {"name": "乐天派·β", "room": "总控中枢", "unlock": "E2", "desc": "进驻总控中枢时，所有干员心情恢复提升12%", "tags": ["总控中枢", "心情恢复"]}, {"name": "乐天派·γ", "room": "总控中枢", "unlock": "E4", "desc": "进驻总控中枢时，所有干员心情恢复提升16%", "tags": ["总控中枢", "心情恢复"]}]}, {"name": "黎风", "rarity": 6, "profession": "近卫", "file": "Lifeng", "skills": [{"name": "少年意气·β", "room": "总控中枢", "unlock": "E1", "desc": "进驻总控中枢时，所有干员心情恢复提升12%", "tags": ["总控中枢", "心情恢复"]}, {"name": "少年意气·γ", "room": "总控中枢", "unlock": "E3", "desc": "进驻总控中枢时，所有干员心情恢复提升16%", "tags": ["总控中枢", "心情恢复"]}, {"name": "小大人·α", "room": "会客室", "unlock": "初始", "desc": "进驻会客室时，干员收集到线索3——宏山科学院的概率小幅提升（进驻即生效，同类不可叠加）", "tags": ["会客室", "线索"]}, {"name": "小大人·β", "room": "会客室", "unlock": "初始", "desc": "进驻会客室时，干员收集到线索3——宏山科学院的概率提升（进驻即生效，同类不可叠加）", "tags": ["会客室", "线索"]}]}, {"name": "莱万汀", "rarity": 6, "profession": "突击", "file": "Laevatain", "skills": [{"name": "记忆熔炉·β", "room": "制造舱", "unlock": "E1", "desc": "进驻制造舱时，干员经验素材的生产效率提升20%", "tags": ["制造舱", "效率提升", "干员经验", "制造"]}, {"name": "记忆熔炉·γ", "room": "制造舱", "unlock": "E3", "desc": "进驻制造舱时，干员经验素材的生产效率提升30%", "tags": ["制造舱", "效率提升", "干员经验", "制造"]}, {"name": "不熄炎火·β", "room": "制造舱", "unlock": "E2", "desc": "进驻制造舱时，舱室内干员心情消耗降低14%", "tags": ["制造舱", "心情消耗", "制造"]}, {"name": "不熄炎火·γ", "room": "制造舱", "unlock": "E4", "desc": "进驻制造舱时，舱室内干员心情消耗降低18%", "tags": ["制造舱", "心情消耗", "制造"]}]}, {"name": "伊冯", "rarity": 6, "profession": "突击", "file": "Yvonne", "skills": [{"name": "菌类颜料提取·β", "room": "培养舱", "unlock": "E1", "desc": "进驻培养舱时，菌类质料的培养速度提升20%", "tags": ["培养舱", "培育"]}, {"name": "菌类颜料提取·γ", "room": "培养舱", "unlock": "E3", "desc": "进驻培养舱时，菌类质料的培养速度提升30%", "tags": ["培养舱", "培育"]}, {"name": "时尚达人·β", "room": "培养舱", "unlock": "E2", "desc": "进驻培养舱时，舱室内干员心情消耗降低14%", "tags": ["培养舱", "心情消耗", "培育"]}, {"name": "时尚达人·γ", "room": "培养舱", "unlock": "E4", "desc": "进驻培养舱时，舱室内干员心情消耗降低18%", "tags": ["培养舱", "心情消耗", "培育"]}]}, {"name": "大潘", "rarity": 5, "profession": "突击", "file": "DaPan", "skills": [{"name": "擅烹山珍·α", "room": "培养舱", "unlock": "E1", "desc": "进驻培养舱时，菌类质料的培养速度提升10%", "tags": ["培养舱", "培育"]}, {"name": "擅烹山珍·β", "room": "培养舱", "unlock": "E3", "desc": "进驻培养舱时，菌类质料的培养速度提升20%", "tags": ["培养舱", "培育"]}, {"name": "人情练达·β", "room": "总控中枢", "unlock": "E2", "desc": "进驻总控中枢时，所有干员心情恢复提升12%", "tags": ["总控中枢", "心情恢复"]}, {"name": "人情练达·γ", "room": "总控中枢", "unlock": "E4", "desc": "进驻总控中枢时，所有干员心情恢复提升16%", "tags": ["总控中枢", "心情恢复"]}]}, {"name": "秋栗", "rarity": 4, "profession": "先锋", "file": "Akekuri", "skills": [{"name": "咖啡或茶·α", "room": "制造舱", "unlock": "E1", "desc": "进驻制造舱时，舱室内干员心情消耗降低10%", "tags": ["制造舱", "心情消耗", "制造"]}, {"name": "咖啡或茶·β", "room": "制造舱", "unlock": "E3", "desc": "进驻制造舱时，舱室内干员心情消耗降低14%", "tags": ["制造舱", "心情消耗", "制造"]}, {"name": "破冰游戏·β", "room": "会客室", "unlock": "E2", "desc": "进驻会客室时，舱室内干员心情消耗降低14%", "tags": ["会客室", "心情消耗"]}, {"name": "破冰游戏·γ", "room": "会客室", "unlock": "E4", "desc": "进驻会客室时，舱室内干员心情消耗降低18%", "tags": ["会客室", "心情消耗"]}]}, {"name": "卡契尔", "rarity": 4, "profession": "重装", "file": "Catcher", "skills": [{"name": "缄默关怀·α", "room": "总控中枢", "unlock": "E1", "desc": "进驻总控中枢时，所有干员心情恢复提升8%", "tags": ["总控中枢", "心情恢复"]}, {"name": "缄默关怀·β", "room": "总控中枢", "unlock": "E3", "desc": "进驻总控中枢时，所有干员心情恢复提升12%", "tags": ["总控中枢", "心情恢复"]}, {"name": "务实心态·β", "room": "培养舱", "unlock": "E2", "desc": "进驻培养舱时，舱室内干员心情消耗降低14%", "tags": ["培养舱", "心情消耗", "培育"]}, {"name": "务实心态·γ", "room": "培养舱", "unlock": "E4", "desc": "进驻培养舱时，舱室内干员心情消耗降低18%", "tags": ["培养舱", "心情消耗", "培育"]}]}, {"name": "埃特拉", "rarity": 4, "profession": "近卫", "file": "Estella", "skills": [{"name": "碎片化休息·α", "room": "总控中枢", "unlock": "E1", "desc": "进驻总控中枢时，所有干员心情恢复提升8%", "tags": ["总控中枢", "心情恢复"]}, {"name": "碎片化休息·β", "room": "总控中枢", "unlock": "E3", "desc": "进驻总控中枢时，所有干员心情恢复提升12%", "tags": ["总控中枢", "心情恢复"]}, {"name": "监听频段·β", "room": "会客室", "unlock": "E2", "desc": "进驻会客室时，干员收集线索的效率提升20%", "tags": ["会客室", "效率提升", "线索"]}, {"name": "监听频段·γ", "room": "会客室", "unlock": "E4", "desc": "进驻会客室时，干员收集线索的效率提升30%", "tags": ["会客室", "效率提升", "线索"]}]}, {"name": "萤石", "rarity": 4, "profession": "术师", "file": "Fluorite", "skills": [{"name": "荒芜行者·α", "room": "培养舱", "unlock": "E1", "desc": "进驻培养舱时，矿物质料的培养速度提升10%", "tags": ["培养舱", "培育"]}, {"name": "荒芜行者·β", "room": "培养舱", "unlock": "E3", "desc": "进驻培养舱时，矿物质料的培养速度提升20%", "tags": ["培养舱", "培育"]}, {"name": "知人所想·β", "room": "总控中枢", "unlock": "E2", "desc": "进驻总控中枢时，所有干员心情恢复提升12%", "tags": ["总控中枢", "心情恢复"]}, {"name": "知人所想·γ", "room": "总控中枢", "unlock": "E4", "desc": "进驻总控中枢时，所有干员心情恢复提升16%", "tags": ["总控中枢", "心情恢复"]}]}, {"name": "安塔尔", "rarity": 4, "profession": "辅助", "file": "Antal", "skills": [{"name": "实验性施术单元·α", "room": "制造舱", "unlock": "E1", "desc": "进驻制造舱时，武器经验素材的生产效率提升10%", "tags": ["制造舱", "效率提升", "武器经验", "制造"]}, {"name": "实验性施术单元·β", "room": "制造舱", "unlock": "E3", "desc": "进驻制造舱时，武器经验素材的生产效率提升20%", "tags": ["制造舱", "效率提升", "武器经验", "制造"]}, {"name": "冷笑话学习·β", "room": "培养舱", "unlock": "E2", "desc": "进驻培养舱时，舱室内干员心情消耗降低14%", "tags": ["培养舱", "心情消耗", "培育"]}, {"name": "冷笑话学习·γ", "room": "培养舱", "unlock": "E4", "desc": "进驻培养舱时，舱室内干员心情消耗降低18%", "tags": ["培养舱", "心情消耗", "培育"]}]}, {"name": "阿列什", "rarity": 5, "profession": "先锋", "file": "Alesh", "skills": [{"name": "悠闲垂钓·α", "room": "总控中枢", "unlock": "E1", "desc": "进驻总控中枢时，所有干员心情恢复提升8%", "tags": ["总控中枢", "心情恢复"]}, {"name": "悠闲垂钓·β", "room": "总控中枢", "unlock": "E3", "desc": "进驻总控中枢时，所有干员心情恢复提升12%", "tags": ["总控中枢", "心情恢复"]}, {"name": "钓友情报网·α", "room": "会客室", "unlock": "初始", "desc": "进驻会客室时，干员收集到线索1——联盟工团的概率小幅提升（进驻即生效，同类不可叠加）", "tags": ["会客室", "线索"]}, {"name": "钓友情报网·β", "room": "会客室", "unlock": "初始", "desc": "进驻会客室时，干员收集到线索1——联盟工团的概率提升（进驻即生效，同类不可叠加）", "tags": ["会客室", "线索"]}]}, {"name": "艾尔黛拉", "rarity": 6, "profession": "辅助", "file": "Ardelia", "skills": [{"name": "大地的故事·β", "room": "会客室", "unlock": "E1", "desc": "进驻会客室时，干员收集线索的效率提升20%", "tags": ["会客室", "效率提升", "线索"]}, {"name": "大地的故事·γ", "room": "会客室", "unlock": "E3", "desc": "进驻会客室时，干员收集线索的效率提升30%", "tags": ["会客室", "效率提升", "线索"]}, {"name": "多利先生的游戏·β", "room": "会客室", "unlock": "E2", "desc": "进驻会客室时，舱室内干员心情消耗降低14%", "tags": ["会客室", "心情消耗"]}, {"name": "多利先生的游戏·γ", "room": "会客室", "unlock": "E4", "desc": "进驻会客室时，舱室内干员心情消耗降低18%", "tags": ["会客室", "心情消耗"]}]}, {"name": "别礼", "rarity": 6, "profession": "突击", "file": "LastRite", "skills": [{"name": "墓地园艺·β", "room": "培养舱", "unlock": "E1", "desc": "进驻培养舱时，晶植质料的培养速度提升20%", "tags": ["培养舱", "培育"]}, {"name": "墓地园艺·γ", "room": "培养舱", "unlock": "E3", "desc": "进驻培养舱时，晶植质料的培养速度提升30%", "tags": ["培养舱", "培育"]}, {"name": "王庭盛名·α", "room": "会客室", "unlock": "初始", "desc": "进驻会客室时，干员收集到线索7——塞什卡的概率小幅提升（进驻即生效，同类不可叠加）", "tags": ["会客室", "线索"]}, {"name": "王庭盛名·β", "room": "会客室", "unlock": "初始", "desc": "进驻会客室时，干员收集到线索7——塞什卡的概率提升（进驻即生效，同类不可叠加）", "tags": ["会客室", "线索"]}]}, {"name": "骏卫", "rarity": 6, "profession": "先锋", "file": "Pogranichnik", "skills": [{"name": "先利其器·β", "room": "制造舱", "unlock": "E1", "desc": "进驻制造舱时，武器经验素材的生产效率提升20%", "tags": ["制造舱", "效率提升", "武器经验", "制造"]}, {"name": "先利其器·γ", "room": "制造舱", "unlock": "E3", "desc": "进驻制造舱时，武器经验素材的生产效率提升30%", "tags": ["制造舱", "效率提升", "武器经验", "制造"]}, {"name": "鼓舞士气·β", "room": "制造舱", "unlock": "E2", "desc": "进驻制造舱时，舱室内干员心情消耗降低14%", "tags": ["制造舱", "心情消耗", "制造"]}, {"name": "鼓舞士气·γ", "room": "制造舱", "unlock": "E4", "desc": "进驻制造舱时，舱室内干员心情消耗降低18%", "tags": ["制造舱", "心情消耗", "制造"]}]}, {"name": "汤汤", "rarity": 6, "profession": "术师", "file": "Tangtang", "skills": [{"name": "大当家·β", "room": "培养舱", "unlock": "E1", "desc": "进驻培养舱时，舱室内干员心情消耗降低14%", "tags": ["培养舱", "心情消耗", "培育"]}, {"name": "大当家·γ", "room": "培养舱", "unlock": "E3", "desc": "进驻培养舱时，舱室内干员心情消耗降低18%", "tags": ["培养舱", "心情消耗", "培育"]}, {"name": "河流的女儿·β", "room": "培养舱", "unlock": "E2", "desc": "进驻培养舱时，晶植质料的培养速度提升20%", "tags": ["培养舱", "培育"]}, {"name": "河流的女儿·γ", "room": "培养舱", "unlock": "E4", "desc": "进驻培养舱时，晶植质料的培养速度提升30%", "tags": ["培养舱", "培育"]}]}, {"name": "洛茜", "rarity": 6, "profession": "近卫", "file": "Rossi", "skills": [{"name": "氏族的礼仪·β", "room": "会客室", "unlock": "E1", "desc": "进驻会客室时，舱室内干员心情消耗降低14%", "tags": ["会客室", "心情消耗"]}, {"name": "氏族的礼仪·γ", "room": "会客室", "unlock": "E3", "desc": "进驻会客室时，舱室内干员心情消耗降低18%", "tags": ["会客室", "心情消耗"]}, {"name": "狩猎嗅觉·β", "room": "会客室", "unlock": "E2", "desc": "进驻会客室时，干员收集线索的效率提升20%", "tags": ["会客室", "效率提升", "线索"]}, {"name": "狩猎嗅觉·γ", "room": "会客室", "unlock": "E4", "desc": "进驻会客室时，干员收集线索的效率提升30%", "tags": ["会客室", "效率提升", "线索"]}]}, {"name": "庄方宜", "rarity": 6, "profession": "突击", "file": "ZhuangFangyi", "skills": [{"name": "管代经验·β", "room": "制造舱", "unlock": "E1", "desc": "进驻制造舱时，舱室内干员心情消耗降低14%", "tags": ["制造舱", "心情消耗", "制造"]}, {"name": "管代经验·γ", "room": "制造舱", "unlock": "E3", "desc": "进驻制造舱时，舱室内干员心情消耗降低18%", "tags": ["制造舱", "心情消耗", "制造"]}, {"name": "天师养气法·β", "room": "制造舱", "unlock": "E2", "desc": "进驻制造舱时，干员经验素材的生产效率提升20%", "tags": ["制造舱", "效率提升", "干员经验", "制造"]}, {"name": "天师养气法·γ", "room": "制造舱", "unlock": "E4", "desc": "进驻制造舱时，干员经验素材的生产效率提升30%", "tags": ["制造舱", "效率提升", "干员经验", "制造"]}]}, {"name": "弭弗", "rarity": 6, "profession": "近卫", "file": "MiFu", "skills": [{"name": "暗桩眼线·α", "room": "会客室", "unlock": "初始", "desc": "进驻会客室时，干员收集到线索3——宏山科学院的概率小幅提升（进驻即生效，同类不可叠加）", "tags": ["会客室", "线索"]}, {"name": "暗桩眼线·β", "room": "会客室", "unlock": "初始", "desc": "进驻会客室时，干员收集到线索3——宏山科学院的概率提升（进驻即生效，同类不可叠加）", "tags": ["会客室", "线索"]}, {"name": "草药偏方·β", "room": "培养舱", "unlock": "E2", "desc": "进驻培养舱时，菌类质料的培养速度提升20%", "tags": ["培养舱", "培育"]}, {"name": "草药偏方·γ", "room": "培养舱", "unlock": "E4", "desc": "进驻培养舱时，菌类质料的培养速度提升30%", "tags": ["培养舱", "培育"]}]}, {"name": "诀", "rarity": 6, "profession": "术师", "file": "Arcane", "skills": [{"name": "摘山煮海·β", "room": "培养舱", "unlock": "E1", "desc": "进驻培养舱时，矿物质料的培养速度提升20%", "tags": ["培养舱", "培育"]}, {"name": "摘山煮海·γ", "room": "培养舱", "unlock": "E3", "desc": "进驻培养舱时，矿物质料的培养速度提升30%", "tags": ["培养舱", "培育"]}, {"name": "多识草木·β", "room": "培养舱", "unlock": "E2", "desc": "进驻培养舱时，晶植质料的培养速度提升20%", "tags": ["培养舱", "培育"]}, {"name": "多识草木·γ", "room": "培养舱", "unlock": "E4", "desc": "进驻培养舱时，晶植质料的培养速度提升30%", "tags": ["培养舱", "培育"]}]}, {"name": "卡缪", "rarity": 6, "profession": "先锋", "file": "Camille", "skills": [{"name": "血晶层析·β", "room": "培养舱", "unlock": "E1", "desc": "进驻培养舱时，晶植质料的培养速度提升20%", "tags": ["培养舱", "培育"]}, {"name": "血晶层析·γ", "room": "培养舱", "unlock": "E3", "desc": "进驻培养舱时，晶植质料的培养速度提升30%", "tags": ["培养舱", "培育"]}, {"name": "看护人手册·β", "room": "制造舱", "unlock": "E2", "desc": "进驻制造舱时，干员经验素材的生产效率提升20%", "tags": ["制造舱", "效率提升", "干员经验", "制造"]}, {"name": "看护人手册·γ", "room": "制造舱", "unlock": "E4", "desc": "进驻制造舱时，干员经验素材的生产效率提升30%", "tags": ["制造舱", "效率提升", "干员经验", "制造"]}]}, {"name": "提弗洛斯", "rarity": 6, "profession": "突击", "file": "Typhoeus", "skills": [{"name": "晶石低语·β", "room": "培养舱", "unlock": "E1", "desc": "进驻培养舱时，矿物质料的培养速度提升20%", "tags": ["培养舱", "培育"]}, {"name": "晶石低语·γ", "room": "培养舱", "unlock": "E3", "desc": "进驻培养舱时，矿物质料的培养速度提升30%", "tags": ["培养舱", "培育"]}, {"name": "孢子生灵·β", "room": "培养舱", "unlock": "E2", "desc": "进驻培养舱时，菌类质料的培养速度提升20%", "tags": ["培养舱", "培育"]}, {"name": "孢子生灵·γ", "room": "培养舱", "unlock": "E4", "desc": "进驻培养舱时，菌类质料的培养速度提升30%", "tags": ["培养舱", "培育"]}]}, {"name": "噗切娜", "rarity": 5, "profession": "重装", "file": "Purrchena", "skills": [{"name": "形象代言人·α", "room": "会客室", "unlock": "初始", "desc": "进驻会客室时，干员收集到线索2——环塔商会的概率小幅提升（进驻即生效，同类不可叠加）", "tags": ["会客室", "线索"]}, {"name": "形象代言人·β", "room": "会客室", "unlock": "初始", "desc": "进驻会客室时，干员收集到线索2——环塔商会的概率提升（进驻即生效，同类不可叠加）", "tags": ["会客室", "线索"]}, {"name": "任务后的点心·β", "room": "制造舱", "unlock": "E2", "desc": "进驻制造舱时，干员经验素材的生产效率提升20%", "tags": ["制造舱", "效率提升", "干员经验", "制造"]}, {"name": "任务后的点心·γ", "room": "制造舱", "unlock": "E4", "desc": "进驻制造舱时，干员经验素材的生产效率提升30%", "tags": ["制造舱", "效率提升", "干员经验", "制造"]}]}, {"name": "梨诺", "rarity": 6, "profession": "辅助", "file": "Liino", "skills": [{"name": "偶像的热忱·β", "room": "会客室", "unlock": "E1", "desc": "进驻会客室时，舱室内干员心情消耗降低14%", "tags": ["会客室", "心情消耗"]}, {"name": "偶像的热忱·γ", "room": "会客室", "unlock": "E3", "desc": "进驻会客室时，舱室内干员心情消耗降低18%", "tags": ["会客室", "心情消耗"]}, {"name": "演出余韵·β", "room": "总控中枢", "unlock": "E2", "desc": "进驻总控中枢时，所有干员心情恢复提升12%", "tags": ["总控中枢", "心情恢复"]}, {"name": "演出余韵·γ", "room": "总控中枢", "unlock": "E4", "desc": "进驻总控中枢时，所有干员心情恢复提升16%", "tags": ["总控中枢", "心情恢复"]}]}, {"name": "祀", "rarity": 6, "profession": "辅助", "file": "Si", "skills": [{"name": "点器为伥·β", "room": "会客室", "unlock": "E1", "desc": "进驻会客室时，干员收集线索的效率提升20%", "tags": ["会客室", "效率提升", "线索"]}, {"name": "点器为伥·γ", "room": "会客室", "unlock": "E3", "desc": "进驻会客室时，干员收集线索的效率提升30%", "tags": ["会客室", "效率提升", "线索"]}, {"name": "墨魉代劳·β", "room": "会客室", "unlock": "E2", "desc": "进驻会客室时，舱室内干员心情消耗降低14%", "tags": ["会客室", "心情消耗"]}, {"name": "墨魉代劳·γ", "room": "会客室", "unlock": "E4", "desc": "进驻会客室时，舱室内干员心情消耗降低18%", "tags": ["会客室", "心情消耗"]}]}, {"name": "明河", "rarity": 6, "profession": "近卫", "file": "ArgentFlow", "skills": [{"name": "百兵一理·β", "room": "制造舱", "unlock": "E1", "desc": "进驻制造舱时，干员经验素材的生产效率提升20%", "tags": ["制造舱", "效率提升", "干员经验", "制造"]}, {"name": "百兵一理·γ", "room": "制造舱", "unlock": "E3", "desc": "进驻制造舱时，干员经验素材的生产效率提升30%", "tags": ["制造舱", "效率提升", "干员经验", "制造"]}, {"name": "因势应物·β", "room": "制造舱", "unlock": "E2", "desc": "进驻制造舱时，舱室内干员心情消耗降低14%", "tags": ["制造舱", "心情消耗", "制造"]}, {"name": "因势应物·γ", "room": "制造舱", "unlock": "E4", "desc": "进驻制造舱时，舱室内干员心情消耗降低18%", "tags": ["制造舱", "心情消耗", "制造"]}]}, {"name": "小刻", "rarity": 6, "profession": "先锋", "file": "Kay", "skills": [{"name": "野路子铁匠·β", "room": "制造舱", "unlock": "E1", "desc": "进驻制造舱时，武器经验素材的生产效率提升20%", "tags": ["制造舱", "效率提升", "武器经验", "制造"]}, {"name": "野路子铁匠·γ", "room": "制造舱", "unlock": "E3", "desc": "进驻制造舱时，武器经验素材的生产效率提升30%", "tags": ["制造舱", "效率提升", "武器经验", "制造"]}, {"name": "蜜饼小歇·β", "room": "制造舱", "unlock": "E2", "desc": "进驻制造舱时，舱室内干员心情消耗降低14%", "tags": ["制造舱", "心情消耗", "制造"]}, {"name": "蜜饼小歇·γ", "room": "制造舱", "unlock": "E4", "desc": "进驻制造舱时，舱室内干员心情消耗降低18%", "tags": ["制造舱", "心情消耗", "制造"]}]}, {"name": "米米诺", "rarity": 5, "profession": "辅助", "file": "Mimino", "skills": [{"name": "光荣的劳动者·α", "room": "培养舱", "unlock": "E1", "desc": "进驻培养舱时，舱室内干员心情消耗降低10%", "tags": ["培养舱", "心情消耗", "培育"]}, {"name": "光荣的劳动者·β", "room": "培养舱", "unlock": "E3", "desc": "进驻培养舱时，舱室内干员心情消耗降低14%", "tags": ["培养舱", "心情消耗", "培育"]}, {"name": "团结的胜利·β", "room": "总控中枢", "unlock": "E2", "desc": "进驻总控中枢时，所有干员心情恢复提升12%", "tags": ["总控中枢", "心情恢复"]}, {"name": "团结的胜利·γ", "room": "总控中枢", "unlock": "E4", "desc": "进驻总控中枢时，所有干员心情恢复提升16%", "tags": ["总控中枢", "心情恢复"]}]}]};</script>
 <script id="comps-snapshot" type="application/json">{
   "version": "1.7",
   "lastUpdated": "2026-12-20",
@@ -7342,7 +7384,8 @@
         '<span>武器：<b>' + homeStat(Object.keys(weapons).length) + '</b></span>' +
         '<span>配队流派：<b>' + homeStat(archs.length) + '</b></span>' +
         '<span>已核验蓝图：<b>' + homeStat(bpN) + '</b></span>' +
-        '<span>矿点点位：<b>' + homeStat(oreN) + '</b></span></div>' +
+        '</div>' +
+      '<div id="fx-carousel" class="fx-carousel" aria-label="流派透视轮播"><div class="fx-carousel-bg"></div><div class="fx-carousel-stage"></div><div class="fx-carousel-nav"><button type="button" data-fx-carousel="prev">‹</button><button type="button" data-fx-carousel="next">›</button></div></div>' +
       '<h2 class="home-sec">六大流派</h2><div class="home-styles" id="home-styles">' + archs.map(function (a) {
         var core = [];
         ((a.mainComp && a.mainComp.ops) || []).forEach(function (op) {
@@ -7358,7 +7401,6 @@
         '<button class="home-quick-card" type="button" data-home-go="comps"><b>配队归档</b><span>共 ' + esc(String(archs.length + subsN)) + ' 套方案</span></button>' +
         '<button class="home-quick-card" type="button" data-home-go="blueprints"><b>基建蓝图库</b><span>' + (bpN ? ("已核验 " + bpN) : "暂无收录 / 建设中") + '</span></button>' +
         '<button class="home-quick-card" type="button" data-home-go="follow"><b>蓝图关注</b><span>建设中</span></button>' +
-        '<button class="home-quick-card" type="button" data-home-go="oremap"><b>矿点地图</b><span>' + (oreN ? ("矿点 " + oreN) : "暂无收录 / 建设中") + '</span></button>' +
         '<button class="home-quick-card" type="button" data-home-go="inventory"><b>BOX &amp; 库存</b><span>已录入干员 ' + esc(String(ownedN)) + '</span></button>' +
         '<button class="home-quick-card is-disabled" type="button" disabled aria-disabled="true"><b>搜索候选</b><span>功能开发中</span></button></div>' +
       '<h2 class="home-sec">森空岛账号同步</h2><div id="home-skland">' + sklandPanelHTML() + '</div>' +
@@ -7426,11 +7468,11 @@
     }
   }
 
-  var NAV_VIEWS = ["home", "comps", "arch", "chars", "wiki", "blueprints", "follow", "oremap", "inventory", "riic", "riic-report", "candidates"];
+  var NAV_VIEWS = ["home", "comps", "arch", "chars", "wiki", "blueprints", "follow", "inventory", "riic", "riic-report", "candidates"];
   var NAV_FOR_VIEW = { home: "home", comps: "comps", arch: "comps", chars: "comps", wiki: "wiki", blueprints: "blueprints", follow: "follow",
-    oremap: "oremap", inventory: "inventory", riic: "riic", riicreport: "riic", candidates: "candidates" };
+    inventory: "inventory", riic: "riic", riicreport: "riic", candidates: "candidates" };
   var NAV_DOC_TITLES = { home: TITLE, comps: "配队 · 终末地 1.7", wiki: "技能 Wiki · 终末地 1.7", blueprints: "基建蓝图库 · 终末地 1.7", follow: "蓝图关注 · 终末地 1.7",
-    oremap: "矿点地图 · 终末地 1.7", inventory: "BOX & 库存 · 终末地 1.7", riic: "基建排班 · 终末地 1.7", riicreport: "排班报告 · 终末地 1.7",
+ inventory: "BOX & 库存 · 终末地 1.7", riic: "基建排班 · 终末地 1.7", riicreport: "排班报告 · 终末地 1.7",
     candidates: "搜索候选 · 终末地 1.7" };
   var currentNav = null;
   function updateNav(key) {
@@ -7464,7 +7506,6 @@
       if (target === "wiki") renderWiki();
       if (target === "blueprints") renderBlueprints();
       if (target === "follow") renderFollow();
-      if (target === "oremap") renderOreMap();
     }, key);
   }
 
@@ -7495,7 +7536,7 @@
     if (ms === 0) swap(); else setTimeout(swap, ms);
     updateNav(navKey || NAV_FOR_VIEW[next] || "home");
     var STATUS = { home: "已进入首页", comps: "已进入配队", arch: "已进入流派详情", chars: "已进入全部角色",
-      blueprints: "已进入基建蓝图库", follow: "已进入蓝图关注", oremap: "已进入矿点地图", inventory: "已进入 BOX & 库存",
+      blueprints: "已进入基建蓝图库", follow: "已进入蓝图关注", inventory: "已进入 BOX & 库存",
       riic: "已进入基建排班", riicreport: "已进入排班报告", candidates: "已进入搜索候选" };
     $("#status").textContent = STATUS[next] || "";
   }
@@ -7569,11 +7610,11 @@
 
   /* ---------- 基建蓝图库（view-blueprints）---------- */
   // 正式库：只收人工核对过、带真实链接/作者/原文摘录的条目；当前为空，禁止虚构数据。
-  var BLUEPRINT_CATEGORIES = ["新手开荒", "武陵完整体", "四号谷地完整体", "重建禁区阶段", "单品 / 模块蓝图", "优化 / 衍生", "历史版本"];
+  var BLUEPRINT_CATEGORIES = ["新手蓝图", "新手开荒", "武陵完整体", "四号谷地完整体", "重建禁区阶段", "单品 / 模块蓝图", "优化 / 衍生", "历史版本"];
   var BLUEPRINT_LIST = (window.__BUILD_STATIC__ && Array.isArray(window.__BUILD_STATIC__.blueprints)) ? window.__BUILD_STATIC__.blueprints : [];
   var BP_STATUS = { pending: { label: "待核验", cls: "pending" }, partial: { label: "部分核验", cls: "partial" }, complete: { label: "已核验", cls: "complete" } };
   var bpView = "card";
-  var bpFilters = { category: "all", version: "all", author: "all", status: "all", query: "" };
+  var bpFilters = { category: "all", map: "all", version: "all", author: "all", status: "all", query: "" };
   function bpStatus(s) { return BP_STATUS[s] || { label: s || "待核验", cls: "pending" }; }
   function bpUnique(key) {
     var out = [];
@@ -7590,11 +7631,12 @@
     var q = (bpFilters.query || "").trim().toLowerCase();
     return BLUEPRINT_LIST.filter(function (b) {
       if (bpFilters.category !== "all" && b.category !== bpFilters.category) return false;
+      if (bpFilters.map !== "all" && (b.map || b.mapType) !== bpFilters.map) return false;
       if (bpFilters.version !== "all" && b.version !== bpFilters.version) return false;
       if (bpFilters.author !== "all" && b.sourceAuthor !== bpFilters.author) return false;
       if (bpFilters.status !== "all" && b.verifyStatus !== bpFilters.status) return false;
       if (q) {
-        var hay = [b.title, b.sourceAuthor, b.sourceSummary, b.mapType, (b.shareCodes || []).join(" "), b.pageNote || ""].join(" ").toLowerCase();
+        var hay = [b.title, b.up || b.sourceAuthor, b.sourceSummary, b.map || b.mapType, b.region || "", b.output || "", (b.shareCodes || []).join(" "), (b.items || []).map(function (x) { return (x.label || "") + " " + (x.code || ""); }).join(" "), b.pageNote || ""].join(" ").toLowerCase();
         if (hay.indexOf(q) < 0) return false;
       }
       return true;
@@ -7619,6 +7661,7 @@
           '<button class="bp-view-btn' + (bpView === "table" ? " is-active" : "") + '" type="button" data-bp-view="table" aria-pressed="' + (bpView === "table" ? "true" : "false") + '">表格视图</button>' +
         '</div>' +
         bpSelectOptions("bp-filter-category", "全部分类", BLUEPRINT_CATEGORIES, bpFilters.category) +
+        bpSelectOptions("bp-filter-map", "全部地图", bpUnique("map"), bpFilters.map) +
         bpSelectOptions("bp-filter-version", "全部版本", bpUnique("version"), bpFilters.version) +
         bpSelectOptions("bp-filter-author", "全部作者", bpUnique("sourceAuthor"), bpFilters.author) +
         bpSelectOptions("bp-filter-status", "全部核验状态", ["pending", "partial", "complete"], bpFilters.status) +
@@ -7650,7 +7693,7 @@
           var tCodes = (b.blueprintCodes && b.blueprintCodes.length) ? b.blueprintCodes : (b.shareCodes || []);
           var tUrl = b.videoUrl || b.sourceUrl || ("https://www.bilibili.com/video/" + (b.bvId || ""));
           return '<tr data-bp-open="' + esc(b.id) + '"><td>' + esc(b.title || b.name || "") + '</td><td>' + esc(b.up || b.sourceAuthor || "") + '</td>' +
-            '<td>' + esc(b.category || "") + '</td><td>' + esc(b.region || b.mapType || "—") + ' / ' + esc(b.output || b.blueprintType || "—") + '</td><td>' + esc(b.version || "1.7") +
+            '<td>' + esc(b.category || "") + '</td><td>' + esc(b.map || b.mapType || "—") + ' / ' + esc(b.region || "—") + ' / ' + esc(b.output || b.blueprintType || "—") + '</td><td>' + esc(b.version || "1.7") +
             '</td><td><span class="bp-tag status-' + st.cls + '">' + esc(st.label) + '</span>' + (tCodes.length ? '<br>' + tCodes.slice(0, 2).map(function (c) { return '<button class="hc-stat" type="button" data-bp-copy="' + esc(c) + '">' + esc(c) + '</button>'; }).join(" ") : ' 码在简介/评论区') + '</td>' +
             '<td><a class="btn-ghost" data-bp-video="1" href="' + esc(tUrl) + '" target="_blank" rel="noopener noreferrer">查看原视频</a> ' +
             '<button class="btn-ghost" type="button" data-bp-open-btn="' + esc(b.id) + '">详情</button> ' +
@@ -7660,15 +7703,18 @@
     }
     box.innerHTML = '<div class="bp-grid">' + list.map(function (b) {
       var codes = (b.blueprintCodes && b.blueprintCodes.length) ? b.blueprintCodes : (b.shareCodes || []);
+      var items = (b.items && b.items.length) ? b.items : codes.map(function (c) { return { label: "", code: c, beginner: false }; });
       var videoUrl = b.videoUrl || b.sourceUrl || ("https://www.bilibili.com/video/" + (b.bvId || ""));
-      var codeHtml = codes.length
-        ? '<div class="hc-stats">' + codes.map(function (c) {
-            return '<button class="hc-stat" type="button" data-bp-copy="' + esc(c) + '" title="点击复制蓝图码">' + esc(c) + ' ⧉</button>';
+      var codeHtml = items.length
+        ? '<div class="bp-code-list">' + items.map(function (it) {
+            return '<div class="bp-code-item">' + (it.beginner ? '<span class="bp-tag beginner">新手</span> ' : '') +
+              (it.label ? '<span class="bp-code-label">' + esc(it.label) + '</span> ' : '') +
+              '<button class="hc-stat" type="button" data-bp-copy="' + esc(it.code) + '" data-beginner="' + (it.beginner ? "1" : "0") + '" title="点击复制蓝图码">' + esc(it.code) + ' ⧉</button></div>';
           }).join("") + '</div>'
         : '<p class="bp-note"><span class="r-tbd">码在简介/评论区</span></p>';
-      return '<article class="bp-card" data-bp-open="' + esc(b.id) + '" tabindex="0" role="button" aria-label="查看蓝图详情：' + esc(b.title || b.name || "") + '">' +
+      return '<article class="bp-card" data-bp-open="' + esc(b.id) + '" data-bp-map="' + esc(b.map || b.mapType || "") + '" data-bp-region="' + esc(b.region || "") + '" data-bp-beginner="' + (b.beginner ? "1" : "0") + '" tabindex="0" role="button" aria-label="查看蓝图详情：' + esc(b.title || b.name || "") + '">' +
         '<div class="bp-card-top"><h3>' + esc(b.title || b.name || "") + '</h3><span class="bp-version">v' + esc(b.version || "1.7") + '</span></div>' +
-        '<div class="bp-meta">UP 主：<b>' + esc(b.up || b.sourceAuthor || "") + '</b> · 区域：' + esc(b.region || b.mapType || "—") + '</div>' +
+        '<div class="bp-meta">UP 主：<b>' + esc(b.up || b.sourceAuthor || "") + '</b> · 地图：' + esc(b.map || b.mapType || "—") + ' · 地区：' + esc(b.region || "—") + '</div>' +
         '<div class="bp-meta">产物：' + esc(b.output || b.blueprintType || "—") + (b.sourceDate ? ' · ' + esc(b.sourceDate) : '') + '</div>' + bpTags(b) +
         codeHtml +
         '<p class="bp-note">' + esc(b.notes || b.sourceSummary || "") + '</p>' +
@@ -7726,157 +7772,6 @@
       setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
     } catch (e) {}
     showToast("已导出蓝图 JSON（" + b.id + "-blueprint.json）");
-  }
-
-  /* ---------- 矿点地图（view-oremap）---------- */
-  // 只收攻略明确写过的区域/矿脉；无真实来源不录入，精确坐标未核到用 null。
-  var ORE_POINT_LIST = (window.__BUILD_STATIC__ && Array.isArray(window.__BUILD_STATIC__.orePoints)) ? window.__BUILD_STATIC__.orePoints : [];
-  var ORE_REFRESH_SOURCED = "服务器每日凌晨 4 点重置";
-  var ORE_CATEGORIES = ["原矿", "采集资源（荞花/砂叶，不属于矿点）"];
-  var ORE_STATUS = { pending: { label: "待核验", cls: "pending" }, partial: { label: "部分核验", cls: "partial" }, complete: { label: "已核验", cls: "complete" } };
-  var oreFilters = { region: "all", resource: "all", cycle: "all", query: "" };
-  function oreStatus(s) { return ORE_STATUS[s] || { label: s || "待核验", cls: "pending" }; }
-  function invNameById(id) {
-    for (var i = 0; i < INVENTORY_CATEGORIES.length; i++) {
-      var cat = INVENTORY_CATEGORIES[i];
-      for (var j = 0; j < cat.items.length; j++) {
-        if (cat.items[j].id === id) return cat.items[j].name;
-      }
-    }
-    return id;
-  }
-  function oreCoord(o) { return (o && o.coordinate && String(o.coordinate).trim()) ? o.coordinate : "坐标待确认"; }
-  function oreRefresh(o) { return (o && o.refreshCycle && String(o.refreshCycle).trim()) ? o.refreshCycle : "刷新时间待确认"; }
-  function oreUnique(key, list) {
-    var out = [];
-    (list || ORE_POINT_LIST).forEach(function (o) { if (out.indexOf(o[key]) < 0) out.push(o[key]); });
-    return out;
-  }
-  function oreResourceIds() {
-    var used = {};
-    ORE_POINT_LIST.forEach(function (o) { (o.resource || []).forEach(function (id) { used[id] = 1; }); });
-    var out = [];
-    INVENTORY_CATEGORIES.forEach(function (cat) {
-      cat.items.forEach(function (it) { if (used[it.id] && out.indexOf(it.id) < 0) out.push(it.id); });
-    });
-    Object.keys(used).forEach(function (id) { if (out.indexOf(id) < 0) out.push(id); });
-    return out;
-  }
-  function oreSelectOptions(id, label, values, cur, labelFor) {
-    return '<select id="' + id + '" aria-label="' + label + '">' +
-      '<option value="all">' + label + '</option>' +
-      values.map(function (v) { return '<option value="' + esc(v) + '"' + (v === cur ? " selected" : "") + '>' + esc(labelFor ? labelFor(v) : v) + '</option>'; }).join("") +
-      '</select>';
-  }
-  function oreFiltered() {
-    var q = (oreFilters.query || "").trim().toLowerCase();
-    return ORE_POINT_LIST.filter(function (o) {
-      if (oreFilters.region !== "all" && o.region !== oreFilters.region) return false;
-      if (oreFilters.resource !== "all" && (o.resource || []).indexOf(oreFilters.resource) < 0) return false;
-      if (oreFilters.cycle !== "all" && oreRefresh(o) !== oreFilters.cycle) return false;
-      if (q) {
-        var hay = [o.name, o.region, o.excerpt, (o.resource || []).map(invNameById).join(" "), oreCoord(o)].join(" ").toLowerCase();
-        if (hay.indexOf(q) < 0) return false;
-      }
-      return true;
-    });
-  }
-  function oreResChips(o) {
-    return (o.resource || []).map(function (id) {
-      var nm = invNameById(id);
-      return '<span class="ore-chip" data-inv-id="' + esc(id) + '" title="' + esc(nm + "（" + id + "）") + '">' + esc(nm) + '</span>';
-    }).join("");
-  }
-  function renderOreMap() {
-    var view = document.getElementById("view-oremap");
-    if (!view) return;
-    view.innerHTML = '<div class="inv-head"><h2>矿点地图</h2><span class="arch-en">ORE MAP</span></div>' +
-      '<div class="ore-toolbar">' +
-        oreSelectOptions("ore-filter-region", "全部区域", oreUnique("region"), oreFilters.region) +
-        oreSelectOptions("ore-filter-resource", "全部资源", oreResourceIds(), oreFilters.resource, invNameById) +
-        oreSelectOptions("ore-filter-cycle", "全部刷新周期", oreUnique("refreshCycle"), oreFilters.cycle) +
-        '<input id="ore-search" class="ore-search" type="search" placeholder="搜索矿点名称 / 区域 / 备注…" aria-label="搜索矿点" value="' + esc(oreFilters.query) + '">' +
-
-        '<span id="ore-count" class="ore-count"></span>' +
-      '</div>' +
-      '<div class="ore-board-wrap"><div class="ore-board-head">简易点位标记 <span>文字点位表 · 仅显示已核实来源的矿点</span></div><div id="ore-board" class="ore-board"></div></div>' +
-      '<div id="ore-list" class="ore-list"></div>';
-    renderOreList();
-  }
-  function renderOreList() {
-    var list = oreFiltered();
-    var countEl = document.getElementById("ore-count");
-    if (countEl) countEl.textContent = "共 " + list.length + " 个矿点";
-    var board = document.getElementById("ore-board");
-    if (board) {
-      board.innerHTML = list.length ? list.map(function (o) {
-        return '<button class="ore-marker" type="button" data-ore-open="' + esc(o.id) + '" title="' + esc(o.name) + '">' +
-          '<span class="ore-pin" aria-hidden="true">●</span>' + esc(o.id.toUpperCase()) + ' · ' + esc(o.name) +
-          ' <em>' + esc(oreCoord(o)) + '</em></button>';
-      }).join("") : '<span class="plan-note">煤点待核对：暂无已核实来源的点位。</span>';
-    }
-    var box = document.getElementById("ore-list");
-    if (!box) return;
-    if (!list.length) {
-      box.innerHTML = '<p class="ore-empty">矿点待核对：暂无已核实来源的矿点；坐标待确认、刷新时间待确认（仅采用「服务器每日凌晨 4 点重置」，未核到不写）。只录攻略明确写过的区域/矿脉；荞花、砂叶属于采集资源，不放入矿点库；石料不当作已核实矿点产出。</p>';
-      return;
-    }
-    box.innerHTML = list.map(function (o) {
-      var st = oreStatus(o.verifyStatus);
-      return '<article class="ore-row" data-ore-open="' + esc(o.id) + '" tabindex="0" role="button" aria-label="查看矿点详情：' + esc(o.name) + '">' +
-        '<div class="ore-main"><span class="ore-name"><span class="ore-pin" aria-hidden="true">●</span><span>' + esc(o.name) + '</span></span>' +
-          '<span class="ore-sub">' + esc(o.id.toUpperCase()) + ' · 区域：' + esc(o.region || "待确认") + ' · ' + esc(oreCoord(o)) + '</span></div>' +
-        '<div class="ore-res">' + oreResChips(o) + '</div>' +
-        '<span class="ore-cycle">刷新：' + esc(oreRefresh(o)) + '</span>' +
-        '<div class="ore-right"><span class="bp-tag status-' + st.cls + '">' + esc(st.label) + '</span>' +
-          '<button class="btn-ghost" type="button" data-ore-open-btn="' + esc(o.id) + '">详情</button>' +
-          '<button class="btn-ghost" type="button" data-ore-export="' + esc(o.id) + '">导出 JSON</button></div>' +
-        '</article>';
-    }).join("");
-  }
-  function findOrePoint(id) {
-    return ORE_POINT_LIST.filter(function (o) { return o.id === id; })[0] || null;
-  }
-  function openOreModal(id) {
-    var o = findOrePoint(id);
-    if (!o) return;
-    var m = document.getElementById("ore-modal");
-    if (!m) return;
-    var st = oreStatus(o.verifyStatus);
-    var res = (o.resource || []).map(function (rid) {
-      return '<li><span>' + esc(invNameById(rid)) + ' <code>' + esc(rid) + '</code></span><span>库存资源 ID 已对齐</span></li>';
-    }).join("");
-    var checks = (o.pendingChecks || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join("");
-    m.innerHTML = '<div class="modal-box ore-modal-box">' +
-      '<button class="modal-close" type="button" data-close="ore-modal">关闭</button>' +
-      '<h3 id="ore-title">' + esc(o.name) + '</h3>' +
-      '<div class="bp-tags"><span class="bp-tag status-' + st.cls + '">' + esc(st.label) + '</span><span class="bp-tag">' + esc(String(o.id).toUpperCase()) + '</span></div>' +
-      '<div class="ore-detail-meta">区域：' + esc(o.region || "待确认") + ' · 坐标：' + esc(oreCoord(o)) + ' · 刷新时间：' + esc(oreRefresh(o)) + ' · 核验：' + esc(st.label) + '</div>' +
-      '<div class="bp-sec">全部产出</div><ul class="ore-materials">' + (res || '<li><span>产出待确认</span><span>—</span></li>') + '</ul>' +
-      '<div class="bp-sec">原文摘录</div><p class="bp-note">' + esc(o.excerpt || "原文摘录待确认") + '</p>' +
-      '<div class="bp-sec">备注</div><p class="bp-note">' + esc(o.note || "暂无备注") + '</p>' +
-      '<div class="bp-sec">地图截图</div>' + (o.mapImage && o.mapImage.url
-        ? '<p class="bp-note"><img src="' + esc(o.mapImage.url) + '" alt="地图截图" style="max-width:100%"><br>来源：' + esc(o.mapImage.sourceUrl || "待确认") + '</p>'
-        : '<p class="bp-note">原文未提供独立地图截图</p>') +
-      '<div class="bp-sec">待确认项</div><p class="bp-note">' + (checks || "坐标待确认、原文摘录待确认、地图截图待确认") + '</p>' +
-      '<div class="bp-sec">来源链接</div><p class="bp-source">' + (o.sourceUrl ? '<a href="' + esc(o.sourceUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(o.sourceUrl) + '</a>' : "链接待确认") + '</p>' +
-      '<div class="bp-actions"><button class="btn-ghost" type="button" data-ore-export="' + esc(o.id) + '">导出 JSON</button>' +
-      '<button class="btn-ghost" type="button" disabled title="后续开放：按资源 ID 回填库存">回填库存（预留）</button></div>' +
-      '</div>';
-    m.hidden = false;
-  }
-  function exportOreJson(id) {
-    var o = findOrePoint(id);
-    if (!o) return;
-    try {
-      var blob = new Blob([JSON.stringify(o, null, 2)], { type: "application/json" });
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement("a");
-      a.href = url; a.download = o.id + "-orepoint.json"; a.style.display = "none";
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-    } catch (e) {}
-    showToast("已导出矿点 JSON（" + o.id + "-orepoint.json）");
   }
 
   /* ---------- 蓝图关注（view-follow）---------- */
@@ -8173,10 +8068,6 @@
     var saved = "";
     try { saved = localStorage.getItem(SKLAND_PROXY_KEY) || ""; } catch (e) {}
     if (saved.trim()) return saved.trim().replace(/\/+$/, "");
-    // 从 EdgeOne 域名打开时优先同源相对路径（不强制跨域）；否则用站长内置的默认 HTTPS 代理
-    try {
-      if (typeof location !== "undefined" && /\.edgeone\.(run|app)$/.test(location.hostname || "")) return location.origin;
-    } catch (e) {}
     var val = (typeof window !== "undefined" && typeof window.__SKLAND_PROXY_BASE__ === "string") ? window.__SKLAND_PROXY_BASE__.trim() : "";
     return val.replace(/\/+$/, "");
   }
@@ -9118,10 +9009,6 @@
       saveFollowCandidates(); renderFollowLists();
       return;
     }
-    var oreExport = t.closest("[data-ore-export]");
-    if (oreExport) { exportOreJson(oreExport.getAttribute("data-ore-export")); return; }
-    var oreOpen = t.closest("[data-ore-open]");
-    if (oreOpen) { openOreModal(oreOpen.getAttribute("data-ore-open")); return; }
     var bpExport = t.closest("[data-bp-export]");
     if (bpExport) { exportBlueprintJson(bpExport.getAttribute("data-bp-export")); return; }
     var bpViewBtn = t.closest("[data-bp-view]");
@@ -9357,10 +9244,8 @@
       return;
     }
     if (t.id === "bp-filter-category") { bpFilters.category = t.value; renderBlueprintsList(); return; }
+    if (t.id === "bp-filter-map") { bpFilters.map = t.value; renderBlueprintsList(); return; }
     if (t.id === "bp-filter-status") { bpFilters.status = t.value; renderBlueprintsList(); return; }
-    if (t.id === "ore-filter-region") { oreFilters.region = t.value; renderOreList(); return; }
-    if (t.id === "ore-filter-resource") { oreFilters.resource = t.value; renderOreList(); return; }
-    if (t.id === "ore-filter-cycle") { oreFilters.cycle = t.value; renderOreList(); return; }
     if (t.id === "bp-filter-version") { bpFilters.version = t.value; renderBlueprintsList(); return; }
     if (t.id === "bp-filter-type") { bpFilters.type = t.value; renderBlueprintsList(); return; }
     if (t.id === "bp-filter-author") { bpFilters.author = t.value; renderBlueprintsList(); return; }
@@ -9485,13 +9370,12 @@
     }
     if (t.id === "bp-search") { bpFilters.query = t.value; renderBlueprintsList(); }
     if (t.id === "wiki-search") { wikiFilters.q = t.value; renderWiki(); }
-    if (t.id === "ore-search") { oreFilters.query = t.value; renderOreList(); }
     if (t.id === "follow-search") { followFilters.query = t.value; renderFollowLists(); }
   });
 
   document.addEventListener("keydown", function (ev) {
     if (ev.key === "Escape") {
-      closeModal("poster-modal"); closeModal("weapon-modal"); closeModal("box-modal"); closeModal("plan-modal"); closeModal("blueprint-modal"); closeModal("ore-modal"); closeModal("skland-modal"); closeModal("help-modal"); closeModal("skland-legal-modal"); try { var _sb3 = document.getElementById("admin-sidebar"), _ov3 = document.getElementById("nav-overlay"), _nt3 = document.getElementById("nav-toggle"); if (_sb3) _sb3.classList.remove("is-open"); if (_ov3) _ov3.classList.remove("is-open"); if (_nt3) _nt3.setAttribute("aria-expanded", "false"); } catch (e) {} closeModal("riic-roster-modal"); closeModal("riic-prod-modal"); closeModal("riic-gen-modal");
+      closeModal("poster-modal"); closeModal("weapon-modal"); closeModal("box-modal"); closeModal("plan-modal"); closeModal("blueprint-modal"); closeModal("skland-modal"); closeModal("help-modal"); closeModal("skland-legal-modal"); try { var _sb3 = document.getElementById("admin-sidebar"), _ov3 = document.getElementById("nav-overlay"), _nt3 = document.getElementById("nav-toggle"); if (_sb3) _sb3.classList.remove("is-open"); if (_ov3) _ov3.classList.remove("is-open"); if (_nt3) _nt3.setAttribute("aria-expanded", "false"); } catch (e) {} closeModal("riic-roster-modal"); closeModal("riic-prod-modal"); closeModal("riic-gen-modal");
       return;
     }
     var t = ev.target;
@@ -9501,7 +9385,6 @@
     }
     if (t && t.closest && t.closest(".ore-row") && (ev.key === "Enter" || ev.key === " ")) {
       ev.preventDefault();
-      openOreModal(t.closest(".ore-row").getAttribute("data-ore-open"));
     }
   });
 
@@ -9859,6 +9742,167 @@
       '<p class="riic-note" id="wiki-count">共 ' + opCount + ' 名干员 · ' + skillCount + ' 条技能（全库 ' + all.length + ' 名）</p>' +
       (cards ? '<div class="wiki-grid">' + cards + '</div>' : '<p class="bp-empty">没有符合当前筛选的技能。</p>');
   }
+  /* ---------- 视觉增强：流体导航 / 追光 / 错落浮现 / 原位展开 / 磁吸 / 总览 / 透视轮播 / 玻璃停靠栏 ---------- */
+  var fxCarouselIndex = 0, fxCarouselTimer = null, fxObserver = null, fxExpanding = false, fxEnhancedTimer = null;
+  function fxIsOverviewOpen() { var el = document.getElementById("fx-overview"); return !!(el && !el.hidden); }
+  function fxEnsureDock() {
+    if (document.querySelector(".glass-dock")) return;
+    var dock = document.createElement("nav"); dock.className = "glass-dock"; dock.setAttribute("aria-label", "快捷导航");
+    var items = [["home", "⌂", "首页"], ["comps", "⚔", "配队"], ["wiki", "✦", "技能"], ["blueprints", "▤", "蓝图"], ["inventory", "◈", "Box"], ["riic", "⚙", "排班"]];
+    dock.innerHTML = items.map(function (it) { return '<button type="button" class="glass-dock-item" data-fx-dock="' + it[0] + '"><b>' + it[1] + '</b><span>' + it[2] + '</span></button>'; }).join("");
+    document.body.appendChild(dock);
+  }
+  function fxSetDockActive() {
+    var dock = document.querySelector(".glass-dock"); if (!dock) return;
+    $$(".glass-dock-item", dock).forEach(function (b) {
+      var t = b.getAttribute("data-fx-dock");
+      var active = (t === "home" && state.view === "home") || (t === "comps" && (state.view === "comps" || state.view === "arch" || state.view === "chars")) || t === state.view;
+      b.classList.toggle("is-active", !!active);
+    });
+  }
+  function fxUpdateCarousel() {
+    var root = document.getElementById("fx-carousel"); if (!root) return;
+    var stage = root.querySelector(".fx-carousel-stage"); if (!stage) return;
+    var els = stage.querySelectorAll(".fx-slide"); var n = els.length; if (!n) return;
+    fxCarouselIndex = ((fxCarouselIndex % n) + n) % n;
+    els.forEach(function (el, i) {
+      el.classList.remove("is-active", "is-prev", "is-next", "is-hidden");
+      var diff = (i - fxCarouselIndex + n) % n;
+      if (diff === 0) el.classList.add("is-active");
+      else if (diff === 1) el.classList.add("is-next");
+      else if (diff === n - 1) el.classList.add("is-prev");
+      else el.classList.add("is-hidden");
+    });
+    var bg = root.querySelector(".fx-carousel-bg");
+    if (bg) bg.style.background = "radial-gradient(ellipse at " + (25 + fxCarouselIndex * 18) + "% 20%,rgba(" + [124, 224, 180, 196][fxCarouselIndex % 4] + "," + [196, 180, 124, 140][fxCarouselIndex % 4] + ",255,.12),transparent 62%)";
+  }
+  function fxInitCarousel() {
+    var root = document.getElementById("fx-carousel"); if (!root) return;
+    var stage = root.querySelector(".fx-carousel-stage"); if (!stage) return;
+    if (!stage.querySelector(".fx-slide")) {
+      var arch = (state.data && state.data.archetypes) || [];
+      var slides = arch.slice(0, 4);
+      if (!slides.length) { root.style.display = "none"; return; }
+      root.style.display = "";
+      stage.innerHTML = slides.map(function (a, i) {
+        return '<div class="fx-slide" data-fx-slide="' + i + '"><h4>' + esc(a.name || ("流派 " + (i + 1))) + '</h4><p>' + esc((a.tagline || "").slice(0, 90) || "六大流派之一") + '</p></div>';
+      }).join("");
+    }
+    if (fxCarouselTimer) clearInterval(fxCarouselTimer);
+    fxUpdateCarousel();
+    fxCarouselTimer = setInterval(function () { if (document.getElementById("fx-carousel")) { fxCarouselIndex++; fxUpdateCarousel(); } }, 4200);
+    root.setAttribute("data-fx-ready", "1");
+  }
+  function fxShowOverview() {
+    var el = document.getElementById("fx-overview"); if (!el) return;
+    var views = [["home", "首页", "概览与森空岛同步"], ["comps", "配队", "六流派 · 装备多方案"], ["wiki", "技能 Wiki", "35 名干员帝江号技能"], ["blueprints", "基建蓝图库", "按地图/地区 · 新手蓝图"], ["inventory", "BOX & 库存", "持有清单与资源库存"], ["riic", "基建排班（帝江号）", "RIIC-Web 求解器"]];
+    el.innerHTML = '<h2>一键总览</h2><div class="fx-overview-grid">' + views.map(function (v) {
+      return '<button type="button" class="fx-overview-card" data-fx-overview-go="' + v[0] + '"><b>' + v[1] + '</b><small>' + v[2] + '</small></button>';
+    }).join("") + '</div><div class="bp-actions"><button type="button" class="btn-ghost" data-fx-overview-close="1">关闭总览</button></div>';
+    el.hidden = false; document.body.classList.add("fx-overview-on");
+  }
+  function fxHideOverview() { var el = document.getElementById("fx-overview"); if (el) el.hidden = true; document.body.classList.remove("fx-overview-on"); }
+  function fxExpandElement(el) {
+    if (!el || fxExpanding) return;
+    var rect = el.getBoundingClientRect();
+    fxExpanding = true;
+    var overlay = document.createElement("div"); overlay.className = "fx-expand-overlay";
+    var box = document.createElement("div"); box.className = "fx-expand-card";
+    var close = document.createElement("button"); close.type = "button"; close.className = "btn-ghost fx-expand-close"; close.textContent = "关闭";
+    var clone = el.cloneNode(true);
+    clone.classList.remove("fx-reveal", "is-in"); clone.style.opacity = "1"; clone.style.transform = "none"; clone.style.margin = "0"; clone.style.width = "auto";
+    $$(".fx-expand-btn", clone).forEach(function (b) { b.remove(); });
+    box.appendChild(close); box.appendChild(clone); overlay.appendChild(box); document.body.appendChild(overlay);
+    box.style.transformOrigin = "top left";
+    if (box.animate) {
+      box.animate([{ transform: "translate(" + (rect.left - (window.innerWidth - box.offsetWidth) / 2) + "px," + (rect.top - (window.innerHeight - box.offsetHeight) / 2) + "px) scale(" + Math.max(.3, rect.width / Math.max(box.offsetWidth, 1)) + ")", opacity: .5 }, { transform: "translate(0,0) scale(1)", opacity: 1 }], { duration: 320, easing: "cubic-bezier(.2,.8,.2,1)" });
+    }
+    var closeAll = function () { if (!fxExpanding) return; fxExpanding = false; overlay.remove(); document.removeEventListener("keydown", onKey); };
+    var onKey = function (e) { if (e.key === "Escape") closeAll(); };
+    close.addEventListener("click", closeAll); overlay.addEventListener("click", function (e) { if (e.target === overlay) closeAll(); }); document.addEventListener("keydown", onKey);
+  }
+  function fxEnhance() {
+    fxEnsureDock(); fxSetDockActive(); fxInitCarousel();
+    // 流体导航背景
+    var nav = document.getElementById("site-nav");
+    if (nav) {
+      var fluid = nav.querySelector(".nav-fluid");
+      if (!fluid) { fluid = document.createElement("span"); fluid.className = "nav-fluid"; nav.appendChild(fluid); }
+      var moveFluid = function (el) {
+        if (!el || !nav) return;
+        var nr = nav.getBoundingClientRect(), r = el.getBoundingClientRect();
+        if (!r.width) return;
+        fluid.style.width = r.width + "px"; fluid.style.height = r.height + "px";
+        fluid.style.transform = "translate(" + (r.left - nr.left) + "px," + (r.top - nr.top + nav.scrollTop) + "px)";
+        fluid.style.opacity = "1";
+      };
+      var active = nav.querySelector(".nav-item.is-active") || nav.querySelector(".nav-item");
+      moveFluid(active);
+      $$(".nav-item", nav).forEach(function (b) {
+        b.addEventListener("pointerenter", function () { moveFluid(b); });
+        b.addEventListener("focus", function () { moveFluid(b); });
+        b.addEventListener("pointerleave", function () { var a = nav.querySelector(".nav-item.is-active") || nav.querySelector(".nav-item"); moveFluid(a); });
+      });
+    }
+    // 卡片追光、错落浮现、磁吸、原位展开按钮
+    if (fxObserver) fxObserver.disconnect();
+    if (typeof IntersectionObserver !== "undefined") {
+      fxObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add("is-in"); fxObserver.unobserve(en.target); } });
+      }, { rootMargin: "0px 0px -8% 0px", threshold: 0.05 });
+    }
+    var cards = $$(".card, .bp-card, .wiki-card, .home-style-card, .home-quick-card, .cc-card, .riic-report-sec, .home-hero, .home-stats");
+    cards.forEach(function (el, i) {
+      if (!el.hasAttribute("data-fx-ready")) {
+        el.setAttribute("data-fx-ready", "1");
+        el.classList.add("fx-spot", "fx-reveal");
+        el.style.setProperty("--fx-i", String(i % 10));
+        if (fxObserver) fxObserver.observe(el); else el.classList.add("is-in");
+        if ((el.classList.contains("bp-card") || el.classList.contains("wiki-card")) && !el.querySelector(".fx-expand-btn")) {
+          var eb = document.createElement("button"); eb.type = "button"; eb.className = "fx-expand-btn"; eb.title = "原位展开"; eb.setAttribute("aria-label", "原位展开卡片"); eb.textContent = "⤢";
+          eb.addEventListener("click", function (e) { e.stopPropagation(); e.preventDefault(); fxExpandElement(el); });
+          el.appendChild(eb);
+        }
+      }
+    });
+    $$(".btn-ghost, .nav-item, .home-quick-card, .side-account-btn, .glass-dock-item, .fx-overview-card").forEach(function (b) {
+      if (!b.hasAttribute("data-fx-magnet")) { b.setAttribute("data-fx-magnet", "1"); b.classList.add("fx-magnetic"); }
+    });
+  }
+  function fxSchedule() { if (fxEnhancedTimer) clearTimeout(fxEnhancedTimer); fxEnhancedTimer = setTimeout(fxEnhance, 30); }
+  document.addEventListener("pointermove", function (e) {
+    var spot = e.target && e.target.closest && e.target.closest(".fx-spot");
+    if (spot) { var r = spot.getBoundingClientRect(); spot.style.setProperty("--fx-mx", (e.clientX - r.left) + "px"); spot.style.setProperty("--fx-my", (e.clientY - r.top) + "px"); }
+    var mag = e.target && e.target.closest && e.target.closest("[data-fx-magnet]");
+    if (mag) { var mr = mag.getBoundingClientRect(); var dx = (e.clientX - (mr.left + mr.width / 2)) * 0.14; var dy = (e.clientY - (mr.top + mr.height / 2)) * 0.14; mag.style.transform = "translate(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px)"; }
+    var dock = e.target && e.target.closest && e.target.closest(".glass-dock");
+    if (dock) {
+      var items = $$(".glass-dock-item", dock);
+      items.forEach(function (it) {
+        var ir = it.getBoundingClientRect(); var d = Math.abs(e.clientX - (ir.left + ir.width / 2));
+        var s = Math.max(1, 1.45 - d / 110); it.style.transform = "scale(" + s.toFixed(2) + ") translateY(" + (-(s - 1) * 8).toFixed(1) + "px)";
+      });
+    } else if (document.querySelector(".glass-dock")) {
+      $$(".glass-dock-item").forEach(function (it) { if (it.style.transform) it.style.transform = ""; });
+    }
+  });
+  document.addEventListener("pointerleave", function () { $$(".fx-magnetic").forEach(function (b) { if (b.style.transform) b.style.transform = ""; }); });
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    if (t.closest("#fx-overview-btn")) { if (fxIsOverviewOpen()) fxHideOverview(); else fxShowOverview(); return; }
+    if (t.closest("[data-fx-overview-close]")) { fxHideOverview(); return; }
+    var go = t.closest("[data-fx-overview-go]");
+    if (go) { fxHideOverview(); var vid = go.getAttribute("data-fx-overview-go"); var nb = document.querySelector('#site-nav [data-view="' + vid + '"]'); if (nb) openNavItem(nb); else if (vid === "home") goHome(); return; }
+    var dockBtn = t.closest("[data-fx-dock]");
+    if (dockBtn) { var v = dockBtn.getAttribute("data-fx-dock"); var b = document.querySelector('#site-nav [data-view="' + v + '"]'); if (b) openNavItem(b); return; }
+    var car = t.closest("[data-fx-carousel]");
+    if (car) { var dir = car.getAttribute("data-fx-carousel") === "prev" ? -1 : 1; fxCarouselIndex += dir; fxUpdateCarousel(); return; }
+  });
+  if (typeof MutationObserver !== "undefined") {
+    var fxMO = new MutationObserver(function () { if (document.body && !document.body.dataset.fxPaused) fxSchedule(); });
+    document.addEventListener("DOMContentLoaded", function () { fxMO.observe(document.body, { childList: true, subtree: true }); fxSchedule(); });
+  }
   /* ---------- 启动 ---------- */
   function showBootError(err) {
     var box = $("#boot-error");
@@ -9946,8 +9990,6 @@
       renderInventory();
     } else if (state.view === "blueprints") {
       renderBlueprints();
-    } else if (state.view === "oremap") {
-      renderOreMap();
     } else if (state.view === "follow") {
       renderFollow();
     } else if (state.view === "riic") {

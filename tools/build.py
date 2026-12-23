@@ -4,7 +4,7 @@
 import json, os, re, subprocess, sys, time
 from datetime import datetime, tzinfo, timedelta
 
-# EdgeOne / 低版本 Python 兼容：优先使用 datetime.timezone，不可用时回退自定义 UTC tzinfo
+# 低版本 Python 兼容：优先使用 datetime.timezone，不可用时回退自定义 UTC tzinfo
 try:
     from datetime import timezone as _timezone_cls
     _UTC_TZ = _timezone_cls.utc
@@ -148,7 +148,10 @@ def bilibili_blueprints():
         output = str(b.get("output") or "").strip()
         notes = str(b.get("notes") or "").strip()
         txt = region + " " + output + " " + notes + " " + title
-        if any(k in txt for k in ("重建", "水坝", "应龙关", "北部禁区")):
+        beginner = bool(b.get("beginner"))
+        if beginner:
+            cat = "新手蓝图"
+        elif any(k in txt for k in ("重建", "水坝", "应龙关", "北部禁区")):
             cat = "重建禁区阶段"
         elif "四号谷地" in region:
             cat = "四号谷地完整体"
@@ -158,12 +161,13 @@ def bilibili_blueprints():
             cat = "优化 / 衍生"
         url = "https://www.bilibili.com/video/" + bv
         out.append({
-            "id": "bp-" + bv, "title": title, "name": title, "version": "1.7", "category": cat,
+            "id": "bp-" + bv + "-" + str(len(out)), "title": title, "name": title, "version": "1.7", "category": cat,
             "sourcePlatform": "B站", "sourceAuthor": up, "sourceUrl": url, "sourceSummary": notes,
             "pageNote": notes, "pendingChecks": [], "verifyStatus": "complete" if codes else "partial",
-            "mapType": region, "blueprintType": output, "shareCodes": codes, "images": [], "hot": None,
-            "sourceDate": str(b.get("sourceDate") or ""), "up": up, "region": region, "output": output,
-            "bvId": bv, "videoUrl": url, "blueprintCodes": codes, "notes": notes,
+            "mapType": str(b.get("map") or region), "map": str(b.get("map") or region), "region": region,
+            "blueprintType": output, "shareCodes": codes, "images": [], "hot": None, "beginner": beginner,
+            "sourceDate": str(b.get("sourceDate") or ""), "up": up, "output": output,
+            "bvId": bv, "videoUrl": url, "blueprintCodes": codes, "notes": notes, "items": b.get("items") or [],
         })
     return out
 

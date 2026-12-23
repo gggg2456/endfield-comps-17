@@ -101,14 +101,18 @@ function toEntry(up, v, codes, cfg, sourceNote) {
     notesParts.push("码在简介/评论区");
   }
   if (sourceNote) notesParts.push(sourceNote);
+  const region = (cfg && cfg.region) || regionFrom(v.title, v.desc);
   return {
     up,
     title: strip(v.title),
     bvId: v.bvId,
     videoUrl: "https://www.bilibili.com/video/" + v.bvId,
-    region: (cfg && cfg.region) || regionFrom(v.title, v.desc),
+    map: region.split(" / ")[0] || region,
+    region,
     output: (cfg && cfg.output) || outputFrom(v.title),
     blueprintCodes: codes,
+    items: codes.map((code) => ({ label: "蓝图码", code, beginner: false })),
+    beginner: false,
     notes: notesParts.join("；"),
     sourceDate: pubDate(v.pubdate),
   };

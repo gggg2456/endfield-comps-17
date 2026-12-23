@@ -1,19 +1,21 @@
 [
   {
-    "id": "bp-BV1WVzWBuEoF",
+    "id": "bp-BV1WVzWBuEoF-0",
     "title": "【终末地】基建蓝图一键攻略！胶囊+装备原件+电池蓝图分享！幸运萝卜位置大全  《明日方舟：终末地》|魔法Zc目录",
     "name": "【终末地】基建蓝图一键攻略！胶囊+装备原件+电池蓝图分享！幸运萝卜位置大全  《明日方舟：终末地》|魔法Zc目录",
     "version": "1.7",
-    "category": "四号谷地完整体",
+    "category": "新手蓝图",
     "sourcePlatform": "B站",
     "sourceAuthor": "魔法ZC目录",
     "sourceUrl": "https://www.bilibili.com/video/BV1WVzWBuEoF",
-    "sourceSummary": "蓝图码来自简介（共 33 个）",
-    "pageNote": "蓝图码来自简介（共 33 个）",
+    "sourceSummary": "含新手蓝图；按地区分组（四号谷地 / 四号谷地），蓝图码来自简介/评论区",
+    "pageNote": "含新手蓝图；按地区分组（四号谷地 / 四号谷地），蓝图码来自简介/评论区",
     "pendingChecks": [],
     "verifyStatus": "complete",
-    "mapType": "四号谷地 / 武陵",
-    "blueprintType": "胶囊 / 装备原件 / 电池 / 植物自循环 / 幸运萝卜位置",
+    "mapType": "四号谷地",
+    "map": "四号谷地",
+    "region": "四号谷地",
+    "blueprintType": "简易基地 / 植物自循环 / 热能池 / 电池 / 装备原件 / 荞愈胶囊",
     "shareCodes": [
       "EF01eaAoI2IAE4aoAi8",
       "EF01u28U74O860UA9OU",
@@ -40,21 +42,14 @@
       "EF01eaAoI2IAE4aAoAi8",
       "EF01081O5A51UiUE179",
       "EF01U9e386ae2O2571a8",
-      "EF01o5uiA9Au06EEIieO",
-      "EF013Eo7e25o9au50579",
-      "EF01i1UIua9U52oo7aU4",
-      "EF01u28U74O860a7AIOU",
-      "EF01u28U7a7810e9AoOU",
-      "EF018OIei6iI915aUI73",
-      "EF0170i8o91iE559O2Ai",
-      "EF0170i8o91iE585O2Ai"
+      "EF01o5uiA9Au06EEIieO"
     ],
     "images": [],
     "hot": null,
+    "beginner": true,
     "sourceDate": "2026-01-22",
     "up": "魔法ZC目录",
-    "region": "四号谷地 / 武陵",
-    "output": "胶囊 / 装备原件 / 电池 / 植物自循环 / 幸运萝卜位置",
+    "output": "简易基地 / 植物自循环 / 热能池 / 电池 / 装备原件 / 荞愈胶囊",
     "bvId": "BV1WVzWBuEoF",
     "videoUrl": "https://www.bilibili.com/video/BV1WVzWBuEoF",
     "blueprintCodes": [
@@ -83,7 +78,160 @@
       "EF01eaAoI2IAE4aAoAi8",
       "EF01081O5A51UiUE179",
       "EF01U9e386ae2O2571a8",
-      "EF01o5uiA9Au06EEIieO",
+      "EF01o5uiA9Au06EEIieO"
+    ],
+    "notes": "含新手蓝图；按地区分组（四号谷地 / 四号谷地），蓝图码来自简介/评论区",
+    "items": [
+      {
+        "label": "前期简易基地",
+        "code": "EF01eaAoI2IAE4aoAi8",
+        "beginner": true
+      },
+      {
+        "label": "中期简易基地",
+        "code": "EF01u28U74O860UA9OU",
+        "beginner": true
+      },
+      {
+        "label": "植物自循环",
+        "code": "EF018OIeiE4I01eUi73",
+        "beginner": true
+      },
+      {
+        "label": "植物自循环粉末",
+        "code": "EF01i1UIua9U52O74U4",
+        "beginner": true
+      },
+      {
+        "label": "炸弹",
+        "code": "EF01i1UIua9U52ee7aU4",
+        "beginner": true
+      },
+      {
+        "label": "热能池单元",
+        "code": "EF01A67u3O375EeO9ieO",
+        "beginner": true
+      },
+      {
+        "label": "热能池3拖12",
+        "code": "EF01U9e386ae2OO71a8",
+        "beginner": false
+      },
+      {
+        "label": "中容电池发电站·总线",
+        "code": "EF013Eo7e1eo6a10579",
+        "beginner": true
+      },
+      {
+        "label": "紫晶装备原件",
+        "code": "EF01U9e386ae2O276a8",
+        "beginner": false
+      },
+      {
+        "label": "蓝铁装备原件·核心",
+        "code": "EF013Eo7e25o9au90179",
+        "beginner": false
+      },
+      {
+        "label": "蓝铁装备原件·总线",
+        "code": "EF01eaAoI06AO4aIoui8",
+        "beginner": false
+      },
+      {
+        "label": "高晶装备原件·总线",
+        "code": "EF014AE69i7EI3U5E71A",
+        "beginner": false
+      },
+      {
+        "label": "高晶零件线",
+        "code": "EF0170i8o4oi255eO2Ai",
+        "beginner": false
+      },
+      {
+        "label": "荞愈胶囊·核心",
+        "code": "EF015i216eU2ouaIeioe",
+        "beginner": false
+      },
+      {
+        "label": "荞愈胶囊·总线",
+        "code": "EF01U9e386ae2OEo71a8",
+        "beginner": false
+      },
+      {
+        "label": "优选荞愈胶囊·核心",
+        "code": "EF01eaAoI06AO4eo9i8",
+        "beginner": false
+      },
+      {
+        "label": "优选荞愈胶囊·总线",
+        "code": "EF018OIei6iI91IUI73",
+        "beginner": false
+      },
+      {
+        "label": "精选荞愈胶囊·核心",
+        "code": "EF015i216eU2ou9Ueioe",
+        "beginner": false
+      },
+      {
+        "label": "精选荞愈胶囊·总线",
+        "code": "EF01u28U74O860aEA9OU",
+        "beginner": false
+      },
+      {
+        "label": "精选荞愈胶囊·核心（在满级副基地使用）",
+        "code": "EF018OIei6iI912oUI73",
+        "beginner": false
+      },
+      {
+        "label": "低容电池",
+        "code": "EF012UO90AeOu85Oe4Oo",
+        "beginner": true
+      },
+      {
+        "label": "中容电池·核心",
+        "code": "EF0170i8o91iE554O2Ai",
+        "beginner": true
+      },
+      {
+        "label": "中容电池·核心（多一个热能池，宽1格）",
+        "code": "EF01eaAoI2IAE4aAoAi8",
+        "beginner": true
+      },
+      {
+        "label": "中容电池·总线",
+        "code": "EF01081O5A51UiUE179",
+        "beginner": true
+      },
+      {
+        "label": "高容电池·核心",
+        "code": "EF01U9e386ae2O2571a8",
+        "beginner": false
+      },
+      {
+        "label": "高容电池·总线",
+        "code": "EF01o5uiA9Au06EEIieO",
+        "beginner": false
+      }
+    ]
+  },
+  {
+    "id": "bp-BV1WVzWBuEoF-1",
+    "title": "【终末地】基建蓝图一键攻略！胶囊+装备原件+电池蓝图分享！幸运萝卜位置大全  《明日方舟：终末地》|魔法Zc目录",
+    "name": "【终末地】基建蓝图一键攻略！胶囊+装备原件+电池蓝图分享！幸运萝卜位置大全  《明日方舟：终末地》|魔法Zc目录",
+    "version": "1.7",
+    "category": "武陵完整体",
+    "sourcePlatform": "B站",
+    "sourceAuthor": "魔法ZC目录",
+    "sourceUrl": "https://www.bilibili.com/video/BV1WVzWBuEoF",
+    "sourceSummary": "按地区分组（武陵 / 武陵），蓝图码来自简介/评论区",
+    "pageNote": "按地区分组（武陵 / 武陵），蓝图码来自简介/评论区",
+    "pendingChecks": [],
+    "verifyStatus": "complete",
+    "mapType": "武陵",
+    "map": "武陵",
+    "region": "武陵",
+    "blueprintType": "水培植物自循环 / 核心芽针线 / 息壤 / 金装备 / 武陵电池",
+    "shareCodes": [
       "EF013Eo7e25o9au50579",
       "EF01i1UIua9U52oo7aU4",
       "EF01u28U74O860a7AIOU",
@@ -92,10 +240,64 @@
       "EF0170i8o91iE559O2Ai",
       "EF0170i8o91iE585O2Ai"
     ],
-    "notes": "蓝图码来自简介（共 33 个）"
+    "images": [],
+    "hot": null,
+    "beginner": false,
+    "sourceDate": "2026-01-22",
+    "up": "魔法ZC目录",
+    "output": "水培植物自循环 / 核心芽针线 / 息壤 / 金装备 / 武陵电池",
+    "bvId": "BV1WVzWBuEoF",
+    "videoUrl": "https://www.bilibili.com/video/BV1WVzWBuEoF",
+    "blueprintCodes": [
+      "EF013Eo7e25o9au50579",
+      "EF01i1UIua9U52oo7aU4",
+      "EF01u28U74O860a7AIOU",
+      "EF01u28U7a7810e9AoOU",
+      "EF018OIei6iI915aUI73",
+      "EF0170i8o91iE559O2Ai",
+      "EF0170i8o91iE585O2Ai"
+    ],
+    "notes": "按地区分组（武陵 / 武陵），蓝图码来自简介/评论区",
+    "items": [
+      {
+        "label": "水培植物自循环",
+        "code": "EF013Eo7e25o9au50579",
+        "beginner": false
+      },
+      {
+        "label": "核心芽针线",
+        "code": "EF01i1UIua9U52oo7aU4",
+        "beginner": false
+      },
+      {
+        "label": "息壤产线",
+        "code": "EF01u28U74O860a7AIOU",
+        "beginner": false
+      },
+      {
+        "label": "金装备线",
+        "code": "EF01u28U7a7810e9AoOU",
+        "beginner": false
+      },
+      {
+        "label": "核心武陵电池",
+        "code": "EF018OIei6iI915aUI73",
+        "beginner": false
+      },
+      {
+        "label": "总线武陵电池1",
+        "code": "EF0170i8o91iE559O2Ai",
+        "beginner": false
+      },
+      {
+        "label": "总线武陵电池2",
+        "code": "EF0170i8o91iE585O2Ai",
+        "beginner": false
+      }
+    ]
   },
   {
-    "id": "bp-BV1sfzxBjEhJ",
+    "id": "bp-BV1sfzxBjEhJ-2",
     "title": "【终末地】基建蓝图一键攻略·武陵篇！息壤+金装备原件+芽针针剂分享！《明日方舟：终末地》|魔法Zc目录",
     "name": "【终末地】基建蓝图一键攻略·武陵篇！息壤+金装备原件+芽针针剂分享！《明日方舟：终末地》|魔法Zc目录",
     "version": "1.7",
@@ -103,12 +305,14 @@
     "sourcePlatform": "B站",
     "sourceAuthor": "魔法ZC目录",
     "sourceUrl": "https://www.bilibili.com/video/BV1sfzxBjEhJ",
-    "sourceSummary": "蓝图码来自简介（共 12 个）",
-    "pageNote": "蓝图码来自简介（共 12 个）",
+    "sourceSummary": "按地区分组（武陵 / 武陵），蓝图码来自简介/评论区",
+    "pageNote": "按地区分组（武陵 / 武陵），蓝图码来自简介/评论区",
     "pendingChecks": [],
     "verifyStatus": "complete",
     "mapType": "武陵",
-    "blueprintType": "息壤 / 金装备原件 / 芽针针剂 / 武陵电池",
+    "map": "武陵",
+    "region": "武陵",
+    "blueprintType": "息壤 / 金装备原件 / 武陵电池 / 芽针针剂 / 液化息壤 / 发电单元",
     "shareCodes": [
       "EF013Eo7e25o9au50579",
       "EF01u28U74O860a7AIOU",
@@ -125,10 +329,10 @@
     ],
     "images": [],
     "hot": null,
+    "beginner": false,
     "sourceDate": "2026-01-25",
     "up": "魔法ZC目录",
-    "region": "武陵",
-    "output": "息壤 / 金装备原件 / 芽针针剂 / 武陵电池",
+    "output": "息壤 / 金装备原件 / 武陵电池 / 芽针针剂 / 液化息壤 / 发电单元",
     "bvId": "BV1sfzxBjEhJ",
     "videoUrl": "https://www.bilibili.com/video/BV1sfzxBjEhJ",
     "blueprintCodes": [
@@ -145,10 +349,72 @@
       "EF01A67u3O375EeO9ieO",
       "EF014AE69i7EI3U5E71A"
     ],
-    "notes": "蓝图码来自简介（共 12 个）"
+    "notes": "按地区分组（武陵 / 武陵），蓝图码来自简介/评论区",
+    "items": [
+      {
+        "label": "水培植物自循环",
+        "code": "EF013Eo7e25o9au50579",
+        "beginner": false
+      },
+      {
+        "label": "息壤",
+        "code": "EF01u28U74O860a7AIOU",
+        "beginner": false
+      },
+      {
+        "label": "金装备线",
+        "code": "EF01u28U7a7810e9AoOU",
+        "beginner": false
+      },
+      {
+        "label": "核心武陵电池",
+        "code": "EF018OIei6iI915aUI73",
+        "beginner": false
+      },
+      {
+        "label": "总线武陵电池1",
+        "code": "EF0170i8o91iE559O2Ai",
+        "beginner": false
+      },
+      {
+        "label": "总线武陵电池2",
+        "code": "EF0170i8o91iE585O2Ai",
+        "beginner": false
+      },
+      {
+        "label": "芽针针剂核心",
+        "code": "EF0170i8o4oi2556O0Ai",
+        "beginner": false
+      },
+      {
+        "label": "芽针针剂总线",
+        "code": "EF01i1UIua9U52oo7aU4",
+        "beginner": false
+      },
+      {
+        "label": "液化息壤",
+        "code": "EF01i1UIua9U52oa72U4",
+        "beginner": false
+      },
+      {
+        "label": "液化息壤储罐",
+        "code": "EF01o5uiAO2ua6E0IieO",
+        "beginner": false
+      },
+      {
+        "label": "小发电单元",
+        "code": "EF01A67u3O375EeO9ieO",
+        "beginner": false
+      },
+      {
+        "label": "高晶装备原件·优化版",
+        "code": "EF014AE69i7EI3U5E71A",
+        "beginner": false
+      }
+    ]
   },
   {
-    "id": "bp-BV1j1yBzwE8z",
+    "id": "bp-BV1j1yBzwE8z-3",
     "title": "【终末地】1.7最好抄北部禁区流程基建！自配平旧产能拉满进度？！",
     "name": "【终末地】1.7最好抄北部禁区流程基建！自配平旧产能拉满进度？！",
     "version": "1.7",
@@ -156,11 +422,13 @@
     "sourcePlatform": "B站",
     "sourceAuthor": "流星飞",
     "sourceUrl": "https://www.bilibili.com/video/BV1j1yBzwE8z",
-    "sourceSummary": "蓝图码来自简介（共 5 个）",
-    "pageNote": "蓝图码来自简介（共 5 个）",
+    "sourceSummary": "按地区分组（北部禁区 / 重建禁区），蓝图码来自简介/评论区",
+    "pageNote": "按地区分组（北部禁区 / 重建禁区），蓝图码来自简介/评论区",
     "pendingChecks": [],
     "verifyStatus": "complete",
-    "mapType": "北部禁区 / 水坝",
+    "mapType": "北部禁区",
+    "map": "北部禁区",
+    "region": "重建禁区",
     "blueprintType": "重建禁区一 / 二 / 三阶段 / 息壤小模块",
     "shareCodes": [
       "EF01o5uI54ie96u8IieO",
@@ -171,9 +439,9 @@
     ],
     "images": [],
     "hot": null,
+    "beginner": false,
     "sourceDate": "2026-11-25",
     "up": "流星飞",
-    "region": "北部禁区 / 水坝",
     "output": "重建禁区一 / 二 / 三阶段 / 息壤小模块",
     "bvId": "BV1j1yBzwE8z",
     "videoUrl": "https://www.bilibili.com/video/BV1j1yBzwE8z",
@@ -184,10 +452,37 @@
       "EF018OIoO5e761e7UI73",
       "EF01i1UA16IoE28e7aU4"
     ],
-    "notes": "蓝图码来自简介（共 5 个）"
+    "notes": "按地区分组（北部禁区 / 重建禁区），蓝图码来自简介/评论区",
+    "items": [
+      {
+        "label": "息壤补满仓小模块",
+        "code": "EF01o5uI54ie96u8IieO",
+        "beginner": false
+      },
+      {
+        "label": "重建禁区一阶段",
+        "code": "EF018OIei6iI919aUI73",
+        "beginner": false
+      },
+      {
+        "label": "重建禁区二阶段",
+        "code": "EF018OIoO5e761OIUI73",
+        "beginner": false
+      },
+      {
+        "label": "重建禁区三阶段",
+        "code": "EF018OIoO5e761e7UI73",
+        "beginner": false
+      },
+      {
+        "label": "重建禁区三阶段（补充）",
+        "code": "EF01i1UA16IoE28e7aU4",
+        "beginner": false
+      }
+    ]
   },
   {
-    "id": "bp-BV12xy6zXEuN",
+    "id": "bp-BV12xy6zXEuN-4",
     "title": "流星飞1.7新蓝图国际服复刻",
     "name": "流星飞1.7新蓝图国际服复刻",
     "version": "1.7",
@@ -195,12 +490,14 @@
     "sourcePlatform": "B站",
     "sourceAuthor": "流星飞",
     "sourceUrl": "https://www.bilibili.com/video/BV12xy6zXEuN",
-    "sourceSummary": "BV12xy6zXEuN 为国际服复刻转载（B站UP：夢魘大可汗），简介注明蓝图来源 @MR流星飞 并链接 b23.tv/YkHDvJR → BV1j1yBzwE8z；本条目按用户指定归入流星飞水坝阶段码；源简介前缀写作 EFO01，已按 EF01 规范化；蓝图码共 4 个，来自简介/评论区",
-    "pageNote": "BV12xy6zXEuN 为国际服复刻转载（B站UP：夢魘大可汗），简介注明蓝图来源 @MR流星飞 并链接 b23.tv/YkHDvJR → BV1j1yBzwE8z；本条目按用户指定归入流星飞水坝阶段码；源简介前缀写作 EFO01，已按 EF01 规范化；蓝图码共 4 个，来自简介/评论区",
+    "sourceSummary": "按地区分组（北部禁区 / 水坝（亚服）），蓝图码来自简介/评论区；国际服复刻（UP：夢魘大可汗，简介标注来源 @MR流星飞；源简介前缀 EFO01 已规范化为 EF01）",
+    "pageNote": "按地区分组（北部禁区 / 水坝（亚服）），蓝图码来自简介/评论区；国际服复刻（UP：夢魘大可汗，简介标注来源 @MR流星飞；源简介前缀 EFO01 已规范化为 EF01）",
     "pendingChecks": [],
     "verifyStatus": "complete",
-    "mapType": "北部禁区 / 水坝（亚服）",
-    "blueprintType": "水坝一 / 二 / 三阶段",
+    "mapType": "北部禁区",
+    "map": "北部禁区",
+    "region": "水坝（亚服）",
+    "blueprintType": "水坝一 / 二 / 三阶段（亚服）",
     "shareCodes": [
       "EF017i89a627O526O0Ai",
       "EF01A7u19a5A2EAA9ieO",
@@ -209,10 +506,10 @@
     ],
     "images": [],
     "hot": null,
+    "beginner": false,
     "sourceDate": "2026-11-25",
     "up": "流星飞",
-    "region": "北部禁区 / 水坝（亚服）",
-    "output": "水坝一 / 二 / 三阶段",
+    "output": "水坝一 / 二 / 三阶段（亚服）",
     "bvId": "BV12xy6zXEuN",
     "videoUrl": "https://www.bilibili.com/video/BV12xy6zXEuN",
     "blueprintCodes": [
@@ -221,10 +518,32 @@
       "EF01602I3oi6U7auO83e",
       "EF01iUIa60Oi42Ee72U4"
     ],
-    "notes": "BV12xy6zXEuN 为国际服复刻转载（B站UP：夢魘大可汗），简介注明蓝图来源 @MR流星飞 并链接 b23.tv/YkHDvJR → BV1j1yBzwE8z；本条目按用户指定归入流星飞水坝阶段码；源简介前缀写作 EFO01，已按 EF01 规范化；蓝图码共 4 个，来自简介/评论区"
+    "notes": "按地区分组（北部禁区 / 水坝（亚服）），蓝图码来自简介/评论区；国际服复刻（UP：夢魘大可汗，简介标注来源 @MR流星飞；源简介前缀 EFO01 已规范化为 EF01）",
+    "items": [
+      {
+        "label": "水坝一阶段",
+        "code": "EF017i89a627O526O0Ai",
+        "beginner": false
+      },
+      {
+        "label": "水坝二阶段",
+        "code": "EF01A7u19a5A2EAA9ieO",
+        "beginner": false
+      },
+      {
+        "label": "三阶段右边",
+        "code": "EF01602I3oi6U7auO83e",
+        "beginner": false
+      },
+      {
+        "label": "三阶段左边",
+        "code": "EF01iUIa60Oi42Ee72U4",
+        "beginner": false
+      }
+    ]
   },
   {
-    "id": "bp-BV1E6yBzvEk1",
+    "id": "bp-BV1E6yBzvEk1-5",
     "title": "【终末地1.7】保姆级北部禁区重建基建全三阶段攻略 摆完挂机 简单好抄 重建家园任务 铜封明壤原件 铜封重装组件 明状赤铜 暗状息壤",
     "name": "【终末地1.7】保姆级北部禁区重建基建全三阶段攻略 摆完挂机 简单好抄 重建家园任务 铜封明壤原件 铜封重装组件 明状赤铜 暗状息壤",
     "version": "1.7",
@@ -232,74 +551,135 @@
     "sourcePlatform": "B站",
     "sourceAuthor": "萧然Q",
     "sourceUrl": "https://www.bilibili.com/video/BV1E6yBzvEk1",
-    "sourceSummary": "蓝图码来自简介（共 6 个）",
-    "pageNote": "蓝图码来自简介（共 6 个）",
+    "sourceSummary": "按地区分组（北部禁区 / 重建禁区），蓝图码来自简介/评论区",
+    "pageNote": "按地区分组（北部禁区 / 重建禁区），蓝图码来自简介/评论区",
     "pendingChecks": [],
     "verifyStatus": "complete",
-    "mapType": "北部禁区 / 重建禁区 / 应龙关",
-    "blueprintType": "重建一 / 二 / 三阶段 / 应龙关",
+    "mapType": "北部禁区",
+    "map": "北部禁区",
+    "region": "重建禁区",
+    "blueprintType": "重建禁区一 / 二 / 三阶段",
     "shareCodes": [
       "EF018OI44856O12I0UI73",
       "EF01eaA66e12a4aiaoAi8",
       "EF01I43EEI20497605o08",
-      "EF01u28OOuEa20a83AoOU",
-      "EF01eaA66e12a4aI8oAi8",
-      "EF013Eo553O1EauU60579"
+      "EF01u28OOuEa20a83AoOU"
     ],
     "images": [],
     "hot": null,
+    "beginner": false,
     "sourceDate": "2026-11-25",
     "up": "萧然Q",
-    "region": "北部禁区 / 重建禁区 / 应龙关",
-    "output": "重建一 / 二 / 三阶段 / 应龙关",
+    "output": "重建禁区一 / 二 / 三阶段",
     "bvId": "BV1E6yBzvEk1",
     "videoUrl": "https://www.bilibili.com/video/BV1E6yBzvEk1",
     "blueprintCodes": [
       "EF018OI44856O12I0UI73",
       "EF01eaA66e12a4aiaoAi8",
       "EF01I43EEI20497605o08",
-      "EF01u28OOuEa20a83AoOU",
-      "EF01eaA66e12a4aI8oAi8",
-      "EF013Eo553O1EauU60579"
+      "EF01u28OOuEa20a83AoOU"
     ],
-    "notes": "蓝图码来自简介（共 6 个）"
+    "notes": "按地区分组（北部禁区 / 重建禁区），蓝图码来自简介/评论区",
+    "items": [
+      {
+        "label": "1.7重建一阶段",
+        "code": "EF018OI44856O12I0UI73",
+        "beginner": false
+      },
+      {
+        "label": "1.7重建二阶段",
+        "code": "EF01eaA66e12a4aiaoAi8",
+        "beginner": false
+      },
+      {
+        "label": "1.7重建三阶段上",
+        "code": "EF01I43EEI20497605o08",
+        "beginner": false
+      },
+      {
+        "label": "1.7重建三阶段下",
+        "code": "EF01u28OOuEa20a83AoOU",
+        "beginner": false
+      }
+    ]
   },
   {
-    "id": "bp-BV16QCbzGEyR",
-    "title": "【终末地1.7】武陵最终版 模块化自适应 毕业基建！再见了所有的武陵集成工业！",
-    "name": "【终末地1.7】武陵最终版 模块化自适应 毕业基建！再见了所有的武陵集成工业！",
+    "id": "bp-BV1E6yBzvEk1-6",
+    "title": "【终末地1.7】保姆级北部禁区重建基建全三阶段攻略 摆完挂机 简单好抄 重建家园任务 铜封明壤原件 铜封重装组件 明状赤铜 暗状息壤",
+    "name": "【终末地1.7】保姆级北部禁区重建基建全三阶段攻略 摆完挂机 简单好抄 重建家园任务 铜封明壤原件 铜封重装组件 明状赤铜 暗状息壤",
     "version": "1.7",
     "category": "重建禁区阶段",
     "sourcePlatform": "B站",
     "sourceAuthor": "萧然Q",
-    "sourceUrl": "https://www.bilibili.com/video/BV16QCbzGEyR",
-    "sourceSummary": "b23.tv/NVgREgl 指向 BV16QCbzGEyR（B站UP：夏后曦和）；按用户指定归入萧然Q 武陵毕业基建，码来自简介；蓝图码共 13 个，来自简介/评论区",
-    "pageNote": "b23.tv/NVgREgl 指向 BV16QCbzGEyR（B站UP：夏后曦和）；按用户指定归入萧然Q 武陵毕业基建，码来自简介；蓝图码共 13 个，来自简介/评论区",
+    "sourceUrl": "https://www.bilibili.com/video/BV1E6yBzvEk1",
+    "sourceSummary": "按地区分组（应龙关 / 应龙关），蓝图码来自简介/评论区",
+    "pageNote": "按地区分组（应龙关 / 应龙关），蓝图码来自简介/评论区",
     "pendingChecks": [],
     "verifyStatus": "complete",
-    "mapType": "武陵 / 首墩 / 旧水坝 / 应龙关",
-    "blueprintType": "武陵毕业基建（模块化自适应）",
+    "mapType": "应龙关",
+    "map": "应龙关",
+    "region": "应龙关",
+    "blueprintType": "重建应龙关上 / 下",
+    "shareCodes": [
+      "EF01eaA66e12a4aI8oAi8",
+      "EF013Eo553O1EauU60579"
+    ],
+    "images": [],
+    "hot": null,
+    "beginner": false,
+    "sourceDate": "2026-11-25",
+    "up": "萧然Q",
+    "output": "重建应龙关上 / 下",
+    "bvId": "BV1E6yBzvEk1",
+    "videoUrl": "https://www.bilibili.com/video/BV1E6yBzvEk1",
+    "blueprintCodes": [
+      "EF01eaA66e12a4aI8oAi8",
+      "EF013Eo553O1EauU60579"
+    ],
+    "notes": "按地区分组（应龙关 / 应龙关），蓝图码来自简介/评论区",
+    "items": [
+      {
+        "label": "重建应龙关上",
+        "code": "EF01eaA66e12a4aI8oAi8",
+        "beginner": false
+      },
+      {
+        "label": "重建应龙关下",
+        "code": "EF013Eo553O1EauU60579",
+        "beginner": false
+      }
+    ]
+  },
+  {
+    "id": "bp-BV16QCbzGEyR-7",
+    "title": "【终末地1.7】武陵最终版 模块化自适应 毕业基建！再见了所有的武陵集成工业！",
+    "name": "【终末地1.7】武陵最终版 模块化自适应 毕业基建！再见了所有的武陵集成工业！",
+    "version": "1.7",
+    "category": "武陵完整体",
+    "sourcePlatform": "B站",
+    "sourceAuthor": "萧然Q",
+    "sourceUrl": "https://www.bilibili.com/video/BV16QCbzGEyR",
+    "sourceSummary": "按地区分组（武陵 / 武陵城），蓝图码来自简介/评论区；b23.tv/NVgREgl 指向 BV16QCbzGEyR（B站UP：夏后曦和）",
+    "pageNote": "按地区分组（武陵 / 武陵城），蓝图码来自简介/评论区；b23.tv/NVgREgl 指向 BV16QCbzGEyR（B站UP：夏后曦和）",
+    "pendingChecks": [],
+    "verifyStatus": "complete",
+    "mapType": "武陵",
+    "map": "武陵",
+    "region": "武陵城",
+    "blueprintType": "五重息壤三灼铜 / 五明晦息壤铜",
     "shareCodes": [
       "EF01ao605U994A91eoe5e",
       "EF015i2O13EE6uaOIeIoe",
       "EF014AE568OO937u9Ea1A",
       "EF0170iU84AAo55aIO0Ai",
-      "EF011I9a47002U20834O7",
-      "EF015i2O13EE6ua83e1oe",
-      "EF01A67iuOee3EIuA9ieO",
-      "EF015i2O13EE6ua8UeIoe",
-      "EF01Oe4Eau221I37A94e4",
-      "EF016u012eaaE7106O83e",
-      "EF01u28IUaoo70aEuAoOU",
-      "EF0170iU84AAo550iO0Ai",
-      "EF01A67iuOee3EI1A91eO"
+      "EF011I9a47002U20834O7"
     ],
     "images": [],
     "hot": null,
+    "beginner": false,
     "sourceDate": "2026-12-08",
     "up": "萧然Q",
-    "region": "武陵 / 首墩 / 旧水坝 / 应龙关",
-    "output": "武陵毕业基建（模块化自适应）",
+    "output": "五重息壤三灼铜 / 五明晦息壤铜",
     "bvId": "BV16QCbzGEyR",
     "videoUrl": "https://www.bilibili.com/video/BV16QCbzGEyR",
     "blueprintCodes": [
@@ -307,16 +687,190 @@
       "EF015i2O13EE6uaOIeIoe",
       "EF014AE568OO937u9Ea1A",
       "EF0170iU84AAo55aIO0Ai",
-      "EF011I9a47002U20834O7",
+      "EF011I9a47002U20834O7"
+    ],
+    "notes": "按地区分组（武陵 / 武陵城），蓝图码来自简介/评论区；b23.tv/NVgREgl 指向 BV16QCbzGEyR（B站UP：夏后曦和）",
+    "items": [
+      {
+        "label": "十二核息壤",
+        "code": "EF01ao605U994A91eoe5e",
+        "beginner": false
+      },
+      {
+        "label": "十二核升十六核",
+        "code": "EF015i2O13EE6uaOIeIoe",
+        "beginner": false
+      },
+      {
+        "label": "息壤固转气",
+        "code": "EF014AE568OO937u9Ea1A",
+        "beginner": false
+      },
+      {
+        "label": "八核赤铜块",
+        "code": "EF0170iU84AAo55aIO0Ai",
+        "beginner": false
+      },
+      {
+        "label": "高武电池带发电",
+        "code": "EF011I9a47002U20834O7",
+        "beginner": false
+      }
+    ]
+  },
+  {
+    "id": "bp-BV16QCbzGEyR-8",
+    "title": "【终末地1.7】武陵最终版 模块化自适应 毕业基建！再见了所有的武陵集成工业！",
+    "name": "【终末地1.7】武陵最终版 模块化自适应 毕业基建！再见了所有的武陵集成工业！",
+    "version": "1.7",
+    "category": "优化 / 衍生",
+    "sourcePlatform": "B站",
+    "sourceAuthor": "萧然Q",
+    "sourceUrl": "https://www.bilibili.com/video/BV16QCbzGEyR",
+    "sourceSummary": "按地区分组（武陵 / 首墩），蓝图码来自简介/评论区；b23.tv/NVgREgl 指向 BV16QCbzGEyR（B站UP：夏后曦和）",
+    "pageNote": "按地区分组（武陵 / 首墩），蓝图码来自简介/评论区；b23.tv/NVgREgl 指向 BV16QCbzGEyR（B站UP：夏后曦和）",
+    "pendingChecks": [],
+    "verifyStatus": "complete",
+    "mapType": "武陵",
+    "map": "武陵",
+    "region": "首墩",
+    "blueprintType": "五重息壤三灼铜 / 五明晦息壤铜",
+    "shareCodes": [
       "EF015i2O13EE6ua83e1oe",
-      "EF01A67iuOee3EIuA9ieO",
+      "EF01A67iuOee3EIuA9ieO"
+    ],
+    "images": [],
+    "hot": null,
+    "beginner": false,
+    "sourceDate": "2026-12-08",
+    "up": "萧然Q",
+    "output": "五重息壤三灼铜 / 五明晦息壤铜",
+    "bvId": "BV16QCbzGEyR",
+    "videoUrl": "https://www.bilibili.com/video/BV16QCbzGEyR",
+    "blueprintCodes": [
+      "EF015i2O13EE6ua83e1oe",
+      "EF01A67iuOee3EIuA9ieO"
+    ],
+    "notes": "按地区分组（武陵 / 首墩），蓝图码来自简介/评论区；b23.tv/NVgREgl 指向 BV16QCbzGEyR（B站UP：夏后曦和）",
+    "items": [
+      {
+        "label": "首墩右",
+        "code": "EF015i2O13EE6ua83e1oe",
+        "beginner": false
+      },
+      {
+        "label": "首墩左",
+        "code": "EF01A67iuOee3EIuA9ieO",
+        "beginner": false
+      }
+    ]
+  },
+  {
+    "id": "bp-BV16QCbzGEyR-9",
+    "title": "【终末地1.7】武陵最终版 模块化自适应 毕业基建！再见了所有的武陵集成工业！",
+    "name": "【终末地1.7】武陵最终版 模块化自适应 毕业基建！再见了所有的武陵集成工业！",
+    "version": "1.7",
+    "category": "重建禁区阶段",
+    "sourcePlatform": "B站",
+    "sourceAuthor": "萧然Q",
+    "sourceUrl": "https://www.bilibili.com/video/BV16QCbzGEyR",
+    "sourceSummary": "按地区分组（北部禁区 / 旧水坝），蓝图码来自简介/评论区；b23.tv/NVgREgl 指向 BV16QCbzGEyR（B站UP：夏后曦和）",
+    "pageNote": "按地区分组（北部禁区 / 旧水坝），蓝图码来自简介/评论区；b23.tv/NVgREgl 指向 BV16QCbzGEyR（B站UP：夏后曦和）",
+    "pendingChecks": [],
+    "verifyStatus": "complete",
+    "mapType": "北部禁区",
+    "map": "北部禁区",
+    "region": "旧水坝",
+    "blueprintType": "五重息壤三灼铜 / 五明晦息壤铜",
+    "shareCodes": [
       "EF015i2O13EE6ua8UeIoe",
       "EF01Oe4Eau221I37A94e4",
       "EF016u012eaaE7106O83e",
-      "EF01u28IUaoo70aEuAoOU",
+      "EF01u28IUaoo70aEuAoOU"
+    ],
+    "images": [],
+    "hot": null,
+    "beginner": false,
+    "sourceDate": "2026-12-08",
+    "up": "萧然Q",
+    "output": "五重息壤三灼铜 / 五明晦息壤铜",
+    "bvId": "BV16QCbzGEyR",
+    "videoUrl": "https://www.bilibili.com/video/BV16QCbzGEyR",
+    "blueprintCodes": [
+      "EF015i2O13EE6ua8UeIoe",
+      "EF01Oe4Eau221I37A94e4",
+      "EF016u012eaaE7106O83e",
+      "EF01u28IUaoo70aEuAoOU"
+    ],
+    "notes": "按地区分组（北部禁区 / 旧水坝），蓝图码来自简介/评论区；b23.tv/NVgREgl 指向 BV16QCbzGEyR（B站UP：夏后曦和）",
+    "items": [
+      {
+        "label": "重建禁区一阶段",
+        "code": "EF015i2O13EE6ua8UeIoe",
+        "beginner": false
+      },
+      {
+        "label": "重建禁区二阶段",
+        "code": "EF01Oe4Eau221I37A94e4",
+        "beginner": false
+      },
+      {
+        "label": "重建禁区三阶段",
+        "code": "EF016u012eaaE7106O83e",
+        "beginner": false
+      },
+      {
+        "label": "重建禁区四阶段",
+        "code": "EF01u28IUaoo70aEuAoOU",
+        "beginner": false
+      }
+    ]
+  },
+  {
+    "id": "bp-BV16QCbzGEyR-10",
+    "title": "【终末地1.7】武陵最终版 模块化自适应 毕业基建！再见了所有的武陵集成工业！",
+    "name": "【终末地1.7】武陵最终版 模块化自适应 毕业基建！再见了所有的武陵集成工业！",
+    "version": "1.7",
+    "category": "重建禁区阶段",
+    "sourcePlatform": "B站",
+    "sourceAuthor": "萧然Q",
+    "sourceUrl": "https://www.bilibili.com/video/BV16QCbzGEyR",
+    "sourceSummary": "按地区分组（应龙关 / 应龙关），蓝图码来自简介/评论区；b23.tv/NVgREgl 指向 BV16QCbzGEyR（B站UP：夏后曦和）",
+    "pageNote": "按地区分组（应龙关 / 应龙关），蓝图码来自简介/评论区；b23.tv/NVgREgl 指向 BV16QCbzGEyR（B站UP：夏后曦和）",
+    "pendingChecks": [],
+    "verifyStatus": "complete",
+    "mapType": "应龙关",
+    "map": "应龙关",
+    "region": "应龙关",
+    "blueprintType": "五重息壤三灼铜 / 五明晦息壤铜",
+    "shareCodes": [
       "EF0170iU84AAo550iO0Ai",
       "EF01A67iuOee3EI1A91eO"
     ],
-    "notes": "b23.tv/NVgREgl 指向 BV16QCbzGEyR（B站UP：夏后曦和）；按用户指定归入萧然Q 武陵毕业基建，码来自简介；蓝图码共 13 个，来自简介/评论区"
+    "images": [],
+    "hot": null,
+    "beginner": false,
+    "sourceDate": "2026-12-08",
+    "up": "萧然Q",
+    "output": "五重息壤三灼铜 / 五明晦息壤铜",
+    "bvId": "BV16QCbzGEyR",
+    "videoUrl": "https://www.bilibili.com/video/BV16QCbzGEyR",
+    "blueprintCodes": [
+      "EF0170iU84AAo550iO0Ai",
+      "EF01A67iuOee3EI1A91eO"
+    ],
+    "notes": "按地区分组（应龙关 / 应龙关），蓝图码来自简介/评论区；b23.tv/NVgREgl 指向 BV16QCbzGEyR（B站UP：夏后曦和）",
+    "items": [
+      {
+        "label": "五重息壤三灼铜",
+        "code": "EF0170iU84AAo550iO0Ai",
+        "beginner": false
+      },
+      {
+        "label": "五明晦息壤铜",
+        "code": "EF01A67iuOee3EI1A91eO",
+        "beginner": false
+      }
+    ]
   }
 ]

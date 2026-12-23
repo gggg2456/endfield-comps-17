@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // 森空岛扫码/凭证同步后端（Node 入口）：复用 server/skland-core.mjs（skland-kit@0.3.5 真实设备 dId/签名）。
 // 启动：npm install && npm run skland-proxy / node server/skland-proxy.mjs（默认 0.0.0.0:PORT||8787）
-// Render / 本地 / Vercel 兼容；EdgeOne 入口见 node-functions/[[default]].js。
+// Render / 本地 / Vercel 兼容。
 import http from "node:http";
 import { createSklandCore } from "./skland-core.mjs";
 

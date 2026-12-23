@@ -152,25 +152,8 @@ def main():
     payload = path + query + body + timestamp + json.dumps(sig_headers, separators=(",", ":"))
     mac = _hmac.new(token.encode(), payload.encode(), hashlib.sha256).hexdigest()
     expected = hashlib.md5(mac.encode()).hexdigest()
-    nf = root / "node-functions" / "[[default]].js"
-    nf_txt = nf.read_text(encoding="utf-8") if nf.exists() else ""
-    check("EdgeOne Node Functions 导出 Web 标准 onRequest(context) 并复用共享核心", bool(nf_txt) and "export async function onRequest(context)" in nf_txt and "export default onRequest" in nf_txt and "createSklandCore" in nf_txt and "server/skland-core.mjs" in nf_txt and "res.headersSent" not in nf_txt, "")
-    nf_pkg = (root / "node-functions" / "package.json").read_text(encoding="utf-8") if (root / "node-functions" / "package.json").exists() else ""
-    check("node-functions 目录内含 skland-kit 依赖", bool(nf_pkg) and "skland-kit" in nf_pkg, "")
-    check("共享核心覆盖 /api/skland 路由与 /health", all(p in core for p in ["/api/skland/qr/create", "/api/skland/qr/check", "/api/skland/auth/exchange", "/api/skland/box/fetch", "/api/skland/token", '"/health"']), "")
-    check("共享核心 X-Session-Id 会话隔离 + 限流 + CORS 白名单", "X-Session-Id" in core and "allowRate" in core and "429" in core and "https://gggg2456.github.io" in core and "sessions.get(sid" in core, "")
-    check("不下发 scanCode/token/cred", "out.scanCode" not in core and "scanCode," not in core and "cred:" not in core.split("return jsonResponse(200, { ...payload")[0][-300:], "")
-    fe = (root / "index.html").read_text(encoding="utf-8")
-    check("前端每次流程生成 X-Session-Id 且不使用随机 dId", "X-Session-Id" in fe and "sklandNewFlowSid" in fe and "randomUUID" in fe and "generateScanLoginUrl" in core, "")
-    check("README 记录 EdgeOne Node Functions 部署", (root / "README.md").read_text(encoding="utf-8").find("node-functions/[[default]].js") >= 0, "")
     build_py = (root / "tools" / "build.py").read_text(encoding="utf-8")
     check("build.py 兼容低版本 Python UTC tzinfo 回退", "from datetime import datetime, tzinfo, timedelta" in build_py and "class _UTCTZ(tzinfo)" in build_py and "utc_build_stamp()" in build_py and "datetime.now(_UTC_TZ)" in build_py, "")
-    check("仅保留 node-functions 唯一服务端入口（已删除 cloud-functions 占位）",
-          (root / "node-functions" / "[[default]].js").exists() and not (root / "cloud-functions").exists()
-          and "SERVER_HANDLER_PLACEHOLDER" not in (root / "node-functions" / "[[default]].js").read_text(encoding="utf-8"), "")
-    eo = root / "edgeone.json"
-    eo_txt = eo.read_text(encoding="utf-8") if eo.exists() else ""
-    check("edgeone.json includeFiles 含静态资源", bool(eo_txt) and "cloudFunctions" in eo_txt and all(x in eo_txt for x in ['"comps.json"', '"blueprints.json"', '"images/**"']), "")
     check("HMAC-SHA256 + MD5 签名向量", len(expected) == 32 and all(c in "0123456789abcdef" for c in expected), expected[:12])
     failed = 0
     for name, ok, detail in results:

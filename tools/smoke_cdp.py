@@ -2869,7 +2869,7 @@ def run_checks(env, only):
         cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
         cdp.js("var b=document.querySelector('#site-nav [data-nav=\"home\"]'); if (b) b.click(); return 1;")
         cdp.wait_for("!document.getElementById('view-home').hidden", 8)
-        labels = ["首页","配队","基建排班（帝江号）","技能 Wiki","基建蓝图库","BOX & 库存","蓝图关注","矿点地图","搜索候选"]
+        labels = ["首页","配队","基建排班（帝江号）","技能 Wiki","基建蓝图库","BOX & 库存","蓝图关注","搜索候选"]
         nav = cdp.jsjson("""
           const items = [...document.querySelectorAll('#site-nav .nav-item')];
           const more = document.querySelector('#site-nav details.side-more');
@@ -2882,7 +2882,7 @@ def run_checks(env, only):
                    accountArea: !!document.getElementById('sidebar-account'),
                    accountText: (document.getElementById('sidebar-account') || {}).textContent || '' };""")
         newviews = {}
-        for vid in ("blueprints", "follow", "oremap", "inventory", "candidates"):
+        for vid in ("blueprints", "follow", "inventory", "candidates"):
             newviews[vid] = cdp.jsjson("""
               const v = document.getElementById('view-%s');
               return { exists: !!v, hidden: v ? v.hidden : true, text: v ? v.textContent.trim() : '' };""" % vid)
@@ -2891,7 +2891,7 @@ def run_checks(env, only):
                    view: !!document.getElementById('view-healthcheck'),
                    text: (document.getElementById('view-healthcheck') || {}).textContent || '' };""")
         steps = []
-        pairs = [("基建蓝图库", "blueprints"), ("蓝图关注", "follow"), ("矿点地图", "oremap"),
+        pairs = [("基建蓝图库", "blueprints"), ("蓝图关注", "follow"),
                  ("BOX & 库存", "inventory"), ("搜索候选", "candidates")]
         for label, vid in pairs:
             cdp.js("window.scrollTo(0, 360); return 1;")
@@ -2900,7 +2900,7 @@ def run_checks(env, only):
               if (b) b.click(); return 1;""" % json.dumps(label, ensure_ascii=False))
             time.sleep(0.4)
             d = cdp.jsjson("""
-              const vids = ['home','arch','chars','comps','blueprints','follow','oremap','inventory','healthcheck','riic','candidates'];
+              const vids = ['home','arch','chars','comps','wiki','blueprints','follow','inventory','healthcheck','riic','candidates'];
               const visible = vids.filter(id => !document.getElementById('view-' + id).hidden);
               return { visible, scrollY: window.scrollY,
                        active: ([...document.querySelectorAll('#site-nav .nav-item.is-active')].map(b => b.textContent.trim())[0] || ''),
@@ -2936,14 +2936,14 @@ def run_checks(env, only):
         cdp.send("Emulation.setDeviceMetricsOverride", {"width": 1440, "height": 900, "deviceScaleFactor": 1, "mobile": False})
         time.sleep(0.3)
         starts = [x.split(" ")[0] for x in []]  # placeholder
-        ok = (len(nav["labels"]) == 9
-              and all(nav["labels"][i].startswith(labels[i]) for i in range(9))
-              and nav["navCount"] == 1 and nav["moreExists"] and not nav["moreOpen"] and nav["moreItems"] == 3
+        ok = (len(nav["labels"]) == 8
+              and all(nav["labels"][i].startswith(labels[i]) for i in range(8))
+              and nav["navCount"] == 1 and nav["moreExists"] and not nav["moreOpen"] and nav["moreItems"] == 2
               and nav["sideDup"] == 0 and nav["accountArea"] and "账号登录 / 森空岛同步" in nav["accountText"]
               and nav["active"] == ["首页"] and nav["labels"][0] == "首页"
               and all(newviews[v]["exists"] and newviews[v]["hidden"] and newviews[v]["text"] == "功能开发中" for v in newviews)
               and not health["nav"] and health["view"] and "本项目不再提供养成资源计算、材料规划功能" in health["text"]
-              and len(steps) == 5 and all(d["visible"] == [vid] and d["scrollY"] == 0 and d["active"].startswith(lab) and d["status"] for (lab, vid, d) in steps)
+              and len(steps) == 4 and all(d["visible"] == [vid] and d["scrollY"] == 0 and d["active"].startswith(lab) and d["status"] for (lab, vid, d) in steps)
               and arc["cards"] == 6 and arc["active"].startswith("配队") and arc["homeHidden"] and homeNav == "首页"
               and mob["overflow"] <= 1)
         return ok, "单一主导航 #site-nav=%d；主级 3 项 + 更多/建设中折叠 5 项（默认收起=%s）=%s；旧侧栏重复=%d/账号区=%s；无体检入口=%s 提示保留=%s；5 新视图初始占位；逐项切换=%s；无副导航；375px 溢出=%d" % (
@@ -3061,12 +3061,18 @@ def run_checks(env, only):
           const v = document.getElementById('view-blueprints');
           const cards = [...v.querySelectorAll('.bp-card')];
           const html = document.documentElement.innerHTML;
+          const text = document.getElementById('bp-content').textContent;
           const videoLinks = [...v.querySelectorAll('a[data-bp-video]')];
           const copyBtns = [...v.querySelectorAll('[data-bp-copy]')];
           return { count: (document.getElementById('bp-count') || {}).textContent || '',
                    cards: cards.length,
-                   text: document.getElementById('bp-content').textContent,
-                   authors: ['魔法ZC目录','流星飞','萧然Q'].filter(a => document.getElementById('bp-content').textContent.indexOf(a) >= 0),
+                   text,
+                   authors: ['魔法ZC目录','流星飞','萧然Q'].filter(a => text.indexOf(a) >= 0),
+                   maps: [...new Set(cards.map(c => c.getAttribute('data-bp-map')))],
+                   regions: [...new Set(cards.map(c => c.getAttribute('data-bp-region')))],
+                   beginnerCards: cards.filter(c => c.getAttribute('data-bp-beginner') === '1').length,
+                   beginnerBadges: v.querySelectorAll('.bp-tag.beginner').length,
+                   labels: ['前期简易基地','重建禁区一阶段','首墩右','高武电池带发电'].filter(x => text.indexOf(x) >= 0),
                    videoLinks: videoLinks.map(a => a.getAttribute('href')),
                    videoTargets: videoLinks.map(a => a.getAttribute('target')),
                    videoRel: videoLinks.map(a => a.getAttribute('rel')),
@@ -3076,93 +3082,78 @@ def run_checks(env, only):
                    hasMap: !!v.querySelector('.map,canvas'),
                    codeHintSource: html.indexOf('码在简介/评论区') >= 0,
                    fake: ['333 源石碎片满速产线','新手起步：自动化零件小线','过渡：双路晶体外壳产线','武陵券自动产线','1.7 低耗电池产线','1.6 经典源石矿循环（参考）','新手起步：种植采集小循环','装备原件全自动线'].filter(x => html.indexOf(x) >= 0) };""")
+        # 新手蓝图分类筛选
+        cdp.js("const el=document.getElementById('bp-filter-category'); el.value='新手蓝图'; el.dispatchEvent(new Event('change',{bubbles:true})); return 1;")
+        newbie = cdp.jsjson("""return { cards: document.querySelectorAll('#view-blueprints .bp-card').length, text: document.getElementById('bp-content').textContent };""")
+        cdp.js("const el=document.getElementById('bp-filter-category'); el.value='all'; el.dispatchEvent(new Event('change',{bubbles:true})); return 1;")
+        # 地图筛选
+        cdp.js("const el=document.getElementById('bp-filter-map'); el.value='应龙关'; el.dispatchEvent(new Event('change',{bubbles:true})); return 1;")
+        mapf = cdp.jsjson("""return { maps: [...document.querySelectorAll('#view-blueprints .bp-card')].map(c => c.getAttribute('data-bp-map')), text: document.getElementById('bp-content').textContent };""")
+        cdp.js("const el=document.getElementById('bp-filter-map'); el.value='all'; el.dispatchEvent(new Event('change',{bubbles:true})); return 1;")
         # 一键复制
         cdp.js("""
           window.__copied = '';
           try { Object.defineProperty(navigator, 'clipboard', { value: { writeText: function (t) { window.__copied = String(t); return Promise.resolve(); } }, configurable: true }); } catch (e) {}
           const b = document.querySelector('#view-blueprints [data-bp-copy]'); if (b) b.click(); return 1;""")
         okCopy = cdp.wait_for("window.__copied && window.__copied.indexOf('EF01') === 0", 4)
-        copied = cdp.jsjson("""
-          return { copied: window.__copied, toast: (document.getElementById('toast') || {}).textContent || '' };""")
+        copied = cdp.jsjson("""return { copied: window.__copied, toast: (document.getElementById('toast') || {}).textContent || '' };""")
         # 按 UP 筛选
         cdp.js("const el=document.getElementById('bp-filter-author'); el.value='魔法ZC目录'; el.dispatchEvent(new Event('change',{bubbles:true})); return 1;")
-        filt = cdp.jsjson("""return { cards: document.querySelectorAll('#view-blueprints .bp-card').length, text: document.getElementById('bp-content').textContent };""")
+        filt = cdp.jsjson("""return { cards: [...document.querySelectorAll('#view-blueprints .bp-card')].map(c => c.getAttribute('data-bp-map')), text: document.getElementById('bp-content').textContent };""")
         cdp.js("const el=document.getElementById('bp-filter-author'); el.value='all'; el.dispatchEvent(new Event('change',{bubbles:true})); return 1;")
         # 搜索蓝图码
         cdp.js("const el=document.getElementById('bp-search'); el.value='EF01eaAoI2IAE4aoAi8'; el.dispatchEvent(new Event('input',{bubbles:true})); return 1;")
         searched = cdp.jsjson("""return { cards: document.querySelectorAll('#view-blueprints .bp-card').length, text: document.getElementById('bp-content').textContent };""")
         cdp.js("const el=document.getElementById('bp-search'); el.value=''; el.dispatchEvent(new Event('input',{bubbles:true})); return 1;")
-        # 表格视图
         cdp.js("document.querySelector('#view-blueprints [data-bp-view=\"table\"]').click(); return 1;")
         table = cdp.jsjson("""
           const v = document.getElementById('view-blueprints');
           return { rows: v.querySelectorAll('table tbody tr').length, active: ([...v.querySelectorAll('[data-bp-view].is-active')].map(b => b.textContent.trim())[0] || '') };""")
         cdp.js("document.querySelector('#view-blueprints [data-bp-view=\"card\"]').click(); return 1;")
-        # 375px
         cdp.send("Emulation.setDeviceMetricsOverride", {"width": 375, "height": 812, "deviceScaleFactor": 2, "mobile": True})
         time.sleep(0.4)
         mob = cdp.js("return document.documentElement.scrollWidth - document.documentElement.clientWidth;")
         cdp.send("Emulation.setDeviceMetricsOverride", {"width": 1440, "height": 900, "deviceScaleFactor": 1, "mobile": False})
         time.sleep(0.3)
-        cdp.js("document.querySelector('#view-blueprints [data-bp-export]'); return 1;")
         cdp.js("""const b=[...document.querySelectorAll('#site-nav .nav-item')].find(x=>x.textContent.trim()==='首页'); if(b)b.click(); return 1;""")
         time.sleep(0.25)
         needBvs = ["BV1WVzWBuEoF","BV1sfzxBjEhJ","BV1j1yBzwE8z","BV12xy6zXEuN","BV1E6yBzvEk1","BV16QCbzGEyR"]
-        ok = (okOpen and d0["cards"] == 6 and d0["count"] == "共 6 条已核对蓝图"
+        ok = (okOpen and d0["cards"] == 11 and d0["count"] == "共 11 条已核对蓝图"
               and d0["authors"] == ["魔法ZC目录","流星飞","萧然Q"]
-              and all("https://www.bilibili.com/video/" + bv in d0["videoLinks"] for bv in needBvs)
+              and set(d0["maps"]) >= {"四号谷地","武陵","北部禁区","应龙关"}
+              and set(d0["regions"]) >= {"四号谷地","武陵","重建禁区","应龙关","首墩","旧水坝","武陵城"}
+              and d0["beginnerCards"] >= 1 and d0["beginnerBadges"] >= 1 and len(d0["labels"]) == 4
+              and all(any(bv in link for link in d0["videoLinks"]) for bv in needBvs)
               and all(t == "_blank" for t in d0["videoTargets"]) and all("noopener" in r for r in d0["videoRel"])
-              and d0["copyCount"] >= 40 and d0["firstCopy"].startswith("EF01")
+              and d0["copyCount"] >= 70 and d0["firstCopy"].startswith("EF01")
               and not d0["iframes"] and not d0["hasMap"] and d0["codeHintSource"] and not d0["fake"]
+              and newbie["cards"] >= 1 and "新手" in newbie["text"]
+              and mapf["maps"] and all(x == "应龙关" for x in mapf["maps"]) and "应龙关" in mapf["text"]
               and okCopy and copied["copied"] == d0["firstCopy"] and "已复制蓝图码" in copied["toast"]
-              and filt["cards"] == 2 and "魔法ZC目录" in filt["text"]
-              and searched["cards"] >= 1 and "核心武陵" not in searched["text"]
-              and table["rows"] == 6 and table["active"] == "表格视图" and mob <= 1)
-        return ok, "蓝图条目=%d（%s）；视频外链=%d 且 target=_blank；复制按钮=%d，复制=%s（toast=%s）；按 UP 筛选=%d；按码搜索=%d；表格=%d；无 iframe/地图=%s/%s；375px 溢出=%d" % (
-            d0["cards"], "/".join(d0["authors"]), len(d0["videoLinks"]), d0["copyCount"], copied["copied"], copied["toast"][:14], filt["cards"], searched["cards"], table["rows"], not d0["iframes"], not d0["hasMap"], mob)
-    do("P0-86", "基建蓝图库：指定三位 UP 蓝图卡片、产物/区域、蓝图码一键复制、查看原视频外链、筛选/搜索/表格视图与 375px", p0_86)
+              and len(filt["cards"]) == 3 and "魔法ZC目录" in filt["text"]
+              and searched["cards"] == 1
+              and table["rows"] == 11 and table["active"] == "表格视图" and mob <= 1)
+        return ok, "蓝图条目=%d（%s）；地图=%s；地区数=%d；新手卡=%d/徽标=%d；码标签=%d；视频外链=%d（%d 个 BV 全含）且 target=_blank；复制按钮=%d，复制=%s；新手筛选=%d；地图筛选应龙关=%d；按 UP=%d；按码搜索=%d；表格=%d；无 iframe/地图=%s/%s；375px 溢出=%d" % (
+            d0["cards"], "/".join(d0["authors"]), "/".join(d0["maps"]), len(d0["regions"]), d0["beginnerCards"], d0["beginnerBadges"], len(d0["labels"]),
+            len(d0["videoLinks"]), len(needBvs), d0["copyCount"], copied["copied"], newbie["cards"], len(mapf["maps"]), len(filt["cards"]), searched["cards"], table["rows"], not d0["iframes"], not d0["hasMap"], mob)
+    do("P0-86", "基建蓝图库：按地图/地区分组、新手蓝图分类、码中文名/一键复制、原视频外链、筛选/搜索/表格与 375px", p0_86)
 
     def p0_87():
         _ensure_home()
-        cdp.js("""
-          const b = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim().indexOf('矿点地图') === 0);
-          b.click(); return 1;""")
-        okOpen = cdp.wait_for("!document.getElementById('view-oremap').hidden && !!document.getElementById('ore-count')", 8)
         d0 = cdp.jsjson("""
-          const v = document.getElementById('view-oremap');
+          const navText = document.getElementById('site-nav').textContent;
           const html = document.documentElement.innerHTML;
-          return { count: (document.getElementById('ore-count') || {}).textContent || '',
-                   rows: v.querySelectorAll('.ore-row').length, markers: v.querySelectorAll('.ore-marker').length,
-                   content: (document.getElementById('ore-list') || {}).textContent || '',
-                   regionOpts: [...v.querySelectorAll('#ore-filter-region option')].map(o => o.value),
-                   resOpts: [...v.querySelectorAll('#ore-filter-resource option')].map(o => o.value),
-                   cycleOpts: [...v.querySelectorAll('#ore-filter-cycle option')].map(o => o.value),
-                   importBtn: !!v.querySelector('[data-ore-action="import"]'),
-                   fakeIds: ['OP-001','OP-002','OP-003','OP-004','OP-005','OP-006','OP-007','OP-008','OP-009','OP-010'].filter(x => html.indexOf(x) >= 0),
-                   fakeOld: ['采集后 24h','每周一 04:00','谷地石料采掘场'].filter(x => html.indexOf(x) >= 0),
-                   listEmpty: html.indexOf('var ORE_POINT_LIST = (window.__BUILD_STATIC__') >= 0,
-                   coordText: html.indexOf('坐标待确认') >= 0,
-                   refreshSourced: html.indexOf('服务器每日凌晨 4 点重置') >= 0 };
-        """)
-        cdp.send("Emulation.setDeviceMetricsOverride", {"width": 375, "height": 812, "deviceScaleFactor": 2, "mobile": True})
-        time.sleep(0.4)
-        mob = cdp.js("return document.documentElement.scrollWidth - document.documentElement.clientWidth;")
-        cdp.send("Emulation.setDeviceMetricsOverride", {"width": 1440, "height": 900, "deviceScaleFactor": 1, "mobile": False})
-        time.sleep(0.3)
-        cdp.js("""
-          const b = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim() === '首页');
-          b.click(); return 1;""")
-        time.sleep(0.25)
-        ok = (okOpen and d0["count"] == "共 0 个矿点" and d0["rows"] == 0 and d0["markers"] == 0
-              and "矿点待核对" in d0["content"] and "坐标待确认" in d0["content"]
-              and "刷新时间待确认" in d0["content"] and "服务器每日凌晨 4 点重置" in d0["content"]
-              and "荞花" in d0["content"] and "砂叶" in d0["content"] and "石料不当作已核实矿点产出" in d0["content"]
-              and d0["regionOpts"] == ["all"] and d0["resOpts"] == ["all"] and d0["cycleOpts"] == ["all"]
-              and not d0["importBtn"] and not d0["fakeIds"] and not d0["fakeOld"]
-              and d0["listEmpty"] and d0["coordText"] and d0["refreshSourced"] and mob <= 1)
-        return ok, "矿点空库：%s；空态含 矿点待核对/坐标待确认/刷新时间待确认/每日凌晨4点重置/荞花砂叶；旧 OP 残留 %d、旧刷新/石料采掘场残留 %d；375px 溢出 %d" % (
-            d0["count"], len(d0["fakeIds"]), len(d0["fakeOld"]), mob)
-    do("P0-87", "矿点地图真实化：OP-001～OP-010 清除、无旧刷新/虚构点、坐标待确认与每日 4 点重置", p0_87)
+          return { navHasOre: navText.indexOf('矿点地图') >= 0, navOreBtn: !!document.querySelector('#site-nav [data-view="oremap"]'),
+                   viewExists: !!document.getElementById('view-oremap'), oreModal: !!document.getElementById('ore-modal'),
+                   homeText: document.getElementById('view-home').textContent,
+                   hasOreStat: document.getElementById('view-home').textContent.indexOf('矿点点位') >= 0,
+                   hasOreQuick: !!document.querySelector('#view-home [data-home-go="oremap"]'),
+                   residual: ['矿点地图','矿点待核对','ORE MAP','data-ore-open','openOreModal','renderOreMap'].filter(x => html.indexOf(x) >= 0) };""")
+        ok = (not d0["navHasOre"] and not d0["navOreBtn"] and not d0["viewExists"] and not d0["oreModal"]
+              and not d0["hasOreStat"] and not d0["hasOreQuick"] and not d0["residual"])
+        return ok, "导航含矿点=%s/按钮=%s；view-oremap=%s；ore-modal=%s；首页矿点统计=%s/快捷卡=%s；页面残留=%s" % (
+            d0["navHasOre"], d0["navOreBtn"], d0["viewExists"], d0["oreModal"], d0["hasOreStat"], d0["hasOreQuick"], "/".join(d0["residual"]) or "无")
+    do("P0-87", "矿点查询页面已删除：导航/视图/首页统计与入口/弹窗/JS 残留均清空", p0_87)
 
     def p0_88():
         _ensure_home()
@@ -3562,9 +3553,9 @@ def run_checks(env, only):
               and "社区资料汇总，非官方结论" in d["disclaim"]
               and d["stats"][0].startswith("干员：36") and d["stats"][1].startswith("武器：57")
               and d["stats"][2].startswith("配队流派：6")
+              and len(d["stats"]) == 4
               and (("暂无" in d["stats"][3]) if d["bpN"] == 0 else (str(d["bpN"]) in d["stats"][3]))
-              and (("暂无" in d["stats"][4]) if d["oreN"] == 0 else (str(d["oreN"]) in d["stats"][4]))
-              and len(d["styles"]) == 6 and len(d["quick"]) == 6
+              and len(d["styles"]) == 6 and len(d["quick"]) == 5
               and any(q["t"].startswith("搜索候选") and q["dis"] for q in d["quick"])
               and d["tables"] == 0 and d["homeTables"] == 0 and d["roster"] == 0 and not d["schemeText"]
               and d["sklandBtn"] == "森空岛同步（扫码 / 凭证）" and "手动勾选 / 文件导入 / 粘贴名单导入" in d["sklandPanelText"] and d["footer"] and not d["chgOpen"]
@@ -3838,6 +3829,56 @@ def run_checks(env, only):
             d0["cards"], all(d0["filters"]), "/".join(d0["rooms"][1:]), d0["tags"], all(x.startswith("images/characters/") for x in d0["imgs"]),
             d0["unlocks"][:4], len(r6["cards"]), len(rc["cards"]), len(rr["rooms"]), rt["tag"], rt["cards"], rt["skills"], rs["names"], rclear["cards"], mob)
     do("P0-97", "技能 Wiki：35 名干员基建技能，星级/职业/房间/标签/关键词筛选，头像/解锁阶段/描述与 375px", p0_97)
+
+    def p0_98():
+        _ensure_home()
+        cdp.js("const b=[...document.querySelectorAll('#site-nav .nav-item')].find(x=>x.textContent.trim()==='首页'); if(b)b.click(); return 1;")
+        time.sleep(0.6)
+        d0 = cdp.jsjson("""
+          const dock = document.querySelector('.glass-dock');
+          const car = document.getElementById('fx-carousel');
+          const slides = car ? [...car.querySelectorAll('.fx-slide')] : [];
+          return { dock: !!dock, dockItems: dock ? dock.querySelectorAll('.glass-dock-item').length : 0,
+                   dockBlur: dock ? getComputedStyle(dock).backdropFilter || getComputedStyle(dock).webkitBackdropFilter : '',
+                   overviewBtn: !!document.getElementById('fx-overview-btn'), overviewPanel: !!document.getElementById('fx-overview'),
+                   carousel: !!car, slides: slides.length, activeSlides: slides.filter(x => x.classList.contains('is-active')).length,
+                   perspective: car ? getComputedStyle(car).perspective : '',
+                   reveal: document.querySelectorAll('.fx-reveal').length, spot: document.querySelectorAll('.fx-spot').length,
+                   magnetic: document.querySelectorAll('[data-fx-magnet]').length,
+                   fluid: !!document.querySelector('.nav-fluid'), expandBtn: !!document.querySelector('.fx-expand-btn') };""")
+        # 总览开/关
+        cdp.js("document.getElementById('fx-overview-btn').click(); return 1;")
+        ov = cdp.jsjson("""const el=document.getElementById('fx-overview'); return { open: !!el && !el.hidden, cards: el ? el.querySelectorAll('.fx-overview-card').length : 0, body: document.body.classList.contains('fx-overview-on') };""")
+        cdp.js("document.querySelector('[data-fx-overview-close]').click(); return 1;")
+        ovClosed = cdp.js("return !document.getElementById('fx-overview').hidden;")
+        # 原位展开（蓝图卡片上的展开按钮）
+        cdp.js("const nb=[...document.querySelectorAll('#site-nav .nav-item')].find(x=>x.textContent.trim().indexOf('基建蓝图库')===0); nb.click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-blueprints').hidden && document.querySelectorAll('#view-blueprints .bp-card').length > 0", 8)
+        time.sleep(0.5)
+        cdp.js("const eb=document.querySelector('#view-blueprints .fx-expand-btn'); if(eb) eb.click(); return 1;")
+        okExp = cdp.wait_for("!!document.querySelector('.fx-expand-overlay .fx-expand-card')", 5)
+        exp = cdp.jsjson("""return { overlay: !!document.querySelector('.fx-expand-overlay'), cards: document.querySelectorAll('.fx-expand-overlay .bp-card').length };""")
+        cdp.js("document.querySelector('.fx-expand-close').click(); return 1;")
+        okClose = cdp.wait_for("!document.querySelector('.fx-expand-overlay')", 4)
+        # 轮播下一张
+        cdp.js("const b=[...document.querySelectorAll('#site-nav .nav-item')].find(x=>x.textContent.trim()==='首页'); if(b)b.click(); return 1;")
+        time.sleep(0.4)
+        cdp.js("const n=document.querySelector('[data-fx-carousel=\\\"next\\\"]'); if(n) n.click(); return 1;")
+        car2 = cdp.jsjson("""const s=[...document.querySelectorAll('#fx-carousel .fx-slide')].findIndex(x=>x.classList.contains('is-active')); return { active: s };""")
+        cdp.send("Emulation.setDeviceMetricsOverride", {"width": 375, "height": 812, "deviceScaleFactor": 2, "mobile": True})
+        time.sleep(0.4)
+        mob = cdp.js("return document.documentElement.scrollWidth - document.documentElement.clientWidth;")
+        cdp.send("Emulation.setDeviceMetricsOverride", {"width": 1440, "height": 900, "deviceScaleFactor": 1, "mobile": False})
+        time.sleep(0.3)
+        ok = (d0["dock"] and d0["dockItems"] >= 6 and "blur" in (d0["dockBlur"] or "") and d0["overviewBtn"] and d0["overviewPanel"]
+              and d0["carousel"] and d0["slides"] >= 4 and d0["activeSlides"] == 1 and d0["perspective"] != "none"
+              and d0["reveal"] > 0 and d0["spot"] > 0 and d0["magnetic"] > 0 and d0["fluid"]
+              and ov["open"] and ov["cards"] == 6 and ov["body"] and not ovClosed
+              and okExp and exp["overlay"] and exp["cards"] == 1 and okClose
+              and isinstance(car2["active"], int) and car2["active"] >= 0 and mob <= 1)
+        return ok, "停靠栏=%d 项 blur=%s；总览按钮/面板=%s（打开 %d 卡/关闭 %s）；轮播 %d 张当前=%s 下一张=%s perspective=%s；追光=%d 浮现=%d 磁吸=%d 流体导航=%s 展开按钮=%s；原位展开=%s 关闭=%s；375px 溢出=%d" % (
+            d0["dockItems"], bool(d0["dockBlur"] and "blur" in d0["dockBlur"]), d0["overviewBtn"], ov["cards"], ovClosed, d0["slides"], d0["activeSlides"], car2["active"], d0["perspective"], d0["spot"], d0["reveal"], d0["magnetic"], d0["fluid"], d0["expandBtn"], okExp, okClose, mob)
+    do("P0-98", "视觉增强：流体导航/卡片追光/错落浮现/原位展开/磁吸按钮/一键总览/透视轮播/玻璃停靠栏与 375px", p0_98)
 
     def p0_93():
         cdp.js("window.scrollTo(0,0); const b=[...document.querySelectorAll('#site-nav .nav-item')].find(x=>x.textContent.trim().indexOf('配队')===0); if(b)b.click(); return 1;")
