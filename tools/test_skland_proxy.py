@@ -149,6 +149,15 @@ def main():
     payload = path + query + body + timestamp + json.dumps(sig_headers, separators=(",", ":"))
     mac = _hmac.new(token.encode(), payload.encode(), hashlib.sha256).hexdigest()
     expected = hashlib.md5(mac.encode()).hexdigest()
+    nf = root / "node-functions" / "[[default]].js"
+    nf_txt = nf.read_text(encoding="utf-8") if nf.exists() else ""
+    check("EdgeOne Node Functions 入口存在且导出默认处理函数", bool(nf_txt) and "export default async function handler" in nf_txt and "export const onRequest" in nf_txt, "")
+    check("EdgeOne 覆盖 /api/skland 路由与 /health", all(p in nf_txt for p in ["/api/skland/qr/create", "/api/skland/qr/check", "/api/skland/auth/exchange", "/api/skland/box/fetch", "/api/skland/token", '"/health"']), "")
+    check("EdgeOne X-Session-Id 会话隔离 + 限流 + CORS 白名单", "X-Session-Id" in nf_txt and "allowRate" in nf_txt and "429" in nf_txt and "https://gggg2456.github.io" in nf_txt and "sessions.get(sid" in nf_txt, "")
+    check("EdgeOne 不下发 scanCode/token/cred", "out.scanCode" not in nf_txt and "scanCode," not in nf_txt and "cred:" not in nf_txt.split("return send(res, 200, { ...payload")[0][-200:], "")
+    fe = (root / "index.html").read_text(encoding="utf-8")
+    check("前端每次流程生成 X-Session-Id 且不使用随机 dId", "X-Session-Id" in fe and "sklandNewFlowSid" in fe and "randomUUID" in fe and "generateScanLoginUrl" in nf_txt, "")
+    check("README 记录 EdgeOne Node Functions 部署", (root / "README.md").read_text(encoding="utf-8").find("node-functions/[[default]].js") >= 0, "")
     check("HMAC-SHA256 + MD5 签名向量", len(expected) == 32 and all(c in "0123456789abcdef" for c in expected), expected[:12])
     failed = 0
     for name, ok, detail in results:

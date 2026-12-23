@@ -357,3 +357,11 @@ python tools/make_report.py        # 回填 P0-EXEC.yml（90 行 P0）/ P1-TARGE
 - 基建排班（帝江号）：浏览器 Web Worker 运行 RIIC-Web 终末地求解器；输入支持「我的 Box」或「使用示例 Box」、精英化阶段（跟随账号/Box 或 E0–E4）、设施等级、制造布局、产物优先级与培养舱产物槽位配置；输出排班表（设施/班次/干员/加成/产出/心情消耗恢复），支持重新计算、微调（`evaluateManual` 重验）、导出 JSON。
 - 森空岛同步入口在侧栏底部与「我的 Box」始终可见，支持扫码/凭证与手动/文件/粘贴兜底；未配置后端时仅显示中性提示，不出现部署引导、405 红错或空白二维码框。
 - **移动端导航与首页**：≤679px 显示「☰ 导航」抽屉按钮与遮罩，侧栏滑入抽屉，点击导航/遮罩/Esc 自动收起；首页移除重复“欢迎管理员”大卡与“无后端”矛盾文案，副标题改为「静态网页｜数据随打包构建更新｜蓝图与排班离线可用」。
+
+
+## 腾讯云 EdgeOne Pages Node Functions
+
+- 服务端入口：`node-functions/[[default]].js`（捕获全部 `/api/*` 与 `/health`），导出默认 Node 处理函数 `handler(req, res)` 及 `onRequest`；直接复用 `skland-kit@0.3.5` 真实设备 dId/签名协议，覆盖 `/api/skland/qr/create|qr/check|auth/exchange|box/fetch|token|clear` 与 `/health`。
+- 多用户隔离：前端每次扫码/凭证流程用 `crypto.randomUUID()` 生成随机 `X-Session-Id` 并放在请求头；EdgeOne 后端按 `sid|ticket` / `sid|sessionId` 隔离扫码状态、会话与凭据，10 分钟 TTL 清理；`scanCode` 仅在服务端内存保存，`/qr/check` 不向前端返回，`/auth/exchange` 只收票据；token/cred/scanCode/data.content 不写日志、不返回前端。
+- 限流与 CORS：按 `IP + X-Session-Id` 60 秒窗口限流（扫码创建/凭证 12 次/分，其余 90 次/分，超限 429 + Retry-After）；CORS 仅允许 `https://gggg2456.github.io`、`http://localhost:*`、`http://127.0.0.1:*`，`Allow-Headers` 含 `X-Session-Id`。
+- 原有 `server/skland-proxy.mjs` 保持不变，继续用于 Render/本地 `npm start`；前端兼容两种后端（EdgeOne 票据交换 / Node 旧协议）。

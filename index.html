@@ -6518,7 +6518,7 @@
   var ownedFiles = [];   // 已拥有干员 file 数组（localStorage）
   var ownedWeapons = []; // 已拥有武器名称数组（localStorage）
   var invWeaponQuery = "";
-  var sklandState = { sessionId: null, account: null, fields: {}, chars: [], weapons: [], preChars: null, preWeapons: null, qrTimer: null, cdTimer: null, qrExpiresAt: 0, ticket: "", device: "" };
+  var sklandState = { sessionId: null, account: null, fields: {}, chars: [], weapons: [], preChars: null, preWeapons: null, qrTimer: null, cdTimer: null, qrExpiresAt: 0, ticket: "", device: "", flowSid: "" };
   var planFiles = [];    // 角色计划干员 file 数组（localStorage）
   var onlyOwned = false;
   var charQuery = "";           // 全角色页搜索
@@ -8264,9 +8264,17 @@
   function sklandStopPoll() {
     if (sklandState.qrTimer) { clearTimeout(sklandState.qrTimer); sklandState.qrTimer = null; }
   }
+  function sklandNewFlowSid() {
+    var sid = "";
+    try { if (window.crypto && typeof window.crypto.randomUUID === "function") sid = window.crypto.randomUUID(); } catch (e) {}
+    if (!sid) sid = "s-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12);
+    sklandState.flowSid = sid;
+    return sid;
+  }
   function sklandApi(path, opts) {
     opts = opts || {};
-    var init = { method: opts.method || "GET", headers: { "Accept": "application/json" }, credentials: "omit" };
+    if (!sklandState.flowSid) sklandNewFlowSid();
+    var init = { method: opts.method || "GET", headers: { "Accept": "application/json", "X-Session-Id": sklandState.flowSid }, credentials: "omit" };
     if (opts.body !== undefined) { init.headers["Content-Type"] = "application/json"; init.body = JSON.stringify(opts.body); }
     var ctrl = null, timer = null;
     if (typeof AbortController !== "undefined") { ctrl = new AbortController(); init.signal = ctrl.signal; }
@@ -8293,6 +8301,7 @@
     var m = document.getElementById("skland-modal");
     if (!m) return;
     sklandStopPoll();
+    sklandState.flowSid = "";
     m.innerHTML = '<div class="modal-box skland-modal-box">' +
       '<button class="modal-close" type="button" data-close="skland-modal">关闭</button>' +
       '<h3 id="skland-title">森空岛同步</h3>' +
@@ -8352,6 +8361,7 @@
     var inp = document.getElementById("skland-cred");
     var cred = (inp && inp.value || "").trim();
     if (!cred) { sklandSetStatus("请粘贴森空岛凭证 data.content 或完整代码", false); return; }
+    sklandNewFlowSid();
     sklandSetStatus("正在通过后端代理校验凭证…", false);
     sklandApi("/token", { method: "POST", body: { cred: cred } }).then(function (d) {
       if (inp) inp.value = "";
@@ -8380,6 +8390,7 @@
   function sklandStartQr() {
     if (!sklandRequireAgree()) return;
     if (!sklandConfigured()) { sklandSetStatus(sklandNeutralConnectMsg(), false); var w0 = document.getElementById("skland-qr-wrap"); if (w0) w0.textContent = sklandNeutralConnectMsg(); return; }
+    sklandNewFlowSid();
     sklandStopPoll();
     sklandCountdownStop();
     sklandState.sessionId = null;
@@ -8411,7 +8422,9 @@
       if (st === "confirmed") {
         if (!d.scanCode) { sklandFail(new Error("缺少扫码确认码")); return; }
         sklandSetStatus("已确认，正在换取会话…", false);
-        sklandApi("/auth/exchange", { method: "POST", body: { scanCode: d.scanCode } }).then(function (a) {
+        var exchBody = { ticket: ticket };
+        if (d.scanCode) exchBody.scanCode = d.scanCode;
+        sklandApi("/auth/exchange", { method: "POST", body: exchBody }).then(function (a) {
           if (!a.sessionId) throw new Error("后端未返回会话");
           return sklandApi("/box/fetch", { method: "POST", body: { sessionId: a.sessionId } }).then(function (box) {
             if (box && typeof box === "object") { box.sessionId = box.sessionId || a.sessionId; }

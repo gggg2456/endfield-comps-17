@@ -1,6 +1,6 @@
 version: 1
 summary: { total: 98, passed: 98, failed: 0 }
-note: "终末地 1.7 配队手册 · 2026-12-22T22:59:44 实测（Edg/149.0.4022.69 · CDP headless，470.1s）；本文件 98 行，全量 108 项 108/108 通过（P1 见 P1-TARGETS.yml）"
+note: "终末地 1.7 配队手册 · 2026-12-23T12:25:40 实测（Edg/149.0.4022.69 · CDP headless，473.4s）；本文件 98 行，全量 108 项 108/108 通过（P1 见 P1-TARGETS.yml）"
 checks:
   - id: P0-01
     assert: "骨架文件与头像/物品目录齐全"
@@ -138,7 +138,7 @@ checks:
     assert: "file:// 双击直开走内置快照"
     run: "python tools/smoke_cdp.py --only P0-22"
     expect: "卡片=6、data-source=snapshot"
-    measured: "PASS — file:// 直开：卡片=6，data-ready=True，data-source=snapshot=True，DOM 465623 B"
+    measured: "PASS — file:// 直开：卡片=6，data-ready=True，data-source=snapshot=True，DOM 466224 B"
     result: pass
   - id: P0-23
     assert: "无外部运行时依赖"
