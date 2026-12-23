@@ -8337,6 +8337,7 @@
       if (!modal || modal.hidden) return;
       var st = String(d.status || "").toLowerCase();
       if (st === "confirmed") {
+        if (d.box) { var b = d.box; b.sessionId = b.sessionId || sklandState.flowSid || ""; sklandApplySyncData(b, b.sessionId); return; }
         if (!d.scanCode) { sklandFail(new Error("缺少扫码确认码")); return; }
         sklandSetStatus("已确认，正在换取会话…", false);
         var exchBody = { ticket: ticket };

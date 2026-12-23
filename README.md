@@ -389,5 +389,5 @@ python tools/make_report.py        # 回填 P0-EXEC.yml（90 行 P0）/ P1-TARGE
 
 - 前端默认代理地址：`https://gilded-vacherin-d51c84.netlify.app`（`window.__SKLAND_PROXY_BASE__`）；弹窗「代理地址」仍可手动覆盖并保存到 `localStorage["ef_skland_proxy_base"]`。
 - 实测 `GET /health` 与 `/api/skland/health` 返回 `{"ok":true,"service":"skland-proxy","runtime":"node","backend":"skland-kit","version":"0.3.5"}`；CORS 预检对 `https://gggg2456.github.io` 返回 204，`Access-Control-Allow-Headers: Content-Type, Accept, X-Session-Id`。
-- Serverless 限制：仅推荐「代码 / 凭证输入」（`data.content`、OAuth 代码、`cred,token`）；「生成二维码」会显示当前部署不支持扫码轮询的中性提示。扫码请本地 `npm start` 后填 `http://127.0.0.1:8787`。
+- Netlify 扫码：已实现无状态扫码（`statelessQr`）：`/qr/create` 返回设备 dId，`/qr/check` 在确认后于同一次请求内完成换取会话与拉取角色卡，不向浏览器返回 scanCode/token/cred；若 Netlify 函数超时或上游失败，请改用「代码 / 凭证输入」（`data.content`、OAuth 代码、`cred,token`）或本地 `npm start` 常驻后端扫码。
 - 注意 Netlify 新站点默认 Private（401 Login Redirect），需在 Site configuration → General → Visitor access 改为 Public。
