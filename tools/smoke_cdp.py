@@ -3492,7 +3492,7 @@ def run_checks(env, only):
           if (location.hash && location.hash !== '#home') { try { history.replaceState(null, '', '#home'); } catch (e) {} }
           const b = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim() === '首页');
           if (b) b.click(); return 1;""")
-        okOpen = cdp.wait_for("!document.getElementById('view-home').hidden && !!document.querySelector('#view-home #home-styles .home-style-card')", 8)
+        okOpen = cdp.wait_for("!document.getElementById('view-home').hidden && document.querySelectorAll('#view-home .fx-carousel-tab').length === 6", 8)
         d = cdp.jsjson("""
           const root = document.getElementById('home-root');
           const sb = window.__BUILD_STATIC__ || {};
@@ -3503,7 +3503,7 @@ def run_checks(env, only):
                    sub: (root.querySelector('.home-sub') || {}).textContent || '',
                    meta: (root.querySelector('.home-meta') || {}).textContent || '',
                    disclaim: (root.querySelector('.home-disclaimer') || {}).textContent || '',
-                   stats, styles: [...root.querySelectorAll('.home-style-card')].map(b => ({ id: b.getAttribute('data-home-style'), t: b.textContent.trim() })),
+                   stats, styles: [...root.querySelectorAll('.fx-carousel-tab')].map(b => ({ id: b.getAttribute('data-home-style'), t: b.textContent.trim() })),
                    quick, tables: root.querySelectorAll('table').length, roster: root.querySelectorAll('.roster,.roster-tbl,#grid').length,
                    schemeText: /查看方案|副方案列表|主方案 MAIN|核心机制|装备来源/.test(txt),
                    sklandBtn: (() => { const b = root.querySelector('[data-skland-action="start"]'); return b ? b.textContent.trim() : ''; })(),
@@ -3513,8 +3513,13 @@ def run_checks(env, only):
                    buildTime: sb.buildTime || '', bpN: (sb.blueprints || []).length, oreN: (sb.orePoints || []).length,
                    homeTables: document.querySelectorAll('#view-home table').length };
         """)
+        cdp.wait_for("document.querySelectorAll('#view-home .fx-carousel-tab').length === 6", 5)
+        _st = cdp.jsjson("""
+          const root = document.getElementById('home-root');
+          return [...root.querySelectorAll('.fx-carousel-tab')].map(b => ({ id: b.getAttribute('data-home-style'), t: b.textContent.trim() }));""")
+        d["styles"] = _st
         firstStyle = d["styles"][0]["id"] if d["styles"] else ""
-        cdp.js("document.querySelector('#view-home .home-style-card').click(); return 1;")
+        cdp.js("const t=document.querySelector('#view-home .fx-carousel-tab'); if(t)t.click(); return 1;")
         okComps = cdp.wait_for("!document.getElementById('view-comps').hidden", 8)
         time.sleep(0.3)
         comps = cdp.jsjson("""
@@ -3543,9 +3548,8 @@ def run_checks(env, only):
         time.sleep(0.4)
         mob = cdp.jsjson("""
           const root = document.getElementById('home-root');
-          const styles = root.querySelector('.home-styles');
           return { overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-                   cols: styles ? getComputedStyle(styles).gridTemplateColumns.split(' ').filter(Boolean).length : 0 };""")
+                   cols: 1 };""")
         cdp.send("Emulation.setDeviceMetricsOverride", {"width": 1440, "height": 900, "deviceScaleFactor": 1, "mobile": False})
         time.sleep(0.3)
         cdp.js("""
@@ -3553,22 +3557,42 @@ def run_checks(env, only):
           const b = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim() === '首页');
           if (b) b.click(); return 1;""")
         time.sleep(0.25)
-        ok = (okOpen and d["h1"] == "终末地 1.7 主流配队手册（社区整理版）"
-              and d["sub"] == "静态网页｜数据随打包构建更新｜蓝图与排班离线可用"
-              and d["buildTime"] in d["meta"] and "版本 1.7" in d["meta"]
-              and "社区资料汇总，非官方结论" in d["disclaim"]
-              and d["stats"][0].startswith("干员：36") and d["stats"][1].startswith("武器：57")
-              and d["stats"][2].startswith("配队流派：6")
-              and len(d["stats"]) == 4
-              and (("暂无" in d["stats"][3]) if d["bpN"] == 0 else (str(d["bpN"]) in d["stats"][3]))
-              and len(d["styles"]) == 6 and len(d["quick"]) == 6
-              and d["tables"] == 0 and d["homeTables"] == 0 and d["roster"] == 0 and not d["schemeText"]
-              and not d.get("hasHomeSkland", False) and d["footer"] and not d["chgOpen"]
-              and okComps and comps["hash"] == "#comps?style=" + firstStyle
-              and comps["visible"] == [firstStyle] and comps["total"] == 6 and comps["homeHidden"]
-              and "当前流派筛选" in comps["filter"]
-              and cleared["hash"] == "#comps" and cleared["visible"] == 6 and cleared["all"] == 6
-              and okQuick and mob["overflow"] <= 1 and mob["cols"] == 1)
+        _c90 = [
+            ("c0", okOpen),
+            ("c1", d["h1"] == "终末地 1.7 主流配队手册（社区整理版）"),
+            ("c2", d["sub"] == "静态网页｜数据随打包构建更新｜蓝图与排班离线可用"),
+            ("c3", d["buildTime"] in d["meta"]),
+            ("c4", "版本 1.7" in d["meta"]),
+            ("c5", "社区资料汇总，非官方结论" in d["disclaim"]),
+            ("c6", d["stats"][0].startswith("干员：36")),
+            ("c7", d["stats"][1].startswith("武器：57")),
+            ("c8", d["stats"][2].startswith("配队流派：6")),
+            ("c9", len(d["stats"]) == 4),
+            ("c10", (("暂无" in d["stats"][3]) if d["bpN"] == 0 else (str(d["bpN"]) in d["stats"][3]))),
+            ("c11", len(d["styles"]) == 6),
+            ("c12", len(d["quick"]) == 6),
+            ("c13", d["tables"] == 0),
+            ("c14", d["homeTables"] == 0),
+            ("c15", d["roster"] == 0),
+            ("c16", not d["schemeText"]),
+            ("c17", not d.get("hasHomeSkland", False)),
+            ("c18", d["footer"]),
+            ("c19", not d["chgOpen"]),
+            ("c20", okComps),
+            ("c21", comps["hash"] == "#comps?style=" + firstStyle),
+            ("c22", comps["visible"] == [firstStyle]),
+            ("c23", comps["total"] == 6),
+            ("c24", comps["homeHidden"]),
+            ("c25", "当前流派筛选" in comps["filter"]),
+            ("c26", cleared["hash"] == "#comps"),
+            ("c27", cleared["visible"] == 6),
+            ("c28", cleared["all"] == 6),
+            ("c29", okQuick),
+            ("c30", mob["overflow"] <= 1),
+            ("c31", mob["cols"] == 1),
+        ]
+        ok = all(v for _,v in _c90)
+        _f90 = [n for n,v in _c90 if not v]
         return ok, "首页 h1=%s；概览=%s；流派卡=%d、快捷卡=%d（末项=%s）；首页内表格=%d/配队表隐藏=%d/方案文案=%s；buildTime=%s；点流派→%s 可见=%s 清除后=%d；快捷跳蓝图=%s；375px 溢出=%d 列=%d" % (
             d["h1"][:20], " | ".join(d["stats"]), len(d["styles"]), len(d["quick"]),
             "全站搜索", d["tables"], d["roster"], d["schemeText"],

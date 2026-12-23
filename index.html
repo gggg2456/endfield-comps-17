@@ -840,6 +840,11 @@
   .fx-carousel-nav{position:absolute;bottom:6px;right:8px;display:flex;gap:6px;z-index:2}
   .fx-carousel-nav button{background:#111418;border:1px solid var(--line-strong);color:var(--text);font-size:11px;padding:2px 8px;cursor:pointer}
   .fx-carousel-bg{position:absolute;inset:0;transition:background .6s ease;background:radial-gradient(ellipse at 30% 20%,rgba(124,196,255,.10),transparent 60%)}
+  button.fx-slide{font-family:inherit;text-align:left;cursor:pointer}
+  .fx-slide span{display:inline-block;margin-top:4px;font:10px var(--mono);color:var(--accent)}
+  .fx-carousel-tabs{position:absolute;left:8px;bottom:6px;z-index:3;display:flex;flex-wrap:wrap;gap:4px;max-width:calc(100% - 86px)}
+  .fx-carousel-tab{background:rgba(17,20,24,.85);border:1px solid var(--line-strong);color:#B9C3CE;font:9px var(--mono);padding:2px 6px;cursor:pointer;border-radius:10px}
+  .fx-carousel-tab:hover,.fx-carousel-tab.is-active{border-color:var(--accent);color:var(--accent)}
   @media (max-width:679px){.fx-carousel{height:140px}.fx-carousel .fx-slide{width:82%;margin-left:-41%}main{padding-bottom:76px}}
   @media (prefers-reduced-motion:reduce){.fx-reveal{opacity:1;transform:none;transition:none}.fx-slide{transition:none}.fx-spot::before{transition:none}}
   /* ---------- reduced motion ---------- */
@@ -7392,18 +7397,7 @@
         '<span>已核验蓝图：<b>' + homeStat(bpN) + '</b></span>' +
         '</div>' +
       '<div class="fx-event-bar"><div class="fx-event-card"><div class="fx-event-kicker">活动倒计时</div><div id="event-countdown" class="fx-event-clock">活动时间待公布</div><div id="event-name" class="fx-event-name"></div><details class="fx-event-set"><summary>设置活动时间</summary><input id="event-end-input" type="datetime-local"><button type="button" data-event-save="1">保存</button></details></div></div>' +
-      '<div id="fx-carousel" class="fx-carousel" aria-label="流派透视轮播"><div class="fx-carousel-bg"></div><div class="fx-carousel-stage"></div><div class="fx-carousel-nav"><button type="button" data-fx-carousel="prev">‹</button><button type="button" data-fx-carousel="next">›</button></div></div>' +
-      '<h2 class="home-sec">六大流派</h2><div class="home-styles" id="home-styles">' + archs.map(function (a) {
-        var core = [];
-        ((a.mainComp && a.mainComp.ops) || []).forEach(function (op) {
-          if (core.length < 3) { var nm = op && (op.ref || op.name); if (nm) core.push(nm); }
-        });
-        var n = (a.subComps || []).length;
-        return '<button class="home-style-card" type="button" data-home-style="' + esc(a.id) + '">' +
-          '<span class="hs-name">' + esc(a.name) + '</span>' +
-          '<span class="hs-core">核心干员：' + esc(core.join(" / ") || "待补") + '</span>' +
-          '<span class="hs-count">主方案 1 · 副方案 ' + n + '</span></button>';
-      }).join("") + '</div>' +
+      '<div id="fx-carousel" class="fx-carousel" aria-label="六大流派透视轮播"><div class="fx-carousel-bg"></div><div class="fx-carousel-stage"></div><div class="fx-carousel-tabs"></div><div class="fx-carousel-nav"><button type="button" data-fx-carousel="prev">‹</button><button type="button" data-fx-carousel="next">›</button></div></div>' +
       '<h2 class="home-sec">快捷功能</h2><div class="home-quick" id="home-quick">' +
         '<button class="home-quick-card" type="button" data-home-go="comps"><b>配队归档</b><span>共 ' + esc(String(archs.length + subsN)) + ' 套方案</span></button>' +
         '<button class="home-quick-card" type="button" data-home-go="wiki"><b>技能 Wiki</b><span>35 名干员帝江号技能</span></button>' +
@@ -9860,19 +9854,25 @@
       else el.classList.add("is-hidden");
     });
     var bg = root.querySelector(".fx-carousel-bg");
-    if (bg) bg.style.background = "radial-gradient(ellipse at " + (25 + fxCarouselIndex * 18) + "% 20%,rgba(" + [124, 224, 180, 196][fxCarouselIndex % 4] + "," + [196, 180, 124, 140][fxCarouselIndex % 4] + ",255,.12),transparent 62%)";
+    if (bg) bg.style.background = "radial-gradient(ellipse at " + (25 + fxCarouselIndex * 14) + "% 20%,rgba(" + [124, 224, 180, 196][fxCarouselIndex % 4] + "," + [196, 180, 124, 140][fxCarouselIndex % 4] + ",255,.12),transparent 62%)";
+    root.querySelectorAll(".fx-carousel-tab").forEach(function (tb, i) { tb.classList.toggle("is-active", i === fxCarouselIndex); });
   }
   function fxInitCarousel() {
     var root = document.getElementById("fx-carousel"); if (!root) return;
     var stage = root.querySelector(".fx-carousel-stage"); if (!stage) return;
     if (!stage.querySelector(".fx-slide")) {
       var arch = (state.data && state.data.archetypes) || [];
-      var slides = arch.slice(0, 4);
+      var slides = arch.slice(0, 6);
       if (!slides.length) { root.style.display = "none"; return; }
       root.style.display = "";
       stage.innerHTML = slides.map(function (a, i) {
-        return '<div class="fx-slide" data-fx-slide="' + i + '"><h4>' + esc(a.name || ("流派 " + (i + 1))) + '</h4><p>' + esc((a.tagline || "").slice(0, 90) || "六大流派之一") + '</p></div>';
+        var core = [];
+        ((a.mainComp && a.mainComp.ops) || []).forEach(function (op) { if (core.length < 3) { var nm = op && (op.ref || op.name); if (nm) core.push(nm); } });
+        var n = (a.subComps || []).length;
+        return '<button type="button" class="fx-slide" data-fx-slide="' + i + '" data-home-style="' + esc(a.id) + '"><h4>' + esc(a.name || ("流派 " + (i + 1))) + '</h4><p>核心干员：' + esc(core.join(" / ") || "待补") + '</p><span>主方案 1 · 副方案 ' + n + ' · 点击查看该队</span></button>';
       }).join("");
+      var tabs = root.querySelector(".fx-carousel-tabs");
+      if (tabs) tabs.innerHTML = slides.map(function (a, i) { return '<button type="button" class="fx-carousel-tab" data-fx-tab="' + i + '" data-home-style="' + esc(a.id) + '">' + esc(a.name || ("流派 " + (i + 1))) + '</button>'; }).join("");
     }
     if (fxCarouselTimer) clearInterval(fxCarouselTimer);
     fxUpdateCarousel();
