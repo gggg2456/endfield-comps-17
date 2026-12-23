@@ -161,7 +161,7 @@ def bilibili_blueprints():
             cat = "优化 / 衍生"
         url = "https://www.bilibili.com/video/" + bv
         out.append({
-            "id": "bp-" + bv + "-" + str(len(out)), "title": title, "name": title, "version": "1.7", "category": cat,
+            "id": "bp-" + bv + "-" + str(len(out)), "title": title, "label": str(b.get("label") or ""), "name": title, "version": "1.7", "category": cat,
             "sourcePlatform": "B站", "sourceAuthor": up, "sourceUrl": url, "sourceSummary": notes,
             "pageNote": notes, "pendingChecks": [], "verifyStatus": "complete" if codes else "partial",
             "mapType": str(b.get("map") or region), "map": str(b.get("map") or region), "region": region,

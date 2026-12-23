@@ -336,7 +336,7 @@ python tools/make_report.py        # 回填 P0-EXEC.yml（90 行 P0）/ P1-TARGE
 
 ## B站指定 UP 终末地 1.7 蓝图抓取
 
-- 数据源仅限三位 UP：魔法ZC目录、流星飞（MR流星飞）、萧然Q（萧然）；确认视频：BV1WVzWBuEoF、BV1sfzxBjEhJ（魔法ZC）；BV1j1yBzwE8z / BV12xy6zXEuN（流星飞重建/水坝阶段，BV12 为国际服复刻并已按 EF01 规范化）；BV1E6yBzvEk1、BV16QCbzGEyR（萧然Q 重建一/二/三阶段、应龙关与武陵毕业基建，b23.tv/NVgREgl → BV16QCbzGEyR 并注明实际 B 站作者）。蓝图库已按地图/地区拆分为 11 条并标记新手蓝图，详见下文。
+- 数据源仅限三位 UP：魔法ZC目录、流星飞（MR流星飞）、萧然Q（萧然）；确认视频：BV1WVzWBuEoF、BV1sfzxBjEhJ（魔法ZC）；BV1j1yBzwE8z / BV12xy6zXEuN（流星飞重建/水坝阶段，BV12 为国际服复刻并已按 EF01 规范化）；BV1E6yBzvEk1、BV16QCbzGEyR（萧然Q 重建一/二/三阶段、应龙关与武陵毕业基建，b23.tv/NVgREgl → BV16QCbzGEyR 并注明实际 B 站作者）。蓝图库已按地图/地区拆分为 73 张蓝图卡片（64 个唯一码，新手 11 张），详见下文。
 - 抓取脚本 `scripts/fetch_bilibili_blueprints.mjs`（Node，非前端直连）：按 UP 关键词调用 B 站搜索接口 `web-interface/search/type?search_type=video&order=pubdate`（每 UP 最多取 10 条）、逐条 `view` 详情与 `reply` 评论区提取 EF01 蓝图码；请求间低频 sleep，触发 -352/-412 时保留已有确认结果不清空；结果落盘为 `blueprints.json`（字段：`up, title, bvId, videoUrl, region, output, blueprintCodes, notes, sourceDate`）。运行：`node scripts/fetch_bilibili_blueprints.mjs --sleep 1000 --limit 10`。
 - `tools/build.py` 直接读取 `blueprints.json` 生成蓝图库静态数据；`tools/verify_data.py` 校验仅三位 UP、BV 链接一致、蓝图码 EF01 格式与无码标注「码在简介/评论区」。
 - 蓝图库卡片展示 UP 主、区域/产物、蓝图码（点击一键复制）、查看原视频（新窗口 B 站外链，不内嵌视频、不弹地图）；无公开蓝图码条目只显示视频链接并标注「码在简介/评论区」。

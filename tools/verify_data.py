@@ -501,9 +501,9 @@ def main():
                 err(where + " bvId 非法")
             if b.get("videoUrl") != "https://www.bilibili.com/video/" + bv:
                 err(where + " videoUrl 与 bvId 不一致")
-            uniq = bv + "|" + str(b.get("map") or "") + "|" + str(b.get("region") or "")
+            uniq = bv + "|" + str(b.get("map") or "") + "|" + str(b.get("region") or "") + "|" + str(b.get("label") or "") + "|" + ",".join(str(x) for x in (b.get("blueprintCodes") or []))
             if uniq in seen_bv:
-                err(where + " 同视频同地图/地区条目重复: " + uniq)
+                err(where + " 同视频同地图/地区/码条目重复: " + uniq)
             seen_bv.add(uniq)
             codes = b.get("blueprintCodes")
             if not isinstance(codes, list):

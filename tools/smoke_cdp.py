@@ -3118,7 +3118,7 @@ def run_checks(env, only):
         cdp.js("""const b=[...document.querySelectorAll('#site-nav .nav-item')].find(x=>x.textContent.trim()==='首页'); if(b)b.click(); return 1;""")
         time.sleep(0.25)
         needBvs = ["BV1WVzWBuEoF","BV1sfzxBjEhJ","BV1j1yBzwE8z","BV12xy6zXEuN","BV1E6yBzvEk1","BV16QCbzGEyR"]
-        ok = (okOpen and d0["cards"] == 11 and d0["count"] == "共 11 条已核对蓝图"
+        ok = (okOpen and d0["cards"] == 73 and d0["count"] == "共 73 条已核对蓝图"
               and d0["authors"] == ["魔法ZC目录","流星飞","萧然Q"]
               and set(d0["maps"]) >= {"四号谷地","武陵","北部禁区","应龙关"}
               and set(d0["regions"]) >= {"四号谷地","武陵","重建禁区","应龙关","首墩","旧水坝","武陵城"}
@@ -3130,9 +3130,9 @@ def run_checks(env, only):
               and newbie["cards"] >= 1 and "新手" in newbie["text"]
               and mapf["maps"] and all(x == "应龙关" for x in mapf["maps"]) and "应龙关" in mapf["text"]
               and okCopy and copied["copied"] == d0["firstCopy"] and "已复制蓝图码" in copied["toast"]
-              and len(filt["cards"]) == 3 and "魔法ZC目录" in filt["text"]
+              and len(filt["cards"]) == 45 and "魔法ZC目录" in filt["text"]
               and searched["cards"] == 1
-              and table["rows"] == 11 and table["active"] == "表格视图" and mob <= 1)
+              and table["rows"] == 73 and table["active"] == "表格视图" and mob <= 1)
         return ok, "蓝图条目=%d（%s）；地图=%s；地区数=%d；新手卡=%d/徽标=%d；码标签=%d；视频外链=%d（%d 个 BV 全含）且 target=_blank；复制按钮=%d，复制=%s；新手筛选=%d；地图筛选应龙关=%d；按 UP=%d；按码搜索=%d；表格=%d；无 iframe/地图=%s/%s；375px 溢出=%d" % (
             d0["cards"], "/".join(d0["authors"]), "/".join(d0["maps"]), len(d0["regions"]), d0["beginnerCards"], d0["beginnerBadges"], len(d0["labels"]),
             len(d0["videoLinks"]), len(needBvs), d0["copyCount"], copied["copied"], newbie["cards"], len(mapf["maps"]), len(filt["cards"]), searched["cards"], table["rows"], not d0["iframes"], not d0["hasMap"], mob)
