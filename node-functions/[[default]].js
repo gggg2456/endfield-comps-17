@@ -1,6 +1,7 @@
 // 腾讯云 EdgeOne Pages Node Functions 入口（[[default]].js 捕获全部 /api/* 路径）
 // 保留 server/skland-proxy.mjs 作为 Render/本地常驻 Node 入口；本文件在 EdgeOne 下提供同等协议 +
 // 多用户会话隔离（X-Session-Id）、IP+Session 限流、严格 CORS；token/cred/scanCode 仅存服务端内存且不下发前端。
+import express from "express";
 import { createClient, STORAGE_CREDENTIAL_KEY, STORAGE_OAUTH_TOKEN_KEY } from "skland-kit";
 
 const ALLOWED_ORIGINS = new Set(["https://gggg2456.github.io"]);
@@ -280,13 +281,16 @@ async function handle(req, res, url, origin) {
   return send(res, 404, { error: "not found" }, origin);
 }
 
-export default async function handler(req, res) {
-  const origin = String(req?.headers?.origin ?? req?.headers?.get?.("origin") ?? "");
-  const url = new URL(String(req?.url || "/"), "http://localhost");
+// EdgeOne Node Functions 规范：导出 Express 实例（由平台自动接管，不调用 app.listen）
+const app = express();
+app.disable("x-powered-by");
+app.use(async (req, res) => {
+  const origin = String(req?.headers?.origin || "");
+  const url = new URL(String(req.originalUrl || req.url || "/"), "http://localhost");
   try {
     await handle(req, res, url, origin);
   } catch (e) {
     if (!res.headersSent) send(res, 502, { error: "代理暂时不可用" }, origin);
   }
-}
-export const onRequest = handler;
+});
+export default app;
