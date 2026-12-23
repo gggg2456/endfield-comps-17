@@ -8362,6 +8362,11 @@
         sklandCountdownStop();
         return;
       }
+      if (/查询或确认失败|确认失败|扫码状态查询/.test(msg)) {
+        sklandSetStatus(msg + "；也可改用下方代码/凭证输入", false);
+        sklandCountdownStop();
+        return;
+      }
       if (remain > 0) {
         sklandSetStatus("后端正在唤醒，请稍候重试", false);
         sklandState.qrTimer = setTimeout(function () { sklandPollQr(ticket, device); }, 3000);
