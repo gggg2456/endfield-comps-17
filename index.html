@@ -7479,8 +7479,7 @@
   var NAV_FOR_VIEW = { home: "home", comps: "comps", arch: "comps", chars: "comps", wiki: "wiki", blueprints: "blueprints",
     inventory: "inventory", riic: "riic", riicreport: "riic" };
   var NAV_DOC_TITLES = { home: TITLE, comps: "配队 · 终末地 1.7", wiki: "技能 Wiki · 终末地 1.7", blueprints: "基建蓝图库 · 终末地 1.7",
- inventory: "BOX & 库存 · 终末地 1.7", riic: "基建排班 · 终末地 1.7", riicreport: "排班报告 · 终末地 1.7",
-    candidates: "搜索候选 · 终末地 1.7" };
+ inventory: "BOX & 库存 · 终末地 1.7", riic: "基建排班 · 终末地 1.7", riicreport: "排班报告 · 终末地 1.7" };
   var currentNav = null;
   function updateNav(key) {
     currentNav = key || "home";
@@ -7916,7 +7915,7 @@
           '<option value="play"' + (followFilters.sort === "play" ? " selected" : "") + '>播放量</option>' +
           '<option value="like"' + (followFilters.sort === "like" ? " selected" : "") + '>点赞</option>' +
           '<option value="favorite"' + (followFilters.sort === "favorite" ? " selected" : "") + '>收藏</option></select>' +
-        '<input id="follow-search" type="search" placeholder="搜索标题 / UP 主 / 蓝图码…" aria-label="搜索候选" value="' + esc(followFilters.query) + '">' +
+        '<input id="follow-search" type="search" placeholder="搜索标题 / UP 主 / 蓝图码…" aria-label="搜索关注候选" value="' + esc(followFilters.query) + '">' +
         '<label class="follow-import-label">导入候选数据<input type="file" id="follow-import" accept=".json"></label>' +
         '<span id="follow-count" class="follow-count"></span>' +
       '</div>' +
