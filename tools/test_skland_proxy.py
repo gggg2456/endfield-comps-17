@@ -154,6 +154,11 @@ def main():
     expected = hashlib.md5(mac.encode()).hexdigest()
     build_py = (root / "tools" / "build.py").read_text(encoding="utf-8")
     check("build.py 兼容低版本 Python UTC tzinfo 回退", "from datetime import datetime, tzinfo, timedelta" in build_py and "class _UTCTZ(tzinfo)" in build_py and "utc_build_stamp()" in build_py and "datetime.now(_UTC_TZ)" in build_py, "")
+    nf = root / "netlify" / "functions" / "skland.mjs"
+    nf_txt = nf.read_text(encoding="utf-8") if nf.exists() else ""
+    check("Netlify Functions v2 入口复用 shared core 并配置路径", bool(nf_txt) and "createSklandCore" in nf_txt and "server/skland-core.mjs" in nf_txt and 'export const config' in nf_txt and '/api/skland/*' in nf_txt and '/health' in nf_txt, "")
+    tom = (root / "netlify.toml").read_text(encoding="utf-8") if (root / "netlify.toml").exists() else ""
+    check("netlify.toml 跳过构建并指向 functions", bool(tom) and 'functions = "netlify/functions"' in tom and 'command = "echo skip"' in tom, "")
     check("HMAC-SHA256 + MD5 签名向量", len(expected) == 32 and all(c in "0123456789abcdef" for c in expected), expected[:12])
     failed = 0
     for name, ok, detail in results:

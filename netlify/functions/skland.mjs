@@ -1,0 +1,20 @@
+// Netlify Functions v2 (Web 标准 Request -> Response) 入口，复用 server/skland-core.mjs。
+// Serverless 下仅保证代码/凭证同步；扫码轮询返回中性提示。
+import { createSklandCore } from "../../server/skland-core.mjs";
+
+const core = createSklandCore({ rejectQrOnVercel: true });
+
+export default async function handler(request, context) {
+  try {
+    return await core.handleWeb(request);
+  } catch (e) {
+    const origin = request.headers.get("origin") || "";
+    const allow = origin === "https://gggg2456.github.io" || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin) ? origin : "";
+    return new Response(JSON.stringify({ error: "代理暂时不可用" }), {
+      status: 502,
+      headers: { "Content-Type": "application/json; charset=utf-8", "Access-Control-Allow-Origin": allow },
+    });
+  }
+}
+
+export const config = { path: ["/api/skland/*", "/health"] };

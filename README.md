@@ -378,3 +378,9 @@ python tools/make_report.py        # 回填 P0-EXEC.yml（90 行 P0）/ P1-TARGE
 - CORS 白名单已加入 `https://endfield-comps-17.vercel.app`。
 - 访问 `https://endfield-comps-17.vercel.app/health` 应返回 `{"ok":true,...}`；二维码轮询在 Vercel Serverless 下不可用，请使用「代码 / 凭证输入」同步干员。
 - 若该 `*.vercel.app` 域名在本地网络打不开，属于网络可达性问题，可改用本地 `npm start` + 代理地址 `http://127.0.0.1:8787`，或后续绑定自有正式域名。
+
+## Netlify 免费部署（无需信用卡；仅代码/凭证同步）
+
+- 当前 `*.vercel.app` 域名在部分网络不可达（DNS 被解析到受限地址），已移除 Vercel 默认代理地址；前端恢复空默认，仍可在弹窗「代理地址」手动填写。
+- 新增 `netlify.toml` 与 `netlify/functions/skland.mjs`（Netlify Functions v2，复用 `server/skland-core.mjs`）：`/api/skland/*` 与 `/health` 由函数处理，代码/凭证同步在单次请求内完成；扫码轮询在 Serverless 下返回中性提示「当前部署不支持扫码轮询，请使用下方代码/凭证输入；如需扫码请使用本地常驻 Node 后端」。
+- 部署步骤：打开 `https://app.netlify.com/start/deploy?repository=https://github.com/gggg2456/endfield-comps-17` → GitHub 登录授权 → 直接 Deploy（Build command 保持 `echo skip`，Functions 目录 `netlify/functions`）→ 得到 `https://xxxx.netlify.app`；打开 `/health` 应为 200；把该地址填入站点弹窗「代理地址」即可用凭证/代码同步。
