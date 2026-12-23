@@ -1,0 +1,6 @@
+.git
+node_modules
+verify-out
+images
+vendor
+*.log
