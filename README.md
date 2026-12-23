@@ -362,6 +362,14 @@ python tools/make_report.py        # 回填 P0-EXEC.yml（90 行 P0）/ P1-TARGE
 ## 腾讯云 EdgeOne Pages Node Functions
 
 - 服务端入口：`node-functions/[[default]].js`（捕获全部 `/api/*` 与 `/health`），导出 Web 标准 `onRequest(context)`（兼容 `Request` 或 `{ request }`，返回标准 `Response`，不使用 Node `res.headersSent`）；直接复用 `skland-kit@0.3.5` 真实设备 dId/签名协议，覆盖 `/api/skland/qr/create|qr/check|auth/exchange|box/fetch|token|clear` 与 `/health`。
-- 多用户隔离：前端每次扫码/凭证流程用 `crypto.randomUUID()` 生成随机 `X-Session-Id` 并放在请求头；EdgeOne 后端按 `sid|ticket` / `sid|sessionId` 隔离扫码状态、会话与凭据，10 分钟 TTL 清理；`scanCode` 仅在服务端内存保存，`/qr/check` 不向前端返回，`/auth/exchange` 只收票据；token/cred/scanCode/data.content 不写日志、不返回前端。
-- 限流与 CORS：按 `IP + X-Session-Id` 60 秒窗口限流（扫码创建/凭证 12 次/分，其余 90 次/分，超限 429 + Retry-After）；CORS 仅允许 `https://gggg2456.github.io`、`http://localhost:*`、`http://127.0.0.1:*`，`Allow-Headers` 含 `X-Session-Id`。
-- 原有 `server/skland-proxy.mjs` 保持不变，继续用于 Render/本地 `npm start`；前端兼容两种后端（EdgeOne 票据交换 / Node 旧协议）。
+- 多用户隔离：前端每次扫码/凭证流程用 `crypto.randomUUID()` 生成随机 `X-Session-Id`，写入当前页面内存并备份到 `sessionStorage["ef_skland_sid"]`，所有代理请求带该请求头；后端按 `sid|ticket` / `sid|sessionId` 隔离扫码状态、轮询结果、会话与凭据，10 分钟 TTL 清理；缺失/非法 sessionId 返回中性 400，不共用全局会话；`scanCode` 仅服务端内存保存，`/qr/check` 不返回，`/auth/exchange` 只收票据；`/box/fetch` 成功后立即释放会话，凭证流程返回即释放；token/cred/scanCode/data.content 不写日志、不返回前端、不持久化。
+- 限流与 CORS：按 `IP + X-Session-Id` 60 秒窗口限流（扫码创建/凭证 10 次/分，其余 20 次/分；单 session 最多 3 个活跃扫码、单 IP 最多 20 个活跃扫码；超限 429 + Retry-After 中性提示）；CORS 仅允许 `https://gggg2456.github.io`、`https://endfield-comps-17-dpaq2k110evm.edgeone.run`、`http://localhost:*`、`http://127.0.0.1:*`，`Access-Control-Allow-Headers: Content-Type, Accept, X-Session-Id`。
+- `server/skland-proxy.mjs` 保持原有 0.0.0.0/PORT/`/health`/Vercel 行为，供 Render 与本地 `npm start`/`node server/skland-proxy.mjs`；前端兼容两种后端（票据交换 / 旧 Node scanCode 响应），代理地址 `window.__SKLAND_PROXY_BASE__` 保持空待 EdgeOne HTTPS 地址部署后回填。
+
+
+## EdgeOne 公开地址与默认代理
+
+- EdgeOne 预览地址：`https://endfield-comps-17-dpaq2k110evm.edgeone.run`。当前该预览域名直接访问 `/health`、`/api/skland/health` 会返回 `401 eo_time missing`（平台临时访问校验）；需要在 EdgeOne 控制台**绑定正式默认域名并关闭预览访问校验**后，公共访问才不依赖 `eo_token/eo_time`。不要把临时 `eo_token` 写死进页面。正式域名确定后，同步更新 `window.__SKLAND_PROXY_BASE__` 与 CORS 白名单即可。
+- 前端默认 `window.__SKLAND_PROXY_BASE__` 已指向该地址；从 EdgeOne 域名直接打开页面时优先走同源相对路径 `/api/skland/...`，弹窗「代理地址」仍可手动覆盖并保存到 `localStorage["ef_skland_proxy_base"]`。
+- CORS 白名单：`https://gggg2456.github.io`、`https://endfield-comps-17-dpaq2k110evm.edgeone.run`、本地 `http://localhost:*` / `http://127.0.0.1:*`；允许请求头 `X-Session-Id, Content-Type`，支持 OPTIONS 预检。
+- 若 EdgeOne 项目的默认域名后续更换或启用了访问校验，请在 EdgeOne 控制台绑定正式默认域名/关闭访问校验，并同步修改 `window.__SKLAND_PROXY_BASE__` 与 CORS 白名单；不要把临时 `eo_token` 写死进页面。

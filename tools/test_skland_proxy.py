@@ -129,19 +129,22 @@ def main():
     import pathlib, hashlib, hmac as _hmac
     root = pathlib.Path(__file__).resolve().parent.parent
     srv = (root / "server" / "skland-proxy.mjs").read_text(encoding="utf-8")
+    core = (root / "server" / "skland-core.mjs").read_text(encoding="utf-8") if (root / "server" / "skland-core.mjs").exists() else ""
     pkg = json.loads((root / "package.json").read_text(encoding="utf-8"))
-    check("后端监听 0.0.0.0 + PORT", 'process.env.HOST || "0.0.0.0"' in srv and "process.env.PORT" in srv, "")
-    check("后端 /health 返回 200", 'url.pathname === "/health"' in srv and 'ok: true' in srv, "")
-    check("CORS 白名单含 Pages 与 localhost/127", "https://gggg2456.github.io" in srv and "localhost" in srv and "127" in srv and '"OPTIONS"' in srv, "")
+    check("后端监听 0.0.0.0 + PORT", 'process.env.HOST || "0.0.0.0"' in srv and "process.env.PORT" in srv and "createSklandCore" in srv, "")
+    check("后端 /health 返回 200", 'url.pathname === "/health"' in core and 'ok: true' in core, "")
+    check("CORS 白名单含 Pages 与 localhost/127", "https://gggg2456.github.io" in core and "localhost" in core and "127" in core and '"OPTIONS"' in core and "X-Session-Id" in core, "")
     check("skland-kit 依赖与 start 脚本", pkg.get("dependencies", {}).get("skland-kit") == "0.3.5" and pkg.get("scripts", {}).get("start") == "node server/skland-proxy.mjs", "")
     ry = (root / "render.yaml").read_text(encoding="utf-8") if (root / "render.yaml").exists() else ""
     check("render.yaml / vercel.json 就绪", bool(ry) and (root / "vercel.json").exists()
           and all(x in ry for x in ["runtime: node", "plan: free", "buildCommand: npm install", "startCommand: node server/skland-proxy.mjs", "healthCheckPath: /health"])
           and 'NODE_VERSION' in ry and 'value: "20"' in ry, "")
-    check("Vercel 环境 /qr 明确拒绝并引导 Render/常驻 Node", "VERCEL_QR_UNSUPPORTED" in srv and "请使用 Render/常驻 Node 部署" in srv, "")
+    check("Vercel 环境 /qr 明确拒绝并引导 Render/常驻 Node", "VERCEL_QR_UNSUPPORTED" in core and "请使用 Render/常驻 Node 部署" in core, "")
     readme = (root / "README.md").read_text(encoding="utf-8")
     check("README 顶部 Render Deploy Button 与 Vercel 限制说明", readme.startswith("[![Deploy to Render]") and "render.com/deploy?repo=https://github.com/gggg2456/endfield-comps-17" in readme and "Vercel Serverless 无法稳定保存扫码" in readme, "")
-    check("后端复用 skland-kit 真实设备方案", "skland-kit" in srv and "generateScanLoginUrl" in srv and "getEndfieldDetails" in srv, "")
+    check("共享核心复用 skland-kit 真实设备方案", "skland-kit" in core and "generateScanLoginUrl" in core and "getEndfieldDetails" in core, "")
+    check("多用户会话隔离/TTL/并发限制/限流", all(x in core for x in ["const sid = getSid", "sid + \"|\" + ticket", "sid + \"|\" + sessionId", "TTL", "allowRate", "TOO_MANY_SCANS", "RATE_LIMITED", "会话标识缺失或无效"]), "")
+    check("查询完成/clear 释放凭据", "sessions.delete(sid + \"|\" + sessionId)" in core and "for (const k of [...sessions.keys()]) if (k.startsWith(sid + \"|\")) sessions.delete(k)" in core and "凭证流程返回后即释放" in core, "")
     # 签名算法向量：md5(hex(hmac_sha256(token, path+query+body+timestamp+JSON(headers))))
     token = "test-token"; path = "/api/v1/game/player/binding"; query = ""; body = ""
     timestamp = "1700000000"
@@ -151,14 +154,14 @@ def main():
     expected = hashlib.md5(mac.encode()).hexdigest()
     nf = root / "node-functions" / "[[default]].js"
     nf_txt = nf.read_text(encoding="utf-8") if nf.exists() else ""
-    check("EdgeOne Node Functions 导出 Web 标准 onRequest(context)", bool(nf_txt) and "export async function onRequest(context)" in nf_txt and "export default onRequest" in nf_txt and "new Response(" in nf_txt and "res.headersSent" not in nf_txt, "")
+    check("EdgeOne Node Functions 导出 Web 标准 onRequest(context) 并复用共享核心", bool(nf_txt) and "export async function onRequest(context)" in nf_txt and "export default onRequest" in nf_txt and "createSklandCore" in nf_txt and "server/skland-core.mjs" in nf_txt and "res.headersSent" not in nf_txt, "")
     nf_pkg = (root / "node-functions" / "package.json").read_text(encoding="utf-8") if (root / "node-functions" / "package.json").exists() else ""
     check("node-functions 目录内含 skland-kit 依赖", bool(nf_pkg) and "skland-kit" in nf_pkg, "")
-    check("EdgeOne 覆盖 /api/skland 路由与 /health", all(p in nf_txt for p in ["/api/skland/qr/create", "/api/skland/qr/check", "/api/skland/auth/exchange", "/api/skland/box/fetch", "/api/skland/token", '"/health"']), "")
-    check("EdgeOne X-Session-Id 会话隔离 + 限流 + CORS 白名单", "X-Session-Id" in nf_txt and "allowRate" in nf_txt and "429" in nf_txt and "https://gggg2456.github.io" in nf_txt and "sessions.get(sid" in nf_txt, "")
-    check("EdgeOne 不下发 scanCode/token/cred", "out.scanCode" not in nf_txt and "scanCode," not in nf_txt and "cred:" not in nf_txt.split("return send(res, 200, { ...payload")[0][-200:], "")
+    check("共享核心覆盖 /api/skland 路由与 /health", all(p in core for p in ["/api/skland/qr/create", "/api/skland/qr/check", "/api/skland/auth/exchange", "/api/skland/box/fetch", "/api/skland/token", '"/health"']), "")
+    check("共享核心 X-Session-Id 会话隔离 + 限流 + CORS 白名单", "X-Session-Id" in core and "allowRate" in core and "429" in core and "https://gggg2456.github.io" in core and "sessions.get(sid" in core, "")
+    check("不下发 scanCode/token/cred", "out.scanCode" not in core and "scanCode," not in core and "cred:" not in core.split("return jsonResponse(200, { ...payload")[0][-300:], "")
     fe = (root / "index.html").read_text(encoding="utf-8")
-    check("前端每次流程生成 X-Session-Id 且不使用随机 dId", "X-Session-Id" in fe and "sklandNewFlowSid" in fe and "randomUUID" in fe and "generateScanLoginUrl" in nf_txt, "")
+    check("前端每次流程生成 X-Session-Id 且不使用随机 dId", "X-Session-Id" in fe and "sklandNewFlowSid" in fe and "randomUUID" in fe and "generateScanLoginUrl" in core, "")
     check("README 记录 EdgeOne Node Functions 部署", (root / "README.md").read_text(encoding="utf-8").find("node-functions/[[default]].js") >= 0, "")
     build_py = (root / "tools" / "build.py").read_text(encoding="utf-8")
     check("build.py 兼容低版本 Python UTC tzinfo 回退", "from datetime import datetime, tzinfo, timedelta" in build_py and "class _UTCTZ(tzinfo)" in build_py and "utc_build_stamp()" in build_py and "datetime.now(_UTC_TZ)" in build_py, "")

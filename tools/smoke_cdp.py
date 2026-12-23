@@ -3187,7 +3187,8 @@ def run_checks(env, only):
           window.__skCalls = []; window.__skQrCount = 0;
           window.fetch = function (url, init) {
             url = String(url || ''); init = init || {};
-            window.__skCalls.push({ url: url, method: init.method || 'GET', cred: init.credentials || '', body: init.body || '' });
+            const _h = (init && init.headers) || {};
+            window.__skCalls.push({ url: url, method: init.method || 'GET', cred: init.credentials || '', body: init.body || '', sid: _h['X-Session-Id'] || _h['x-session-id'] || '' });
             var out, status = 200;
             if (url.indexOf('/api/skland/qr/create') === 0) {
               out = { ticket: 'T1', device: 'D1', qrUrl: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==' };
@@ -3656,6 +3657,7 @@ def run_checks(env, only):
         cdp.js("window.__SKLAND_PROXY_BASE__ = ''; ['endfield_owned_ops','endfield_owned_weapons','ef_skland_proxy_base','ef_skland_agreed'].forEach(function(k){ localStorage.removeItem(k); try{sessionStorage.removeItem(k)}catch(e){} }); return 1;")
         cdp.send("Page.reload", {"ignoreCache": True})
         cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
+        cdp.js("window.__SKLAND_PROXY_BASE__ = ''; try { sessionStorage.removeItem('ef_skland_sid'); } catch(e){} return 1;")
         side0 = cdp.jsjson("""
           const sa = document.getElementById('sidebar-account');
           return { exists: !!sa, text: sa ? sa.textContent : '', btn: !!(sa && sa.querySelector('[data-skland-action=\"start\"]')) };""")

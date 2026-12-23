@@ -5,7 +5,8 @@
       "blueprints.json",
       "images/**",
       "riic/**",
-      "vendor/**"
+      "vendor/**",
+      "server/**"
     ]
   },
   "buildCommand": "echo skip"
