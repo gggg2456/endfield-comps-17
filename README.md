@@ -371,3 +371,10 @@ python tools/make_report.py        # 回填 P0-EXEC.yml（90 行 P0）/ P1-TARGE
 - 步骤：打开 `https://vercel.com/new/clone?repository-url=https://github.com/gggg2456/endfield-comps-17`（或 Vercel 控制台 New Project 选该仓库）→ 用 GitHub 登录 → 直接 Deploy（不要改 Build Command；`vercel-build` 已跳过构建，`vercel.json` 已把全部路由交给 `server/skland-proxy.mjs`）→ 得到 `https://xxxx.vercel.app`。
 - 打开 `https://xxxx.vercel.app/health` 应为 200；回到站点「我的 Box → 森空岛同步」，代理地址填该 Vercel 地址并保存；粘贴凭证即可同步干员（无需扫码）。扫码请在本机运行 `npm start` + 代理地址 `http://127.0.0.1:8787`。
 - `vercel.json` 若被 Vercel 新版识别异常，可在项目 Settings → Build & Development Settings 选择 Framework Preset: Other，Root Directory `./`，Build Command 覆盖为 `echo skip`，Output Directory 留空后重新部署。
+
+## Vercel 后端已回填
+
+- 前端默认代理地址已设为 `https://endfield-comps-17.vercel.app`（弹窗「代理地址」仍可手动覆盖，优先级更高）。
+- CORS 白名单已加入 `https://endfield-comps-17.vercel.app`。
+- 访问 `https://endfield-comps-17.vercel.app/health` 应返回 `{"ok":true,...}`；二维码轮询在 Vercel Serverless 下不可用，请使用「代码 / 凭证输入」同步干员。
+- 若该 `*.vercel.app` 域名在本地网络打不开，属于网络可达性问题，可改用本地 `npm start` + 代理地址 `http://127.0.0.1:8787`，或后续绑定自有正式域名。

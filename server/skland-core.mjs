@@ -4,7 +4,7 @@
 import { createClient, STORAGE_CREDENTIAL_KEY, STORAGE_OAUTH_TOKEN_KEY } from "skland-kit";
 
 export function createSklandCore(options = {}) {
-const ALLOWED_ORIGINS = new Set(["https://gggg2456.github.io"]);
+const ALLOWED_ORIGINS = new Set(["https://gggg2456.github.io", "https://endfield-comps-17.vercel.app"]);
 const ALLOW_LOCAL_RE = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 const TTL = 10 * 60 * 1000;
 const sessions = new Map();
