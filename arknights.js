@@ -219,12 +219,6 @@
     return '<div class="ark-head"><h2>练卡建议</h2><span class="arch-en">TRAINING ADVICE</span></div><p class="plan-note">仅基于本地 Box 的静态规则：按稀有度与已收录基建技能推荐优先培养干员、理由与优先级；理由与优先级来自本地 Box。</p>' + boxSummary() +
       (rows.length ? table(["干员", "职业", "优先级", "理由（基建技能）"], rows) : '<div class="ark-card">尚未设置本地 Box：请到「基建排班 / 基建计算器」手动勾选或文件导入干员。</div>') + '<h3 class="home-sec">编辑 Box</h3>' + boxEditor(80);
   };
-  R.plan = function () {
-    var rows = A.plan.map(function (p, i) { var o = BY[p.name] || {}; return [esc(p.name), esc(p.target), o.rarity ? o.rarity + "★" : "待补", '<button class="btn-ghost" type="button" data-ark-act="plan-remove" data-ark-idx="' + i + '">移除</button>']; });
-    return '<div class="ark-head"><h2>养成规划</h2><span class="arch-en">PROGRESSION PLAN</span></div><p class="plan-note">把本地 Box 中要培养的干员加入规划队列并选择目标（精一/精二/专三）；规划只保存在本机，不编造材料数值。</p>' +
-      '<div class="ark-toolbar"><select data-ark-plan-op>' + OPS.filter(function (o) { return o.rarity >= 4; }).map(function (o) { return '<option value="' + esc(o.name) + '">' + esc(o.name) + ' ' + o.rarity + '★</option>'; }).join("") + '</select><select data-ark-plan-target><option value="精一">精一</option><option value="精二">精二</option><option value="专三">专三</option></select><button class="btn-ghost" type="button" data-ark-act="plan-add">加入规划</button></div>' +
-      (rows.length ? table(["干员", "目标", "星级", "操作"], rows) : '<div class="ark-card">规划队列为空：选择干员与目标后加入；可结合「练卡建议」和「养成计算」使用。</div>');
-  };
   R.check = function () {
     var b = boxOps(); var cnt = {}; b.forEach(function (o) { cnt[o.rarity] = (cnt[o.rarity] || 0) + 1; });
     var cover = {}; MAX_ROOMS.forEach(function (r) { cover[r] = 0; }); b.forEach(function (o) { baseRooms(o).forEach(function (r) { if (cover[r] !== undefined) cover[r]++; }); });
@@ -730,7 +724,7 @@
     setTimeout(loadArkGacha, 0);
     return head + '<div class="ark-toolbar"><button class="btn-ghost" type="button" data-ark-act="gacha-refresh">刷新抽卡数据</button></div><div id="ark-gacha-result" class="ark-card">正在从森空岛读取抽卡记录…</div>';
   };
-  var ARK_SLIDES = [["riic", "基建排班"], ["calc", "基建计算器"], ["plan", "养成规划"], ["cost", "养成计算"], ["recruit", "公招计算"], ["wiki", "技能Wiki"]];
+  var ARK_SLIDES = [["riic", "基建排班"], ["calc", "基建计算器"], ["mastery", "专精规划"], ["cost", "养成计算"], ["recruit", "公招计算"], ["wiki", "技能Wiki"]];
   var arkCarIdx = 0, arkCarTimer = null;
   function arkCarUpdate() {
     var root = document.getElementById("ark-carousel"); if (!root) return;
@@ -753,7 +747,7 @@
   }
   var VIEWS = [
     ["home", "首页"], ["riic", "基建排班"], ["calc", "基建计算器"],
-    ["plan", "养成规划"], ["check", "账号体检"], ["cost", "养成计算"], ["mastery", "专精规划"],
+    ["check", "账号体检"], ["cost", "养成计算"], ["mastery", "专精规划"],
     ["recruit", "公招计算"], ["wiki", "技能Wiki"], ["mat", "材料收益"], ["pull", "攒抽计算器"], ["data", "数据工具"], ["gacha", "抽卡分析"]
   ];
   function ensure() {
@@ -762,7 +756,7 @@
     if (!nav) {
       nav = document.createElement("nav"); nav.id = "ark-nav"; nav.className = "site-nav ark-nav"; nav.hidden = true; nav.setAttribute("aria-label", "明日方舟导航");
       nav.innerHTML = '<button class="nav-item" type="button" data-ark-view="home">首页</button><div class="ark-nav-group">基建</div>' + ["riic", "calc"].map(function (k) { return '<button class="nav-item" type="button" data-ark-view="' + k + '">' + labelOf(k) + '</button>'; }).join("") +
-        '<div class="ark-nav-group">养成</div>' + ["plan", "check", "cost", "mastery"].map(function (k) { return '<button class="nav-item" type="button" data-ark-view="' + k + '">' + labelOf(k) + '</button>'; }).join("") +
+        '<div class="ark-nav-group">养成</div>' + ["check", "cost", "mastery"].map(function (k) { return '<button class="nav-item" type="button" data-ark-view="' + k + '">' + labelOf(k) + '</button>'; }).join("") +
         '<div class="ark-nav-group">工具</div>' + ["recruit", "wiki", "mat", "pull", "data", "gacha"].map(function (k) { return '<button class="nav-item" type="button" data-ark-view="' + k + '">' + labelOf(k) + '</button>'; }).join("");
       var siteNav = document.getElementById("site-nav"); if (siteNav && siteNav.parentNode) siteNav.parentNode.insertBefore(nav, siteNav.nextSibling); else (document.getElementById("admin-sidebar") || document.body).appendChild(nav);
     }
