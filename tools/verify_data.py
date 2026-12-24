@@ -287,6 +287,43 @@ def check_characters(data, weapons):
     return chars, seen_names
 
 
+def check_multi_verify(obj, tag, field="verification"):
+    v = obj.get(field) if isinstance(obj, dict) else None
+    if not isinstance(v, dict):
+        err(tag + " 缺少 %s（多方核验记录，未通过不得上项目）" % field); return
+    if v.get("status") != "verified" or v.get("confirmed") is not True:
+        err(tag + " 未通过多方核验（status=verified 且 confirmed=true 才可上项目）")
+    srcs = v.get("sources")
+    uniq = set()
+    if isinstance(srcs, list):
+        uniq = {x.strip() for x in srcs if isinstance(x, str) and x.strip()}
+    if len(uniq) < 2:
+        err(tag + " 多方核验来源不足：至少需要 2 个独立来源，实际 %r" % sorted(uniq))
+    if not (v.get("checkedAt") or "").strip():
+        err(tag + " 多方核验缺少 checkedAt")
+
+
+def check_multi_verification(data):
+    for a in data.get("archetypes") or []:
+        if not isinstance(a, dict):
+            continue
+        mc = a.get("mainComp")
+        if isinstance(mc, dict):
+            check_multi_verify(mc, "archetypes[%s].mainComp" % a.get("id"))
+        for sc in a.get("subComps") or []:
+            if isinstance(sc, dict):
+                check_multi_verify(sc, "archetypes[%s].subComps[%s]" % (a.get("id"), sc.get("id")))
+    for c in data.get("characters") or []:
+        if not isinstance(c, dict):
+            continue
+        has_eq = bool(c.get("equipment")) or any(bool(v.get("items")) for v in (c.get("equipmentVariants") or []) if isinstance(v, dict))
+        if has_eq:
+            check_multi_verify(c, "characters[%s]" % c.get("name"), "equipmentVerification")
+    for name, w in (data.get("weapons") or {}).items():
+        if isinstance(w, dict):
+            check_multi_verify(w, "weapons[%s]" % name)
+
+
 def check_comp(comp, where, comp_ids, char_names):
     if not isinstance(comp, dict):
         err(where + " 不是对象"); return
@@ -373,6 +410,8 @@ def main():
             data = json.load(fh)
     except Exception as exc:  # noqa: BLE001
         err("comps.json 解析失败: %s" % exc); return finish(args)
+
+    check_multi_verification(data)
 
     ELEMENTS = data.get("elements") or {}
     ICON_BASE = data.get("iconBase") or ""

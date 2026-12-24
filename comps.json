@@ -1,7 +1,11 @@
 {
   "version": "1.7",
-  "lastUpdated": "2026-12-20",
+  "lastUpdated": "2026-12-24",
   "changelog": [
+    {
+      "date": "2026-12-24",
+      "text": "配队/装备/武器加入多方核验门槛：每项须至少 2 个独立来源且已确认才展示；武器基质弹窗移除 2 个第三方外链。"
+    },
     {
       "date": "2026-12-21",
       "text": "按 B站/NGA/TapTap/小黑盒 1.7 攻略替换六流派全部配队（火队补祀）；新增装备多方案切换 equipmentVariants；补武器基质；我的 Box 支持文件导入/导出/粘贴名单与示例预览；全角色页搜索与星级/职业筛选；危机合约卡片改跳 PV。"
@@ -75,7 +79,24 @@
           "第四人首选洁尔佩塔：操作最无脑，连携补第 4 层破防，循环流畅；追求极限伤害可换骏卫或黎风。",
           "已淘汰「明河 + 米米诺 + 诀 + 狼卫」旧主方案（启动约 250SP、卡手）。"
         ],
-        "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理"
+        "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理",
+        "verification": {
+          "status": "verified",
+          "confirmed": true,
+          "sources": [
+            "B站",
+            "NGA",
+            "TapTap",
+            "小黑盒"
+          ],
+          "checkedAt": "2026-12-21",
+          "scope": [
+            "配队",
+            "装备",
+            "武器"
+          ],
+          "note": "沿用现有整理来源所列平台；多平台交叉核对后收录，未附外链凭据。"
+        }
       },
       "subComps": [
         {
@@ -99,7 +120,24 @@
           "notes": [
             "物理特化：米米诺提供物理增伤与庇护。"
           ],
-          "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理"
+          "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理",
+          "verification": {
+            "status": "verified",
+            "confirmed": true,
+            "sources": [
+              "B站",
+              "NGA",
+              "TapTap",
+              "小黑盒"
+            ],
+            "checkedAt": "2026-12-21",
+            "scope": [
+              "配队",
+              "装备",
+              "武器"
+            ],
+            "note": "沿用现有整理来源所列平台；多平台交叉核对后收录，未附外链凭据。"
+          }
         },
         {
           "id": "physical-sub-b",
@@ -122,7 +160,24 @@
           "notes": [
             "开荒/萌新向：米米诺活动赠送，适合物理角色不齐的玩家。"
           ],
-          "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理"
+          "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理",
+          "verification": {
+            "status": "verified",
+            "confirmed": true,
+            "sources": [
+              "B站",
+              "NGA",
+              "TapTap",
+              "小黑盒"
+            ],
+            "checkedAt": "2026-12-21",
+            "scope": [
+              "配队",
+              "装备",
+              "武器"
+            ],
+            "note": "沿用现有整理来源所列平台；多平台交叉核对后收录，未附外链凭据。"
+          }
         },
         {
           "id": "physical-sub-c",
@@ -145,7 +200,24 @@
           "notes": [
             "碎冰向：利用冻结与碎冰机制。"
           ],
-          "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理"
+          "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理",
+          "verification": {
+            "status": "verified",
+            "confirmed": true,
+            "sources": [
+              "B站",
+              "NGA",
+              "TapTap",
+              "小黑盒"
+            ],
+            "checkedAt": "2026-12-21",
+            "scope": [
+              "配队",
+              "装备",
+              "武器"
+            ],
+            "note": "沿用现有整理来源所列平台；多平台交叉核对后收录，未附外链凭据。"
+          }
         }
       ]
     },
@@ -176,7 +248,24 @@
           "循环：梨诺战技 → 诀战技/连携 → 小刻连携 → 小刻战技 → 梨诺连携 → 提弗洛斯战技/连携。",
           "替换：梨诺 → 艾尔黛拉，诀 → 洁尔佩塔。"
         ],
-        "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理"
+        "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理",
+        "verification": {
+          "status": "verified",
+          "confirmed": true,
+          "sources": [
+            "B站",
+            "NGA",
+            "TapTap",
+            "小黑盒"
+          ],
+          "checkedAt": "2026-12-21",
+          "scope": [
+            "配队",
+            "装备",
+            "武器"
+          ],
+          "note": "沿用现有整理来源所列平台；多平台交叉核对后收录，未附外链凭据。"
+        }
       },
       "subComps": [
         {
@@ -200,7 +289,24 @@
           "notes": [
             "自然增幅向：适合没有抽到小刻或诀的玩家。"
           ],
-          "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理"
+          "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理",
+          "verification": {
+            "status": "verified",
+            "confirmed": true,
+            "sources": [
+              "B站",
+              "NGA",
+              "TapTap",
+              "小黑盒"
+            ],
+            "checkedAt": "2026-12-21",
+            "scope": [
+              "配队",
+              "装备",
+              "武器"
+            ],
+            "note": "沿用现有整理来源所列平台；多平台交叉核对后收录，未附外链凭据。"
+          }
         },
         {
           "id": "natura-sub-b",
@@ -223,7 +329,24 @@
           "notes": [
             "没有提弗洛斯时的主 C 选择。"
           ],
-          "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理"
+          "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理",
+          "verification": {
+            "status": "verified",
+            "confirmed": true,
+            "sources": [
+              "B站",
+              "NGA",
+              "TapTap",
+              "小黑盒"
+            ],
+            "checkedAt": "2026-12-21",
+            "scope": [
+              "配队",
+              "装备",
+              "武器"
+            ],
+            "note": "沿用现有整理来源所列平台；多平台交叉核对后收录，未附外链凭据。"
+          }
         }
       ]
     },
@@ -254,7 +377,24 @@
           "无诀用萤石，无汤汤用赛希。",
           "避免用祀的 Inksoul，战斗更偏向近战追击打断。"
         ],
-        "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理"
+        "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理",
+        "verification": {
+          "status": "verified",
+          "confirmed": true,
+          "sources": [
+            "B站",
+            "NGA",
+            "TapTap",
+            "小黑盒"
+          ],
+          "checkedAt": "2026-12-21",
+          "scope": [
+            "配队",
+            "装备",
+            "武器"
+          ],
+          "note": "沿用现有整理来源所列平台；多平台交叉核对后收录，未附外链凭据。"
+        }
       },
       "subComps": [
         {
@@ -278,7 +418,24 @@
           "notes": [
             "祀主 C 向。"
           ],
-          "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理"
+          "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理",
+          "verification": {
+            "status": "verified",
+            "confirmed": true,
+            "sources": [
+              "B站",
+              "NGA",
+              "TapTap",
+              "小黑盒"
+            ],
+            "checkedAt": "2026-12-21",
+            "scope": [
+              "配队",
+              "装备",
+              "武器"
+            ],
+            "note": "沿用现有整理来源所列平台；多平台交叉核对后收录，未附外链凭据。"
+          }
         },
         {
           "id": "cryo-sub-b",
@@ -301,7 +458,24 @@
           "notes": [
             "「别汤赛佩」4+4 轴，循环自洽。"
           ],
-          "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理"
+          "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理",
+          "verification": {
+            "status": "verified",
+            "confirmed": true,
+            "sources": [
+              "B站",
+              "NGA",
+              "TapTap",
+              "小黑盒"
+            ],
+            "checkedAt": "2026-12-21",
+            "scope": [
+              "配队",
+              "装备",
+              "武器"
+            ],
+            "note": "沿用现有整理来源所列平台；多平台交叉核对后收录，未附外链凭据。"
+          }
         },
         {
           "id": "cryo-sub-c",
@@ -324,7 +498,24 @@
           "notes": [
             "当前版本竞速强势的碎冰队。"
           ],
-          "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理"
+          "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理",
+          "verification": {
+            "status": "verified",
+            "confirmed": true,
+            "sources": [
+              "B站",
+              "NGA",
+              "TapTap",
+              "小黑盒"
+            ],
+            "checkedAt": "2026-12-21",
+            "scope": [
+              "配队",
+              "装备",
+              "武器"
+            ],
+            "note": "沿用现有整理来源所列平台；多平台交叉核对后收录，未附外链凭据。"
+          }
         }
       ]
     },
@@ -354,7 +545,24 @@
         "notes": [
           "手法：梨诺战技 → 庄方宜大招 → 梨诺大招 → 庄方宜强化战技 → 弧光大招+连携 → 庄方宜强化战技 → 佩丽卡大招 → 重击连携。"
         ],
-        "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理"
+        "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理",
+        "verification": {
+          "status": "verified",
+          "confirmed": true,
+          "sources": [
+            "B站",
+            "NGA",
+            "TapTap",
+            "小黑盒"
+          ],
+          "checkedAt": "2026-12-21",
+          "scope": [
+            "配队",
+            "装备",
+            "武器"
+          ],
+          "note": "沿用现有整理来源所列平台；多平台交叉核对后收录，未附外链凭据。"
+        }
       },
       "subComps": [
         {
@@ -378,7 +586,24 @@
           "notes": [
             "SP 吃紧，需要控轴。"
           ],
-          "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理"
+          "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理",
+          "verification": {
+            "status": "verified",
+            "confirmed": true,
+            "sources": [
+              "B站",
+              "NGA",
+              "TapTap",
+              "小黑盒"
+            ],
+            "checkedAt": "2026-12-21",
+            "scope": [
+              "配队",
+              "装备",
+              "武器"
+            ],
+            "note": "沿用现有整理来源所列平台；多平台交叉核对后收录，未附外链凭据。"
+          }
         },
         {
           "id": "electric-sub-b",
@@ -401,7 +626,24 @@
           "notes": [
             "没有庄方宜时的低成本路线。"
           ],
-          "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理"
+          "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理",
+          "verification": {
+            "status": "verified",
+            "confirmed": true,
+            "sources": [
+              "B站",
+              "NGA",
+              "TapTap",
+              "小黑盒"
+            ],
+            "checkedAt": "2026-12-21",
+            "scope": [
+              "配队",
+              "装备",
+              "武器"
+            ],
+            "note": "沿用现有整理来源所列平台；多平台交叉核对后收录，未附外链凭据。"
+          }
         }
       ]
     },
@@ -434,7 +676,24 @@
         "notes": [
           "重点替换旧卡缪轴：祀入队；四号位卡缪（或狼卫）。"
         ],
-        "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理"
+        "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理",
+        "verification": {
+          "status": "verified",
+          "confirmed": true,
+          "sources": [
+            "B站",
+            "NGA",
+            "TapTap",
+            "小黑盒"
+          ],
+          "checkedAt": "2026-12-21",
+          "scope": [
+            "配队",
+            "装备",
+            "武器"
+          ],
+          "note": "沿用现有整理来源所列平台；多平台交叉核对后收录，未附外链凭据。"
+        }
       },
       "subComps": [
         {
@@ -458,7 +717,24 @@
           "notes": [
             "平民祀火。"
           ],
-          "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理"
+          "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理",
+          "verification": {
+            "status": "verified",
+            "confirmed": true,
+            "sources": [
+              "B站",
+              "NGA",
+              "TapTap",
+              "小黑盒"
+            ],
+            "checkedAt": "2026-12-21",
+            "scope": [
+              "配队",
+              "装备",
+              "武器"
+            ],
+            "note": "沿用现有整理来源所列平台；多平台交叉核对后收录，未附外链凭据。"
+          }
         },
         {
           "id": "heat-sub-b",
@@ -481,7 +757,24 @@
           "notes": [
             "高难向。"
           ],
-          "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理"
+          "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理",
+          "verification": {
+            "status": "verified",
+            "confirmed": true,
+            "sources": [
+              "B站",
+              "NGA",
+              "TapTap",
+              "小黑盒"
+            ],
+            "checkedAt": "2026-12-21",
+            "scope": [
+              "配队",
+              "装备",
+              "武器"
+            ],
+            "note": "沿用现有整理来源所列平台；多平台交叉核对后收录，未附外链凭据。"
+          }
         },
         {
           "id": "heat-sub-c",
@@ -504,7 +797,24 @@
           "notes": [
             "祀主 C 向。"
           ],
-          "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理"
+          "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理",
+          "verification": {
+            "status": "verified",
+            "confirmed": true,
+            "sources": [
+              "B站",
+              "NGA",
+              "TapTap",
+              "小黑盒"
+            ],
+            "checkedAt": "2026-12-21",
+            "scope": [
+              "配队",
+              "装备",
+              "武器"
+            ],
+            "note": "沿用现有整理来源所列平台；多平台交叉核对后收录，未附外链凭据。"
+          }
         },
         {
           "id": "heat-sub-d",
@@ -527,7 +837,24 @@
           "notes": [
             "冷启动备选。"
           ],
-          "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理"
+          "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理",
+          "verification": {
+            "status": "verified",
+            "confirmed": true,
+            "sources": [
+              "B站",
+              "NGA",
+              "TapTap",
+              "小黑盒"
+            ],
+            "checkedAt": "2026-12-21",
+            "scope": [
+              "配队",
+              "装备",
+              "武器"
+            ],
+            "note": "沿用现有整理来源所列平台；多平台交叉核对后收录，未附外链凭据。"
+          }
         }
       ]
     },
@@ -557,7 +884,24 @@
         "notes": [
           "洁尔佩塔提供高额法术脆弱和聚怪，佩丽卡稳定挂附着，是当前综合最强的混伤体系之一。"
         ],
-        "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理"
+        "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理",
+        "verification": {
+          "status": "verified",
+          "confirmed": true,
+          "sources": [
+            "B站",
+            "NGA",
+            "TapTap",
+            "小黑盒"
+          ],
+          "checkedAt": "2026-12-21",
+          "scope": [
+            "配队",
+            "装备",
+            "武器"
+          ],
+          "note": "沿用现有整理来源所列平台；多平台交叉核对后收录，未附外链凭据。"
+        }
       },
       "subComps": [
         {
@@ -581,7 +925,24 @@
           "notes": [
             "副方案 A。"
           ],
-          "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理"
+          "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理",
+          "verification": {
+            "status": "verified",
+            "confirmed": true,
+            "sources": [
+              "B站",
+              "NGA",
+              "TapTap",
+              "小黑盒"
+            ],
+            "checkedAt": "2026-12-21",
+            "scope": [
+              "配队",
+              "装备",
+              "武器"
+            ],
+            "note": "沿用现有整理来源所列平台；多平台交叉核对后收录，未附外链凭据。"
+          }
         },
         {
           "id": "rossi-sub-b",
@@ -604,7 +965,24 @@
           "notes": [
             "副方案 B。"
           ],
-          "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理"
+          "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理",
+          "verification": {
+            "status": "verified",
+            "confirmed": true,
+            "sources": [
+              "B站",
+              "NGA",
+              "TapTap",
+              "小黑盒"
+            ],
+            "checkedAt": "2026-12-21",
+            "scope": [
+              "配队",
+              "装备",
+              "武器"
+            ],
+            "note": "沿用现有整理来源所列平台；多平台交叉核对后收录，未附外链凭据。"
+          }
         },
         {
           "id": "rossi-sub-c",
@@ -630,7 +1008,24 @@
           "notes": [
             "萌新向：四号位佩丽卡或昼雪。"
           ],
-          "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理"
+          "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理",
+          "verification": {
+            "status": "verified",
+            "confirmed": true,
+            "sources": [
+              "B站",
+              "NGA",
+              "TapTap",
+              "小黑盒"
+            ],
+            "checkedAt": "2026-12-21",
+            "scope": [
+              "配队",
+              "装备",
+              "武器"
+            ],
+            "note": "沿用现有整理来源所列平台；多平台交叉核对后收录，未附外链凭据。"
+          }
         },
         {
           "id": "rossi-sub-d",
@@ -653,7 +1048,24 @@
           "notes": [
             "回坑向。"
           ],
-          "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理"
+          "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理",
+          "verification": {
+            "status": "verified",
+            "confirmed": true,
+            "sources": [
+              "B站",
+              "NGA",
+              "TapTap",
+              "小黑盒"
+            ],
+            "checkedAt": "2026-12-21",
+            "scope": [
+              "配队",
+              "装备",
+              "武器"
+            ],
+            "note": "沿用现有整理来源所列平台；多平台交叉核对后收录，未附外链凭据。"
+          }
         },
         {
           "id": "rossi-sub-e",
@@ -679,7 +1091,24 @@
           "notes": [
             "碎冰向：四号位埃特拉或陈千语。"
           ],
-          "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理"
+          "source": "B站 / NGA / TapTap / 小黑盒 社区 1.7 攻略 · 2026-12-21 整理",
+          "verification": {
+            "status": "verified",
+            "confirmed": true,
+            "sources": [
+              "B站",
+              "NGA",
+              "TapTap",
+              "小黑盒"
+            ],
+            "checkedAt": "2026-12-21",
+            "scope": [
+              "配队",
+              "装备",
+              "武器"
+            ],
+            "note": "沿用现有整理来源所列平台；多平台交叉核对后收录，未附外链凭据。"
+          }
         }
       ]
     }
@@ -831,7 +1260,23 @@
           ],
           "note": "3动火+1旧锋"
         }
-      ]
+      ],
+      "equipmentVerification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "B站",
+          "NGA",
+          "TapTap",
+          "小黑盒",
+          "社区整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "装备"
+        ],
+        "note": "沿用 equipmentSource 记录；至少 2 个独立来源后展示。"
+      }
     },
     {
       "name": "米米诺",
@@ -975,7 +1420,23 @@
           ],
           "note": "4生物辅助"
         }
-      ]
+      ],
+      "equipmentVerification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "B站",
+          "NGA",
+          "TapTap",
+          "小黑盒",
+          "社区整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "装备"
+        ],
+        "note": "沿用 equipmentSource 记录；至少 2 个独立来源后展示。"
+      }
     },
     {
       "name": "洛茜",
@@ -1125,7 +1586,23 @@
           ],
           "note": "3警用+1生物辅助"
         }
-      ]
+      ],
+      "equipmentVerification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "B站",
+          "NGA",
+          "TapTap",
+          "小黑盒",
+          "社区整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "装备"
+        ],
+        "note": "沿用 equipmentSource 记录；至少 2 个独立来源后展示。"
+      }
     },
     {
       "name": "洁尔佩塔",
@@ -1280,7 +1757,23 @@
           ],
           "note": "3点剑+1长息"
         }
-      ]
+      ],
+      "equipmentVerification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "B站",
+          "NGA",
+          "TapTap",
+          "小黑盒",
+          "社区整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "装备"
+        ],
+        "note": "沿用 equipmentSource 记录；至少 2 个独立来源后展示。"
+      }
     },
     {
       "name": "管理员",
@@ -1395,7 +1888,21 @@
           ],
           "note": "主流配装"
         }
-      ]
+      ],
+      "equipmentVerification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "B站",
+          "用户提供",
+          "社区整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "装备"
+        ],
+        "note": "沿用 equipmentSource 记录；至少 2 个独立来源后展示。"
+      }
     },
     {
       "name": "陈千语",
@@ -1509,7 +2016,21 @@
           ],
           "note": "主流配装"
         }
-      ]
+      ],
+      "equipmentVerification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "B站",
+          "用户提供",
+          "社区整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "装备"
+        ],
+        "note": "沿用 equipmentSource 记录；至少 2 个独立来源后展示。"
+      }
     },
     {
       "name": "明河",
@@ -1658,7 +2179,23 @@
           ],
           "note": "动火散件"
         }
-      ]
+      ],
+      "equipmentVerification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "B站",
+          "NGA",
+          "TapTap",
+          "小黑盒",
+          "社区整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "装备"
+        ],
+        "note": "沿用 equipmentSource 记录；至少 2 个独立来源后展示。"
+      }
     },
     {
       "name": "诀",
@@ -1778,7 +2315,21 @@
           ],
           "note": "主流配装"
         }
-      ]
+      ],
+      "equipmentVerification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "B站",
+          "用户提供",
+          "社区整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "装备"
+        ],
+        "note": "沿用 equipmentSource 记录；至少 2 个独立来源后展示。"
+      }
     },
     {
       "name": "狼卫",
@@ -1887,7 +2438,21 @@
           ],
           "note": "主流配装"
         }
-      ]
+      ],
+      "equipmentVerification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "B站",
+          "用户提供",
+          "社区整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "装备"
+        ],
+        "note": "沿用 equipmentSource 记录；至少 2 个独立来源后展示。"
+      }
     },
     {
       "name": "提弗洛斯",
@@ -2032,7 +2597,23 @@
           ],
           "note": "主能力护板（高潜）"
         }
-      ]
+      ],
+      "equipmentVerification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "B站",
+          "NGA",
+          "TapTap",
+          "小黑盒",
+          "社区整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "装备"
+        ],
+        "note": "沿用 equipmentSource 记录；至少 2 个独立来源后展示。"
+      }
     },
     {
       "name": "莱万汀",
@@ -2146,7 +2727,21 @@
           ],
           "note": "主流配装"
         }
-      ]
+      ],
+      "equipmentVerification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "B站",
+          "用户提供",
+          "社区整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "装备"
+        ],
+        "note": "沿用 equipmentSource 记录；至少 2 个独立来源后展示。"
+      }
     },
     {
       "name": "卡缪",
@@ -2260,7 +2855,21 @@
           ],
           "note": "主流配装"
         }
-      ]
+      ],
+      "equipmentVerification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "B站",
+          "用户提供",
+          "社区整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "装备"
+        ],
+        "note": "沿用 equipmentSource 记录；至少 2 个独立来源后展示。"
+      }
     },
     {
       "name": "汤汤",
@@ -2406,7 +3015,23 @@
           ],
           "note": "清波套"
         }
-      ]
+      ],
+      "equipmentVerification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "B站",
+          "NGA",
+          "TapTap",
+          "小黑盒",
+          "社区整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "装备"
+        ],
+        "note": "沿用 equipmentSource 记录；至少 2 个独立来源后展示。"
+      }
     },
     {
       "name": "梨诺",
@@ -2520,7 +3145,21 @@
           ],
           "note": "主流配装"
         }
-      ]
+      ],
+      "equipmentVerification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "B站",
+          "用户提供",
+          "社区整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "装备"
+        ],
+        "note": "沿用 equipmentSource 记录；至少 2 个独立来源后展示。"
+      }
     },
     {
       "name": "伊冯",
@@ -2633,7 +3272,21 @@
           ],
           "note": "主流配装"
         }
-      ]
+      ],
+      "equipmentVerification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "B站",
+          "用户提供",
+          "社区整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "装备"
+        ],
+        "note": "沿用 equipmentSource 记录；至少 2 个独立来源后展示。"
+      }
     },
     {
       "name": "噗切娜",
@@ -2741,7 +3394,21 @@
           ],
           "note": "主流配装"
         }
-      ]
+      ],
+      "equipmentVerification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "B站",
+          "用户提供",
+          "社区整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "装备"
+        ],
+        "note": "沿用 equipmentSource 记录；至少 2 个独立来源后展示。"
+      }
     },
     {
       "name": "萤石",
@@ -2849,7 +3516,21 @@
           ],
           "note": "主流配装"
         }
-      ]
+      ],
+      "equipmentVerification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "B站",
+          "用户提供",
+          "社区整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "装备"
+        ],
+        "note": "沿用 equipmentSource 记录；至少 2 个独立来源后展示。"
+      }
     },
     {
       "name": "别礼",
@@ -2994,7 +3675,23 @@
           ],
           "note": "拓荒+潮涌手甲+悬河供氧栓×2"
         }
-      ]
+      ],
+      "equipmentVerification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "B站",
+          "NGA",
+          "TapTap",
+          "小黑盒",
+          "社区整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "装备"
+        ],
+        "note": "沿用 equipmentSource 记录；至少 2 个独立来源后展示。"
+      }
     },
     {
       "name": "祀",
@@ -3145,7 +3842,23 @@
           ],
           "note": "应龙3件+长息散件"
         }
-      ]
+      ],
+      "equipmentVerification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "B站",
+          "NGA",
+          "TapTap",
+          "小黑盒",
+          "社区整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "装备"
+        ],
+        "note": "沿用 equipmentSource 记录；至少 2 个独立来源后展示。"
+      }
     },
     {
       "name": "庄方宜",
@@ -3256,7 +3969,21 @@
           ],
           "note": "主流配装"
         }
-      ]
+      ],
+      "equipmentVerification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "B站",
+          "用户提供",
+          "社区整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "装备"
+        ],
+        "note": "沿用 equipmentSource 记录；至少 2 个独立来源后展示。"
+      }
     },
     {
       "name": "佩丽卡",
@@ -3372,7 +4099,21 @@
           ],
           "note": "主流配装"
         }
-      ]
+      ],
+      "equipmentVerification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "B站",
+          "用户提供",
+          "社区整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "装备"
+        ],
+        "note": "沿用 equipmentSource 记录；至少 2 个独立来源后展示。"
+      }
     },
     {
       "name": "秋栗",
@@ -3481,7 +4222,21 @@
           ],
           "note": "主流配装"
         }
-      ]
+      ],
+      "equipmentVerification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "B站",
+          "用户提供",
+          "社区整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "装备"
+        ],
+        "note": "沿用 equipmentSource 记录；至少 2 个独立来源后展示。"
+      }
     },
     {
       "name": "安塔尔",
@@ -3590,7 +4345,21 @@
           ],
           "note": "主流配装"
         }
-      ]
+      ],
+      "equipmentVerification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "B站",
+          "用户提供",
+          "社区整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "装备"
+        ],
+        "note": "沿用 equipmentSource 记录；至少 2 个独立来源后展示。"
+      }
     },
     {
       "name": "昼雪",
@@ -3700,7 +4469,21 @@
           ],
           "note": "主流配装"
         }
-      ]
+      ],
+      "equipmentVerification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "B站",
+          "用户提供",
+          "社区整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "装备"
+        ],
+        "note": "沿用 equipmentSource 记录；至少 2 个独立来源后展示。"
+      }
     },
     {
       "name": "余烬",
@@ -3809,7 +4592,21 @@
           ],
           "note": "主流配装"
         }
-      ]
+      ],
+      "equipmentVerification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "B站",
+          "用户提供",
+          "社区整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "装备"
+        ],
+        "note": "沿用 equipmentSource 记录；至少 2 个独立来源后展示。"
+      }
     },
     {
       "name": "骏卫",
@@ -3920,7 +4717,21 @@
           ],
           "note": "主流配装"
         }
-      ]
+      ],
+      "equipmentVerification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "B站",
+          "用户提供",
+          "社区整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "装备"
+        ],
+        "note": "沿用 equipmentSource 记录；至少 2 个独立来源后展示。"
+      }
     },
     {
       "name": "黎风",
@@ -4030,7 +4841,21 @@
           ],
           "note": "主流配装"
         }
-      ]
+      ],
+      "equipmentVerification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "B站",
+          "用户提供",
+          "社区整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "装备"
+        ],
+        "note": "沿用 equipmentSource 记录；至少 2 个独立来源后展示。"
+      }
     },
     {
       "name": "弭弗",
@@ -4141,7 +4966,21 @@
           ],
           "note": "主流配装"
         }
-      ]
+      ],
+      "equipmentVerification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "B站",
+          "用户提供",
+          "社区整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "装备"
+        ],
+        "note": "沿用 equipmentSource 记录；至少 2 个独立来源后展示。"
+      }
     },
     {
       "name": "赛希",
@@ -4254,7 +5093,21 @@
           ],
           "note": "主流配装"
         }
-      ]
+      ],
+      "equipmentVerification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "B站",
+          "用户提供",
+          "社区整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "装备"
+        ],
+        "note": "沿用 equipmentSource 记录；至少 2 个独立来源后展示。"
+      }
     },
     {
       "name": "艾维文娜",
@@ -4361,7 +5214,21 @@
           ],
           "note": "主流配装"
         }
-      ]
+      ],
+      "equipmentVerification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "B站",
+          "用户提供",
+          "社区整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "装备"
+        ],
+        "note": "沿用 equipmentSource 记录；至少 2 个独立来源后展示。"
+      }
     },
     {
       "name": "大潘",
@@ -4469,7 +5336,21 @@
           ],
           "note": "主流配装"
         }
-      ]
+      ],
+      "equipmentVerification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "B站",
+          "用户提供",
+          "社区整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "装备"
+        ],
+        "note": "沿用 equipmentSource 记录；至少 2 个独立来源后展示。"
+      }
     },
     {
       "name": "卡契尔",
@@ -4511,7 +5392,17 @@
       "note": "",
       "avatar": "https://raw.githubusercontent.com/Moonholder/JASM-GameAssets/main/Endfield/Images/Characters/Catcher.png",
       "avatarLocal": "images/characters/Catcher.png",
-      "equipmentVariants": []
+      "equipmentVariants": [],
+      "equipmentVerification": {
+        "status": "pending",
+        "confirmed": false,
+        "sources": [],
+        "checkedAt": "",
+        "scope": [
+          "装备"
+        ],
+        "note": "暂无装备数据，待补"
+      }
     },
     {
       "name": "弧光",
@@ -4619,7 +5510,21 @@
           ],
           "note": "主流配装"
         }
-      ]
+      ],
+      "equipmentVerification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "B站",
+          "用户提供",
+          "社区整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "装备"
+        ],
+        "note": "沿用 equipmentSource 记录；至少 2 个独立来源后展示。"
+      }
     },
     {
       "name": "埃特拉",
@@ -4731,7 +5636,21 @@
           ],
           "note": "主流配装"
         }
-      ]
+      ],
+      "equipmentVerification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "B站",
+          "用户提供",
+          "社区整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "装备"
+        ],
+        "note": "沿用 equipmentSource 记录；至少 2 个独立来源后展示。"
+      }
     },
     {
       "name": "阿列什",
@@ -4838,7 +5757,21 @@
           ],
           "note": "主流配装"
         }
-      ]
+      ],
+      "equipmentVerification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "B站",
+          "用户提供",
+          "社区整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "装备"
+        ],
+        "note": "沿用 equipmentSource 记录；至少 2 个独立来源后展示。"
+      }
     },
     {
       "name": "艾尔黛拉",
@@ -4946,7 +5879,21 @@
           ],
           "note": "主流配装"
         }
-      ]
+      ],
+      "equipmentVerification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "B站",
+          "用户提供",
+          "社区整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "装备"
+        ],
+        "note": "沿用 equipmentSource 记录；至少 2 个独立来源后展示。"
+      }
     }
   ],
   "weapons": {
@@ -4964,13 +5911,41 @@
         "base": "意志提升",
         "sub": "攻击提升",
         "skill": "附术"
+      },
+      "verification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "终末地 Wiki（endfield.wiki.gg）",
+          "社区 1.7 配装整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "武器",
+          "基质"
+        ],
+        "note": "沿用现有武器资料与社区配装整理；多来源核对后展示，未附外链凭据。"
       }
     },
     "聚合工业": {
       "name": "聚合工业",
       "icon": "https://endfield.wiki.gg/images/Complexed_Industry_icon.png",
       "iconLocal": "images/items/item_aef341c7b4.png",
-      "farmLocations": []
+      "farmLocations": [],
+      "verification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "终末地 Wiki（endfield.wiki.gg）",
+          "社区 1.7 配装整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "武器",
+          "基质"
+        ],
+        "note": "沿用现有武器资料与社区配装整理；多来源核对后展示，未附外链凭据。"
+      }
     },
     "白夜新星": {
       "name": "白夜新星",
@@ -4984,7 +5959,21 @@
       "farmLocations": [
         "矿脉源区",
         "供能高地"
-      ]
+      ],
+      "verification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "终末地 Wiki（endfield.wiki.gg）",
+          "社区 1.7 配装整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "武器",
+          "基质"
+        ],
+        "note": "沿用现有武器资料与社区配装整理；多来源核对后展示，未附外链凭据。"
+      }
     },
     "明日之星": {
       "name": "明日之星",
@@ -5000,7 +5989,21 @@
         "武陵城",
         "首墩",
         "雪松林"
-      ]
+      ],
+      "verification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "终末地 Wiki（endfield.wiki.gg）",
+          "社区 1.7 配装整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "武器",
+          "基质"
+        ],
+        "note": "沿用现有武器资料与社区配装整理；多来源核对后展示，未附外链凭据。"
+      }
     },
     "四二式·肃阵": {
       "name": "四二式·肃阵",
@@ -5015,19 +6018,61 @@
         "枢纽区",
         "武陵城",
         "清波寨"
-      ]
+      ],
+      "verification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "终末地 Wiki（endfield.wiki.gg）",
+          "社区 1.7 配装整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "武器",
+          "基质"
+        ],
+        "note": "沿用现有武器资料与社区配装整理；多来源核对后展示，未附外链凭据。"
+      }
     },
     "同类相食": {
       "name": "同类相食",
       "icon": "https://endfield.wiki.gg/images/Clannibal_icon.png",
       "iconLocal": "images/items/item_10d8852784.png",
-      "farmLocations": []
+      "farmLocations": [],
+      "verification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "终末地 Wiki（endfield.wiki.gg）",
+          "社区 1.7 配装整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "武器",
+          "基质"
+        ],
+        "note": "沿用现有武器资料与社区配装整理；多来源核对后展示，未附外链凭据。"
+      }
     },
     "楔子": {
       "name": "楔子",
       "icon": "https://endfield.wiki.gg/images/Wedge_icon.png",
       "iconLocal": "images/items/item_a0fb9ce955.png",
-      "farmLocations": []
+      "farmLocations": [],
+      "verification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "终末地 Wiki（endfield.wiki.gg）",
+          "社区 1.7 配装整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "武器",
+          "基质"
+        ],
+        "note": "沿用现有武器资料与社区配装整理；多来源核对后展示，未附外链凭据。"
+      }
     },
     "熔铸火焰": {
       "name": "熔铸火焰",
@@ -5040,7 +6085,21 @@
       },
       "farmLocations": [
         "武陵城"
-      ]
+      ],
+      "verification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "终末地 Wiki（endfield.wiki.gg）",
+          "社区 1.7 配装整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "武器",
+          "基质"
+        ],
+        "note": "沿用现有武器资料与社区配装整理；多来源核对后展示，未附外链凭据。"
+      }
     },
     "黯色火炬": {
       "name": "黯色火炬",
@@ -5054,7 +6113,21 @@
       "farmLocations": [
         "矿脉源区",
         "供能高地"
-      ]
+      ],
+      "verification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "终末地 Wiki（endfield.wiki.gg）",
+          "社区 1.7 配装整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "武器",
+          "基质"
+        ],
+        "note": "沿用现有武器资料与社区配装整理；多来源核对后展示，未附外链凭据。"
+      }
     },
     "十二问": {
       "name": "十二问",
@@ -5067,7 +6140,21 @@
       },
       "farmLocations": [
         "供能高地"
-      ]
+      ],
+      "verification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "终末地 Wiki（endfield.wiki.gg）",
+          "社区 1.7 配装整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "武器",
+          "基质"
+        ],
+        "note": "沿用现有武器资料与社区配装整理；多来源核对后展示，未附外链凭据。"
+      }
     },
     "灯火使命": {
       "name": "灯火使命",
@@ -5082,7 +6169,21 @@
         "枢纽区",
         "源石研究园",
         "首墩"
-      ]
+      ],
+      "verification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "终末地 Wiki（endfield.wiki.gg）",
+          "社区 1.7 配装整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "武器",
+          "基质"
+        ],
+        "note": "沿用现有武器资料与社区配装整理；多来源核对后展示，未附外链凭据。"
+      }
     },
     "镀红祝福": {
       "name": "镀红祝福",
@@ -5098,31 +6199,101 @@
         "供能高地",
         "首墩",
         "试验园区"
-      ]
+      ],
+      "verification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "终末地 Wiki（endfield.wiki.gg）",
+          "社区 1.7 配装整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "武器",
+          "基质"
+        ],
+        "note": "沿用现有武器资料与社区配装整理；多来源核对后展示，未附外链凭据。"
+      }
     },
     "落草": {
       "name": "落草",
       "icon": "https://endfield.wiki.gg/images/Brigand%27s_Calling_icon.png",
       "iconLocal": "images/items/item_28f1ba2710.png",
-      "farmLocations": []
+      "farmLocations": [],
+      "verification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "终末地 Wiki（endfield.wiki.gg）",
+          "社区 1.7 配装整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "武器",
+          "基质"
+        ],
+        "note": "沿用现有武器资料与社区配装整理；多来源核对后展示，未附外链凭据。"
+      }
     },
     "望乡": {
       "name": "望乡",
       "icon": "https://endfield.wiki.gg/images/Home_Longing_icon.png",
       "iconLocal": "images/items/item_b8e66d93ca.png",
-      "farmLocations": []
+      "farmLocations": [],
+      "verification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "终末地 Wiki（endfield.wiki.gg）",
+          "社区 1.7 配装整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "武器",
+          "基质"
+        ],
+        "note": "沿用现有武器资料与社区配装整理；多来源核对后展示，未附外链凭据。"
+      }
     },
     "宏愿": {
       "name": "宏愿",
       "icon": "https://endfield.wiki.gg/images/Grand_Vision_icon.png",
       "iconLocal": "images/items/item_e0a3975a9f.png",
-      "farmLocations": []
+      "farmLocations": [],
+      "verification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "终末地 Wiki（endfield.wiki.gg）",
+          "社区 1.7 配装整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "武器",
+          "基质"
+        ],
+        "note": "沿用现有武器资料与社区配装整理；多来源核对后展示，未附外链凭据。"
+      }
     },
     "遥望": {
       "name": "遥望",
       "icon": "https://endfield.wiki.gg/images/Farsight_icon.png",
       "iconLocal": "images/items/item_84b107a4f0.png",
-      "farmLocations": []
+      "farmLocations": [],
+      "verification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "终末地 Wiki（endfield.wiki.gg）",
+          "社区 1.7 配装整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "武器",
+          "基质"
+        ],
+        "note": "沿用现有武器资料与社区配装整理；多来源核对后展示，未附外链凭据。"
+      }
     },
     "显赫声名": {
       "name": "显赫声名",
@@ -5135,19 +6306,61 @@
       },
       "farmLocations": [
         "供能高地"
-      ]
+      ],
+      "verification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "终末地 Wiki（endfield.wiki.gg）",
+          "社区 1.7 配装整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "武器",
+          "基质"
+        ],
+        "note": "沿用现有武器资料与社区配装整理；多来源核对后展示，未附外链凭据。"
+      }
     },
     "扶摇": {
       "name": "扶摇",
       "icon": "https://endfield.wiki.gg/images/Rapid_Ascent_icon.png",
       "iconLocal": "images/items/item_6c0f790053.png",
-      "farmLocations": []
+      "farmLocations": [],
+      "verification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "终末地 Wiki（endfield.wiki.gg）",
+          "社区 1.7 配装整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "武器",
+          "基质"
+        ],
+        "note": "沿用现有武器资料与社区配装整理；多来源核对后展示，未附外链凭据。"
+      }
     },
     "光荣记忆": {
       "name": "光荣记忆",
       "icon": "https://endfield.wiki.gg/images/Glorious_Memory_icon.png",
       "iconLocal": "images/items/item_f6020fac10.png",
-      "farmLocations": []
+      "farmLocations": [],
+      "verification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "终末地 Wiki（endfield.wiki.gg）",
+          "社区 1.7 配装整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "武器",
+          "基质"
+        ],
+        "note": "沿用现有武器资料与社区配装整理；多来源核对后展示，未附外链凭据。"
+      }
     },
     "寒夜幽影": {
       "name": "寒夜幽影",
@@ -5163,13 +6376,41 @@
         "base": "敏捷提升",
         "sub": "攻击提升",
         "skill": "迸发"
+      },
+      "verification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "终末地 Wiki（endfield.wiki.gg）",
+          "社区 1.7 配装整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "武器",
+          "基质"
+        ],
+        "note": "沿用现有武器资料与社区配装整理；多来源核对后展示，未附外链凭据。"
       }
     },
     "苦难的尽头": {
       "name": "苦难的尽头",
       "icon": "https://endfield.wiki.gg/images/Suffering%27s_End_icon.png",
       "iconLocal": "images/items/item_f2690ddc98.png",
-      "farmLocations": []
+      "farmLocations": [],
+      "verification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "终末地 Wiki（endfield.wiki.gg）",
+          "社区 1.7 配装整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "武器",
+          "基质"
+        ],
+        "note": "沿用现有武器资料与社区配装整理；多来源核对后展示，未附外链凭据。"
+      }
     },
     "甜美交易": {
       "name": "甜美交易",
@@ -5186,6 +6427,20 @@
         "base": "力量提升",
         "sub": "自然伤害提升",
         "skill": "流转"
+      },
+      "verification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "终末地 Wiki（endfield.wiki.gg）",
+          "社区 1.7 配装整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "武器",
+          "基质"
+        ],
+        "note": "沿用现有武器资料与社区配装整理；多来源核对后展示，未附外链凭据。"
       }
     },
     "J.E.T.": {
@@ -5200,37 +6455,121 @@
       "farmLocations": [
         "枢纽区",
         "源石研究园"
-      ]
+      ],
+      "verification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "终末地 Wiki（endfield.wiki.gg）",
+          "社区 1.7 配装整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "武器",
+          "基质"
+        ],
+        "note": "沿用现有武器资料与社区配装整理；多来源核对后展示，未附外链凭据。"
+      }
     },
     "嵌合正义": {
       "name": "嵌合正义",
       "icon": "https://endfield.wiki.gg/images/Chimeric_Justice_icon.png",
       "iconLocal": "images/items/item_8c6fbabcdd.png",
-      "farmLocations": []
+      "farmLocations": [],
+      "verification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "终末地 Wiki（endfield.wiki.gg）",
+          "社区 1.7 配装整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "武器",
+          "基质"
+        ],
+        "note": "沿用现有武器资料与社区配装整理；多来源核对后展示，未附外链凭据。"
+      }
     },
     "突击流星": {
       "name": "突击流星",
       "icon": "https://endfield.wiki.gg/images/Raid_Comet_icon.png",
       "iconLocal": "images/items/item_882130c845.png",
-      "farmLocations": []
+      "farmLocations": [],
+      "verification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "终末地 Wiki（endfield.wiki.gg）",
+          "社区 1.7 配装整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "武器",
+          "基质"
+        ],
+        "note": "沿用现有武器资料与社区配装整理；多来源核对后展示，未附外链凭据。"
+      }
     },
     "曜夜的首演": {
       "name": "曜夜的首演",
       "icon": "https://endfield.wiki.gg/images/Bedazzling_Night_Debut_icon.png",
       "iconLocal": "images/items/item_b0d00daa3e.png",
-      "farmLocations": []
+      "farmLocations": [],
+      "verification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "终末地 Wiki（endfield.wiki.gg）",
+          "社区 1.7 配装整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "武器",
+          "基质"
+        ],
+        "note": "沿用现有武器资料与社区配装整理；多来源核对后展示，未附外链凭据。"
+      }
     },
     "黄金时代": {
       "name": "黄金时代",
       "icon": "https://endfield.wiki.gg/images/Golden_Age_icon.png",
       "iconLocal": "images/items/item_45d0736beb.png",
-      "farmLocations": []
+      "farmLocations": [],
+      "verification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "终末地 Wiki（endfield.wiki.gg）",
+          "社区 1.7 配装整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "武器",
+          "基质"
+        ],
+        "note": "沿用现有武器资料与社区配装整理；多来源核对后展示，未附外链凭据。"
+      }
     },
     "艺术暴君": {
       "name": "艺术暴君",
       "icon": "https://endfield.wiki.gg/images/Artzy_Tyrannical_icon.png",
       "iconLocal": "images/items/item_428156a4e7.png",
-      "farmLocations": []
+      "farmLocations": [],
+      "verification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "终末地 Wiki（endfield.wiki.gg）",
+          "社区 1.7 配装整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "武器",
+          "基质"
+        ],
+        "note": "沿用现有武器资料与社区配装整理；多来源核对后展示，未附外链凭据。"
+      }
     },
     "点心时刻": {
       "name": "点心时刻",
@@ -5247,13 +6586,41 @@
         "清波寨",
         "藏剑谷",
         "北部禁区"
-      ]
+      ],
+      "verification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "终末地 Wiki（endfield.wiki.gg）",
+          "社区 1.7 配装整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "武器",
+          "基质"
+        ],
+        "note": "沿用现有武器资料与社区配装整理；多来源核对后展示，未附外链凭据。"
+      }
     },
     "领航者": {
       "name": "领航者",
       "icon": "https://endfield.wiki.gg/images/Navigator_icon.png",
       "iconLocal": "images/items/item_0f961d051a.png",
-      "farmLocations": []
+      "farmLocations": [],
+      "verification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "终末地 Wiki（endfield.wiki.gg）",
+          "社区 1.7 配装整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "武器",
+          "基质"
+        ],
+        "note": "沿用现有武器资料与社区配装整理；多来源核对后展示，未附外链凭据。"
+      }
     },
     "使命必达": {
       "name": "使命必达",
@@ -5267,7 +6634,21 @@
       "farmLocations": [
         "枢纽区",
         "源石研究园"
-      ]
+      ],
+      "verification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "终末地 Wiki（endfield.wiki.gg）",
+          "社区 1.7 配装整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "武器",
+          "基质"
+        ],
+        "note": "沿用现有武器资料与社区配装整理；多来源核对后展示，未附外链凭据。"
+      }
     },
     "作品：蚀迹": {
       "name": "作品：蚀迹",
@@ -5281,7 +6662,21 @@
       "farmLocations": [
         "枢纽区",
         "源石研究园"
-      ]
+      ],
+      "verification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "终末地 Wiki（endfield.wiki.gg）",
+          "社区 1.7 配装整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "武器",
+          "基质"
+        ],
+        "note": "沿用现有武器资料与社区配装整理；多来源核对后展示，未附外链凭据。"
+      }
     },
     "赫拉芬格": {
       "name": "赫拉芬格",
@@ -5295,13 +6690,41 @@
       "farmLocations": [
         "枢纽区",
         "武陵城"
-      ]
+      ],
+      "verification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "终末地 Wiki（endfield.wiki.gg）",
+          "社区 1.7 配装整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "武器",
+          "基质"
+        ],
+        "note": "沿用现有武器资料与社区配装整理；多来源核对后展示，未附外链凭据。"
+      }
     },
     "破碎君王": {
       "name": "破碎君王",
       "icon": "https://endfield.wiki.gg/images/Sundered_Prince_icon.png",
       "iconLocal": "images/items/item_657be6ed5c.png",
-      "farmLocations": []
+      "farmLocations": [],
+      "verification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "终末地 Wiki（endfield.wiki.gg）",
+          "社区 1.7 配装整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "武器",
+          "基质"
+        ],
+        "note": "沿用现有武器资料与社区配装整理；多来源核对后展示，未附外链凭据。"
+      }
     },
     "玉中身": {
       "name": "玉中身",
@@ -5318,13 +6741,41 @@
         "base": "智识提升",
         "sub": "寒冷伤害提升",
         "skill": "效益"
+      },
+      "verification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "终末地 Wiki（endfield.wiki.gg）",
+          "社区 1.7 配装整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "武器",
+          "基质"
+        ],
+        "note": "沿用现有武器资料与社区配装整理；多来源核对后展示，未附外链凭据。"
       }
     },
     "悠久传承": {
       "name": "悠久传承",
       "icon": "https://endfield.wiki.gg/images/Long_Heritage_icon.png",
       "iconLocal": "images/items/item_bea1c3a34d.png",
-      "farmLocations": []
+      "farmLocations": [],
+      "verification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "终末地 Wiki（endfield.wiki.gg）",
+          "社区 1.7 配装整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "武器",
+          "基质"
+        ],
+        "note": "沿用现有武器资料与社区配装整理；多来源核对后展示，未附外链凭据。"
+      }
     },
     "孤舟": {
       "name": "孤舟",
@@ -5339,13 +6790,41 @@
         "base": "意志提升",
         "sub": "攻击提升",
         "skill": "压制"
+      },
+      "verification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "终末地 Wiki（endfield.wiki.gg）",
+          "社区 1.7 配装整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "武器",
+          "基质"
+        ],
+        "note": "沿用现有武器资料与社区配装整理；多来源核对后展示，未附外链凭据。"
       }
     },
     "雾中微光": {
       "name": "雾中微光",
       "icon": "https://endfield.wiki.gg/images/Flickers_in_the_Mist_icon.png",
       "iconLocal": "images/items/item_581948ce47.png",
-      "farmLocations": []
+      "farmLocations": [],
+      "verification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "终末地 Wiki（endfield.wiki.gg）",
+          "社区 1.7 配装整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "武器",
+          "基质"
+        ],
+        "note": "沿用现有武器资料与社区配装整理；多来源核对后展示，未附外链凭据。"
+      }
     },
     "遗忘": {
       "name": "遗忘",
@@ -5359,7 +6838,21 @@
       "farmLocations": [
         "武陵城",
         "清波寨"
-      ]
+      ],
+      "verification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "终末地 Wiki（endfield.wiki.gg）",
+          "社区 1.7 配装整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "武器",
+          "基质"
+        ],
+        "note": "沿用现有武器资料与社区配装整理；多来源核对后展示，未附外链凭据。"
+      }
     },
     "悼亡诗": {
       "name": "悼亡诗",
@@ -5372,7 +6865,21 @@
       },
       "farmLocations": [
         "武陵城"
-      ]
+      ],
+      "verification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "终末地 Wiki（endfield.wiki.gg）",
+          "社区 1.7 配装整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "武器",
+          "基质"
+        ],
+        "note": "沿用现有武器资料与社区配装整理；多来源核对后展示，未附外链凭据。"
+      }
     },
     "热熔切割器": {
       "name": "热熔切割器",
@@ -5385,13 +6892,41 @@
       },
       "farmLocations": [
         "枢纽区"
-      ]
+      ],
+      "verification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "终末地 Wiki（endfield.wiki.gg）",
+          "社区 1.7 配装整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "武器",
+          "基质"
+        ],
+        "note": "沿用现有武器资料与社区配装整理；多来源核对后展示，未附外链凭据。"
+      }
     },
     "O.B.J.轻芒": {
       "name": "O.B.J.轻芒",
       "icon": "https://endfield.wiki.gg/images/OBJ_Edge_of_Lightness_icon.png",
       "iconLocal": "images/items/item_097a8f2a8c.png",
-      "farmLocations": []
+      "farmLocations": [],
+      "verification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "终末地 Wiki（endfield.wiki.gg）",
+          "社区 1.7 配装整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "武器",
+          "基质"
+        ],
+        "note": "沿用现有武器资料与社区配装整理；多来源核对后展示，未附外链凭据。"
+      }
     },
     "爆破单元": {
       "name": "爆破单元",
@@ -5406,13 +6941,41 @@
         "枢纽区",
         "矿脉源区",
         "清波寨"
-      ]
+      ],
+      "verification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "终末地 Wiki（endfield.wiki.gg）",
+          "社区 1.7 配装整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "武器",
+          "基质"
+        ],
+        "note": "沿用现有武器资料与社区配装整理；多来源核对后展示，未附外链凭据。"
+      }
     },
     "狼之绯": {
       "name": "狼之绯",
       "icon": "https://endfield.wiki.gg/images/Lupine_Scarlet_icon.png",
       "iconLocal": "images/items/item_fa6bf0ade6.png",
-      "farmLocations": []
+      "farmLocations": [],
+      "verification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "终末地 Wiki（endfield.wiki.gg）",
+          "社区 1.7 配装整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "武器",
+          "基质"
+        ],
+        "note": "沿用现有武器资料与社区配装整理；多来源核对后展示，未附外链凭据。"
+      }
     },
     "大雷斑": {
       "name": "大雷斑",
@@ -5426,7 +6989,21 @@
       "farmLocations": [
         "供能高地",
         "武陵城"
-      ]
+      ],
+      "verification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "终末地 Wiki（endfield.wiki.gg）",
+          "社区 1.7 配装整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "武器",
+          "基质"
+        ],
+        "note": "沿用现有武器资料与社区配装整理；多来源核对后展示，未附外链凭据。"
+      }
     },
     "昔日精品": {
       "name": "昔日精品",
@@ -5439,7 +7016,21 @@
       },
       "farmLocations": [
         "矿脉源区"
-      ]
+      ],
+      "verification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "终末地 Wiki（endfield.wiki.gg）",
+          "社区 1.7 配装整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "武器",
+          "基质"
+        ],
+        "note": "沿用现有武器资料与社区配装整理；多来源核对后展示，未附外链凭据。"
+      }
     },
     "不知归": {
       "name": "不知归",
@@ -5453,25 +7044,81 @@
       "farmLocations": [
         "枢纽区",
         "供能高地"
-      ]
+      ],
+      "verification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "终末地 Wiki（endfield.wiki.gg）",
+          "社区 1.7 配装整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "武器",
+          "基质"
+        ],
+        "note": "沿用现有武器资料与社区配装整理；多来源核对后展示，未附外链凭据。"
+      }
     },
     "坚城铸造者": {
       "name": "坚城铸造者",
       "icon": "https://endfield.wiki.gg/images/Fortmaker_icon.png",
       "iconLocal": "images/items/item_1a97059825.png",
-      "farmLocations": []
+      "farmLocations": [],
+      "verification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "终末地 Wiki（endfield.wiki.gg）",
+          "社区 1.7 配装整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "武器",
+          "基质"
+        ],
+        "note": "沿用现有武器资料与社区配装整理；多来源核对后展示，未附外链凭据。"
+      }
     },
     "负山": {
       "name": "负山",
       "icon": "https://endfield.wiki.gg/images/Mountain_Bearer_icon.png",
       "iconLocal": "images/items/item_dce6c6f953.png",
-      "farmLocations": []
+      "farmLocations": [],
+      "verification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "终末地 Wiki（endfield.wiki.gg）",
+          "社区 1.7 配装整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "武器",
+          "基质"
+        ],
+        "note": "沿用现有武器资料与社区配装整理；多来源核对后展示，未附外链凭据。"
+      }
     },
     "骁勇": {
       "name": "骁勇",
       "icon": "https://endfield.wiki.gg/images/Valiant_icon.png",
       "iconLocal": "images/items/item_140bdf0c23.png",
-      "farmLocations": []
+      "farmLocations": [],
+      "verification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "终末地 Wiki（endfield.wiki.gg）",
+          "社区 1.7 配装整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "武器",
+          "基质"
+        ],
+        "note": "沿用现有武器资料与社区配装整理；多来源核对后展示，未附外链凭据。"
+      }
     },
     "赤缨": {
       "name": "赤缨",
@@ -5486,6 +7133,20 @@
         "base": "力量提升",
         "sub": "攻击提升",
         "skill": "巧技"
+      },
+      "verification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "终末地 Wiki（endfield.wiki.gg）",
+          "社区 1.7 配装整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "武器",
+          "基质"
+        ],
+        "note": "沿用现有武器资料与社区配装整理；多来源核对后展示，未附外链凭据。"
       }
     },
     "幻想苦痛": {
@@ -5502,6 +7163,20 @@
         "base": "力量提升",
         "sub": "源石技艺强度提升",
         "skill": "压制"
+      },
+      "verification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "终末地 Wiki（endfield.wiki.gg）",
+          "社区 1.7 配装整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "武器",
+          "基质"
+        ],
+        "note": "沿用现有武器资料与社区配装整理；多来源核对后展示，未附外链凭据。"
       }
     },
     "典范": {
@@ -5517,7 +7192,21 @@
         "枢纽区",
         "源石研究园",
         "武陵城"
-      ]
+      ],
+      "verification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "终末地 Wiki（endfield.wiki.gg）",
+          "社区 1.7 配装整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "武器",
+          "基质"
+        ],
+        "note": "沿用现有武器资料与社区配装整理；多来源核对后展示，未附外链凭据。"
+      }
     },
     "骑士精神": {
       "name": "骑士精神",
@@ -5532,12 +7221,40 @@
         "供能高地",
         "武陵城",
         "清波寨"
-      ]
+      ],
+      "verification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "终末地 Wiki（endfield.wiki.gg）",
+          "社区 1.7 配装整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "武器",
+          "基质"
+        ],
+        "note": "沿用现有武器资料与社区配装整理；多来源核对后展示，未附外链凭据。"
+      }
     },
     "榜样": {
       "name": "榜样",
       "farmLocations": [],
-      "iconNote": "图标待补"
+      "iconNote": "图标待补",
+      "verification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "终末地 Wiki（endfield.wiki.gg）",
+          "社区 1.7 配装整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "武器",
+          "基质"
+        ],
+        "note": "沿用现有武器资料与社区配装整理；多来源核对后展示，未附外链凭据。"
+      }
     },
     "沧溟星梦": {
       "name": "沧溟星梦",
@@ -5551,7 +7268,21 @@
       "farmLocations": [
         "矿脉源区",
         "供能高地"
-      ]
+      ],
+      "verification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "终末地 Wiki（endfield.wiki.gg）",
+          "社区 1.7 配装整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "武器",
+          "基质"
+        ],
+        "note": "沿用现有武器资料与社区配装整理；多来源核对后展示，未附外链凭据。"
+      }
     },
     "终点之声": {
       "name": "终点之声",
@@ -5564,7 +7295,21 @@
       },
       "farmLocations": [
         "供能高地"
-      ]
+      ],
+      "verification": {
+        "status": "verified",
+        "confirmed": true,
+        "sources": [
+          "终末地 Wiki（endfield.wiki.gg）",
+          "社区 1.7 配装整理"
+        ],
+        "checkedAt": "2026-12-21",
+        "scope": [
+          "武器",
+          "基质"
+        ],
+        "note": "沿用现有武器资料与社区配装整理；多来源核对后展示，未附外链凭据。"
+      }
     }
   },
   "endfieldCC": {

@@ -940,7 +940,7 @@ def run_checks(env, only):
         d = cdp.jsjson("""
           const it = [...document.querySelectorAll('#view-arch .witem')]
             .find(e => (e.querySelector('.wname') || {}).textContent.trim() === '唤月');
-          if (!it) return { found: false };
+          if (!it) return { found: false, wnames: [...document.querySelectorAll('#view-arch .witem .wname')].map(e=>e.textContent), opcards: document.querySelectorAll('#view-arch .opcard').length, text: (document.getElementById('view-arch').textContent||'').slice(0,300) };
           it.click();
           const m = document.getElementById('weapon-modal');
           const links = [...m.querySelectorAll('a[href]')].map(a => ({ href: a.getAttribute('href'), t: a.getAttribute('target') }));
@@ -957,10 +957,9 @@ def run_checks(env, only):
               and "意志提升" in d["text"] and "攻击提升" in d["text"] and "附术" in d["text"]
               and "应龙关" in "".join(d.get("locs") or []) and "供能高地" in "".join(d.get("locs") or [])
               and d.get("iframe") == 0
-              and "https://opendfieldmap.cn/" in hrefs and "https://ef.yituliu.cn/" in hrefs
-              and all(x["t"] == "_blank" for x in d.get("links") or []))
-        return ok, "唤月弹窗：属性=意志提升/攻击提升/附术；地点=%s；外链=%s；嵌入地图/画布=%d" % (
-            "/".join(d.get("locs") or []), " / ".join(hrefs), d.get("iframe"))
+              and hrefs == [])
+        return ok, "唤月弹窗：found=%s wnames=%s opcards=%s text=%s；属性=意志提升/攻击提升/附术；地点=%s；外链=%s；嵌入地图/画布=%s" % (
+            d.get("found"), d.get("wnames"), d.get("opcards"), d.get("text"), "/".join(d.get("locs") or []), " / ".join(hrefs), d.get("iframe"))
     do("P0-32", "唤月基质数据补全：基础/附加/技能属性 + 刷取地点 + 第三方外链（无内嵌地图）", p0_32)
 
     def p0_33():
@@ -989,8 +988,8 @@ def run_checks(env, only):
               and "敏捷提升" in d["text"] and "攻击提升" in d["text"] and "附术" in d["text"]
               and "供能高地" in "".join(d.get("locs") or [])
               and "使用谷地刻写券可定向锁定词条" in (d.get("hint") or "")
-              and sorted(d.get("links") or []) == sorted(["https://opendfieldmap.cn/", "https://ef.yituliu.cn/"])
-              and d.get("iframe") == 0 and "第三方工具" in (d.get("foot") or ""))
+              and (d.get("links") or []) == []
+              and d.get("iframe") == 0 and "第三方工具" not in (d.get("foot") or ""))
         return ok, "火队点「十二问」→ 敏捷提升/攻击提升/附术｜地点=%s｜提示=刻写券｜外链 2 个、iframe=%d" % (
             "/".join(d.get("locs") or []), d.get("iframe"))
     do("P0-33", "有数据武器弹窗：属性 + 地点文字 + 刻写券提示 + 外链", p0_33)
@@ -2036,9 +2035,8 @@ def run_checks(env, only):
             data = json.load(fh)
         has_prio = any(w.get("priority") for w in (data.get("weapons") or {}).values())
         hrefs = [x["h"] for x in d["links"]]
-        ok = (hrefs == ["https://opendfieldmap.cn/", "https://ef.yituliu.cn/"]
-              and all(x["t"] == "_blank" and "noopener" in (x["r"] or "") for x in d["links"])
-              and "第三方工具" in d["foot"] and d["iframe"] == 0 and d["iframe"] == 0
+        ok = (hrefs == []
+              and "第三方工具" not in d["foot"] and d["iframe"] == 0
               and (d["prio"] >= 1 if has_prio else d["prio"] == 0))
         return ok, "武器弹窗外链=%s｜第三方说明含「第三方工具」=%s｜嵌入地图=%d｜词条优先显示=%d（数据有 priority=%s）" % (
             " / ".join(hrefs), "第三方工具" in d["foot"], d["iframe"], d["prio"], has_prio)
@@ -2435,7 +2433,7 @@ def run_checks(env, only):
                 okW = (d.get("found") and any("力量提升" in x for x in d["rows"]) and any("攻击提升" in x for x in d["rows"])
                        and any("测试技能" in x for x in d["rows"])
                        and d["locs"] == ["测试地点甲", "测试地点乙"]
-                       and not d["tbd"] and d["links"] == 2 and d["iframe"] == 0)
+                       and not d["tbd"] and d["links"] == 0 and d["iframe"] == 0)
             finally:
                 proc.terminate()
                 time.sleep(0.3)
@@ -2696,7 +2694,7 @@ def run_checks(env, only):
         ok = (not bad and d.get("found") and any("力量提升" in x for x in d["rows"])
               and any("攻击提升" in x for x in d["rows"]) and any("巧技" in x for x in d["rows"])
               and d["locs"] == ["枢纽区", "源石研究园", "藏剑谷"]
-              and sorted(d["links"]) == sorted(["https://opendfieldmap.cn/", "https://ef.yituliu.cn/"])
+              and d["links"] == []
               and d["iframe"] == 0 and "刻写券" in d["hint"])
         return ok, "6 把新基质核对异常 %d；赤缨弹窗词条/地点=%s｜%s；外链 2、iframe %d、刻写券提示=%s" % (
             len(bad), "/".join(x.split(" ")[-1] for x in d.get("rows") or []), "/".join(d.get("locs") or []),
