@@ -3956,10 +3956,9 @@ def run_checks(env, only):
         _ensure_home()
         cdp.js("try{localStorage.removeItem('ef_saved_profile');}catch(e){} const b=document.querySelector('.game-btn[data-game=\"arknights\"]'); b.click(); return 1;")
         okArk = cdp.wait_for("!document.getElementById('view-ark-home').hidden && !!document.querySelector('#ark-root-home .ark-head')", 8)
-        cdp.js("document.querySelector('#ark-nav [data-ark-view=\"riic\"]').click(); return 1;")
         cdp.wait_for("document.querySelectorAll('#ark-carousel .fx-slide').length === 6", 6)
         time.sleep(0.4)
-        arkFx = cdp.jsjson("""return { carousel: document.querySelectorAll('#ark-carousel .fx-slide').length, active: document.querySelectorAll('#ark-carousel .fx-slide.is-active').length, navFluid: !!document.querySelector('#ark-nav .nav-fluid'), spot: document.querySelectorAll('#view-ark-riic .ark-card.fx-spot').length, overview: getComputedStyle(document.getElementById('fx-overview-btn')).display !== 'none' };""")
+        arkFx = cdp.jsjson("""return { carousel: document.querySelectorAll('#ark-carousel .fx-slide').length, active: document.querySelectorAll('#ark-carousel .fx-slide.is-active').length, navFluid: !!document.querySelector('#ark-nav .nav-fluid'), spot: document.querySelectorAll('#view-ark-home .ark-card.fx-spot').length, overview: getComputedStyle(document.getElementById('fx-overview-btn')).display !== 'none' };""")
         nav = cdp.jsjson("""const n=document.getElementById('ark-nav'); return [...n.querySelectorAll('.nav-item')].filter(b=>b.offsetParent!==null).map(b=>b.textContent.trim());""")
         labels = nav
         seen = {}
@@ -3971,7 +3970,7 @@ def run_checks(env, only):
               const id = %s;
               const sec = document.getElementById('view-ark-' + id);
               const root = document.getElementById('ark-root-' + id);
-              return { hidden: sec ? sec.hidden : true, text: root ? root.textContent.slice(0, 120) : '',
+              return { hidden: sec ? sec.hidden : true, text: root ? root.textContent.slice(0, 700) : '',
                        h2: root && root.querySelector('h2') ? root.querySelector('h2').textContent.trim() : '',
                        inputs: root ? root.querySelectorAll('input,select,button').length : 0 };""" % json.dumps(k))
             seen[k] = d
@@ -3995,8 +3994,8 @@ def run_checks(env, only):
               and "请先登录账户" in seen["gacha"]["text"] and "请先登录账户" in seen["home"]["text"]
               and arkFx["carousel"] == 6 and arkFx["active"] == 1 and arkFx["navFluid"] and arkFx["spot"] > 0 and arkFx["overview"]
               and okEnd)
-        return ok, "明日方舟导航=%s；打开=%s；坏页=%s；h2空=%s；重复text=%s；inputs=%s；切回=%s" % (
-            "/".join(labels), okArk, bad, [k for k,v in seen.items() if not v["h2"]], len(seen)-len(set(v["text"] for v in seen.values())), {k:v["inputs"] for k,v in seen.items()}, okEnd)
+        return ok, "明日方舟导航=%s；打开=%s；坏页=%s；h2空=%s；重复text=%s；inputs=%s；切回=%s；fx=%s" % (
+            "/".join(labels), okArk, bad, [k for k,v in seen.items() if not v["h2"]], len(seen)-len(set(v["text"] for v in seen.values())), {k:v["inputs"] for k,v in seen.items()}, okEnd, arkFx)
     do("P0-101", "侧边栏游戏切换：明日方舟终末地（当前页）/ 明日方舟（同布局空白占位，不复制终末地内容）", p0_101)
 
     def p0_102():

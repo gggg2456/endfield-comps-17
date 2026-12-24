@@ -110,10 +110,11 @@
   R.home = function () {
     var br = window.__SKLAND_BRIDGE__; var logged = !!(br && br.loggedIn());
     var head = '<div class="ark-head"><h2>明日方舟 · 首页</h2><span class="arch-en">ARKNIGHTS HOME</span></div><p class="plan-note">森空岛同步账号的理智信息与基建信息（来自 player.getInfo）；下方为常用模块入口。</p>';
+    var carousel = '<div id="ark-carousel" class="fx-carousel ark-carousel" aria-label="明日方舟模块透视轮播"><div class="fx-carousel-bg"></div><div class="fx-carousel-stage"></div><div class="fx-carousel-tabs"></div><div class="fx-carousel-nav"><button type="button" data-ark-carousel="prev">‹</button><button type="button" data-ark-carousel="next">›</button></div></div>';
     var info = logged ? '<div class="ark-toolbar"><button class="btn-ghost" type="button" data-ark-act="ark-home-refresh">刷新森空岛信息</button></div><div id="ark-home-info" class="ark-card">正在从森空岛读取理智与基建信息…</div>' : '<div class="ark-card">请先登录账户</div><div class="ark-toolbar"><button class="btn-ghost" type="button" data-ark-login>账号登录 / 森空岛同步</button></div>';
     var mods = '<h3 class="home-sec">常用模块</h3><div class="home-quick">' + [["riic", "基建排班"], ["calc", "基建计算器"], ["manual", "手动排班"], ["cost", "养成计算"], ["recruit", "公招计算"], ["wiki", "技能Wiki"]].map(function (x) { return '<button class="home-quick-card" type="button" data-ark-view="' + x[0] + '"><b>' + x[1] + '</b><span>点击进入</span></button>'; }).join("") + '</div>';
     if (logged) setTimeout(loadArkHomeInfo, 0);
-    return head + info + mods;
+    return head + carousel + info + mods;
   };
   function loadArkHomeInfo() {
     var box = document.getElementById("ark-home-info"); if (!box) return;
@@ -138,7 +139,6 @@
     var sc = A.schedule || generateSchedule();
     var rows = sc.map(function (r) { return [esc(r.name), "A 班：" + (r.a.join("、") || "待补"), "B 班：" + (r.b.join("、") || "待补"), r.a.length + "/" + r.b.length + "/" + r.need]; });
     return '<div class="ark-head"><h2>基建排班</h2><span class="arch-en">ARKNIGHTS BASE</span></div>' +
-      '<div id="ark-carousel" class="fx-carousel ark-carousel" aria-label="明日方舟模块透视轮播"><div class="fx-carousel-bg"></div><div class="fx-carousel-stage"></div><div class="fx-carousel-tabs"></div><div class="fx-carousel-nav"><button type="button" data-ark-carousel="prev">‹</button><button type="button" data-ark-carousel="next">›</button></div></div>' +
       '<p class="plan-note">布局：<b>' + esc(A.layout) + '</b>（制造/贸易/发电） · 设施等级：制造 ' + A.levels.mfg + ' / 贸易 ' + A.levels.trade + ' / 发电 ' + A.levels.power + ' / 控制中枢 ' + A.levels.control + '。</p>' + boxSummary() +
       '<div class="ark-toolbar"><button class="btn-ghost" type="button" data-ark-act="riic-generate">生成/刷新排班</button><button class="btn-ghost" type="button" data-ark-act="riic-save">保存排班</button></div>' +
       '<p class="plan-note">按基建技能规则从本地 Box 推荐；<b>预设参考，非最优求解器结果</b>；同房间优先高星与技能数量，缺员标待补。</p>' +
@@ -393,7 +393,7 @@
     if (tabs) tabs.innerHTML = ARK_SLIDES.map(function (x, i) { return '<button type="button" class="fx-carousel-tab" data-ark-view="' + x[0] + '">' + esc(x[1]) + '</button>'; }).join("");
     arkCarUpdate();
     if (arkCarTimer) clearInterval(arkCarTimer);
-    arkCarTimer = setInterval(function () { if (document.getElementById("ark-carousel") && !document.getElementById("view-ark-riic").hidden) { arkCarIdx++; arkCarUpdate(); } }, 4200);
+    arkCarTimer = setInterval(function () { if (document.getElementById("ark-carousel") && !document.getElementById("view-ark-home").hidden) { arkCarIdx++; arkCarUpdate(); } }, 4200);
   }
   var VIEWS = [
     ["home", "首页"], ["riic", "基建排班"], ["calc", "基建计算器"], ["manual", "手动排班"],
@@ -422,7 +422,7 @@
     var root = document.getElementById("ark-root-" + id); if (!root) return;
     try { root.innerHTML = (R[id] || function () { return ""; })(); } catch (e) { root.innerHTML = '<div class="ark-err">渲染出错：' + esc(e.message || e) + '</div>'; }
     $$(".nav-item", document.getElementById("ark-nav")).forEach(function (b) { b.classList.toggle("is-active", b.getAttribute("data-ark-view") === id); });
-    if (id === "riic") setTimeout(arkCarInit, 0);
+    if (id === "home") setTimeout(arkCarInit, 0);
   }
   function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
   function showAll() {
