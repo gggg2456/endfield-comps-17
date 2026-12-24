@@ -219,6 +219,9 @@ class Env:
         self.cdp = CDP(page["webSocketDebuggerUrl"])
         for domain in ("Page", "Runtime", "Log"):
             self.cdp.send(domain + ".enable")
+        self.cdp.send("Page.addScriptToEvaluateOnNewDocument", {
+            "source": "try{if(!sessionStorage.getItem('__smoke_prompt_guard')){localStorage.setItem('ef_prompt_seen_v1','1');sessionStorage.setItem('__smoke_prompt_guard','1');}}catch(e){}"
+        })
         self.cdp.send("Emulation.setDeviceMetricsOverride", {
             "width": 1440, "height": 900, "deviceScaleFactor": 1, "mobile": False,
         })
@@ -4044,6 +4047,39 @@ def run_checks(env, only):
         return ok, "明日方舟页同步=%s（%s，token 调用=%d）；切回终末地共享账号=%s（侧栏=%s，Box=%s，token 调用=%d，无需再次同步=%s）" % (
             okSync, a["text"][:40].replace("\n", " "), a["calls"], "已同步" in b["side"], b["side"][:18], b["kv"][:22], b["calls"], not b["hasStart"])
     do("P0-103", "森空岛一次同步两端共享：明日方舟页同步后切到终末地无需再次同步（共用账号/角色信息）", p0_103)
+
+    def p0_104():
+        _ensure_home()
+        cdp.js("try{localStorage.removeItem('ef_prompt_seen_v1');}catch(e){} return 1;")
+        cdp.send("Page.reload", {"ignoreCache": True})
+        cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
+        okPopup = cdp.wait_for("!document.getElementById('skland-modal').hidden && !!document.getElementById('skland-agree') && document.getElementById('skland-agree').checked === false", 6)
+        p = cdp.jsjson("""return { open: !document.getElementById('skland-modal').hidden, seen: localStorage.getItem('ef_prompt_seen_v1') || '', hasQr: !!document.querySelector('#skland-modal [data-skland-modal-action="qr"]') };""")
+        cdp.js("const c=document.querySelector('#skland-modal [data-close]'); if(c)c.click(); return 1;")
+        cdp.wait_for("document.getElementById('skland-modal').hidden", 5)
+        cdp.send("Page.reload", {"ignoreCache": True})
+        cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
+        time.sleep(0.5)
+        p2 = cdp.jsjson("""return { open: !document.getElementById('skland-modal').hidden, seen: localStorage.getItem('ef_prompt_seen_v1') || '' };""")
+        cdp.js("window.__SKLAND_PROXY_BASE__ = 'https://mock-proxy.test'; window.__r104=window.fetch; window.fetch=function(url){ url=String(url||''); var out={sessionId:'shared-104',account:{nickname:'博士',uid:'1',server:'官服'},fields:{level:70},characters:['明河'],weapons:['唤月'],arknightsRoles:[]}; return Promise.resolve(new Response(JSON.stringify(out),{status:200,headers:{'Content-Type':'application/json'}})); }; return 1;")
+        cdp.js("const sb=document.querySelector('#sidebar-account [data-skland-action=\"start\"]'); if(sb) sb.click(); return 1;")
+        cdp.wait_for("!document.getElementById('skland-modal').hidden", 6)
+        cdp.js("const ag=document.getElementById('skland-agree'); if(ag && !ag.checked) ag.click(); document.getElementById('skland-cred').value='mock'; document.querySelector('#skland-modal [data-skland-modal-action=\"import-cred\"]').click(); return 1;")
+        cdp.wait_for("document.getElementById('skland-modal').hidden", 8)
+        cdp.js("const b=[...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim().indexOf('基建排班') === 0); if(b)b.click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-riic').hidden && !!document.getElementById('riic-sync-state')", 8)
+        r = cdp.jsjson("""return { syncBtn: !!document.querySelector('#view-riic [data-ric2=\"sync\"]'), state: (document.getElementById('riic-sync-state') || {}).textContent || '' };""")
+        cdp.js("document.querySelector('#view-riic [data-ric2-mode=\"manual\"]').click(); return 1;")
+        cdp.wait_for("!!document.querySelector('#view-riic [data-ric2-manual]')", 6)
+        r2 = cdp.jsjson("""return { syncBtn: !!document.querySelector('#view-riic [data-ric2=\"sync\"]'), state: (document.getElementById('riic-sync-state') || {}).textContent || '' };""")
+        cdp.js("window.fetch=window.__r104; window.__SKLAND_PROXY_BASE__=''; try{localStorage.removeItem('endfield_owned_ops');localStorage.removeItem('endfield_owned_weapons')}catch(e){} return 1;")
+        cdp.send("Page.reload", {"ignoreCache": True})
+        cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
+        ok = (okPopup and p["open"] and p["seen"] == "1" and p["hasQr"] and not p2["open"] and p2["seen"] == "1"
+              and not r["syncBtn"] and "无需再次同步" in r["state"] and not r2["syncBtn"] and "无需再次同步" in r2["state"])
+        return ok, "首次访问自动弹窗=%s（标记=%s，二维码入口=%s）；再次访问不弹=%s；已同步后 RIIC 自动/手动模式均无同步按钮=%s/%s（状态=%s）" % (
+            okPopup, p["seen"], p["hasQr"], not p2["open"], not r["syncBtn"], not r2["syncBtn"], r["state"][:14])
+    do("P0-104", "首次访问自动弹出森空岛同步界面（仅一次）；同步一次后基建排班自动/手动模式都不再显示森空岛同步按钮", p0_104)
     def p0_100():
         _ensure_home()
         cdp.js("window.__SKLAND_PROXY_BASE__ = 'https://mock-proxy.test'; localStorage.removeItem('ef_skland_proxy_base'); return 1;")

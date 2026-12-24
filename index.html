@@ -9832,7 +9832,7 @@
     if (riic2Mode === "manual") {
       html += '<p class="riic-note">手动排班：自行选择各设施 A/B 班干员（每班最多 2 人），保存在本机；不会调用求解器计算效率。</p>' +
         riic2ManualTable(roster) +
-        '<div class="riic-toolbar"><button class="btn-ghost" type="button" data-ric2="save-manual">保存手动排班</button><button class="btn-ghost" type="button" data-ric2="clear-manual">清空手动排班</button><button class="btn-ghost" type="button" data-ric2="export">导出手动排班 JSON</button><button class="btn-ghost" type="button" data-ric2="sync">森空岛同步</button></div>' +
+        '<div class="riic-toolbar"><button class="btn-ghost" type="button" data-ric2="save-manual">保存手动排班</button><button class="btn-ghost" type="button" data-ric2="clear-manual">清空手动排班</button><button class="btn-ghost" type="button" data-ric2="export">导出手动排班 JSON</button>' + (sklandState.account ? '<span class="plan-note" id="riic-sync-state">森空岛已同步（共用账号），无需再次同步</span>' : '<button class="btn-ghost" type="button" data-ric2="sync">森空岛同步</button>') + '</div>' +
         '<p class="riic-note">当前名单：<b>' + (riic2Demo ? "示例 Box" : "我的 Box") + '</b> · ' + roster.length + ' 名干员 · 手动排班已保存在 localStorage（ef_riic_manual）</p>';
       view.innerHTML = html; return;
     }
@@ -9860,7 +9860,7 @@
         '<button class="btn-ghost" type="button" data-ric2="edit"' + (riic2Busy || !riic2Result ? " disabled" : "") + '>' + (riic2Edit ? "取消微调" : "微调") + '</button>' +
         (riic2Edit ? '<button class="btn-ghost" type="button" data-ric2="apply-edit"' + (riic2Busy ? " disabled" : "") + '>应用微调</button>' : '') +
         '<button class="btn-ghost" type="button" data-ric2="export"' + (!riic2Result ? " disabled" : "") + '>导出 JSON</button>' +
-        '<button class="btn-ghost" type="button" data-ric2="sync">森空岛同步</button>' +
+        (sklandState.account ? '<span class="plan-note" id="riic-sync-state">森空岛已同步（共用账号），无需再次同步</span>' : '<button class="btn-ghost" type="button" data-ric2="sync">森空岛同步</button>') +
       '</div>' +
       '<p class="riic-note">当前名单：<b>' + (riic2Demo ? "示例 Box" : "我的 Box") + '</b> · ' + roster.length + ' 名干员' + (own.length ? "" : "（我的 Box 为空，自动使用示例 Box）") + (riic2Note ? " · " + esc(riic2Note) : "") + '</p>' +
       (riic2Error ? '<p class="riic-note" style="color:#F0CE8A">' + esc(riic2Error) + '</p>' : '');
@@ -10488,6 +10488,15 @@
   var ocBtn = $("#open-chars");
   if (ocBtn) ocBtn.addEventListener("click", openChars);
   boot();
+  (function firstSklandPrompt() {
+    try {
+      if (localStorage.getItem("ef_prompt_seen_v1") === "1") return;
+      localStorage.setItem("ef_prompt_seen_v1", "1");
+    } catch (e) { return; }
+    if (sklandState.account) return;
+    var m = document.getElementById("skland-modal");
+    if (m && m.hidden) { try { openSklandModal(); } catch (e) {} }
+  })();
 })();
 </script>
 </body>
