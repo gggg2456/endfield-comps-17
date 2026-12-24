@@ -9827,6 +9827,7 @@
     { bv: "BV1Dxc6zDE9Y", title: "终末地天王坪援建点预警终端等级三 干员介入与自动防御摆法", author: "细雨ヽ烟尘", area: "天王坪援建点", level: "3 级", mode: "intervene", modeLabel: "干员介入 / 自动防御", duration: "03:20", note: "等级三 干员介入与自动防御通用摆法。" }
   ];
   var bpDefenseFilter = "all";
+  var bpDefenseOnly = false;
   function defenseGuideHTML() {
     var tabs = [["all", "全部"], ["auto", "自动防御"], ["intervene", "干员介入"]];
     var list = ENDFIELD_DEFENSE_VIDEOS.filter(function (v) { return bpDefenseFilter === "all" || v.mode === "all" || v.mode === bpDefenseFilter; });
@@ -9842,17 +9843,23 @@
   function renderBlueprints() {
     var view = document.getElementById("view-blueprints");
     if (!view) return;
-    var quick = [["all", "全部"], ["newbie", "新手先用"], ["wuling", "武陵"], ["rebuild", "重建禁区"], ["valley", "四号谷地"]];
+    var quick = [["all", "全部"], ["newbie", "新手先用"], ["wuling", "武陵"], ["rebuild", "重建禁区"], ["valley", "四号谷地"], ["defense", "据点防守"]];
     var qActive = "all";
-    if (bpFilters.query) qActive = "";
+    if (bpDefenseOnly) qActive = "defense";
+    else if (bpFilters.query) qActive = "";
     else if (bpFilters.category === "新手蓝图") qActive = "newbie";
     else if (bpFilters.category === "重建禁区阶段") qActive = "rebuild";
     else if (bpFilters.map === "武陵") qActive = "wuling";
     else if (bpFilters.map === "四号谷地") qActive = "valley";
     var ups = ["魔法ZC目录", "流星飞", "萧然Q", "金乌___", "Bio-Hazard", "夏后曦和"];
-    view.innerHTML = '<div class="inv-head"><h2>基建蓝图库</h2><span class="arch-en">BLUEPRINTS</span></div>' +
+    var headHtml = '<div class="inv-head"><h2>基建蓝图库</h2><span class="arch-en">BLUEPRINTS</span></div>' +
+      '<div class="bp-quick-row"><span class="bp-quick-label">我想找：</span>' + quick.map(function (q) { return '<button class="bp-quick-btn' + (q[0] === qActive ? " is-active" : "") + '" type="button" data-bp-quick="' + q[0] + '">' + q[1] + '</button>'; }).join("") + '</div>';
+    if (bpDefenseOnly) {
+      view.innerHTML = headHtml + '<div id="bp-defense-guide" class="defense-sec">' + defenseGuideHTML() + '</div>';
+      return;
+    }
+    view.innerHTML = headHtml +
       '<div class="bp-guide"><b>蓝图怎么用？记住 3 步</b><ol><li><b>选蓝图</b>：先点下面的「新手先用 / 武陵 / 重建禁区」快捷筛选，或按地图找。</li><li><b>复制蓝图码</b>：点击蓝色码块一键复制完整分享码（不用手动选中，别带多余空格）。</li><li><b>游戏内导入</b>：游戏里打开基建蓝图 → 粘贴分享码 → 按原视频摆放；不确定就看原视频或「查看详情」。</li></ol></div>' +
-      '<div class="bp-quick-row"><span class="bp-quick-label">我想找：</span>' + quick.map(function (q) { return '<button class="bp-quick-btn' + (q[0] === qActive ? " is-active" : "") + '" type="button" data-bp-quick="' + q[0] + '">' + q[1] + '</button>'; }).join("") + '<button class="bp-quick-btn" type="button" data-bp-defense-jump="1">据点防守攻略</button></div>' +
       '<div class="bp-quick-row"><span class="bp-quick-label">热门 UP：</span><button class="bp-quick-btn' + (!bpFilters.author || bpFilters.author === "all" ? " is-active" : "") + '" type="button" data-bp-up="all">全部</button>' + ups.map(function (u) { return '<button class="bp-quick-btn' + (bpFilters.author === u ? " is-active" : "") + '" type="button" data-bp-up="' + esc(u) + '">' + esc(u) + '</button>'; }).join("") + '</div>' +
       '<details class="bp-adv"><summary>更多筛选 / 搜索 / 表格视图（高级）</summary><div class="bp-toolbar">' +
         '<div class="bp-seg" role="group" aria-label="视图切换">' +
@@ -9867,7 +9874,7 @@
         '<input id="bp-search" class="bp-search" type="search" placeholder="搜索标题 / 作者 / 蓝图码 / 简介…" aria-label="搜索蓝图" value="' + esc(bpFilters.query) + '">' +
         '<span id="bp-count" class="bp-count"></span>' +
       '</div></details>' +
-      '<div id="bp-defense-guide" class="defense-sec">' + defenseGuideHTML() + '</div>' +
+      ((!bpFilters.query && bpFilters.category === "all" && bpFilters.map === "all" && (!bpFilters.author || bpFilters.author === "all")) ? '<div id="bp-defense-guide" class="defense-sec">' + defenseGuideHTML() + '</div>' : '') +
       '<div id="bp-content"></div>' +
       '<div id="bp-follow-panel" class="bp-follow-panel"></div>';
     renderBlueprintsList();
