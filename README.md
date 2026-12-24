@@ -440,3 +440,10 @@ python tools/make_report.py        # 回填 P0-EXEC.yml（90 行 P0）/ P1-TARGE
 
 - 活动攻略按活动分组：未许之地复刻（BV1KRCxzCEPJ、BV1rmm9zdEuk）、星星不愿入睡（BV1MbCizGEzg）、新手入门（BV1bGmqYjEzw）；均为 B 站公开视频链接。
 - 新增主播/攻略组入口：魔法ZC目录、小鬼卡比、化学老施、血狼破军、黑蓑影卫攻略组、低配挂机研讨会（B 站搜索入口）。
+
+## 森空岛自动记住登录（服务端存储）
+
+- 扫码/凭证同步成功后，后端在 Netlify Blobs 生成 30 天有效的 remember 会话（保存 cred/token/did/userId），前端只保存随机 opaque token（localStorage `ef_remember_session`，不含凭证）。
+- 下次打开页面自动调用 `/api/skland/session/restore`：先尝试刷新凭证并重新拉取 Box，成功则自动恢复账号与 Box，无需再次扫码；30 天滑动过期。
+- 「清除同步信息」同时删除本地 remember token 与服务端 remember 记录（/api/skland/clear）。
+- 本地仍缓存非敏感账号摘要 ef_saved_profile，离线/网络异常时先显示上次账号；凭证仅存在服务端 Blob，不返回浏览器。

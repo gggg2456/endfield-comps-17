@@ -4091,7 +4091,7 @@ def run_checks(env, only):
     do("P0-104", "首次访问自动弹出森空岛同步界面（仅一次）；同步一次后基建排班自动/手动模式都不再显示森空岛同步按钮", p0_104)
     def p0_100():
         _ensure_home()
-        cdp.js("window.__SKLAND_PROXY_BASE__ = 'https://mock-proxy.test'; localStorage.removeItem('ef_skland_proxy_base'); return 1;")
+        cdp.js("window.__SKLAND_PROXY_BASE__ = 'https://mock-proxy.test'; localStorage.removeItem('ef_skland_proxy_base'); localStorage.removeItem('ef_remember_session'); return 1;")
         cdp.js("""
           window.__qCalls=[]; window.__qFetch=window.fetch;
           window.fetch=function(url, init){ url=String(url||''); init=init||{};

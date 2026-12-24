@@ -6644,6 +6644,21 @@
   var ownedWeapons = []; // 已拥有武器名称数组（localStorage）
   var invWeaponQuery = "";
   var sklandState = { sessionId: null, account: null, fields: {}, chars: [], weapons: [], arknightsRoles: [], preChars: null, preWeapons: null, qrTimer: null, cdTimer: null, qrExpiresAt: 0, ticket: "", device: "", flowSid: "" };
+  var SKLAND_REMEMBER_KEY = "ef_remember_session";
+  function sklandRememberToken() { try { return localStorage.getItem(SKLAND_REMEMBER_KEY) || ""; } catch (e) { return ""; } }
+  function sklandSaveRemember(tok) { try { if (tok) localStorage.setItem(SKLAND_REMEMBER_KEY, String(tok)); } catch (e) {} }
+  function sklandTryAutoRestore() {
+    var tok = sklandRememberToken();
+    if (!tok || !sklandConfigured()) return;
+    sklandNewFlowSid();
+    sklandApi("/session/restore", { method: "POST", body: { token: tok } }).then(function (d) {
+      if (d && d.rememberToken) sklandSaveRemember(d.rememberToken);
+      sklandApplySyncData(d || {}, (d && d.sessionId) || "");
+    }).catch(function (e) {
+      var m = (e && e.message) || "";
+      if (/失效|过期|不存在|REMEMBER_EXPIRED|REMEMBER_FAILED|401|404/.test(m)) { try { localStorage.removeItem(SKLAND_REMEMBER_KEY); } catch (x) {} }
+    });
+  }
   var planFiles = [];    // 角色计划干员 file 数组（localStorage）
   var onlyOwned = false;
   var charQuery = "";           // 全角色页搜索
@@ -8522,6 +8537,7 @@
     sklandSetStatus("正在通过后端代理校验凭证…", false);
     sklandApi("/token", { method: "POST", body: { cred: cred } }).then(function (d) {
       if (inp) inp.value = "";
+      if (d.rememberToken) sklandSaveRemember(d.rememberToken);
       if (!d.sessionId) throw new Error("后端未返回会话");
       sklandApplySyncData(d, d.sessionId);
     }).catch(function (e) { if (inp) inp.value = ""; sklandFail(e); });
@@ -8594,6 +8610,7 @@
         var exchBody = { ticket: ticket };
         if (d.scanCode) exchBody.scanCode = d.scanCode;
         sklandApi("/auth/exchange", { method: "POST", body: exchBody }).then(function (a) {
+          if (a.rememberToken) sklandSaveRemember(a.rememberToken);
           if (!a.sessionId) throw new Error("后端未返回会话");
           return sklandApi("/box/fetch", { method: "POST", body: { sessionId: a.sessionId } }).then(function (box) {
             if (box && typeof box === "object") { box.sessionId = box.sessionId || a.sessionId; }
@@ -8728,7 +8745,9 @@
   function clearSklandSync() {
     try { localStorage.removeItem(SKLAND_PROFILE_KEY); } catch (e) {}
     var sid = sklandState.sessionId;
-    if (sid) { try { sklandApi("/clear", { method: "POST", body: { sessionId: sid } }).catch(function () {}); } catch (e) {} }
+    var rt = sklandRememberToken();
+    try { localStorage.removeItem(SKLAND_REMEMBER_KEY); } catch (e) {}
+    if (sid || rt) { try { sklandApi("/clear", { method: "POST", body: { sessionId: sid, rememberToken: rt } }).catch(function () {}); } catch (e) {} }
     if (sklandState.preChars) ownedFiles = sklandState.preChars.slice();
     if (sklandState.preWeapons) ownedWeapons = sklandState.preWeapons.slice();
     saveOwned(); saveOwnedWeapons();
@@ -10475,6 +10494,7 @@
     var hstyle = parseCompsHash();
     if (hstyle !== null) openComps(hstyle, { updateHash: false });
     document.body.dataset.ready = "1";
+    sklandTryAutoRestore();
   }
   window.addEventListener("hashchange", function () {
     var st = parseCompsHash();
