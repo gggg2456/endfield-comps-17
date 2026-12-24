@@ -29,6 +29,7 @@
     try { var st = JSON.parse(localStorage.getItem("ark_stock_v1") || "{}"); if (st && typeof st === "object") A.stock = st; } catch (e) {}
     try { var cr = JSON.parse(localStorage.getItem("ark_calc_rooms_v1") || "null"); if (cr && typeof cr === "object") A.calcRooms = cr; } catch (e) {}
     try { var ao = JSON.parse(localStorage.getItem("ark_ops_v1") || "null"); if (Array.isArray(ao)) A.arkOps = ao; } catch (e) {}
+    try { var sv = JSON.parse(localStorage.getItem("ark_schedule_v1") || "null"); if (sv && sv.layout === A.layout && Array.isArray(sv.schedule)) A.schedule = sv.schedule; } catch (e) {}
     try { var ac = JSON.parse(localStorage.getItem("ark_activity_store_v1") || "null"); if (ac && Array.isArray(ac.d) && ac.d.length) { A.actStore = ac.d; A.actStoreUpdated = ac.t || ""; } } catch (e) {}
   }
   var ROOM_DEFS = { control: { name: "控制中枢", room: "控制中枢", slots: 5 }, trade: { name: "贸易站", room: "贸易站", slots: 3 }, mfg: { name: "制造站", room: "制造站", slots: 3 }, power: { name: "发电站", room: "发电站", slots: 1 }, meeting: { name: "会客室", room: "会客室", slots: 2 }, training: { name: "训练室", room: "训练室", slots: 2 }, recycle: { name: "回收站", room: "回收站", slots: 2 }, dorm: { name: "宿舍", room: "宿舍", slots: 5 }, office: { name: "办公室", room: "办公室", slots: 1 }, workshop: { name: "加工站", room: "加工站", slots: 1 } };
@@ -98,15 +99,16 @@
   }
   function generateSchedule() {
     var rows = roomNeeds(); var out = []; var hasBox = boxOps().length > 0;
+    var used = {};
     rows.forEach(function (row) {
-      var A_used = {}, B_used = {}; var a = [], b = [];
-      var needA = row.room === "控制中枢" ? 2 : 3;
-      var pool = pickForRoom(row.room, {});
-      for (var i = 0; i < pool.length && a.length < needA; i++) { a.push(pool[i].name); A_used[pool[i].name] = 1; }
-      pool = pickForRoom(row.room, A_used);
-      for (var j = 0; j < pool.length && b.length < needA; j++) { b.push(pool[j].name); B_used[pool[j].name] = 1; }
+      var a = [], b = [];
+      var need = row.room === "控制中枢" ? 2 : 3;
+      var pool = pickForRoom(row.room, used);
+      for (var i = 0; i < pool.length && a.length < need; i++) { a.push(pool[i].name); used[pool[i].name] = 1; }
+      pool = pickForRoom(row.room, used);
+      for (var j = 0; j < pool.length && b.length < need; j++) { b.push(pool[j].name); used[pool[j].name] = 1; }
       var usedFallback = !hasBox || a.concat(b).some(function (n) { return !boxSet()[n]; });
-      out.push({ key: row.key, name: row.name, room: row.room, a: a, b: b, need: needA, source: hasBox ? (usedFallback ? "box+fallback" : "box") : "all" });
+      out.push({ key: row.key, name: row.name, room: row.room, a: a, b: b, need: need, source: hasBox ? (usedFallback ? "box+fallback" : "box") : "all" });
     });
     return out;
   }
@@ -150,15 +152,28 @@
       '<div><span>疲劳干员：</span>' + esc(b.tiredChars == null ? "待补" : String(b.tiredChars) + " 名") + '</div></div>';
   }
   R.riic = function () {
+    var L = LAYOUTS[A.layout] || LAYOUTS["243"];
     var sc = A.schedule || generateSchedule();
-    var rows = sc.map(function (r) { return [esc(r.name), "A 班：" + (r.a.join("、") || "待补"), "B 班：" + (r.b.join("、") || "待补"), r.a.length + "/" + r.b.length + "/" + r.need]; });
-    return '<div class="ark-head"><h2>基建排班</h2><span class="arch-en">ARKNIGHTS BASE</span></div>' +
-      '<p class="plan-note">布局：<b>' + esc(A.layout) + '</b>（制造/贸易/发电） · 设施等级：制造 ' + A.levels.mfg + ' / 贸易 ' + A.levels.trade + ' / 发电 ' + A.levels.power + ' / 控制中枢 ' + A.levels.control + '。</p>' + boxSummary() +
-      '<div class="ark-toolbar"><button class="btn-ghost" type="button" data-ark-act="riic-generate">生成/刷新排班</button><button class="btn-ghost" type="button" data-ark-act="riic-save">保存排班</button></div>' +
-      '<p class="plan-note">' + (boxOps().length ? '按本地 Box 优先推荐，Box 缺少对应技能时用全干员补位参考' : '尚未导入本地 Box：以下为全干员预设参考（不是你的账号；导入 Box 后按你的 Box 重排）') + '；<b>预设参考，非最优求解器结果</b>。</p>' +
-      table(["设施", "A 班", "B 班", "人数/需求"], rows) +
-      '<h3 class="home-sec">本地 Box</h3>' + boxEditor(120) +
-      '<h3 class="home-sec">切换布局</h3><div class="ark-toolbar"><select data-ark-select="layout">' + Object.keys(LAYOUTS).map(function (k) { return '<option value="' + k + '"' + (k === A.layout ? " selected" : "") + '>' + k + '（制造' + LAYOUTS[k].mfg + '/贸易' + LAYOUTS[k].trade + '/发电' + LAYOUTS[k].power + '）</option>'; }).join("") + '</select></div>';
+    var totalNeed = sc.reduce(function (n, r) { return n + r.need * 2; }, 0);
+    var assigned = sc.reduce(function (n, r) { return n + r.a.length + r.b.length; }, 0);
+    var missingRows = sc.filter(function (r) { return r.a.length < r.need || r.b.length < r.need; }).length;
+    var pct = totalNeed ? Math.round(assigned / totalNeed * 100) : 0;
+    var rooms = sc.map(function (r) {
+      var missA = r.need - r.a.length, missB = r.need - r.b.length;
+      return '<tr><td>' + esc(r.name) + '</td><td>' + (r.a.length ? esc(r.a.join("、")) : '<span class="ark-err">待补</span>') + (missA > 0 ? ' <span class="ark-err">缺 ' + missA + '</span>' : '') + '</td><td>' + (r.b.length ? esc(r.b.join("、")) : '<span class="ark-err">待补</span>') + (missB > 0 ? ' <span class="ark-err">缺 ' + missB + '</span>' : '') + '</td><td>' + r.a.length + '/' + r.b.length + '/' + r.need + '</td></tr>';
+    });
+    var boxN = boxOps().length;
+    var saved = null; try { saved = JSON.parse(localStorage.getItem("ark_schedule_v1") || "null"); } catch (e) {}
+    var hasSaved = !!(saved && Array.isArray(saved.schedule));
+    return '<div class="ark-head"><h2>基建排班</h2><span class="arch-en">ARKNIGHTS BASE</span></div><p class="plan-note">按所选基建布局生成 A/B 班轮换排班：本地 Box 优先，缺技能时用全干员规则补位；同一干员不会在两个房间重复出现。结果为<b>预设参考</b>，非最优求解器。</p>' +
+      '<div class="ark-mastery-summary"><div class="ark-card"><span>当前布局</span><b>' + esc(A.layout) + '</b><em>制造' + L.mfg + ' / 贸易' + L.trade + ' / 发电' + L.power + '</em></div>' +
+        '<div class="ark-card"><span>排班完整度</span><b>' + pct + '%</b><em>' + assigned + ' / ' + totalNeed + ' 个班次岗位' + (missingRows ? ' · ' + missingRows + ' 个房间缺员' : '') + '</em></div>' +
+        '<div class="ark-card"><span>本地 Box</span><b>' + boxN + ' 名</b><em>' + (boxN ? '优先使用你的 Box' : '未导入，使用全干员预设参考') + '</em></div>' +
+        '<div class="ark-card"><span>设施等级</span><b>制造' + A.levels.mfg + ' / 贸易' + A.levels.trade + '</b><em>发电 ' + A.levels.power + ' / 控制中枢 ' + A.levels.control + '</em></div></div>' +
+      '<div class="ark-toolbar"><label>布局<select data-ark-select="layout">' + Object.keys(LAYOUTS).map(function (k) { return '<option value="' + k + '"' + (k === A.layout ? " selected" : "") + '>' + k + '（制造' + LAYOUTS[k].mfg + '/贸易' + LAYOUTS[k].trade + '/发电' + LAYOUTS[k].power + '）</option>'; }).join("") + '</select></label><button class="btn-ghost" type="button" data-ark-act="riic-generate">生成/刷新排班</button><button class="btn-ghost" type="button" data-ark-act="riic-save">保存排班</button>' + (hasSaved ? '<button class="btn-ghost" type="button" data-ark-act="riic-load">恢复上次保存</button>' : '') + '</div>' +
+      '<div class="ark-table-wrap"><table class="ark-table"><thead><tr><th>设施</th><th>A 班</th><th>B 班</th><th>人数 / 需求</th></tr></thead><tbody>' + rooms.join("") + '</tbody></table></div>' +
+      '<details class="bp-adv"><summary>编辑本地 Box（' + boxN + ' / ' + OPS.length + ' 名）</summary>' + boxEditor(120) + '</details>' +
+      '<p class="ark-note">排班按基建技能匹配、稀有度与技能数量排序；未选 Box 时自动使用全干员预设参考；保存后可随时恢复。</p>';
   };
   R.calc = function () {
     if (!A.calcCleared) {
@@ -833,7 +848,8 @@
     if (a === "box-clear") { A.box = []; save("ark_box_v1", A.box); render(A.view); return; }
     if (a === "box-export") { try { var blob = new Blob([JSON.stringify({ game: "arknights", owned: A.box }, null, 2)], { type: "application/json" }); var dl = document.createElement("a"); dl.href = URL.createObjectURL(blob); dl.download = "arknights-box.json"; document.body.appendChild(dl); dl.click(); dl.remove(); } catch (e) {} return; }
     if (a === "riic-generate") { A.schedule = generateSchedule(); render(A.view); return; }
-    if (a === "riic-save") { A.schedule = A.schedule || generateSchedule(); save("ark_schedule_v1", { layout: A.layout, schedule: A.schedule }); return; }
+    if (a === "riic-save") { A.schedule = A.schedule || generateSchedule(); save("ark_schedule_v1", { layout: A.layout, schedule: A.schedule }); showToast("已保存排班"); return; }
+    if (a === "riic-load") { try { var sv = JSON.parse(localStorage.getItem("ark_schedule_v1") || "null"); if (sv && Array.isArray(sv.schedule)) { A.layout = sv.layout || A.layout; A.schedule = sv.schedule; render("riic"); showToast("已恢复上次保存的排班"); } } catch (e) {} return; }
     if (a === "manual-save") { collectManual(); save("ark_manual_v1", A.manual); render(A.view); return; }
     if (a === "manual-export") { collectManual(); var blob2 = new Blob([JSON.stringify(A.manual, null, 2)], { type: "application/json" }); var dl2 = document.createElement("a"); dl2.href = URL.createObjectURL(blob2); dl2.download = "arknights-manual-schedule.json"; document.body.appendChild(dl2); dl2.click(); dl2.remove(); return; }
     if (a === "manual-check") { collectManual(); save("ark_manual_v1", A.manual); render(A.view); return; }

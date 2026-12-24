@@ -3978,7 +3978,7 @@ def run_checks(env, only):
         content = cdp.jsjson("""
           const main = document.getElementById('main');
           const vis = [...main.querySelectorAll('.view:not([hidden])')].map(v => v.textContent).join(' ');
-          return { text: vis, hasBad: /建设中|页面占位|内容占位|功能占位|内容待补充|空白模块|可露希尔|活动攻略|UP主/.test(vis),
+          return { text: vis, hasBad: /建设中|页面占位|内容占位|功能占位|内容待补充|空白模块|活动攻略|UP主|可露希尔助理/.test(vis), badMatch: (vis.match(/建设中|页面占位|内容占位|功能占位|内容待补充|空白模块|活动攻略|UP主|可露希尔助理/)||[])[0] || '', badCtx: '', views: [...main.querySelectorAll('.view:not([hidden])')].map(v=>v.id),
                    navVisible: !document.getElementById('ark-nav').hidden, siteNavHidden: document.getElementById('site-nav').hidden };""")
         cdp.js("const b=document.querySelector('.game-btn[data-game=\"endfield\"]'); b.click(); return 1;")
         okEnd = cdp.wait_for("!document.getElementById('view-home').hidden && document.getElementById('ark-nav').hidden", 8)
@@ -3990,8 +3990,8 @@ def run_checks(env, only):
               and "请先登录账户" in seen["gacha"]["text"] and "请先登录账户" in seen["home"]["text"]
               and arkFx["carousel"] == 6 and arkFx["active"] == 1 and arkFx["navFluid"] and arkFx["spot"] > 0 and arkFx["overviewRemoved"]
               and okEnd)
-        return ok, "明日方舟导航=%s；打开=%s；坏页=%s；h2空=%s；重复text=%s；inputs=%s；切回=%s；fx=%s" % (
-            "/".join(labels), okArk, bad, [k for k,v in seen.items() if not v["h2"]], len(seen)-len(set(v["text"] for v in seen.values())), {k:v["inputs"] for k,v in seen.items()}, okEnd, arkFx)
+        return ok, "明日方舟导航=%s；打开=%s；坏页=%s；h2空=%s；重复text=%s；inputs=%s；切回=%s；fx=%s；hasBad=%s；match=%s；ctx=%s；views=%s；homePrompt=%s；gachaPrompt=%s" % (
+            "/".join(labels), okArk, bad, [k for k,v in seen.items() if not v["h2"]], len(seen)-len(set(v["text"] for v in seen.values())), {k:v["inputs"] for k,v in seen.items()}, okEnd, arkFx, content.get("hasBad"), content.get("badMatch"), content.get("badCtx"), content.get("views"), "请先登录账户" in seen["home"]["text"], "请先登录账户" in seen["gacha"]["text"])
     do("P0-101", "侧边栏游戏切换：明日方舟终末地（当前页）/ 明日方舟（同布局空白占位，不复制终末地内容）", p0_101)
 
     def p0_102():
