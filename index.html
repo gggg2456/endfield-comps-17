@@ -7888,8 +7888,8 @@
     if (countEl) countEl.textContent = "共 " + list.length + " 条已核对蓝图";
     if (!list.length) {
       var msg = bpFilters.category === "新手开荒"
-        ? "新手蓝图待核对：暂无已核对的公开新手视频（建设中）。"
-        : "暂无收录（建设中）；后续仅展示人工核对过的公开蓝图。产能待确认 / 占地待确认 / 设备数量待确认。";
+        ? "新手蓝图待核对：暂无已核对的公开新手视频（整理中）。"
+        : "暂无收录（整理中）；后续仅展示人工核对过的公开蓝图。产能待确认 / 占地待确认 / 设备数量待确认。";
       box.innerHTML = '<p class="bp-empty">' + esc(msg) + '</p>';
       return;
     }
@@ -8136,7 +8136,7 @@
       var box = document.getElementById("follow-" + key);
       if (!box) return;
       if (!groups[key].length) {
-        box.innerHTML = '<p class="follow-empty">' + (key === "candidate" ? "暂无收录（建设中）。" : key === "checked" ? "暂无已核对条目。" : "暂无已排除条目。") + '</p>';
+        box.innerHTML = '<p class="follow-empty">' + (key === "candidate" ? "暂无收录（整理中）。" : key === "checked" ? "暂无已核对条目。" : "暂无已排除条目。") + '</p>';
       } else {
         box.innerHTML = groups[key].map(function (c) { return followCardHTML(c, key); }).join("");
       }
