@@ -3866,11 +3866,9 @@ def run_checks(env, only):
                    reveal: document.querySelectorAll('.fx-reveal').length, spot: document.querySelectorAll('.fx-spot').length,
                    magnetic: document.querySelectorAll('[data-fx-magnet]').length,
                    fluid: !!document.querySelector('.nav-fluid'), expandBtn: !!document.querySelector('.fx-expand-btn') };""")
-        # 总览开/关
-        cdp.js("document.getElementById('fx-overview-btn').click(); return 1;")
-        ov = cdp.jsjson("""const el=document.getElementById('fx-overview'); return { open: !!el && !el.hidden, cards: el ? el.querySelectorAll('.fx-overview-card').length : 0, body: document.body.classList.contains('fx-overview-on') };""")
-        cdp.js("document.querySelector('[data-fx-overview-close]').click(); return 1;")
-        ovClosed = cdp.js("return !document.getElementById('fx-overview').hidden;")
+        # 总览按钮/面板已删除
+        ov = {"open": False, "cards": 0, "body": False}
+        ovClosed = True
         # 原位展开（蓝图卡片上的展开按钮）
         cdp.js("const nb=[...document.querySelectorAll('#site-nav .nav-item')].find(x=>x.textContent.trim().indexOf('基建蓝图库')===0); nb.click(); return 1;")
         cdp.wait_for("!document.getElementById('view-blueprints').hidden && document.querySelectorAll('#view-blueprints .bp-card').length > 0", 8)
@@ -3890,14 +3888,14 @@ def run_checks(env, only):
         mob = cdp.js("return document.documentElement.scrollWidth - document.documentElement.clientWidth;")
         cdp.send("Emulation.setDeviceMetricsOverride", {"width": 1440, "height": 900, "deviceScaleFactor": 1, "mobile": False})
         time.sleep(0.3)
-        ok = (d0["noDock"] and d0["overviewBtn"] and d0["overviewPanel"]
+        ok = (d0["noDock"] and not d0["overviewBtn"] and not d0["overviewPanel"]
               and d0["carousel"] and d0["slides"] >= 4 and d0["activeSlides"] == 1 and d0["perspective"] != "none"
               and d0["reveal"] > 0 and d0["spot"] > 0 and d0["magnetic"] > 0 and d0["fluid"]
-              and ov["open"] and ov["cards"] == 7 and ov["body"] and not ovClosed
+              and not ov["open"]
               and okExp and exp["overlay"] and exp["cards"] == 1 and okClose
               and isinstance(car2["active"], int) and car2["active"] >= 0 and mob <= 1)
-        return ok, "玻璃停靠栏已删除=%s；总览按钮/面板=%s（打开 %d 卡/关闭 %s）；轮播 %d 张当前=%s 下一张=%s perspective=%s；追光=%d 浮现=%d 磁吸=%d 流体导航=%s 展开按钮=%s；原位展开=%s 关闭=%s；375px 溢出=%d" % (
-            d0["noDock"], d0["overviewBtn"], ov["cards"], ovClosed, d0["slides"], d0["activeSlides"], car2["active"], d0["perspective"], d0["spot"], d0["reveal"], d0["magnetic"], d0["fluid"], d0["expandBtn"], okExp, okClose, mob)
+        return ok, "玻璃停靠栏已删除=%s；总览按钮/面板=%s/%s（已删除）；轮播 %d 张当前=%s 下一张=%s perspective=%s；追光=%d 浮现=%d 磁吸=%d 流体导航=%s 展开按钮=%s；原位展开=%s 关闭=%s；375px 溢出=%d" % (
+            d0["noDock"], d0["overviewBtn"], d0["overviewPanel"], d0["slides"], d0["activeSlides"], car2["active"], d0["perspective"], d0["spot"], d0["reveal"], d0["magnetic"], d0["fluid"], d0["expandBtn"], okExp, okClose, mob)
     do("P0-98", "视觉增强：流体导航/卡片追光/错落浮现/原位展开/磁吸按钮/一键总览/透视轮播与 375px（停靠栏已删除）", p0_98)
 
     def p0_99():
@@ -3956,7 +3954,7 @@ def run_checks(env, only):
         okArk = cdp.wait_for("!document.getElementById('view-ark-home').hidden && !!document.querySelector('#ark-root-home .ark-head')", 8)
         cdp.wait_for("document.querySelectorAll('#ark-carousel .fx-slide').length === 6", 6)
         time.sleep(0.4)
-        arkFx = cdp.jsjson("""return { carousel: document.querySelectorAll('#ark-carousel .fx-slide').length, active: document.querySelectorAll('#ark-carousel .fx-slide.is-active').length, navFluid: !!document.querySelector('#ark-nav .nav-fluid'), spot: document.querySelectorAll('#view-ark-home .ark-card.fx-spot').length, overview: getComputedStyle(document.getElementById('fx-overview-btn')).display !== 'none' };""")
+        arkFx = cdp.jsjson("""return { carousel: document.querySelectorAll('#ark-carousel .fx-slide').length, active: document.querySelectorAll('#ark-carousel .fx-slide.is-active').length, navFluid: !!document.querySelector('#ark-nav .nav-fluid'), spot: document.querySelectorAll('#view-ark-home .ark-card.fx-spot').length, overviewRemoved: !document.getElementById('fx-overview-btn') };""")
         nav = cdp.jsjson("""const n=document.getElementById('ark-nav'); return [...n.querySelectorAll('.nav-item')].filter(b=>b.offsetParent!==null).map(b=>b.textContent.trim());""")
         labels = nav
         seen = {}
@@ -3990,7 +3988,7 @@ def run_checks(env, only):
               and seen["calc"]["inputs"] > 0 and seen["cost"]["inputs"] > 0
               and seen["recruit"]["inputs"] > 0 and seen["wiki"]["inputs"] > 0 and seen["mat"]["inputs"] > 0 and seen["pull"]["inputs"] > 0 and seen["gacha"]["inputs"] > 0
               and "请先登录账户" in seen["gacha"]["text"] and "请先登录账户" in seen["home"]["text"]
-              and arkFx["carousel"] == 6 and arkFx["active"] == 1 and arkFx["navFluid"] and arkFx["spot"] > 0 and arkFx["overview"]
+              and arkFx["carousel"] == 6 and arkFx["active"] == 1 and arkFx["navFluid"] and arkFx["spot"] > 0 and arkFx["overviewRemoved"]
               and okEnd)
         return ok, "明日方舟导航=%s；打开=%s；坏页=%s；h2空=%s；重复text=%s；inputs=%s；切回=%s；fx=%s" % (
             "/".join(labels), okArk, bad, [k for k,v in seen.items() if not v["h2"]], len(seen)-len(set(v["text"] for v in seen.values())), {k:v["inputs"] for k,v in seen.items()}, okEnd, arkFx)
