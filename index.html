@@ -7491,6 +7491,21 @@
 
   /* ---------- 首页（着陆页，仅概览/导航/森空岛模块） ---------- */
   function homeStat(n) { return (typeof n === "number" && n > 0) ? String(n) : "暂无"; }
+  function homeSklandHTML() {
+    if (!sklandState.account) {
+      return '<div class="skland-panel"><div class="ark-card">请先登录账户</div><div class="bp-actions"><button class="btn-ghost" type="button" data-skland-action="start">账号登录 / 森空岛同步</button></div></div>';
+    }
+    var a = sklandState.account || {}; var f = sklandState.fields || {};
+    var cur = sklandPick(f, ["sanity", "currentSanity", "sanityCurrent", "current_sanity", "ap", "currentAp"]);
+    var max = sklandPick(f, ["sanityMax", "maxSanity", "sanityLimit", "sanity_max", "maxAp", "apMax"]);
+    var rec = sklandPick(f, ["recoverTime", "recoveryTime", "sanityRecoverTime", "nextRecover", "recoverCountdown", "sanityRecover"]);
+    var fac = sklandPick(f, ["facilitySummary", "baseLevel", "baseInfo"]);
+    var rows = '<div><span>账号：</span>' + esc(sklandShow(a.nickname)) + '（UID ' + esc(sklandShow(a.uid)) + ' · ' + esc(sklandShow(a.server)) + '）</div>' +
+      '<div><span>当前理智 / 上限：</span>' + (cur === null && max === null ? '待补（请重新同步森空岛）' : esc(sklandShow(cur)) + ' / ' + esc(sklandShow(max))) + '</div>' +
+      (rec !== null ? '<div><span>理智恢复时间：</span>' + esc(String(rec)) + '</div>' : '') +
+      '<div><span>基建信息：</span>' + (fac !== null ? esc(String(fac)) : '待补（请重新同步森空岛）') + '</div>';
+    return '<div class="skland-panel"><div class="skland-kv">' + rows + '</div><div class="bp-actions"><button class="btn-ghost" type="button" data-skland-action="start">重新同步森空岛</button></div></div>';
+  }
   function renderHome() {
     var root = $("#home-root");
     if (!root) return;
@@ -7521,6 +7536,7 @@
         '<span>已核验蓝图：<b>' + homeStat(bpN) + '</b></span>' +
         '</div>' +
       '<div class="fx-event-bar" id="event-board"></div>' +
+      '<h2 class="home-sec">森空岛账号 · 理智 / 基建</h2><div id="home-skland">' + homeSklandHTML() + '</div>' +
       '<div id="fx-carousel" class="fx-carousel" aria-label="六大流派透视轮播"><div class="fx-carousel-bg"></div><div class="fx-carousel-stage"></div><div class="fx-carousel-tabs"></div><div class="fx-carousel-nav"><button type="button" data-fx-carousel="prev">‹</button><button type="button" data-fx-carousel="next">›</button></div></div>' +
       '<h2 class="home-sec">快捷功能</h2><div class="home-quick" id="home-quick">' +
         '<button class="home-quick-card" type="button" data-home-go="comps"><b>配队归档</b><span>共 ' + esc(String(archs.length + subsN)) + ' 套方案</span></button>' +
@@ -10495,7 +10511,7 @@
     renderSidebarAccount();
     var hstyle = parseCompsHash();
     if (hstyle !== null) openComps(hstyle, { updateHash: false });
-    window.__SKLAND_BRIDGE__ = { loggedIn: function () { return !!sklandState.account; }, rememberToken: function () { return sklandRememberToken(); }, openLogin: openSklandModal, apiBase: function () { return sklandApiBase(); } };
+    window.__SKLAND_BRIDGE__ = { loggedIn: function () { return !!sklandState.account; }, account: function () { return sklandState.account || null; }, rememberToken: function () { return sklandRememberToken(); }, openLogin: openSklandModal, apiBase: function () { return sklandApiBase(); } };
     document.body.dataset.ready = "1";
     sklandTryAutoRestore();
   }

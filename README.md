@@ -472,3 +472,8 @@ python tools/make_report.py        # 回填 P0-EXEC.yml（90 行 P0）/ P1-TARGE
 
 - 终末地：EndfieldDetails.domain[].dungeon（curStamina/maxStamina/maxTs → 当前理智/上限/恢复时间）与 domain[].spaceShip.rooms（房间类型/等级/入驻干员/报告）；后端 normalizeDetail 已解析并显示在 BOX 森空岛账号面板（理智、设施等级摘要）。
 - 明日方舟：player.getInfo 的 status.ap（理智 current/max/恢复完成时间）与 building（控制中枢/发电站/制造站/贸易站/宿舍/办公室/训练室/会客室/无人机/疲劳干员/干员数）；新增 `/api/skland/ark-info`，在「数据工具 → 森空岛账号信息（理智 / 基建）」查看。
+
+## 首页展示森空岛理智 / 基建
+
+- 终末地首页新增「森空岛账号 · 理智 / 基建」：已登录显示账号、当前理智/上限、恢复时间、设施等级摘要；未登录显示「请先登录账户」与登录入口。
+- 明日方舟新增「首页」（侧栏第一项），展示森空岛 player.getInfo 的账号等级、当前理智/上限、恢复时间、干员数、基建各房间数量/等级、控制中枢干员、无人机、疲劳干员；未登录显示「请先登录账户」；首页同时提供常用模块快捷入口。

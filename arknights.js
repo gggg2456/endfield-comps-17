@@ -8,7 +8,7 @@
   var BY = {};
   OPS.forEach(function (o) { BY[o.name] = o; });
   var A = {
-    view: "riic", box: [], layout: "243",
+    view: "home", box: [], layout: "243",
     levels: { mfg: 3, trade: 3, power: 3, control: 5 },
     schedule: null, manual: { rooms: {} }, plan: [], stock: {}, chat: "", krooster: "", gacha: null
   };
@@ -56,6 +56,33 @@
   function boxSummary() { var b = boxOps(); return '<div class="ark-card"><b>本地 Box</b><span>已选 ' + b.length + ' 名干员' + (b.length ? '：' + esc(b.slice(0, 12).map(function (o) { return o.name; }).join("、")) + (b.length > 12 ? "…" : "") : "（尚未选择；可在下方勾选或文件导入）") + '</span></div>'; }
 
   var R = {};
+  R.home = function () {
+    var br = window.__SKLAND_BRIDGE__; var logged = !!(br && br.loggedIn());
+    var head = '<div class="ark-head"><h2>明日方舟 · 首页</h2><span class="arch-en">ARKNIGHTS HOME</span></div><p class="plan-note">森空岛同步账号的理智信息与基建信息（来自 player.getInfo）；下方为常用模块入口。</p>';
+    var info = logged ? '<div class="ark-toolbar"><button class="btn-ghost" type="button" data-ark-act="ark-home-refresh">刷新森空岛信息</button></div><div id="ark-home-info" class="ark-card">正在从森空岛读取理智与基建信息…</div>' : '<div class="ark-card">请先登录账户</div><div class="ark-toolbar"><button class="btn-ghost" type="button" data-ark-login>账号登录 / 森空岛同步</button></div>';
+    var mods = '<h3 class="home-sec">常用模块</h3><div class="home-quick">' + [["riic", "基建排班"], ["calc", "基建计算器"], ["manual", "手动排班"], ["cost", "养成计算"], ["recruit", "公招计算"], ["wiki", "技能Wiki"]].map(function (x) { return '<button class="home-quick-card" type="button" data-ark-view="' + x[0] + '"><b>' + x[1] + '</b><span>点击进入</span></button>'; }).join("") + '</div>';
+    if (logged) setTimeout(loadArkHomeInfo, 0);
+    return head + info + mods;
+  };
+  function loadArkHomeInfo() {
+    var box = document.getElementById("ark-home-info"); if (!box) return;
+    var br = window.__SKLAND_BRIDGE__;
+    if (!br || !br.loggedIn() || !br.rememberToken || !br.rememberToken()) { box.textContent = "请先登录账户"; return; }
+    fetch(br.apiBase() + "/ark-info", { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json", "X-Session-Id": arkGachaSid() }, body: JSON.stringify({ token: br.rememberToken() }) }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || j.error) throw new Error(j.error || "读取失败"); return j; });
+    }).then(function (j) { if (box) box.innerHTML = arkInfoHTML(j && j.summary || {}); }).catch(function (e) { if (box) box.textContent = /登录|LOGIN/.test(e.message || "") ? "请先登录账户" : (e.message || "读取失败"); });
+  }
+  function arkInfoHTML(s) {
+    s = s || {}; var ap = s.ap || {}; var b = s.building || {};
+    var rooms = ["control", "powers", "manufactures", "tradings", "dormitories"].map(function (k) { var v = b[k]; var n = Array.isArray(v) ? v.length : (v ? 1 : 0); var lv = []; if (Array.isArray(v)) v.forEach(function (x) { lv.push(x.level); }); else if (v) lv.push(v.level); return (k === "control" ? "控制中枢" : k === "powers" ? "发电站" : k === "manufactures" ? "制造站" : k === "tradings" ? "贸易站" : "宿舍") + "：" + n + " 间" + (lv.length ? "（等级 " + lv.join("/") + "）" : ""); });
+    return '<div class="ark-kv"><div><span>账号 / 等级：</span>' + esc((s.name || "待补") + " / " + (s.level == null ? "待补" : "Lv." + s.level)) + '</div>' +
+      '<div><span>当前理智 / 上限：</span>' + esc(ap.current == null ? "待补" : (ap.current + " / " + (ap.max == null ? "待补" : ap.max))) + (ap.completeRecoveryTime ? "（恢复完成时间戳 " + esc(String(ap.completeRecoveryTime)) + "）" : "") + '</div>' +
+      '<div><span>干员数：</span>' + esc(s.charsCount == null ? "待补" : String(s.charsCount)) + '</div>' +
+      '<div><span>基建：</span>' + esc(rooms.join(" · ")) + '</div>' +
+      '<div><span>控制中枢干员：</span>' + esc((b.control && b.control.chars || []).filter(Boolean).join("、") || "待补") + '</div>' +
+      '<div><span>无人机：</span>' + esc(b.labor ? ("当前 " + b.labor.value + " / 上限 " + b.labor.maxValue) : "待补") + '</div>' +
+      '<div><span>疲劳干员：</span>' + esc(b.tiredChars == null ? "待补" : String(b.tiredChars) + " 名") + '</div></div>';
+  }
   R.riic = function () {
     var sc = A.schedule || generateSchedule();
     var rows = sc.map(function (r) { return [esc(r.name), "A 班：" + (r.a.join("、") || "待补"), "B 班：" + (r.b.join("、") || "待补"), r.a.length + "/" + r.b.length + "/" + r.need]; });
@@ -305,7 +332,7 @@
     arkCarTimer = setInterval(function () { if (document.getElementById("ark-carousel") && !document.getElementById("view-ark-riic").hidden) { arkCarIdx++; arkCarUpdate(); } }, 4200);
   }
   var VIEWS = [
-    ["riic", "基建排班"], ["calc", "基建计算器"], ["manual", "手动排班"],
+    ["home", "首页"], ["riic", "基建排班"], ["calc", "基建计算器"], ["manual", "手动排班"],
     ["plan", "养成规划"], ["check", "账号体检"], ["cost", "养成计算"], ["mastery", "专精规划"],
     ["recruit", "公招计算"], ["wiki", "技能Wiki"], ["assistant", "智能助理"], ["data", "数据工具"], ["gacha", "抽卡分析"]
   ];
@@ -314,7 +341,7 @@
     var nav = document.getElementById("ark-nav");
     if (!nav) {
       nav = document.createElement("nav"); nav.id = "ark-nav"; nav.className = "site-nav ark-nav"; nav.hidden = true; nav.setAttribute("aria-label", "明日方舟导航");
-      nav.innerHTML = '<div class="ark-nav-group">基建</div>' + ["riic", "calc", "manual"].map(function (k) { return '<button class="nav-item" type="button" data-ark-view="' + k + '">' + labelOf(k) + '</button>'; }).join("") +
+      nav.innerHTML = '<button class="nav-item" type="button" data-ark-view="home">首页</button><div class="ark-nav-group">基建</div>' + ["riic", "calc", "manual"].map(function (k) { return '<button class="nav-item" type="button" data-ark-view="' + k + '">' + labelOf(k) + '</button>'; }).join("") +
         '<div class="ark-nav-group">养成</div>' + ["plan", "check", "cost", "mastery"].map(function (k) { return '<button class="nav-item" type="button" data-ark-view="' + k + '">' + labelOf(k) + '</button>'; }).join("") +
         '<div class="ark-nav-group">工具</div>' + ["recruit", "wiki", "assistant", "data", "gacha"].map(function (k) { return '<button class="nav-item" type="button" data-ark-view="' + k + '">' + labelOf(k) + '</button>'; }).join("");
       var siteNav = document.getElementById("site-nav"); if (siteNav && siteNav.parentNode) siteNav.parentNode.insertBefore(nav, siteNav.nextSibling); else (document.getElementById("admin-sidebar") || document.body).appendChild(nav);
@@ -368,6 +395,7 @@
     if (av) { A.view = av.getAttribute("data-ark-view"); showAll(); return; }
     if (t.closest("[data-ark-login]")) { var br0 = window.__SKLAND_BRIDGE__; if (br0 && br0.openLogin) br0.openLogin(); return; }
     if (t.closest('[data-ark-act="gacha-refresh"]')) { render("gacha"); return; }
+    if (t.closest('[data-ark-act="ark-home-refresh"]')) { loadArkHomeInfo(); return; }
     var q = t.closest("[data-ark-quick]"); if (q) { A.chatQ = q.getAttribute("data-ark-quick"); A.chat = assistantReply(A.chatQ, "assistant"); render(A.view); return; }
     var kq = t.closest("[data-ark-krooster-quick]"); if (kq) { A.kroosterQ = kq.getAttribute("data-ark-krooster-quick"); A.krooster = assistantReply(A.kroosterQ, "krooster"); render(A.view); return; }
     var act = t.closest("[data-ark-act]"); if (!act) return;

@@ -3955,14 +3955,16 @@ def run_checks(env, only):
     def p0_101():
         _ensure_home()
         cdp.js("try{localStorage.removeItem('ef_saved_profile');}catch(e){} const b=document.querySelector('.game-btn[data-game=\"arknights\"]'); b.click(); return 1;")
-        okArk = cdp.wait_for("!document.getElementById('view-ark-riic').hidden && !!document.querySelector('#ark-root-riic .ark-head') && document.querySelectorAll('#ark-carousel .fx-slide').length === 6", 8)
-        time.sleep(0.3)
+        okArk = cdp.wait_for("!document.getElementById('view-ark-home').hidden && !!document.querySelector('#ark-root-home .ark-head')", 8)
+        cdp.js("document.querySelector('#ark-nav [data-ark-view=\"riic\"]').click(); return 1;")
+        cdp.wait_for("document.querySelectorAll('#ark-carousel .fx-slide').length === 6", 6)
+        time.sleep(0.4)
         arkFx = cdp.jsjson("""return { carousel: document.querySelectorAll('#ark-carousel .fx-slide').length, active: document.querySelectorAll('#ark-carousel .fx-slide.is-active').length, navFluid: !!document.querySelector('#ark-nav .nav-fluid'), spot: document.querySelectorAll('#view-ark-riic .ark-card.fx-spot').length, overview: getComputedStyle(document.getElementById('fx-overview-btn')).display !== 'none' };""")
         nav = cdp.jsjson("""const n=document.getElementById('ark-nav'); return [...n.querySelectorAll('.nav-item')].filter(b=>b.offsetParent!==null).map(b=>b.textContent.trim());""")
         labels = nav
         seen = {}
         bad = []
-        for k in ["riic","calc","manual","plan","check","cost","mastery","recruit","wiki","assistant","data","gacha"]:
+        for k in ["home","riic","calc","manual","plan","check","cost","mastery","recruit","wiki","assistant","data","gacha"]:
             cdp.js("document.querySelector('#ark-nav [data-ark-view=\"%s\"]').click(); return 1;" % k)
             time.sleep(0.15)
             d = cdp.jsjson("""
@@ -3985,12 +3987,12 @@ def run_checks(env, only):
                    navVisible: !document.getElementById('ark-nav').hidden, siteNavHidden: document.getElementById('site-nav').hidden };""")
         cdp.js("const b=document.querySelector('.game-btn[data-game=\"endfield\"]'); b.click(); return 1;")
         okEnd = cdp.wait_for("!document.getElementById('view-home').hidden && document.getElementById('ark-nav').hidden", 8)
-        expect = ["基建排班","基建计算器","手动排班","养成规划","账号体检","养成计算","专精规划","公招计算","技能Wiki","智能助理","数据工具","抽卡分析"]
+        expect = ["首页","基建排班","基建计算器","手动排班","养成规划","账号体检","养成计算","专精规划","公招计算","技能Wiki","智能助理","数据工具","抽卡分析"]
         ok = (okArk and labels == expect and not bad and not content["hasBad"] and content["navVisible"] and content["siteNavHidden"]
               and all(seen[k]["h2"] for k in seen) and len(set(v["text"] for v in seen.values())) == len(seen)
               and seen["calc"]["inputs"] > 0 and seen["manual"]["inputs"] > 0 and seen["cost"]["inputs"] > 0
               and seen["recruit"]["inputs"] > 0 and seen["wiki"]["inputs"] > 0 and seen["gacha"]["inputs"] > 0
-              and "请先登录账户" in seen["gacha"]["text"]
+              and "请先登录账户" in seen["gacha"]["text"] and "请先登录账户" in seen["home"]["text"]
               and arkFx["carousel"] == 6 and arkFx["active"] == 1 and arkFx["navFluid"] and arkFx["spot"] > 0 and arkFx["overview"]
               and okEnd)
         return ok, "明日方舟导航=%s；打开=%s；坏页=%s；h2空=%s；重复text=%s；inputs=%s；切回=%s" % (
