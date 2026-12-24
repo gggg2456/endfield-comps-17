@@ -282,7 +282,7 @@
       if (target === "精二模组") notes.push("模组升级材料待补（未接入模组数据）");
     }
     var rows = Object.keys(totals).sort().map(function (id) {
-      var have = Number(A.stock[id] || 0); var need = totals[id]; return [esc(ITEMS[id] || ("材料 " + id)), String(need), '<input type="number" min="0" data-ark-stock="' + id + '" value="' + esc(String(have)) + '" style="width:80px">', String(Math.max(0, need - have))];
+      var have = Number(A.stock[id] || 0); var need = totals[id]; return [matNameCell(ITEMS[id] || ("材料 " + id)), String(need), '<input type="number" min="0" data-ark-stock="' + id + '" value="' + esc(String(have)) + '" style="width:80px">', String(Math.max(0, need - have))];
     });
     var stateText = "";
     if (st) stateText = '森空岛干员信息：' + esc(st.name) + ' · 当前 ' + (Number(st.elite) >= 2 ? "精二" : Number(st.elite) >= 1 ? "精一" : "精零") + ' Lv.' + esc(String(st.level)) + (Array.isArray(st.skills) && st.skills.length ? " · 技能专精 " + st.skills.map(function (x) { return esc(String(x.id).slice(-6)) + "=" + (x.sp || 0); }).join("/") : "");
@@ -315,30 +315,42 @@
     var curSpec = 0;
     if (st && Array.isArray(st.skills) && sk) { for (var si = 0; si < st.skills.length; si++) { if (st.skills[si].id === sk.id) { curSpec = Number(st.skills[si].sp) || 0; break; } } }
     var bonus = Math.max(0, Number(A.masteryBonus) || 0);
+    var fmtH = function (sec) { if (!sec) return "无需训练"; var h = sec / 3600; return (Math.round(h * 100) / 100) + " 小时（约 " + Math.ceil(h) + " 小时）"; };
     var levels = []; var baseTime = 0; var totals = {};
+    var levelRows = [];
     if (sk && sk.mastery) {
       for (var lv = curSpec; lv < targetN; lv++) {
         var m = sk.mastery[lv]; if (!m) continue;
-        levels.push("专" + (lv + 1));
-        baseTime += Number(m.time || 0);
+        var lname = "专" + (lv + 1);
+        levels.push(lname);
+        var ltime = Number(m.time || 0); baseTime += ltime;
         (m.cost || []).forEach(function (x) { totals[x[0]] = (totals[x[0]] || 0) + x[1]; });
+        var lcostHtml = (m.cost || []).map(function (x) { return '<span class="ark-mat-inline">' + matNameCell(ITEMS[x[0]] || ("材料 " + x[0])) + ' ×' + esc(String(x[1])) + '</span>'; }).join("");
+        var ls = 0, lmiss = 0; (m.cost || []).forEach(function (x) { var v = matValueOf(x[0]); if (v == null) lmiss += x[1]; else ls += v * x[1]; });
+        levelRows.push([esc(lname), fmtH(ltime), fmtH(ltime / (1 + bonus / 100)), lcostHtml || '无', lmiss ? ('部分待补') : (Math.round(ls * 10) / 10 + ' 理智')]);
       }
     }
     var est = baseTime / (1 + bonus / 100);
-    var fmtH = function (sec) { if (!sec) return "无需训练"; var h = sec / 3600; return (Math.round(h * 100) / 100) + " 小时（约 " + Math.ceil(h) + " 小时）"; };
-    var matRows = Object.keys(totals).sort().map(function (id) { return [esc(ITEMS[id] || ("材料 " + id)), String(totals[id])]; });
+    var totalSanity = 0, missQty = 0;
+    var matRows = Object.keys(totals).sort().map(function (id) {
+      var v = matValueOf(id); var qty = totals[id];
+      if (v == null) { missQty += qty; return [matNameCell(ITEMS[id] || ("材料 " + id)), String(qty), '待补', '待补']; }
+      totalSanity += v * qty;
+      return [matNameCell(ITEMS[id] || ("材料 " + id)), String(qty), (Math.round(v * 10) / 10) + ' 理智', (Math.round(v * qty * 10) / 10) + ' 理智'];
+    });
     var stateLine = st ? ('森空岛已读取：' + esc(st.name) + ' · ' + (Number(st.elite) >= 2 ? "精二" : Number(st.elite) >= 1 ? "精一" : "精零") + ' Lv.' + esc(String(st.level)) + ' · 该技能当前专精 ' + curSpec) : (logged ? (A.arkOpsLoading ? "正在读取森空岛干员信息…" : "未读取到森空岛练度（按未专精计算）") : "未登录森空岛（按未专精计算；登录后自动读取当前专精）");
     var rows = [
       ["省操作方案", "保持当前训练位，不专门换训练员", "不需要换人（除非心情耗尽）", fmtH(est), "连续排队完成 " + (levels.length ? levels.join(" → ") : "无需剩余等级") + "；按上方加速 " + bonus + "% 估算"],
       ["极速方案", "训练位空闲时优先安排；训练员加成以游戏内实际为准（具体训练员数据待补）", "每完成一级可检查是否有更高加成训练员（待补）", fmtH(est), "理论最短时间 = PRTS 基础时间 ÷ (1 + 加速%)；若使用更高加成，把上方加速%调高即可重算"]
     ];
-    return '<div class="ark-head"><h2>专精规划</h2><span class="arch-en">MASTERY PLAN</span></div><p class="plan-note">选择干员、技能和目标专精等级；已登录森空岛时自动读取当前专精并只计算剩余等级与材料；时间基于 PRTS 专精基础时间和你填写的加速比例，不编造训练员加成。</p>' +
+    return '<div class="ark-head"><h2>专精规划</h2><span class="arch-en">MASTERY PLAN</span></div><p class="plan-note">选择干员、技能和目标专精等级；已登录森空岛时自动读取当前专精并只计算剩余等级与材料；时间基于 PRTS 专精基础时间和你填写的加速比例。</p>' +
       '<div class="ark-card">' + esc(stateLine) + '</div>' +
       '<div class="ark-toolbar"><select data-ark-mastery-op>' + b.map(function (x) { var sx = stFor(x.name, syncedByName); return '<option value="' + esc(x.name) + '"' + (x.name === cur ? " selected" : "") + '>' + esc(x.name) + ' ' + x.rarity + '★' + (sx ? ' · 精' + (Number(sx.elite) || 0) + ' Lv.' + sx.level : '') + '</option>'; }).join("") + '</select><select data-ark-mastery-skill>' + ((o && o.skills) || []).map(function (s, i) { return '<option value="' + i + '"' + (i === skIdx ? " selected" : "") + '>' + esc(s.name) + '</option>'; }).join("") + '</select><select data-ark-mastery-target>' + targetLabels.map(function (t) { return '<option value="' + t + '"' + (t === target ? " selected" : "") + '>' + t + '</option>'; }).join("") + '</select><label class="ark-pull-field">训练室/训练员加速（%）<input type="number" min="0" step="1" data-ark-mastery-bonus value="' + esc(String(bonus)) + '"></label>' + (logged && !synced && !A.arkOpsLoading ? '<button class="btn-ghost" type="button" data-ark-act="cost-refresh">读取森空岛干员</button>' : '') + '</div>' +
-      (o && sk ? '<p class="plan-note">技能：<b>' + esc(sk.name) + '</b> · 当前专精 ' + curSpec + ' → 目标 ' + esc(target) + ' · 剩余等级：' + (levels.length ? esc(levels.join(" → ")) : "已达成") + ' · PRTS 基础时间 ' + (baseTime ? fmtH(baseTime) : "0 小时") + '</p>' : '<p class="ark-card">技能数据待补</p>') +
-      table(["方案", "训练员", "换人时机", "预计时间", "说明"], rows) +
-      '<h3 class="home-sec">剩余专精材料</h3>' + (matRows.length ? table(["材料", "需要数量"], matRows) : '<div class="ark-card">目标已达成或无需额外材料。</div>') +
-      '<p class="ark-note">专精基础时间与材料来自 PRTS skill_table / character_table；训练员具体加速数值与换人时机未收录，标“待补”；表中“预计时间”只按你填写的加速比例对基础时间做换算。</p>';
+      (o && sk ? '<div class="ark-mastery-summary"><div class="ark-card"><span>当前 → 目标</span><b>' + curSpec + ' → ' + targetN + '</b><em>' + (levels.length ? esc(levels.join(" → ")) : "已达成") + '</em></div><div class="ark-card"><span>PRTS 基础时间</span><b>' + (baseTime ? fmtH(baseTime) : "0 小时") + '</b><em>按加速 ' + bonus + '%：' + fmtH(est) + '</em></div><div class="ark-card"><span>剩余材料</span><b>' + Object.keys(totals).length + ' 种 / ' + costQty(totals) + ' 件</b><em>' + (missQty ? missQty + ' 件价值待补' : '参考 ' + (Math.round(totalSanity * 10) / 10) + ' 理智') + '</em></div></div>' : '<p class="ark-card">技能数据待补</p>') +
+      '<h3 class="home-sec">省操作 / 极速方案</h3>' + table(["方案", "训练员", "换人时机", "预计时间", "说明"], rows) +
+      '<h3 class="home-sec">剩余等级安排</h3>' + (levelRows.length ? table(["等级", "PRTS 基础时间", "预计时间", "需要材料（带图标）", "参考花费"], levelRows) : '<div class="ark-card">目标已达成，无需训练。</div>') +
+      '<h3 class="home-sec">剩余专精材料</h3>' + (matRows.length ? table(["材料", "需要数量", "参考单价", "参考小计"], matRows) : '<div class="ark-card">目标已达成或无需额外材料。</div>') +
+      '<p class="ark-note">专精基础时间与材料来自 PRTS skill_table / character_table；训练员具体加速数值与换人时机未收录，标“待补”；表中“预计时间”只按你填写的加速比例对基础时间做换算；材料图标来自 PRTS。</p>';
   };
   R.recruit = function () {
     var sel = A.recruitSel || [];
