@@ -1081,6 +1081,12 @@
   .follow-adv summary{cursor:pointer;font:11px var(--mono);color:var(--dim)}
   .follow-adv[open] summary{color:var(--text);margin-bottom:8px}
 
+
+  .follow-suggest{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:6px 0;padding:6px 8px;border:1px solid var(--line);background:#0E1012}
+  .follow-suggest-label{font:10px var(--mono);color:var(--dim)}
+  .follow-suggest-btn{border:1px solid var(--line-strong);background:#111418;color:var(--text);font:11px var(--mono);padding:4px 8px;cursor:pointer}
+  .follow-suggest-btn:hover{border-color:var(--accent)}
+
   /* ---------- reduced motion ---------- */
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.001ms !important;animation-delay:0ms !important;transition-duration:.001ms !important}
@@ -10062,9 +10068,22 @@
     var authors = null, cands = null;
     try { authors = JSON.parse(localStorage.getItem(FOLLOW_STORE_KEY) || "null"); } catch (e) {}
     try { cands = JSON.parse(localStorage.getItem(CAND_STORE_KEY) || "null"); } catch (e) {}
-    followAuthors = Array.isArray(authors) && authors.length ? authors : FOLLOW_AUTHORS_DEFAULT.slice();
+    var oldDefault = ["萧然 Q","魔法 Zc 目录","MR 流星飞","曳光 UwU","梦轩 dada","Bio-Hazard","金乌___","良木","粉红布丁","倒不如黄粱一梦"];
+    if (Array.isArray(authors) && authors.length && authors.slice().sort().join("|") === oldDefault.slice().sort().join("|")) authors = [];
+    followAuthors = Array.isArray(authors) ? authors : [];
     followCandidates = Array.isArray(cands) ? cands.map(normalizeCandidate) : [];
     followLoaded = true;
+  }
+  function followSuggestedAuthors(q) {
+    var names = {};
+    followAuthors.forEach(function (a) { names[a] = 1; });
+    (followCandidates || []).forEach(function (c) { if (c.author) names[c.author] = 1; });
+    (typeof BLUEPRINT_LIST !== "undefined" ? BLUEPRINT_LIST : []).forEach(function (b) { var a = b.up || b.sourceAuthor; if (a) names[a] = 1; });
+    ["萧然 Q","魔法 Zc 目录","MR 流星飞","Bio-Hazard","金乌___","夏后曦和"].forEach(function (a) { names[a] = 1; });
+    var list = Object.keys(names);
+    var kw = String(q || "").trim().toLowerCase();
+    if (kw) list = list.filter(function (a) { return a.toLowerCase().indexOf(kw) >= 0; });
+    return list.slice(0, 12);
   }
   function saveFollowAuthors() { try { localStorage.setItem(FOLLOW_STORE_KEY, JSON.stringify(followAuthors)); } catch (e) {} }
   function saveFollowCandidates() { try { localStorage.setItem(CAND_STORE_KEY, JSON.stringify(followCandidates)); } catch (e) {} }
@@ -10123,13 +10142,13 @@
       '<p class="plan-note">按 UP 主关注蓝图更新：点作者名筛选；候选可标记核对或排除，在下方切换「候选 / 已核对 / 已排除」查看。筛选、排序和导入候选收在「更多筛选」里，平时不占版面。</p>' +
       '<div class="follow-box">' +
         '<div class="bp-sec">关注作者</div>' +
-        '<div class="follow-authors">' + followAuthors.map(function (a) {
+        '<div class="follow-authors">' + (followAuthors.length ? followAuthors.map(function (a) {
           return '<span class="follow-author' + (followFilters.author === a ? " is-active" : "") + '">' +
             '<button class="follow-author-btn" type="button" data-follow-author="' + esc(a) + '">' + esc(a) + '</button>' +
             '<button class="follow-author-x" type="button" data-follow-remove="' + esc(a) + '" title="取消关注">×</button></span>';
-        }).join("") + '</div>' +
-        '<div class="follow-add"><input id="follow-input" type="text" placeholder="输入 UP 主名称添加关注" aria-label="添加关注作者" style="flex:1 1 160px;min-width:0;background:#0E1012;border:1px solid var(--line-strong);color:var(--text);font:12px var(--mono);padding:6px 8px">' +
-          '<button class="btn-ghost" type="button" data-follow-action="add-author">添加关注</button></div>' +
+        }).join("") : '<span class="plan-note">还没有关注 UP 主。在下方输入或点选 UP 主名称添加。</span>') + '</div>' +
+        '<div class="follow-add"><input id="follow-input" type="text" autocomplete="off" placeholder="输入 UP 主名称添加关注" aria-label="添加关注作者" style="flex:1 1 160px;min-width:0;background:#0E1012;border:1px solid var(--line-strong);color:var(--text);font:12px var(--mono);padding:6px 8px">' +
+          '<button class="btn-ghost" type="button" data-follow-action="add-author">添加关注</button></div><div id="follow-suggest" class="follow-suggest" hidden></div>' +
       '</div>' +
       '<div class="follow-tabs" role="tablist" aria-label="蓝图关注状态">' +
         '<button class="follow-tab-btn' + (followTab === "candidate" ? " is-active" : "") + '" type="button" data-follow-tab="candidate">候选 <span data-follow-count="candidate">0</span></button>' +
@@ -10139,7 +10158,7 @@
         '<span id="follow-count" class="follow-count"></span>' +
       '</div>' +
       '<details class="follow-adv"><summary>更多筛选 / 搜索 / 排序 / 导入候选（高级）</summary><div class="follow-toolbar">' +
-        '<select id="follow-filter-author" aria-label="作者筛选"><option value="all">全部作者</option>' + followAuthors.map(function (a) { return '<option value="' + esc(a) + '"' + (followFilters.author === a ? " selected" : "") + '>' + esc(a) + '</option>'; }).join("") + '</select>' +
+        '<select id="follow-filter-author" aria-label="作者筛选"><option value="all">全部作者</option>' + (function () { var seen = {}, arr = []; followAuthors.concat(followCandidates.map(function (c) { return c.author; }).filter(Boolean)).forEach(function (a) { if (a && !seen[a]) { seen[a] = 1; arr.push(a); } }); return arr.map(function (a) { return '<option value="' + esc(a) + '"' + (followFilters.author === a ? " selected" : "") + '>' + esc(a) + '</option>'; }).join(""); })() + '</select>' +
         '<select id="follow-filter-category" aria-label="分类筛选"><option value="all">全部分类</option>' + FOLLOW_CATEGORIES.map(function (c) { return '<option value="' + esc(c) + '"' + (followFilters.category === c ? " selected" : "") + '>' + esc(c) + '</option>'; }).join("") + '</select>' +
         '<select id="follow-sort" aria-label="排序"><option value="latest"' + (followFilters.sort === "latest" ? " selected" : "") + '>最新发布</option>' +
           '<option value="score"' + (followFilters.sort === "score" ? " selected" : "") + '>热度（score）</option>' +
@@ -10148,7 +10167,7 @@
           '<option value="favorite"' + (followFilters.sort === "favorite" ? " selected" : "") + '>收藏</option></select>' +
         '<input id="follow-search" type="search" placeholder="搜索标题 / UP 主 / 蓝图码…" aria-label="搜索关注候选" value="' + esc(followFilters.query) + '">' +
         '<label class="follow-import-label">导入候选数据<input type="file" id="follow-import" accept=".json"></label>' +
-        '<button class="btn-ghost" type="button" data-follow-action="reset-authors">恢复首批作者</button>' +
+        '<button class="btn-ghost" type="button" data-follow-action="reset-authors">清空关注作者</button>' +
       '</div></details>' +
       '<div class="follow-section" id="follow-candidate"></div>' +
       '<div class="follow-section" id="follow-checked"></div>' +
@@ -10198,13 +10217,32 @@
       if (!arr) throw new Error("bad");
       ensureFollowStore();
       followCandidates = arr.map(function (c, i) { return normalizeCandidate(c, i); });
-      saveFollowCandidates(); renderFollowLists();
+      saveFollowCandidates(); renderFollow();
       showToast("已导入 " + followCandidates.length + " 条候选（全部 pending）");
     } catch (e) {
       showToast("blueprint_candidates.json 解析失败", "error");
     }
   }
 
+  document.addEventListener("input", function (ev) {
+    var t = ev.target; if (!t || t.id !== "follow-input") return;
+    var box = document.getElementById("follow-suggest"); if (!box) return;
+    var list = followSuggestedAuthors(t.value);
+    box.hidden = false;
+    box.innerHTML = list.length ? '<span class="follow-suggest-label">点选 UP 主添加关注：</span>' + list.map(function (a) { return '<button type="button" class="follow-suggest-btn" data-follow-pick="' + esc(a) + '">' + esc(a) + '</button>'; }).join("") : '<span class="follow-suggest-label">没有匹配的 UP 主</span>';
+  });
+  document.addEventListener("focusin", function (ev) {
+    var t = ev.target; if (!t || t.id !== "follow-input") return;
+    var box = document.getElementById("follow-suggest"); if (!box) return;
+    var list = followSuggestedAuthors(t.value);
+    box.hidden = false;
+    box.innerHTML = list.length ? '<span class="follow-suggest-label">点选 UP 主添加关注：</span>' + list.map(function (a) { return '<button type="button" class="follow-suggest-btn" data-follow-pick="' + esc(a) + '">' + esc(a) + '</button>'; }).join("") : '';
+  });
+  document.addEventListener("click", function (ev) {
+    var t = ev.target; if (!t || !t.closest) return;
+    var pick = t.closest("[data-follow-pick]");
+    if (pick) { var inp = document.getElementById("follow-input"); var nm = pick.getAttribute("data-follow-pick") || ""; if (inp) inp.value = nm; addFollowAuthor(); var box = document.getElementById("follow-suggest"); if (box) box.hidden = true; t.preventDefault(); return; }
+  }, true);
   /* ---------- BOX & 库存（view-inventory）---------- */
   var INVENTORY_CATEGORIES = [
     { id: "ore", name: "原矿", items: [
@@ -11251,12 +11289,11 @@
       setTimeout(function () { feedbackRender(); var s2 = document.getElementById("fb-status"); if (s2) s2.innerHTML = keep; }, 30);
       return;
     }
-    if (t.closest("[data-bp-defense-jump]")) { var dg = document.getElementById("bp-defense-guide"); if (dg) dg.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
     var qbtn = t.closest("[data-bp-quick]");
-    if (qbtn) { var qv = qbtn.getAttribute("data-bp-quick") || "all"; bpFilters.query = ""; bpFilters.author = "all"; bpFilters.status = "all"; if (qv === "newbie") { bpFilters.category = "新手蓝图"; bpFilters.map = "all"; } else if (qv === "wuling") { bpFilters.category = "all"; bpFilters.map = "武陵"; } else if (qv === "rebuild") { bpFilters.category = "重建禁区阶段"; bpFilters.map = "all"; } else if (qv === "valley") { bpFilters.category = "all"; bpFilters.map = "四号谷地"; } else { bpFilters.category = "all"; bpFilters.map = "all"; } if (state.view === "blueprints") renderBlueprints(); return; }
+    if (qbtn) { var qv = qbtn.getAttribute("data-bp-quick") || "all"; if (qv === "defense") { bpDefenseOnly = true; if (state.view === "blueprints") renderBlueprints(); return; } bpDefenseOnly = false; bpFilters.query = ""; bpFilters.author = "all"; bpFilters.status = "all"; if (qv === "newbie") { bpFilters.category = "新手蓝图"; bpFilters.map = "all"; } else if (qv === "wuling") { bpFilters.category = "all"; bpFilters.map = "武陵"; } else if (qv === "rebuild") { bpFilters.category = "重建禁区阶段"; bpFilters.map = "all"; } else if (qv === "valley") { bpFilters.category = "all"; bpFilters.map = "四号谷地"; } else { bpFilters.category = "all"; bpFilters.map = "all"; } if (state.view === "blueprints") renderBlueprints(); return; }
     var ubtn = t.closest("[data-bp-up]");
     if (ubtn) { var uv = ubtn.getAttribute("data-bp-up") || "all"; bpFilters.author = uv; bpFilters.category = "all"; bpFilters.map = "all"; bpFilters.query = ""; if (state.view === "blueprints") renderBlueprints(); return; }
-    var dfBtn = t.closest("[data-bp-defense-filter]"); if (dfBtn) { bpDefenseFilter = dfBtn.getAttribute("data-bp-defense-filter") || "all"; if (state.view === "blueprints") { renderBlueprints(); var dsec = document.getElementById("bp-defense-guide"); if (dsec) dsec.scrollIntoView({ block: "nearest" }); } return; }
+    var dfBtn = t.closest("[data-bp-defense-filter]"); if (dfBtn) { bpDefenseFilter = dfBtn.getAttribute("data-bp-defense-filter") || "all"; if (state.view === "blueprints") renderBlueprints(); return; }
     var navItem = t.closest("#site-nav [data-nav]");
     if (navItem) { openNavItem(navItem); return; }
     var ric2 = t.closest("[data-ric2]");
@@ -11346,7 +11383,7 @@
     if (followAct) {
       var fa = followAct.getAttribute("data-follow-action");
       if (fa === "add-author") { addFollowAuthor(); return; }
-      if (fa === "reset-authors") { followAuthors = FOLLOW_AUTHORS_DEFAULT.slice(); followFilters.author = "all"; saveFollowAuthors(); renderFollow(); return; }
+      if (fa === "reset-authors") { followAuthors = []; followFilters.author = "all"; saveFollowAuthors(); renderFollow(); return; }
     }
     var followAuth = t.closest("[data-follow-author]");
     if (followAuth) { followFilters.author = followAuth.getAttribute("data-follow-author"); renderFollow(); return; }

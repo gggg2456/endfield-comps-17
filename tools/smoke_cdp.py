@@ -3357,7 +3357,7 @@ def run_checks(env, only):
         cdp.js("""
           const b = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim().indexOf('基建蓝图库') === 0);
           b.click(); return 1;""")
-        okOpen = cdp.wait_for("!document.getElementById('view-blueprints').hidden && document.querySelectorAll('#bp-follow-panel .follow-author').length === 10", 8)
+        okOpen = cdp.wait_for("!document.getElementById('view-blueprints').hidden && !!document.getElementById('bp-follow-panel') && document.querySelectorAll('#bp-follow-panel .follow-author').length === 0", 8)
         d0 = cdp.jsjson("""
           const v = document.getElementById('bp-follow-panel');
           return { authors: [...v.querySelectorAll('.follow-author-btn')].map(b => b.textContent.trim()),
@@ -3455,11 +3455,11 @@ def run_checks(env, only):
           const b = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim() === '首页');
           b.click(); return 1;""")
         time.sleep(0.25)
-        defaults = ["萧然 Q", "魔法 Zc 目录", "MR 流星飞", "曳光 UwU", "梦轩 dada", "Bio-Hazard", "金乌___", "良木", "粉红布丁", "倒不如黄粱一梦"]
-        ok = (okOpen and d0["authors"] == defaults and ("暂无候选" in d0["cand"] or "暂无收录" in d0["cand"]) and "暂无已核对" in d0["checked"] and "暂无已排除" in d0["excluded"]
+        defaults = []
+        ok = (okOpen and d0["authors"] == defaults and not d0["authors"] and ("暂无候选" in d0["cand"] or "暂无收录" in d0["cand"]) and "暂无已核对" in d0["checked"] and "暂无已排除" in d0["excluded"]
               and d0["filters"] == ["全部分类", "新手开荒", "武陵完整体", "四号谷地完整体", "重建禁区", "模块单品", "优化衍生"]
               and d0["sortOpts"] == ["最新发布", "热度（score）", "播放量", "点赞", "收藏"] and d0["importInput"]
-              and add["n"] == 11 and add["has"] and "测试UP" in add["stored"] and rm["n"] == 10 and "测试UP" not in rm["stored"]
+              and add["n"] == 1 and add["has"] and "测试UP" in add["stored"] and rm["n"] == 0 and "测试UP" not in rm["stored"]
               and okImp and imp["stored"] == 4
               and imp["cats"] == {"bv-c1": "武陵完整体", "bv-c2": "重建禁区", "bv-c3": "优化衍生", "bv-c4": "新手开荒"}
               and "UP 主：萧然 Q" in imp["c1Text"] and "平台：B站" in imp["c1Text"] and "发布时间：2026-12-18" in imp["c1Text"]
