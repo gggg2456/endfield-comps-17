@@ -3976,13 +3976,74 @@ def run_checks(env, only):
                    active: (document.querySelector('.game-btn.is-active') || {}).textContent || '' };""")
         ok = (sw["btns"] == ["明日方舟终末地", "明日方舟"] and sw["active"] == "明日方舟终末地" and okArk
               and a["homeHidden"] and not a["arkHidden"] and "内容待补充" in a["rootText"]
-              and "明日方舟" in a["h1"] and "基建" in a["nav"] and "仓库" in a["nav"] and "暂未开放" in a["account"]
+              and "明日方舟" in a["h1"] and "基建" in a["nav"] and "仓库" in a["nav"] and "共用账号" in a["account"] and "共用账号" in a["rootText"]
               and not a["hasEndfieldData"] and "配队" in a2["heading"] and a2["homeHidden"] and not a2["arkHidden"]
               and okEnd and not e["homeHidden"] and "终末地" in e["h1"] and any("帝江号" in x for x in e["nav"]) and e["active"] == "明日方舟终末地")
         return ok, "切换按钮=%s（当前=%s）；明日方舟页=%s（首页隐藏=%s、标题=%s、导航=%s、账号=%s、无终末地数据=%s）；导航占位=%s；切回终末地=%s（当前=%s、导航含帝江号=%s）" % (
             "/".join(sw["btns"]), sw["active"], okArk, a["homeHidden"], a["h1"][:18], "/".join(a["nav"]), a["account"][:10], not a["hasEndfieldData"],
             a2["heading"], okEnd, e["active"], "/".join(e["nav"]))
     do("P0-101", "侧边栏游戏切换：明日方舟终末地（当前页）/ 明日方舟（同布局空白占位，不复制终末地内容）", p0_101)
+
+    def p0_102():
+        _ensure_home()
+        cdp.js("const b=[...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim().indexOf('基建排班') === 0); if(b)b.click(); return 1;")
+        okRiic = cdp.wait_for("!document.getElementById('view-riic').hidden && !!document.querySelector('#view-riic [data-ric2-mode=\"manual\"]')", 8)
+        auto0 = cdp.jsjson("""return { modeBtns: [...document.querySelectorAll('#view-riic [data-ric2-mode]')].map(b => b.textContent.trim()), solve: !!document.querySelector('#view-riic [data-ric2=\"solve\"]') };""")
+        cdp.js("document.querySelector('#view-riic [data-ric2-mode=\"manual\"]').click(); return 1;")
+        okManual = cdp.wait_for("!!document.querySelector('#view-riic [data-ric2-manual]') && !!document.querySelector('#view-riic [data-ric2=\"save-manual\"]')", 6)
+        m0 = cdp.jsjson("""
+          const v = document.getElementById('view-riic');
+          const sel = v.querySelector('[data-ric2-manual]');
+          return { selects: v.querySelectorAll('[data-ric2-manual]').length, save: !!v.querySelector('[data-ric2="save-manual"]'),
+                   clear: !!v.querySelector('[data-ric2="clear-manual"]'), autoBtn: !!v.querySelector('[data-ric2-mode="auto"]'), firstKey: sel ? sel.getAttribute('data-ric2-manual') : '' };""")
+        cdp.js("""
+          try { localStorage.removeItem('ef_riic_manual'); } catch(e) {}
+          const s = document.querySelector('#view-riic [data-ric2-manual]');
+          const opt = [...s.options].find(o => o.value);
+          if (opt) { s.value = opt.value; s.dispatchEvent(new Event('change', { bubbles: true })); }
+          document.querySelector('#view-riic [data-ric2="save-manual"]').click(); return 1;""")
+        m1 = cdp.jsjson("return { stored: localStorage.getItem('ef_riic_manual') || '' };")
+        cdp.js("document.querySelector('#view-riic [data-ric2-mode=\"auto\"]').click(); return 1;")
+        okAuto = cdp.wait_for("!!document.querySelector('#view-riic [data-ric2=\"solve\"]') && !document.querySelector('#view-riic [data-ric2-manual]')", 6)
+        cdp.js("const b=[...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim()==='首页'); if(b)b.click(); return 1;")
+        time.sleep(0.2)
+        ok = (okRiic and auto0["modeBtns"] == ["自动排班", "手动排班"] and auto0["solve"] and okManual
+              and m0["selects"] == 20 and m0["save"] and m0["clear"] and m0["autoBtn"]
+              and "center" in m1["stored"] and okAuto)
+        return ok, "模式=%s；手动选中=%d 项；保存=%s（%s）；清空/自动切换=%s" % ("/".join(auto0["modeBtns"]), m0["selects"], bool(m1["stored"]), (m1["stored"] or "")[:80], okAuto)
+    do("P0-102", "基建排班两种形式：自动排班（RIIC-Web 求解器）+ 手动排班（设施/班次/干员选择、保存本机、导出 JSON）", p0_102)
+
+    def p0_103():
+        _ensure_home()
+        cdp.js("window.__SKLAND_PROXY_BASE__ = 'https://mock-proxy.test'; return 1;")
+        cdp.js("""
+          window.__shCalls=[]; window.__shFetch=window.fetch;
+          window.fetch=function(url, init){ url=String(url||''); window.__shCalls.push(url);
+            var out={error:'unexpected'}, st=200;
+            if (url.indexOf('/api/skland/token')>=0) out={sessionId:'shared-1', account:{nickname:'博士',uid:'12345',server:'官服'}, fields:{level:70}, characters:['明河'], weapons:['唤月'], arknightsRoles:[{uid:'999',name:'阿米娅',server:'官服'}], operatorDetails:[{name:'明河',level:80,elite:2}]};
+            else if (url.indexOf('/api/skland/clear')>=0) out={ok:true};
+            return Promise.resolve(new Response(JSON.stringify(out),{status:st,headers:{'Content-Type':'application/json'}}));
+          }; return 1;""")
+        cdp.js("document.querySelector('.game-btn[data-game=\"arknights\"]').click(); return 1;")
+        cdp.wait_for("!!document.querySelector('#ark-root [data-skland-action=\"start\"]')", 6)
+        cdp.js("document.querySelector('#ark-root [data-skland-action=\"start\"]').click(); return 1;")
+        cdp.wait_for("!document.getElementById('skland-modal').hidden", 6)
+        cdp.js("const ag=document.getElementById('skland-agree'); if(ag && !ag.checked) ag.click(); document.getElementById('skland-cred').value='mock-cred'; document.querySelector('#skland-modal [data-skland-modal-action=\"import-cred\"]').click(); return 1;")
+        okSync = cdp.wait_for("document.getElementById('ark-root').textContent.indexOf('阿米娅') >= 0 && document.getElementById('ark-root').textContent.indexOf('已同步') >= 0", 8)
+        a = cdp.jsjson("""return { text: document.getElementById('ark-root').textContent || '', account: (document.getElementById('sidebar-account') || {}).textContent || '', calls: (window.__shCalls||[]).filter(u=>u.indexOf('/api/skland/token')>=0).length };""")
+        cdp.js("document.querySelector('.game-btn[data-game=\"endfield\"]').click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-home').hidden", 6)
+        cdp.js("const b=[...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim()==='BOX & 库存'); if(b)b.click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-inventory').hidden && !!document.querySelector('#view-inventory .skland-kv')", 8)
+        b = cdp.jsjson("""return { side: (document.getElementById('sidebar-account') || {}).textContent || '', kv: (document.querySelector('#view-inventory .skland-kv') || {}).textContent || '', calls: (window.__shCalls||[]).filter(u=>u.indexOf('/api/skland/token')>=0).length, hasStart: !!document.querySelector('#view-inventory [data-skland-action=\"start\"]') };""")
+        cdp.js("window.fetch = window.__shFetch; window.__SKLAND_PROXY_BASE__=''; try{localStorage.removeItem('endfield_owned_ops');localStorage.removeItem('endfield_owned_weapons')}catch(e){} return 1;")
+        cdp.send("Page.reload", {"ignoreCache": True})
+        cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
+        ok = (okSync and "已同步" in a["text"] and "阿米娅" in a["text"] and "共用账号" in a["account"] and a["calls"] == 1
+              and "已同步" in b["side"] and "博士" in b["kv"] and b["calls"] == 1 and not b["hasStart"])
+        return ok, "明日方舟页同步=%s（%s，token 调用=%d）；切回终末地共享账号=%s（侧栏=%s，Box=%s，token 调用=%d，无需再次同步=%s）" % (
+            okSync, a["text"][:40].replace("\n", " "), a["calls"], "已同步" in b["side"], b["side"][:18], b["kv"][:22], b["calls"], not b["hasStart"])
+    do("P0-103", "森空岛一次同步两端共享：明日方舟页同步后切到终末地无需再次同步（共用账号/角色信息）", p0_103)
     def p0_100():
         _ensure_home()
         cdp.js("window.__SKLAND_PROXY_BASE__ = 'https://mock-proxy.test'; localStorage.removeItem('ef_skland_proxy_base'); return 1;")

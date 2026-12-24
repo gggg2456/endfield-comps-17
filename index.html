@@ -6626,7 +6626,7 @@
   var ownedFiles = [];   // 已拥有干员 file 数组（localStorage）
   var ownedWeapons = []; // 已拥有武器名称数组（localStorage）
   var invWeaponQuery = "";
-  var sklandState = { sessionId: null, account: null, fields: {}, chars: [], weapons: [], preChars: null, preWeapons: null, qrTimer: null, cdTimer: null, qrExpiresAt: 0, ticket: "", device: "", flowSid: "" };
+  var sklandState = { sessionId: null, account: null, fields: {}, chars: [], weapons: [], arknightsRoles: [], preChars: null, preWeapons: null, qrTimer: null, cdTimer: null, qrExpiresAt: 0, ticket: "", device: "", flowSid: "" };
   var planFiles = [];    // 角色计划干员 file 数组（localStorage）
   var onlyOwned = false;
   var charQuery = "";           // 全角色页搜索
@@ -7598,10 +7598,23 @@
     var ob2 = document.getElementById("fx-overview-btn"); if (ob2) ob2.style.display = "";
     Object.keys(navOriginals).forEach(function (k) { var b = document.querySelector('#site-nav .nav-item[data-nav="' + k + '"]'); if (b) b.textContent = navOriginals[k]; });
   }
+  var currentArkSection = "首页";
+  function arkSyncPanelHTML() {
+    if (sklandState.account) {
+      var a = sklandState.account; var roles = sklandState.arknightsRoles || [];
+      var row = '<div class="skland-panel"><p class="plan-note">森空岛账号已同步（终末地与明日方舟共用同一账号，无需再次同步）。</p><div class="skland-kv">' +
+        '<div><span>账号：</span>' + esc(a.nickname || "未知") + '</div><div><span>UID：</span>' + esc(String(a.uid || "未知")) + '</div><div><span>服务器：</span>' + esc(a.server || "未知") + '</div>' +
+        (roles.length ? roles.map(function (r) { return '<div><span>明日方舟角色：</span>' + esc(r.name || "") + (r.server ? "（" + esc(r.server) + "）" : "") + '</div>'; }).join("") : '<div><span>明日方舟角色：</span>接口未返回绑定角色（可在明日方舟游戏内确认绑定）</div>') +
+        '</div></div>'; return row;
+    }
+    return '<div class="skland-panel"><p class="plan-note">森空岛同步与终末地共用同一账号：任意一侧同步一次后，另一侧自动共享，无需重复同步。</p>' +
+      '<div class="bp-actions"><button class="btn-ghost" type="button" data-skland-action="start">森空岛同步（与终末地共用账号）</button></div>' +
+      '<p class="plan-note">支持扫码或代码/凭证输入；同步后返回同一账号的绑定角色信息。</p></div>';
+  }
   function renderArknightsPlaceholder(sectionLabel) {
     var root = document.getElementById("ark-root");
     if (!root) return;
-    var label = sectionLabel || "首页"; var cards = ""; var quick = ""; var i;
+    var label = sectionLabel || "首页"; currentArkSection = label; var cards = ""; var quick = ""; var i;
     for (i = 1; i <= 6; i++) cards += '<div class="home-style-card ark-placeholder-card" aria-disabled="true"><span class="hs-name">占位 ' + i + '</span><span class="hs-core">内容待补充</span><span class="hs-count">明日方舟 · 空白模块</span></div>';
     for (i = 1; i <= 6; i++) quick += '<div class="home-quick-card ark-placeholder-card" aria-disabled="true"><b>功能占位 ' + i + '</b><span>内容待补充</span></div>';
     root.innerHTML = '<div class="home-hero"><div class="home-meta">明日方舟 · 页面占位</div>' +
@@ -7609,6 +7622,7 @@
       '<p class="home-sub">明日方舟页面为空白占位：布局与本站一致，内容尚未接入，不复制其他游戏数据。</p>' +
       '<p class="home-meta">当前为「明日方舟」空白页 · 干员 / 配队 / 基建 / 技能 / 仓库 / 活动均待补充</p></div>' +
       '<div class="home-stats"><span>干员：—</span><span>配队：—</span><span>基建：—</span><span>活动：—</span></div>' +
+      '<h2 class="home-sec">森空岛同步（与终末地共用账号）</h2>' + arkSyncPanelHTML() +
       '<h2 class="home-sec">内容占位</h2><div class="home-styles">' + cards + '</div>' +
       '<h2 class="home-sec">快捷功能</h2><div class="home-quick">' + quick + '</div>' +
       '<h2 class="home-sec">活动</h2><div class="ark-blank">活动倒计时与流程图占位 · 内容待补充</div>' +
@@ -8267,7 +8281,14 @@
   function renderSidebarAccount() {
     var el = document.getElementById("sidebar-account");
     if (!el) return;
-    if (currentGame === "arknights") { el.innerHTML = '<div class="sa-state">建设中</div><button class="side-account-btn" type="button" disabled>账号同步（暂未开放）</button>'; return; }
+    if (currentGame === "arknights") {
+      if (sklandState.account) {
+        el.innerHTML = '<div class="sa-state">已同步（终末地/明日方舟共用账号）</div><button class="side-account-btn" type="button" data-skland-action="start">森空岛已同步 · 无需重复同步</button>';
+      } else {
+        el.innerHTML = '<div class="sa-state">未登录</div><button class="side-account-btn" type="button" data-skland-action="start">账号登录 / 森空岛同步（共用账号）</button>';
+      }
+      return;
+    }
     var synced = !!sklandState.account;
     var count = 0;
     ownedFiles.forEach(function (f) { if (charByFile[f]) count++; });
@@ -8563,6 +8584,7 @@
     sklandState.weapons = wm.names;
     sklandState.sessionId = sid;
     sklandState.fields = (d.fields && typeof d.fields === "object" && !Array.isArray(d.fields)) ? d.fields : {};
+    sklandState.arknightsRoles = Array.isArray(d.arknightsRoles) ? d.arknightsRoles : [];
     sklandState.account = {
       nickname: acc.nickname || acc.name || null,
       uid: acc.uid || acc.roleId || null,
@@ -8595,6 +8617,7 @@
     else if (state.view === "riic") renderRiic();
     else if (state.view === "riic-report") renderRiicReport();
     updateBoxBars(); renderSidebarAccount();
+    if (currentGame === "arknights") { renderArknightsPlaceholder(currentArkSection || "首页"); renderSidebarAccount(); }
     showToast("森空岛同步完成：干员 " + cm.files.length + "、武器 " + wm.names.length);
   }
   function sklandComplete(sid) {
@@ -9081,9 +9104,13 @@
       if (act2 === "reschedule") { riic2Edit = false; riic2RunSolve(false); return; }
       if (act2 === "edit") { riic2Edit = !riic2Edit; renderRiic(); return; }
       if (act2 === "apply-edit") { riic2RunSolve(true); return; }
-      if (act2 === "export") { riic2ExportJson(); return; }
+      if (act2 === "export") { if (riic2Mode === "manual") riic2ManualExport(); else riic2ExportJson(); return; }
       if (act2 === "sync") { openSklandModal(); return; }
+      if (act2 === "save-manual") { riic2ManualSave(); showToast("已保存手动排班（ef_riic_manual）"); renderRiic(); return; }
+      if (act2 === "clear-manual") { riic2Manual = {}; try { localStorage.removeItem("ef_riic_manual"); } catch (e) {} showToast("已清空手动排班"); renderRiic(); return; }
     }
+    var riicModeBtn = t.closest("[data-ric2-mode]");
+    if (riicModeBtn) { riic2Mode = riicModeBtn.getAttribute("data-ric2-mode") === "manual" ? "manual" : "auto"; renderRiic(); return; }
     var riicAct = t.closest("[data-riic-action]");
     if (riicAct) {
       var ra = riicAct.getAttribute("data-riic-action");
@@ -9361,6 +9388,14 @@
   document.addEventListener("change", function (ev) {
     var t = ev.target;
     if (!t) return;
+    if (t.closest) {
+      var msel = t.closest("[data-ric2-manual]");
+      if (msel) {
+        var parts = String(msel.getAttribute("data-ric2-manual") || "").split("|");
+        if (parts.length === 3) { riic2ManualSet(parts[0], parts[1], Number(parts[2]) || 0, msel.value); riic2ManualSave(); }
+        return;
+      }
+    }
     if (t.id === "box-sim-toggle") {
       boxSim = !!t.checked;
       simFiles = boxSim ? ownedFiles.slice() : null;
@@ -9559,6 +9594,8 @@
   var riic2Result = null;
   var riic2Input = null;
   var riic2Edit = false;
+  var riic2Mode = "auto";
+  var riic2Manual = null;
   var riic2Demo = false;
   var riic2Busy = false;
   var riic2Error = "";
@@ -9739,6 +9776,45 @@
     });
     return rows;
   }
+  function riic2ArkNope() {}
+  function riic2ManualFacilities() { return [["center", "总控中枢"], ["mfg1", "制造舱1"], ["mfg2", "制造舱2"], ["grow", "培养舱"], ["guest", "会客室"]]; }
+  function riic2ManualLoad() {
+    if (riic2Manual && typeof riic2Manual === "object") return riic2Manual;
+    try { var raw = localStorage.getItem("ef_riic_manual"); riic2Manual = raw ? JSON.parse(raw) : null; } catch (e) { riic2Manual = null; }
+    if (!riic2Manual || typeof riic2Manual !== "object") riic2Manual = {};
+    return riic2Manual;
+  }
+  function riic2ManualGet(key, shift) {
+    var m = riic2ManualLoad(); var a = (m[key] && Array.isArray(m[key][shift])) ? m[key][shift] : [];
+    return [a[0] || "", a[1] || ""];
+  }
+  function riic2ManualSet(key, shift, idx, val) {
+    var m = riic2ManualLoad(); if (!m[key] || typeof m[key] !== "object") m[key] = {};
+    var arr = Array.isArray(m[key][shift]) ? m[key][shift].slice() : ["", ""]; arr[idx] = val || "";
+    m[key][shift] = arr;
+  }
+  function riic2ManualSave() { try { localStorage.setItem("ef_riic_manual", JSON.stringify(riic2ManualLoad())); } catch (e) {} }
+  function riic2ManualSelect(key, shift, idx, roster) {
+    var cur = riic2ManualGet(key, shift)[idx] || "";
+    var opts = ['<option value="">— 空 —</option>'].concat(roster.map(function (n) { return '<option value="' + esc(n) + '"' + (n === cur ? " selected" : "") + '>' + esc(n) + '</option>'; }));
+    return '<select data-ric2-manual="' + esc(key + "|" + shift + "|" + idx) + '">' + opts.join("") + '</select>';
+  }
+  function riic2ManualTable(roster) {
+    var rows = "";
+    riic2ManualFacilities().forEach(function (f) {
+      ["A", "B"].forEach(function (shift) {
+        rows += '<tr><td>' + esc(f[1]) + '</td><td>' + shift + ' 班</td><td>' + riic2ManualSelect(f[0], shift, 0, roster) + '</td><td>' + riic2ManualSelect(f[0], shift, 1, roster) + '</td></tr>';
+      });
+    });
+    return '<div class="riic-table-wrap" style="overflow-x:auto"><table class="hometable" style="width:100%;min-width:520px;border-collapse:collapse;font-size:12px"><thead><tr><th>设施</th><th>班次</th><th>干员 1</th><th>干员 2</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+  }
+  function riic2ManualExport() {
+    try {
+      var blob = new Blob([JSON.stringify({ mode: "manual", schedule: riic2ManualLoad() }, null, 2)], { type: "application/json" });
+      var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "endfield-riic-manual.json"; document.body.appendChild(a); a.click(); a.remove();
+      showToast("已导出手动排班 JSON");
+    } catch (e) { showToast("导出失败", "error"); }
+  }
   function renderRiic() {
     var view = document.getElementById("view-riic");
     if (!view) return;
@@ -9751,7 +9827,16 @@
       return out + '</select></label>';
     };
     var html = '<div class="riic-head"><h2>基建排班（帝江号）</h2><span class="arch-en">RIIC-WEB SOLVER</span></div>' +
-      '<p class="riic-note">已接入 Closure-RIIC/RIIC-Web 的终末地（帝江号）求解器与干员/设施数据：读取「我的 Box」已拥有干员（未设置时可用示例 Box），配置设施等级/布局后一键自动排班；效率、心情消耗/恢复、产物由求解器按真实规则计算，不再提供手填时间表。</p>' +
+      '<p class="riic-note">支持「自动排班」与「手动排班」两种形式：自动排班读取我的 Box（或示例 Box）调用 RIIC-Web 求解器；手动排班可自行选择各设施 A/B 班干员并保存到本机。</p>' +
+      '<div class="riic-toolbar" role="tablist" aria-label="排班方式"><button class="btn-ghost' + (riic2Mode === "auto" ? " is-active" : "") + '" type="button" role="tab" aria-selected="' + (riic2Mode === "auto" ? "true" : "false") + '" data-ric2-mode="auto">自动排班</button><button class="btn-ghost' + (riic2Mode === "manual" ? " is-active" : "") + '" type="button" role="tab" aria-selected="' + (riic2Mode === "manual" ? "true" : "false") + '" data-ric2-mode="manual">手动排班</button></div>';
+    if (riic2Mode === "manual") {
+      html += '<p class="riic-note">手动排班：自行选择各设施 A/B 班干员（每班最多 2 人），保存在本机；不会调用求解器计算效率。</p>' +
+        riic2ManualTable(roster) +
+        '<div class="riic-toolbar"><button class="btn-ghost" type="button" data-ric2="save-manual">保存手动排班</button><button class="btn-ghost" type="button" data-ric2="clear-manual">清空手动排班</button><button class="btn-ghost" type="button" data-ric2="export">导出手动排班 JSON</button><button class="btn-ghost" type="button" data-ric2="sync">森空岛同步</button></div>' +
+        '<p class="riic-note">当前名单：<b>' + (riic2Demo ? "示例 Box" : "我的 Box") + '</b> · ' + roster.length + ' 名干员 · 手动排班已保存在 localStorage（ef_riic_manual）</p>';
+      view.innerHTML = html; return;
+    }
+    html +=
       '<div class="riic-toolbar riic2-config">' +
         lvSel("riic2-lv-center", "总控中枢", o.levels.center, 5) +
         lvSel("riic2-lv-mfg1", "制造舱1", o.levels.mfg1, 3) +
