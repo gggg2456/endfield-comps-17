@@ -1087,6 +1087,31 @@
   .follow-suggest-btn{border:1px solid var(--line-strong);background:#111418;color:var(--text);font:11px var(--mono);padding:4px 8px;cursor:pointer}
   .follow-suggest-btn:hover{border-color:var(--accent)}
 
+
+  .ai-fab{position:fixed;right:16px;bottom:18px;z-index:140;display:flex;flex-direction:column;align-items:center;gap:2px;background:#111418;border:1px solid var(--line-strong);border-radius:16px;padding:5px 7px 6px;cursor:pointer;color:var(--text);box-shadow:0 6px 22px rgba(0,0,0,.45)}
+  .ai-fab img{width:54px;height:54px;object-fit:contain;border-radius:12px;background:#0B0E12;display:block}
+  .ai-fab span{font:10px var(--mono);color:var(--accent)}
+  .ai-fab:hover{border-color:var(--accent)}
+  .ai-modal-box{max-width:640px;width:min(94vw,640px);max-height:86vh;overflow:auto}
+  .ai-head{display:flex;align-items:center;gap:10px;margin:0 0 6px}
+  .ai-head img{width:48px;height:48px;object-fit:contain;border-radius:12px;background:#0B0E12;flex:0 0 48px}
+  .ai-head h3{margin:0;font-size:16px}
+  .ai-head small{display:block;font:10px var(--mono);color:var(--dim)}
+  .ai-config{border:1px solid var(--line);background:#0E1012;padding:8px 10px;margin:8px 0}
+  .ai-config summary{cursor:pointer;font:11px var(--mono);color:var(--dim)}
+  .ai-config-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-top:8px}
+  .ai-field{display:flex;flex-direction:column;gap:3px;font:10px var(--mono);color:var(--dim)}
+  .ai-field input{background:#111418;border:1px solid var(--line-strong);color:var(--text);font:11px var(--mono);padding:6px 8px;box-sizing:border-box;width:100%}
+  .ai-chat{display:flex;flex-direction:column;gap:8px;max-height:300px;overflow:auto;border:1px solid var(--line);background:var(--panel);padding:10px;margin:8px 0}
+  .ai-msg{font-size:12px;line-height:1.65;padding:7px 9px;border:1px solid var(--line);max-width:92%;white-space:pre-wrap;word-break:break-word}
+  .ai-msg.user{align-self:flex-end;border-color:rgba(124,196,255,.4);background:rgba(124,196,255,.08)}
+  .ai-msg.assistant{align-self:flex-start;background:#111418}
+  .ai-msg.err{color:#F0CE8A}
+  .ai-input{display:flex;gap:6px;align-items:flex-end}
+  .ai-input textarea{flex:1;min-height:54px;resize:vertical;background:#0E1012;border:1px solid var(--line-strong);color:var(--text);font:12px var(--mono);padding:7px 8px}
+  .ai-note{font:10px var(--mono);color:var(--dim);line-height:1.6;margin:6px 0 0}
+  @media (max-width:679px){.ai-fab{right:10px;bottom:12px;padding:4px 5px 5px}.ai-fab img{width:46px;height:46px}}
+
   /* ---------- reduced motion ---------- */
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.001ms !important;animation-delay:0ms !important;transition-duration:.001ms !important}
@@ -9910,6 +9935,7 @@
       window.scrollTo(0, 0);
     }
     $$(".game-btn").forEach(function (b) { var on = b.getAttribute("data-game") === currentGame; b.classList.toggle("is-active", on); b.setAttribute("aria-selected", on ? "true" : "false"); });
+    if (typeof updateAiFab === "function") updateAiFab();
     if (typeof fxSchedule === "function") fxSchedule();
   }
   function openNavItem(btn) {
@@ -11498,6 +11524,11 @@
   document.addEventListener("click", function (ev) {
     var t = ev.target;
     if (!t || !t.closest) return;
+    if (t.closest("[data-ai-open]")) { aiOpen(); return; }
+    if (t.closest("[data-ai-close]")) { var aim0 = document.getElementById("ai-modal"); if (aim0) aim0.hidden = true; return; }
+    if (t.closest("[data-ai-save]")) { var b0 = document.getElementById("ai-base"), k0 = document.getElementById("ai-key"), m0 = document.getElementById("ai-model"); var cfg0 = { base: (b0 ? b0.value : "").trim(), key: (k0 ? k0.value : "").trim(), model: (m0 ? m0.value : "").trim() }; aiSaveConfig(cfg0); var st0 = document.getElementById("ai-cfg-status"); if (st0) st0.textContent = cfg0.key ? "已配置" : "未配置"; return; }
+    if (t.closest("[data-ai-send]")) { aiSend(); return; }
+    if (t.closest("[data-ai-clear]")) { aiHistory = []; aiRender(); return; }
     if (t.closest("[data-feedback-open]")) { openFeedbackModal(); return; }
     if (t.closest("[data-feedback-close]")) { var fm0 = document.getElementById("feedback-modal"); if (fm0) fm0.hidden = true; return; }
     var fbDel = t.closest("[data-feedback-del]"); if (fbDel) { var idx = Number(fbDel.getAttribute("data-feedback-del")); var rr = feedbackRead(); rr.splice(idx, 1); feedbackWrite(rr); feedbackRender(); return; }
@@ -12686,6 +12717,7 @@
     });
   }
   function fxSchedule() { if (fxEnhancedTimer) clearTimeout(fxEnhancedTimer); fxEnhancedTimer = setTimeout(fxEnhance, 30); }
+  document.addEventListener("keydown", function (e) { if (e.target && e.target.id === "ai-input" && e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); aiSend(); } });
   document.addEventListener("pointermove", function (e) {
     var spot = e.target && e.target.closest && e.target.closest(".fx-spot");
     if (spot) { var r = spot.getBoundingClientRect(); spot.style.setProperty("--fx-mx", (e.clientX - r.left) + "px"); spot.style.setProperty("--fx-my", (e.clientY - r.top) + "px"); }
@@ -12700,6 +12732,60 @@
   if (typeof MutationObserver !== "undefined") {
     var fxMO = new MutationObserver(function () { if (document.body && !document.body.dataset.fxPaused) fxSchedule(); });
     document.addEventListener("DOMContentLoaded", function () { fxMO.observe(document.body, { childList: true, subtree: true }); fxSchedule(); });
+  }
+  var AI_CONFIG_KEY = "ef_ai_config_v1";
+  var aiHistory = [];
+  var aiBusy = false;
+  function aiLoadConfig() { try { var c = JSON.parse(localStorage.getItem(AI_CONFIG_KEY) || "{}"); return { base: c.base || "https://api.openai.com/v1", key: c.key || "", model: c.model || "gpt-4o-mini" }; } catch (e) { return { base: "https://api.openai.com/v1", key: "", model: "gpt-4o-mini" }; } }
+  function aiSaveConfig(cfg) { try { localStorage.setItem(AI_CONFIG_KEY, JSON.stringify(cfg)); } catch (e) {} }
+  function aiIsArk() { return document.body.dataset.game === "arknights" || currentGame === "arknights"; }
+  function aiName() { return aiIsArk() ? "阿米娅" : "佩丽卡"; }
+  function aiAvatar() { return aiIsArk() ? "images/assistant/amiya.png" : "images/assistant/perlica.png"; }
+  function updateAiFab() {
+    var img = document.getElementById("ai-fab-img"); var fab = document.getElementById("ai-fab");
+    if (img) { img.src = aiAvatar(); img.alt = aiName() + " Q版头像"; }
+    if (fab) { fab.setAttribute("aria-label", "打开" + aiName() + " AI 助理"); fab.title = aiName() + " AI 助理（自填 API）"; }
+  }
+  function aiOpen() { var m = document.getElementById("ai-modal"); if (!m) return; aiRender(); m.hidden = false; var ta = document.getElementById("ai-input"); if (ta) setTimeout(function () { ta.focus(); }, 30); }
+  function aiRender() {
+    var m = document.getElementById("ai-modal"); if (!m) return;
+    var cfg = aiLoadConfig(); var hasKey = !!cfg.key;
+    var msgs = aiHistory.length ? aiHistory.map(function (x) { return '<div class="ai-msg ' + x.role + (x.err ? " err" : "") + '">' + esc(x.content) + '</div>'; }).join("") : '<div class="ai-msg assistant">你好，我是' + esc(aiName()) + '。这是使用你自己的 API 的 AI 助理；先在下方填写 API 后开始对话。</div>';
+    m.innerHTML = '<div class="modal-box ai-modal-box"><button class="modal-close" type="button" data-ai-close="1">关闭</button>' +
+      '<div class="ai-head"><img src="' + esc(aiAvatar()) + '" alt=""><div><h3>' + esc(aiName()) + ' · AI 助理</h3><small>使用你自填的 API（OpenAI 兼容接口）· 纯前端直连，不经本站服务器</small></div></div>' +
+      '<details class="ai-config"' + (hasKey ? '' : ' open') + '><summary>API 设置（Base URL / API Key / 模型）</summary><div class="ai-config-grid">' +
+        '<label class="ai-field">API Base URL<input id="ai-base" type="text" value="' + esc(cfg.base) + '" placeholder="https://api.openai.com/v1"></label>' +
+        '<label class="ai-field">API Key<input id="ai-key" type="password" value="' + esc(cfg.key) + '" placeholder="sk-... 仅保存在本机浏览器"></label>' +
+        '<label class="ai-field">模型<input id="ai-model" type="text" value="' + esc(cfg.model) + '" placeholder="gpt-4o-mini / deepseek-chat..."></label>' +
+      '</div><div class="ark-toolbar"><button class="btn-ghost" type="button" data-ai-save="1">保存 API 设置</button><span class="ark-muted" id="ai-cfg-status">' + (hasKey ? '已配置' : '未配置') + '</span></div><p class="ai-note">支持 OpenAI 兼容的 /chat/completions 接口；API Key 仅保存在本机 localStorage，请求直接从浏览器发送到你填写的 Base URL。</p></details>' +
+      '<div class="ai-chat" id="ai-chat">' + msgs + '</div>' +
+      '<div class="ai-input"><textarea id="ai-input" placeholder="问' + esc(aiName()) + '…（Ctrl+Enter 发送）"></textarea><button class="btn-ghost" type="button" data-ai-send="1"' + (aiBusy ? ' disabled' : '') + '>' + (aiBusy ? '思考中…' : '发送') + '</button></div>' +
+      '<div class="ark-toolbar"><button class="btn-ghost" type="button" data-ai-clear="1">清空对话</button></div>' +
+      '<p class="ai-note">提示：AI 可能会出错，重要信息请自行核对；不要在这里发送账号凭证等敏感信息。</p></div>';
+    var chat = document.getElementById("ai-chat"); if (chat) chat.scrollTop = chat.scrollHeight;
+  }
+  function aiSend() {
+    if (aiBusy) return;
+    var ta = document.getElementById("ai-input"); if (!ta) return;
+    var text = (ta.value || "").trim(); if (!text) return;
+    var cfg = aiLoadConfig();
+    if (!cfg.key || !cfg.base || !cfg.model) { aiHistory.push({ role: "assistant", content: "请先展开上方「API 设置」填写 API Base URL、API Key 和模型并保存。", err: true }); aiRender(); return; }
+    aiHistory.push({ role: "user", content: text }); ta.value = ""; aiBusy = true; aiRender();
+    var sys = aiIsArk() ? "你是明日方舟的 Q 版助手阿米娅，回答简洁友好，优先使用中文；不确定的内容明确说明，不编造游戏数据。" : "你是明日方舟：终末地的 Q 版助手佩丽卡，回答简洁友好，优先使用中文；不确定的内容明确说明，不编造游戏数据。";
+    var messages = [{ role: "system", content: sys }].concat(aiHistory.filter(function (x) { return !x.err; }).map(function (x) { return { role: x.role, content: x.content }; }));
+    var url = cfg.base.replace(/\/+$/, "") + "/chat/completions";
+    fetch(url, { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + cfg.key }, body: JSON.stringify({ model: cfg.model, messages: messages }) }).then(function (r) {
+      return r.text().then(function (t) { var j = null; try { j = JSON.parse(t); } catch (e) {} if (!r.ok) throw new Error((j && j.error && (j.error.message || j.error)) || ("HTTP " + r.status)); return j; });
+    }).then(function (j) {
+      var content = j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
+      if (content == null) throw new Error("接口未返回 choices[0].message.content");
+      aiHistory.push({ role: "assistant", content: String(content) });
+      aiBusy = false; aiRender();
+    }).catch(function (e) {
+      aiBusy = false;
+      aiHistory.push({ role: "assistant", content: "请求失败：" + ((e && e.message) || e) + "（请检查 Base URL、API Key、模型名和网络/CORS）", err: true });
+      aiRender();
+    });
   }
   /* ---------- 启动 ---------- */
   function showBootError(err) {
@@ -12806,6 +12892,7 @@
     if (hstyle !== null) openComps(hstyle, { updateHash: false });
     window.__SKLAND_BRIDGE__ = { loggedIn: function () { return !!sklandState.account; }, account: function () { return sklandState.account || null; }, rememberToken: function () { return sklandRememberToken(); }, openLogin: openSklandModal, apiBase: function () { return sklandApiBase(); } };
     window.__LIVE_WIDGET__ = { html: liveWidgetHTML };
+    if (typeof updateAiFab === "function") updateAiFab();
     setInterval(tickLiveWidgets, 1000);
     document.body.dataset.ready = "1";
     sklandTryAutoRestore();
@@ -12970,6 +13057,8 @@
   })();
 })();
 </script>
+<button id="ai-fab" class="ai-fab" type="button" aria-label="打开 AI 助理" data-ai-open="1"><img id="ai-fab-img" src="images/assistant/perlica.png" alt=""><span>AI 助理</span></button>
+<div id="ai-modal" class="modal" hidden></div>
 <script src="live-events.js"></script>
 <script src="arknights-data.js"></script>
 <script src="arknights.js"></script>
