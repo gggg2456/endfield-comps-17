@@ -59,7 +59,9 @@
   R.riic = function () {
     var sc = A.schedule || generateSchedule();
     var rows = sc.map(function (r) { return [esc(r.name), "A 班：" + (r.a.join("、") || "待补"), "B 班：" + (r.b.join("、") || "待补"), r.a.length + "/" + r.b.length + "/" + r.need]; });
-    return '<div class="ark-head"><h2>基建排班</h2><span class="arch-en">ARKNIGHTS BASE</span></div><p class="plan-note">布局：<b>' + esc(A.layout) + '</b>（制造/贸易/发电） · 设施等级：制造 ' + A.levels.mfg + ' / 贸易 ' + A.levels.trade + ' / 发电 ' + A.levels.power + ' / 控制中枢 ' + A.levels.control + '。</p>' + boxSummary() +
+    return '<div class="ark-head"><h2>基建排班</h2><span class="arch-en">ARKNIGHTS BASE</span></div>' +
+      '<div id="ark-carousel" class="fx-carousel ark-carousel" aria-label="明日方舟模块透视轮播"><div class="fx-carousel-bg"></div><div class="fx-carousel-stage"></div><div class="fx-carousel-tabs"></div><div class="fx-carousel-nav"><button type="button" data-ark-carousel="prev">‹</button><button type="button" data-ark-carousel="next">›</button></div></div>' +
+      '<p class="plan-note">布局：<b>' + esc(A.layout) + '</b>（制造/贸易/发电） · 设施等级：制造 ' + A.levels.mfg + ' / 贸易 ' + A.levels.trade + ' / 发电 ' + A.levels.power + ' / 控制中枢 ' + A.levels.control + '。</p>' + boxSummary() +
       '<div class="ark-toolbar"><button class="btn-ghost" type="button" data-ark-act="riic-generate">生成/刷新排班</button><button class="btn-ghost" type="button" data-ark-act="riic-save">保存排班</button></div>' +
       '<p class="plan-note">按基建技能规则从本地 Box 推荐；<b>预设参考，非最优求解器结果</b>；同房间优先高星与技能数量，缺员标待补。</p>' +
       table(["设施", "A 班", "B 班", "人数/需求"], rows) +
@@ -179,8 +181,8 @@
       if (tag !== "all" && wikiTags(o).indexOf(tag) < 0) return false;
       return true;
     });
-    var rows = list.map(function (o) { return [o.rarity + "★ " + esc(o.name), esc(o.profession), o.base.map(function (b) { return '<div class="ark-skill"><b>' + esc(b.name) + '</b> <span>' + esc(b.room) + ' · ' + esc(b.unlock) + '</span><div>' + esc(b.desc) + '</div></div>'; }).join("")]; });
-    return '<div class="ark-head"><h2>技能 Wiki</h2><span class="arch-en">ARKNIGHTS BASE SKILLS</span></div><p class="plan-note">沿用基建技能筛选：星级 / 职业 / 房间 / 技能标签 / 关键词搜索；数据来自 PRTS 游戏数据，缺失标“待补”。</p>' +
+    var rows = list.map(function (o) { return ['<span class="ark-wiki-name"><img class="ark-wiki-avatar" src="' + esc(o.avatar || "") + '" alt="" loading="lazy" onerror="this.style.display=\'none\'"><span>' + o.rarity + '★ ' + esc(o.name) + '</span></span>', esc(o.profession), o.base.map(function (b) { return '<div class="ark-skill"><b>' + esc(b.name) + '</b> <span>' + esc(b.room) + ' · ' + esc(b.unlock) + '</span><div>' + esc(b.desc) + '</div></div>'; }).join("")]; });
+    return '<div class="ark-head"><h2>技能 Wiki</h2><span class="arch-en">ARKNIGHTS BASE SKILLS</span></div><p class="plan-note">沿用基建技能筛选：星级 / 职业 / 房间 / 技能标签 / 关键词搜索；数据来自 PRTS 最新 gamedata（2026-12-24 拉取），缺失标“待补”。</p>' +
       '<div class="ark-toolbar"><select data-ark-wiki="rar"><option value="all">全部星级</option>' + [6, 5, 4, 3, 2, 1].map(function (n) { return '<option value="' + n + '"' + (String(rar) === String(n) ? " selected" : "") + '>' + n + '★</option>'; }).join("") + '</select>' +
       '<select data-ark-wiki="cls"><option value="all">全部职业</option>' + (D.professions || []).map(function (p) { return '<option value="' + esc(p) + '"' + (cls === p ? " selected" : "") + '>' + esc(p) + '</option>'; }).join("") + '</select>' +
       '<select data-ark-wiki="room"><option value="all">全部房间</option>' + rooms.map(function (x) { return '<option value="' + esc(x) + '"' + (room === x ? " selected" : "") + '>' + esc(x) + '</option>'; }).join("") + '</select>' +
@@ -259,9 +261,30 @@
     setTimeout(loadArkGacha, 0);
     return head + '<div class="ark-toolbar"><button class="btn-ghost" type="button" data-ark-act="gacha-refresh">刷新抽卡数据</button></div><div id="ark-gacha-result" class="ark-card">正在从森空岛读取抽卡记录…</div>';
   };
+  var ARK_SLIDES = [["riic", "基建排班"], ["calc", "基建计算器"], ["manual", "手动排班"], ["cost", "养成计算"], ["recruit", "公招计算"], ["wiki", "技能Wiki"]];
+  var arkCarIdx = 0, arkCarTimer = null;
+  function arkCarUpdate() {
+    var root = document.getElementById("ark-carousel"); if (!root) return;
+    var els = root.querySelectorAll(".fx-slide"); var n = els.length; if (!n) return;
+    arkCarIdx = ((arkCarIdx % n) + n) % n;
+    els.forEach(function (el, i) { el.classList.remove("is-active", "is-prev", "is-next", "is-hidden"); var diff = (i - arkCarIdx + n) % n; if (diff === 0) el.classList.add("is-active"); else if (diff === 1) el.classList.add("is-next"); else if (diff === n - 1) el.classList.add("is-prev"); else el.classList.add("is-hidden"); });
+    var bg = root.querySelector(".fx-carousel-bg");
+    if (bg) bg.style.background = "radial-gradient(ellipse at " + (25 + arkCarIdx * 14) + "% 20%,rgba(" + [124, 224, 180, 196][arkCarIdx % 4] + "," + [196, 180, 124, 140][arkCarIdx % 4] + ",255,.12),transparent 62%)";
+    root.querySelectorAll(".fx-carousel-tab").forEach(function (tb, i) { tb.classList.toggle("is-active", i === arkCarIdx); });
+  }
+  function arkCarInit() {
+    var root = document.getElementById("ark-carousel"); if (!root) return;
+    var stage = root.querySelector(".fx-carousel-stage"); if (!stage) return;
+    stage.innerHTML = ARK_SLIDES.map(function (x, i) { return '<button type="button" class="fx-slide" data-ark-view="' + x[0] + '"><h4>' + esc(x[1]) + '</h4><p>明日方舟 · 本地工具模块</p><span>点击进入 · 3D 透视切换</span></button>'; }).join("");
+    var tabs = root.querySelector(".fx-carousel-tabs");
+    if (tabs) tabs.innerHTML = ARK_SLIDES.map(function (x, i) { return '<button type="button" class="fx-carousel-tab" data-ark-view="' + x[0] + '">' + esc(x[1]) + '</button>'; }).join("");
+    arkCarUpdate();
+    if (arkCarTimer) clearInterval(arkCarTimer);
+    arkCarTimer = setInterval(function () { if (document.getElementById("ark-carousel") && !document.getElementById("view-ark-riic").hidden) { arkCarIdx++; arkCarUpdate(); } }, 4200);
+  }
   var VIEWS = [
     ["riic", "基建排班"], ["calc", "基建计算器"], ["manual", "手动排班"],
-    ["grow", "练卡建议"], ["plan", "养成规划"], ["check", "账号体检"], ["cost", "养成计算"], ["mastery", "专精规划"],
+    ["plan", "养成规划"], ["check", "账号体检"], ["cost", "养成计算"], ["mastery", "专精规划"],
     ["recruit", "公招计算"], ["wiki", "技能Wiki"], ["assistant", "智能助理"], ["data", "数据工具"], ["gacha", "抽卡分析"]
   ];
   function ensure() {
@@ -270,7 +293,7 @@
     if (!nav) {
       nav = document.createElement("nav"); nav.id = "ark-nav"; nav.className = "site-nav ark-nav"; nav.hidden = true; nav.setAttribute("aria-label", "明日方舟导航");
       nav.innerHTML = '<div class="ark-nav-group">基建</div>' + ["riic", "calc", "manual"].map(function (k) { return '<button class="nav-item" type="button" data-ark-view="' + k + '">' + labelOf(k) + '</button>'; }).join("") +
-        '<div class="ark-nav-group">养成</div>' + ["grow", "plan", "check", "cost", "mastery"].map(function (k) { return '<button class="nav-item" type="button" data-ark-view="' + k + '">' + labelOf(k) + '</button>'; }).join("") +
+        '<div class="ark-nav-group">养成</div>' + ["plan", "check", "cost", "mastery"].map(function (k) { return '<button class="nav-item" type="button" data-ark-view="' + k + '">' + labelOf(k) + '</button>'; }).join("") +
         '<div class="ark-nav-group">工具</div>' + ["recruit", "wiki", "assistant", "data", "gacha"].map(function (k) { return '<button class="nav-item" type="button" data-ark-view="' + k + '">' + labelOf(k) + '</button>'; }).join("");
       var siteNav = document.getElementById("site-nav"); if (siteNav && siteNav.parentNode) siteNav.parentNode.insertBefore(nav, siteNav.nextSibling); else (document.getElementById("admin-sidebar") || document.body).appendChild(nav);
     }
@@ -286,6 +309,7 @@
     var root = document.getElementById("ark-root-" + id); if (!root) return;
     try { root.innerHTML = (R[id] || function () { return ""; })(); } catch (e) { root.innerHTML = '<div class="ark-err">渲染出错：' + esc(e.message || e) + '</div>'; }
     $$(".nav-item", document.getElementById("ark-nav")).forEach(function (b) { b.classList.toggle("is-active", b.getAttribute("data-ark-view") === id); });
+    if (id === "riic") setTimeout(arkCarInit, 0);
   }
   function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
   function showAll() {
@@ -316,6 +340,8 @@
   }
   document.addEventListener("click", function (ev) {
     var t = ev.target; if (!t || !t.closest) return;
+    var ac = t.closest("[data-ark-carousel]");
+    if (ac) { arkCarIdx += (ac.getAttribute("data-ark-carousel") === "prev" ? -1 : 1); arkCarUpdate(); return; }
     var av = t.closest("[data-ark-view]");
     if (av) { A.view = av.getAttribute("data-ark-view"); showAll(); return; }
     if (t.closest("[data-ark-login]")) { var br0 = window.__SKLAND_BRIDGE__; if (br0 && br0.openLogin) br0.openLogin(); return; }
@@ -383,6 +409,6 @@
   }
   load();
   ensure();
-  window.__ARK_APP__ = { show: showAll, hide: hideAll, render: render, state: A };
+  window.__ARK_APP__ = { show: function (view) { if (view) A.view = view; showAll(); }, hide: hideAll, render: render, state: A };
   window.__ARK_READY__ = true;
 })();

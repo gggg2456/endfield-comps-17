@@ -856,7 +856,7 @@
   .fx-expand-btn{position:absolute;right:8px;top:8px;z-index:3;border:1px solid var(--line);background:#0E1012;color:#C9D2DC;font-size:11px;padding:3px 7px;cursor:pointer;border-radius:4px}
   .fx-expand-btn:hover{border-color:var(--accent);color:var(--accent)}
   @keyframes fxFade{from{opacity:0}to{opacity:1}}
-  .fx-overview-btn{display:none;position:fixed;right:12px;top:10px;z-index:112;background:#111418;border:1px solid var(--line-strong);color:var(--text);font:12px var(--mono);padding:7px 10px;cursor:pointer}
+  .fx-overview-btn{display:inline-flex;position:fixed;right:12px;top:10px;z-index:112;background:#111418;border:1px solid var(--line-strong);color:var(--text);font:12px var(--mono);padding:7px 10px;cursor:pointer}
   body.fx-overview-on .fx-overview-btn{display:inline-flex}
   .fx-overview{position:fixed;inset:0;z-index:150;background:rgba(7,9,12,.94);backdrop-filter:blur(12px);padding:24px;display:flex;flex-direction:column;gap:14px;overflow:auto}
   .fx-overview h2{margin:0;font-size:16px;color:var(--text)}
@@ -938,6 +938,9 @@
   .ark-ok{color:#9ED8A7;font-size:12px;margin:6px 0}
   .ark-muted{font:11px var(--mono);color:var(--dim)}
   .ark-note{font-size:11px;color:var(--dim);line-height:1.7;margin:6px 0}
+
+  .ark-wiki-name{display:inline-flex;align-items:center;gap:6px}
+  .ark-wiki-avatar{width:36px;height:36px;border-radius:4px;object-fit:cover;background:#0E1012;flex:0 0 36px}
   .ark-skill{margin:4px 0}
   .ark-skill span{font:10px var(--mono);color:var(--accent)}
   .ark-chat{border:1px solid var(--line);background:var(--panel);padding:10px 12px;margin:10px 0;font-size:12px;line-height:1.6}
@@ -7640,7 +7643,7 @@
     var gs = document.getElementById("global-search");
     if (gs) { gs.value = ""; gs.disabled = true; gs.setAttribute("placeholder", "搜索干员 / 技能…"); }
     var res = document.getElementById("global-search-results"); if (res) res.hidden = true;
-    var ob = document.getElementById("fx-overview-btn"); if (ob) ob.style.display = "none";
+    var ob = document.getElementById("fx-overview-btn"); if (ob) ob.style.display = "";
     var ov = document.getElementById("fx-overview"); if (ov) ov.hidden = true;
     var sn0 = document.getElementById("site-nav"); if (sn0) sn0.hidden = true;
     var an0 = document.getElementById("ark-nav"); if (an0) an0.hidden = false;
@@ -10279,7 +10282,10 @@
   }
   function fxShowOverview() {
     var el = document.getElementById("fx-overview"); if (!el) return;
-    var views = [["home", "首页", "概览与森空岛同步"], ["comps", "配队", "六流派 · 装备多方案"], ["wiki", "技能 Wiki", "35 名干员帝江号技能"], ["blueprints", "基建蓝图库", "按地图/地区 · 新手蓝图"], ["inventory", "BOX & 库存", "持有清单与资源库存"], ["riic", "基建排班（帝江号）", "RIIC-Web 求解器"]];
+    var isArk = document.body.dataset.game === "arknights";
+    var views = isArk
+      ? [["ark:riic", "基建排班", "Ark 基建总览"], ["ark:calc", "基建计算器", "布局与预设排班"], ["ark:manual", "手动排班", "冲突校验/导入导出"], ["ark:plan", "养成规划", "培养队列"], ["ark:cost", "养成计算", "材料缺口"], ["ark:mastery", "专精规划", "省操作/极速"], ["ark:recruit", "公招计算", "标签组合"], ["ark:wiki", "技能Wiki", "PRTS 基建技能"], ["ark:assistant", "智能助理", "本地规则问答"], ["ark:data", "数据工具", "本地数据管理"], ["ark:gacha", "抽卡分析", "森空岛寻访统计"]]
+      : [["home", "首页", "概览与森空岛同步"], ["comps", "配队", "六流派 · 装备多方案"], ["wiki", "技能 Wiki", "35 名干员帝江号技能"], ["blueprints", "基建蓝图库", "按地图/地区 · 新手蓝图"], ["inventory", "BOX & 库存", "持有清单"], ["riic", "基建排班（帝江号）", "RIIC-Web 求解器"], ["gacha", "抽卡分析", "森空岛寻访统计"]];
     el.innerHTML = '<h2>一键总览</h2><div class="fx-overview-grid">' + views.map(function (v) {
       return '<button type="button" class="fx-overview-card" data-fx-overview-go="' + v[0] + '"><b>' + v[1] + '</b><small>' + v[2] + '</small></button>';
     }).join("") + '</div><div class="bp-actions"><button type="button" class="btn-ghost" data-fx-overview-close="1">关闭总览</button></div>';
@@ -10307,9 +10313,10 @@
   }
   function fxEnhance() {
     fxInitCarousel();
-    // 流体导航背景
-    var nav = document.getElementById("site-nav");
-    if (nav) {
+    // 流体导航背景（终末地 + 明日方舟侧栏）
+    ["site-nav", "ark-nav"].forEach(function (nid) {
+      var nav = document.getElementById(nid);
+      if (!nav || nav.hidden) return;
       var fluid = nav.querySelector(".nav-fluid");
       if (!fluid) { fluid = document.createElement("span"); fluid.className = "nav-fluid"; nav.appendChild(fluid); }
       var moveFluid = function (el) {
@@ -10322,12 +10329,16 @@
       };
       var active = nav.querySelector(".nav-item.is-active") || nav.querySelector(".nav-item");
       moveFluid(active);
-      $$(".nav-item", nav).forEach(function (b) {
-        b.addEventListener("pointerenter", function () { moveFluid(b); });
-        b.addEventListener("focus", function () { moveFluid(b); });
-        b.addEventListener("pointerleave", function () { var a = nav.querySelector(".nav-item.is-active") || nav.querySelector(".nav-item"); moveFluid(a); });
-      });
-    }
+      if (!nav.hasAttribute("data-fluid-bound")) {
+        nav.setAttribute("data-fluid-bound", "1");
+        $$(".nav-item", nav).forEach(function (b) {
+          b.addEventListener("pointerenter", function () { moveFluid(b); });
+          b.addEventListener("focus", function () { moveFluid(b); });
+          b.addEventListener("pointerleave", function () { var a = nav.querySelector(".nav-item.is-active") || nav.querySelector(".nav-item"); moveFluid(a); });
+          b.addEventListener("click", function () { setTimeout(function () { moveFluid(b); }, 20); });
+        });
+      }
+    });
     // 卡片追光、错落浮现、磁吸、原位展开按钮
     if (fxObserver) fxObserver.disconnect();
     if (typeof IntersectionObserver !== "undefined") {
@@ -10335,7 +10346,7 @@
         entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add("is-in"); fxObserver.unobserve(en.target); } });
       }, { rootMargin: "0px 0px -8% 0px", threshold: 0.05 });
     }
-    var cards = $$(".card, .bp-card, .wiki-card, .home-style-card, .home-quick-card, .cc-card, .riic-report-sec, .home-hero, .home-stats");
+    var cards = $$(".card, .bp-card, .wiki-card, .home-style-card, .home-quick-card, .cc-card, .riic-report-sec, .home-hero, .home-stats, .ark-card");
     cards.forEach(function (el, i) {
       if (!el.hasAttribute("data-fx-ready")) {
         el.setAttribute("data-fx-ready", "1");
@@ -10347,7 +10358,7 @@
           el.classList.add("fx-reveal");
           if (fxObserver) fxObserver.observe(el); else el.classList.add("is-in");
         }
-        if ((el.classList.contains("bp-card") || el.classList.contains("wiki-card")) && !el.querySelector(".fx-expand-btn")) {
+        if ((el.classList.contains("bp-card") || el.classList.contains("wiki-card") || el.classList.contains("ark-card")) && !el.querySelector(".fx-expand-btn")) {
           var eb = document.createElement("button"); eb.type = "button"; eb.className = "fx-expand-btn"; eb.title = "原位展开"; eb.setAttribute("aria-label", "原位展开卡片"); eb.textContent = "⤢";
           eb.addEventListener("click", function (e) { e.stopPropagation(); e.preventDefault(); fxExpandElement(el); });
           el.appendChild(eb);
@@ -10372,7 +10383,7 @@
     if (t.closest("#fx-overview-btn")) { if (fxIsOverviewOpen()) fxHideOverview(); else fxShowOverview(); return; }
     if (t.closest("[data-fx-overview-close]")) { fxHideOverview(); return; }
     var go = t.closest("[data-fx-overview-go]");
-    if (go) { fxHideOverview(); var vid = go.getAttribute("data-fx-overview-go"); var nb = document.querySelector('#site-nav [data-view="' + vid + '"]'); if (nb) openNavItem(nb); else if (vid === "home") goHome(); return; }
+    if (go) { fxHideOverview(); var vid = go.getAttribute("data-fx-overview-go"); if (vid.indexOf("ark:") === 0) { if (window.__ARK_APP__) window.__ARK_APP__.show(vid.slice(4)); return; } var nb = document.querySelector('#site-nav [data-view="' + vid + '"]'); if (nb) openNavItem(nb); else if (vid === "home") goHome(); return; }
     var car = t.closest("[data-fx-carousel]");
     if (car) { var dir = car.getAttribute("data-fx-carousel") === "prev" ? -1 : 1; fxCarouselIndex += dir; fxUpdateCarousel(); return; }
   });
