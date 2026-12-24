@@ -13,7 +13,8 @@
     levels: { mfg: 3, trade: 3, power: 3, control: 5 },
     schedule: null, manual: { rooms: {} }, plan: [], stock: {}, chat: "", krooster: "", gacha: null,
     calcRooms: null, calcSlot: null, pickQ: "", arkOps: null, arkOpsLoading: false, arkOpsTried: false,
-    matTab: "stage", matItem: "30012", matCostOp: "", matCostKind: "精二", matQ: "", shopPrice: "", shopQty: "1", pull: { jade: 0, originite: 0, single: 0, ten: 0, weekly: 0, weeks: 0, pity: 0 }
+    matTab: "stage", matItem: "30012", matCostOp: "", matCostKind: "精二", matQ: "", shopPrice: "", shopQty: "1",
+    masteryTarget: "", masteryBonus: 0, pull: { jade: 0, originite: 0, single: 0, ten: 0, weekly: 0, weeks: 0, pity: 0 }
   };
   var LAYOUTS = { "243": { mfg: 2, trade: 4, power: 3 }, "153": { mfg: 1, trade: 5, power: 3 }, "252": { mfg: 2, trade: 5, power: 2 }, "333": { mfg: 3, trade: 3, power: 3 }, "342": { mfg: 3, trade: 4, power: 2 }, "423": { mfg: 4, trade: 2, power: 3 } };
   var ROOM_LABEL = { "制造站": "制造站", "贸易站": "贸易站", "发电站": "发电站", "控制中枢": "控制中枢", "会客室": "会客室", "办公室": "办公室", "训练室": "训练室", "加工站": "加工站", "宿舍": "宿舍" };
@@ -283,13 +284,47 @@
   };
   function stFor(name, map) { if (map && map[name]) return map[name]; if (A.arkOps) { for (var i = 0; i < A.arkOps.length; i++) if (A.arkOps[i].name === name) return A.arkOps[i]; } return null; }
   R.mastery = function () {
-    var b = boxOps().filter(function (o) { return o.rarity >= 4; }); if (!b.length) b = OPS.filter(function (o) { return o.rarity >= 5; }).slice(0, 60);
-    var cur = A.masteryOp || (b[0] && b[0].name) || ""; var o = BY[cur]; var skIdx = Number(A.masterySkill || 0); var sk = o && o.skills && o.skills[skIdx];
-    var total = sk && sk.mastery ? sk.mastery.reduce(function (n, lv) { return n + (lv.time || 0); }, 0) : 0;
-    return '<div class="ark-head"><h2>专精规划</h2><span class="arch-en">MASTERY PLAN</span></div><p class="plan-note">选择已精二干员与技能，给出省操作/极速方案表；训练员与换人时机缺数据时标“待补”，预计时间取自 PRTS 专精时间。</p>' +
-      '<div class="ark-toolbar"><select data-ark-mastery-op>' + b.map(function (x) { return '<option value="' + esc(x.name) + '"' + (x.name === cur ? " selected" : "") + '>' + esc(x.name) + ' ' + x.rarity + '★</option>'; }).join("") + '</select><select data-ark-mastery-skill>' + ((o && o.skills) || []).map(function (s, i) { return '<option value="' + i + '"' + (i === skIdx ? " selected" : "") + '>' + esc(s.name) + '</option>'; }).join("") + '</select></div>' +
-      table(["方案", "训练员", "换人时机", "预计时间"], [["省操作方案", "待补（训练室加速干员数据）", "待补（心情/换人数据）", total ? (total / 3600) + " 小时" : "待补"], ["极速方案", "待补（训练室加速干员数据）", "待补（心情/换人数据）", total ? (total / 3600) + " 小时（基础专三时长）" : "待补"]]) +
-      '<p class="ark-note">专精时间来自 PRTS skill levelUpCostCond 的 lvlUpTime；训练员/换人时机数据未收录，明确标记待补，不编造。</p>';
+    var br = window.__SKLAND_BRIDGE__; var logged = !!(br && br.loggedIn && br.loggedIn());
+    var synced = (A.arkOps && A.arkOps.length) ? A.arkOps : null;
+    if (logged && !A.arkOpsTried && !A.arkOpsLoading) fetchArkOps();
+    var syncedByName = {}; if (synced) synced.forEach(function (x) { syncedByName[x.name] = x; });
+    var owned = synced ? synced.map(function (x) { return BY[x.name]; }).filter(Boolean) : [];
+    var b = owned.length ? owned : OPS.filter(function (o) { return o.rarity >= 4; });
+    if (!b.length) b = OPS.filter(function (o) { return o.rarity >= 5; }).slice(0, 60);
+    if (!A.masteryOp || !BY[A.masteryOp] || !b.some(function (x) { return x.name === A.masteryOp; })) A.masteryOp = (b[0] && b[0].name) || "";
+    var cur = A.masteryOp || ""; var o = BY[cur]; var skIdx = Number(A.masterySkill || 0);
+    if (o && o.skills && skIdx >= o.skills.length) skIdx = 0;
+    var sk = o && o.skills && o.skills[skIdx];
+    var st = stFor(cur, syncedByName);
+    var targetLabels = ["专一", "专二", "专三"]; var target = A.masteryTarget || "专三";
+    var targetN = { "专一": 1, "专二": 2, "专三": 3 }[target] || 3;
+    var curSpec = 0;
+    if (st && Array.isArray(st.skills) && sk) { for (var si = 0; si < st.skills.length; si++) { if (st.skills[si].id === sk.id) { curSpec = Number(st.skills[si].sp) || 0; break; } } }
+    var bonus = Math.max(0, Number(A.masteryBonus) || 0);
+    var levels = []; var baseTime = 0; var totals = {};
+    if (sk && sk.mastery) {
+      for (var lv = curSpec; lv < targetN; lv++) {
+        var m = sk.mastery[lv]; if (!m) continue;
+        levels.push("专" + (lv + 1));
+        baseTime += Number(m.time || 0);
+        (m.cost || []).forEach(function (x) { totals[x[0]] = (totals[x[0]] || 0) + x[1]; });
+      }
+    }
+    var est = baseTime / (1 + bonus / 100);
+    var fmtH = function (sec) { if (!sec) return "无需训练"; var h = sec / 3600; return (Math.round(h * 100) / 100) + " 小时（约 " + Math.ceil(h) + " 小时）"; };
+    var matRows = Object.keys(totals).sort().map(function (id) { return [esc(ITEMS[id] || ("材料 " + id)), String(totals[id])]; });
+    var stateLine = st ? ('森空岛已读取：' + esc(st.name) + ' · ' + (Number(st.elite) >= 2 ? "精二" : Number(st.elite) >= 1 ? "精一" : "精零") + ' Lv.' + esc(String(st.level)) + ' · 该技能当前专精 ' + curSpec) : (logged ? (A.arkOpsLoading ? "正在读取森空岛干员信息…" : "未读取到森空岛练度（按未专精计算）") : "未登录森空岛（按未专精计算；登录后自动读取当前专精）");
+    var rows = [
+      ["省操作方案", "保持当前训练位，不专门换训练员", "不需要换人（除非心情耗尽）", fmtH(est), "连续排队完成 " + (levels.length ? levels.join(" → ") : "无需剩余等级") + "；按上方加速 " + bonus + "% 估算"],
+      ["极速方案", "训练位空闲时优先安排；训练员加成以游戏内实际为准（具体训练员数据待补）", "每完成一级可检查是否有更高加成训练员（待补）", fmtH(est), "理论最短时间 = PRTS 基础时间 ÷ (1 + 加速%)；若使用更高加成，把上方加速%调高即可重算"]
+    ];
+    return '<div class="ark-head"><h2>专精规划</h2><span class="arch-en">MASTERY PLAN</span></div><p class="plan-note">选择干员、技能和目标专精等级；已登录森空岛时自动读取当前专精并只计算剩余等级与材料；时间基于 PRTS 专精基础时间和你填写的加速比例，不编造训练员加成。</p>' +
+      '<div class="ark-card">' + esc(stateLine) + '</div>' +
+      '<div class="ark-toolbar"><select data-ark-mastery-op>' + b.map(function (x) { var sx = stFor(x.name, syncedByName); return '<option value="' + esc(x.name) + '"' + (x.name === cur ? " selected" : "") + '>' + esc(x.name) + ' ' + x.rarity + '★' + (sx ? ' · 精' + (Number(sx.elite) || 0) + ' Lv.' + sx.level : '') + '</option>'; }).join("") + '</select><select data-ark-mastery-skill>' + ((o && o.skills) || []).map(function (s, i) { return '<option value="' + i + '"' + (i === skIdx ? " selected" : "") + '>' + esc(s.name) + '</option>'; }).join("") + '</select><select data-ark-mastery-target>' + targetLabels.map(function (t) { return '<option value="' + t + '"' + (t === target ? " selected" : "") + '>' + t + '</option>'; }).join("") + '</select><label class="ark-pull-field">训练室/训练员加速（%）<input type="number" min="0" step="1" data-ark-mastery-bonus value="' + esc(String(bonus)) + '"></label>' + (logged && !synced && !A.arkOpsLoading ? '<button class="btn-ghost" type="button" data-ark-act="cost-refresh">读取森空岛干员</button>' : '') + '</div>' +
+      (o && sk ? '<p class="plan-note">技能：<b>' + esc(sk.name) + '</b> · 当前专精 ' + curSpec + ' → 目标 ' + esc(target) + ' · 剩余等级：' + (levels.length ? esc(levels.join(" → ")) : "已达成") + ' · PRTS 基础时间 ' + (baseTime ? fmtH(baseTime) : "0 小时") + '</p>' : '<p class="ark-card">技能数据待补</p>') +
+      table(["方案", "训练员", "换人时机", "预计时间", "说明"], rows) +
+      '<h3 class="home-sec">剩余专精材料</h3>' + (matRows.length ? table(["材料", "需要数量"], matRows) : '<div class="ark-card">目标已达成或无需额外材料。</div>') +
+      '<p class="ark-note">专精基础时间与材料来自 PRTS skill_table / character_table；训练员具体加速数值与换人时机未收录，标“待补”；表中“预计时间”只按你填写的加速比例对基础时间做换算。</p>';
   };
   R.recruit = function () {
     var sel = A.recruitSel || [];
@@ -683,6 +718,8 @@
     if (t.matches && t.matches("[data-ark-stock]")) { A.stock[t.getAttribute("data-ark-stock")] = Math.max(0, Number(t.value) || 0); save("ark_stock_v1", A.stock); render(A.view); return; }
     if (t.matches && t.matches("[data-ark-mastery-op]")) { A.masteryOp = t.value; A.masterySkill = 0; render(A.view); return; }
     if (t.matches && t.matches("[data-ark-mastery-skill]")) { A.masterySkill = t.value; render(A.view); return; }
+    if (t.matches && t.matches("[data-ark-mastery-target]")) { A.masteryTarget = t.value; render(A.view); return; }
+    if (t.matches && t.matches("[data-ark-mastery-bonus]")) { A.masteryBonus = Number(t.value) || 0; render(A.view); return; }
     if (t.matches && t.matches("[data-ark-wiki]")) { var wk = t.getAttribute("data-ark-wiki"); if (wk === "rar") A.wikiRar = t.value; if (wk === "cls") A.wikiCls = t.value; if (wk === "room") A.wikiRoom = t.value; if (wk === "tag") A.wikiTag = t.value; render(A.view); return; }
     if (t.matches && t.matches("[data-ark-recruit-tag]")) { var tg = t.getAttribute("data-ark-recruit-tag"); A.recruitSel = A.recruitSel || []; if (t.checked) { if (A.recruitSel.indexOf(tg) < 0) A.recruitSel.push(tg); } else A.recruitSel = A.recruitSel.filter(function (x) { return x !== tg; }); render(A.view); return; }
   });
