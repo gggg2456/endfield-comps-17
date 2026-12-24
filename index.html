@@ -1184,6 +1184,19 @@
   .riic-shift-bar i.b{background:#B58BFF}
   @media (max-width:679px){.riic-room-grid{grid-template-columns:1fr}.riic-room-card{padding:10px}.riic2-config{max-width:100%}}
 
+
+  .riic-base-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin:10px 0}
+  .riic-base-room{border:1px solid var(--line);background:var(--panel);padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+  .riic-base-room-head{display:flex;justify-content:space-between;font:12px var(--mono);color:var(--text)}
+  .riic-base-room-head span{color:var(--dim);font-size:10px}
+  .riic-base-slots{display:flex;flex-wrap:wrap;gap:6px}
+  .riic-base-slot{display:inline-flex;align-items:center;gap:5px;min-height:34px;border:1px dashed var(--line-strong);background:var(--panel2);color:var(--text);font:11px var(--sans);padding:4px 8px;cursor:pointer;max-width:100%}
+  .riic-base-slot.is-filled{border-style:solid;border-color:var(--accent)}
+  .riic-base-slot img{width:26px;height:26px;border-radius:50%;object-fit:cover;flex:0 0 26px;background:#0E1012}
+  .riic-base-slot .riic-wait{color:var(--dim);font:10px var(--mono)}
+  .riic-base-slot:hover{border-color:var(--accent)}
+  @media (max-width:679px){.riic-base-grid{grid-template-columns:1fr}}
+
   /* ---------- reduced motion ---------- */
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.001ms !important;animation-delay:0ms !important;transition-duration:.001ms !important}

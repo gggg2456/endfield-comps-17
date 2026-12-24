@@ -153,27 +153,39 @@
   }
   R.riic = function () {
     var L = LAYOUTS[A.layout] || LAYOUTS["243"];
-    var sc = A.schedule || generateSchedule();
-    var totalNeed = sc.reduce(function (n, r) { return n + r.need * 2; }, 0);
-    var assigned = sc.reduce(function (n, r) { return n + r.a.length + r.b.length; }, 0);
-    var missingRows = sc.filter(function (r) { return r.a.length < r.need || r.b.length < r.need; }).length;
-    var pct = totalNeed ? Math.round(assigned / totalNeed * 100) : 0;
-    var rooms = sc.map(function (r) {
-      var missA = r.need - r.a.length, missB = r.need - r.b.length;
-      return '<tr><td>' + esc(r.name) + '</td><td>' + (r.a.length ? esc(r.a.join("、")) : '<span class="ark-err">待补</span>') + (missA > 0 ? ' <span class="ark-err">缺 ' + missA + '</span>' : '') + '</td><td>' + (r.b.length ? esc(r.b.join("、")) : '<span class="ark-err">待补</span>') + (missB > 0 ? ' <span class="ark-err">缺 ' + missB + '</span>' : '') + '</td><td>' + r.a.length + '/' + r.b.length + '/' + r.need + '</td></tr>';
-    });
+    if (!A.calcCleared) {
+      var anyAssigned = false; if (A.calcRooms) Object.keys(A.calcRooms).forEach(function (k) { if (Array.isArray(A.calcRooms[k]) && A.calcRooms[k].some(Boolean)) anyAssigned = true; });
+      if (!anyAssigned) calcRecommend();
+    }
+    var m = calcEnsureRooms(); var rooms = calcRoomList();
+    var totalSlots = rooms.reduce(function (n, r) { return n + (ROOM_DEFS[r.group] ? ROOM_DEFS[r.group].slots : 0); }, 0);
+    var filled = rooms.reduce(function (n, r) { return n + ((m[r.key] || []).filter(Boolean).length); }, 0);
+    var missing = rooms.filter(function (r) { var def = ROOM_DEFS[r.group]; return (m[r.key] || []).filter(Boolean).length < def.slots; }).length;
     var boxN = boxOps().length;
-    var saved = null; try { saved = JSON.parse(localStorage.getItem("ark_schedule_v1") || "null"); } catch (e) {}
-    var hasSaved = !!(saved && Array.isArray(saved.schedule));
-    return '<div class="ark-head"><h2>基建排班</h2><span class="arch-en">ARKNIGHTS BASE</span></div><p class="plan-note">按所选基建布局生成 A/B 班轮换排班：本地 Box 优先，缺技能时用全干员规则补位；同一干员不会在两个房间重复出现。结果为<b>预设参考</b>，非最优求解器。</p>' +
+    var activeRoom = null; if (A.calcSlot) { var parts = String(A.calcSlot).split("|"); rooms.forEach(function (r) { if (r.key === parts[0]) activeRoom = r; }); }
+    var roomHtml = rooms.map(function (r) {
+      var def = ROOM_DEFS[r.group]; var arr = (m[r.key] || []).slice(); while (arr.length < def.slots) arr.push("");
+      var count = arr.filter(Boolean).length;
+      return '<article class="riic-base-room" data-riic-room="' + esc(r.key) + '"><div class="riic-base-room-head"><b>' + esc(calcRoomName(r)) + '</b><span>' + count + '/' + def.slots + '</span></div>' +
+        '<div class="riic-base-slots">' + arr.map(function (n, idx) {
+          var o = n ? BY[n] : null;
+          return '<button type="button" class="riic-base-slot' + (n ? " is-filled" : "") + '" data-ark-slot="' + esc(r.key) + '|' + idx + '">' + (n ? (o ? '<img src="' + esc(o.avatar) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">' : '') + '<span>' + esc(n) + '</span>' : '<span class="riic-wait">等待排班</span>') + '</button>';
+        }).join("") + '</div></article>';
+    }).join("");
+    var sc = generateSchedule();
+    var abRows = sc.map(function (r) { return [esc(r.name), "A 班：" + (r.a.join("、") || "待补"), "B 班：" + (r.b.join("、") || "待补"), r.a.length + "/" + r.b.length + "/" + r.need]; });
+    return '<div class="ark-head"><h2>基建排班</h2><span class="arch-en">ARKNIGHTS · RIIC AUTO</span></div><p class="plan-note">选择布局并配置 Box 后自动排班：每个房间卡片显示当前干员，空位显示「等待排班」；点击岗位可手动换人。结果为规则预设参考。</p>' +
       '<div class="ark-mastery-summary"><div class="ark-card"><span>当前布局</span><b>' + esc(A.layout) + '</b><em>制造' + L.mfg + ' / 贸易' + L.trade + ' / 发电' + L.power + '</em></div>' +
-        '<div class="ark-card"><span>排班完整度</span><b>' + pct + '%</b><em>' + assigned + ' / ' + totalNeed + ' 个班次岗位' + (missingRows ? ' · ' + missingRows + ' 个房间缺员' : '') + '</em></div>' +
-        '<div class="ark-card"><span>本地 Box</span><b>' + boxN + ' 名</b><em>' + (boxN ? '优先使用你的 Box' : '未导入，使用全干员预设参考') + '</em></div>' +
+        '<div class="ark-card"><span>排班进度</span><b>' + filled + ' / ' + totalSlots + '</b><em>' + (missing ? missing + ' 个房间有空位' : '全部岗位已安排') + '</em></div>' +
+        '<div class="ark-card"><span>名单 / 本地 Box</span><b>' + boxN + ' 名</b><em>' + (boxN ? '优先使用本地 Box' : '未导入，使用全干员预设参考') + '</em></div>' +
         '<div class="ark-card"><span>设施等级</span><b>制造' + A.levels.mfg + ' / 贸易' + A.levels.trade + '</b><em>发电 ' + A.levels.power + ' / 控制中枢 ' + A.levels.control + '</em></div></div>' +
-      '<div class="ark-toolbar"><label>布局<select data-ark-select="layout">' + Object.keys(LAYOUTS).map(function (k) { return '<option value="' + k + '"' + (k === A.layout ? " selected" : "") + '>' + k + '（制造' + LAYOUTS[k].mfg + '/贸易' + LAYOUTS[k].trade + '/发电' + LAYOUTS[k].power + '）</option>'; }).join("") + '</select></label><button class="btn-ghost" type="button" data-ark-act="riic-generate">生成/刷新排班</button><button class="btn-ghost" type="button" data-ark-act="riic-save">保存排班</button>' + (hasSaved ? '<button class="btn-ghost" type="button" data-ark-act="riic-load">恢复上次保存</button>' : '') + '</div>' +
-      '<div class="ark-table-wrap"><table class="ark-table"><thead><tr><th>设施</th><th>A 班</th><th>B 班</th><th>人数 / 需求</th></tr></thead><tbody>' + rooms.join("") + '</tbody></table></div>' +
-      '<details class="bp-adv"><summary>编辑本地 Box（' + boxN + ' / ' + OPS.length + ' 名）</summary>' + boxEditor(120) + '</details>' +
-      '<p class="ark-note">排班按基建技能匹配、稀有度与技能数量排序；未选 Box 时自动使用全干员预设参考；保存后可随时恢复。</p>';
+      '<div class="ark-toolbar"><label>布局<select data-ark-select="layout">' + Object.keys(LAYOUTS).map(function (k) { return '<option value="' + k + '"' + (k === A.layout ? " selected" : "") + '>' + k + '（制造' + LAYOUTS[k].mfg + '/贸易' + LAYOUTS[k].trade + '/发电' + LAYOUTS[k].power + '）</option>'; }).join("") + '</select></label>' +
+        '<button class="btn-ghost" type="button" data-ark-act="riic-auto">自动排班</button><button class="btn-ghost" type="button" data-ark-act="riic-clear">清空排班</button><button class="btn-ghost" type="button" data-ark-act="riic-save">保存排班</button></div>' +
+      '<details class="bp-adv"><summary>配置 Box 与布局（当前 ' + boxN + ' / ' + OPS.length + ' 名）</summary>' + boxEditor(120) + '<div class="ark-toolbar"><label>制造站等级<select data-ark-select="level:mfg">' + [1,2,3].map(function (n) { return '<option value="' + n + '"' + (Number(A.levels.mfg) === n ? " selected" : "") + '>' + n + ' 级</option>'; }).join("") + '</select></label><label>贸易站等级<select data-ark-select="level:trade">' + [1,2,3].map(function (n) { return '<option value="' + n + '"' + (Number(A.levels.trade) === n ? " selected" : "") + '>' + n + ' 级</option>'; }).join("") + '</select></label><label>发电站等级<select data-ark-select="level:power">' + [1,2,3].map(function (n) { return '<option value="' + n + '"' + (Number(A.levels.power) === n ? " selected" : "") + '>' + n + ' 级</option>'; }).join("") + '</select></label></div></details>' +
+      (activeRoom ? calcPickerHTML(activeRoom) : '') +
+      '<div class="riic-base-grid">' + roomHtml + '</div>' +
+      '<details class="bp-adv"><summary>A/B 班轮换参考（预设）</summary>' + table(["设施", "A 班", "B 班", "人数/需求"], abRows) + '</details>' +
+      '<p class="ark-note">自动排班按基建技能优先匹配；有本地 Box 时优先用 Box，缺员用全干员规则补位；排班保存在本机 `ark_calc_rooms_v1`。</p>';
   };
   R.calc = function () {
     if (!A.calcCleared) {
@@ -830,16 +842,16 @@
     var mtab = t.closest("[data-ark-mat-tab]"); if (mtab) { A.matTab = mtab.getAttribute("data-ark-mat-tab") || "stage"; render("mat"); return; }
     var mgo = t.closest("[data-ark-mat-go]"); if (mgo) { A.matTab = "stage"; A.matItem = mgo.getAttribute("data-ark-mat-go"); render("mat"); return; }
     var slotBtn = t.closest("[data-ark-slot]");
-    if (slotBtn) { A.calcSlot = slotBtn.getAttribute("data-ark-slot"); A.pickQ = ""; render("calc"); return; }
-    if (t.closest("[data-ark-pick-clear]")) { if (A.calcSlot) { var pp = String(A.calcSlot).split("|"); var mm = calcEnsureRooms(); if (mm[pp[0]]) mm[pp[0]][Number(pp[1]) || 0] = ""; save("ark_calc_rooms_v1", mm); } A.calcSlot = null; render("calc"); return; }
+    if (slotBtn) { A.calcSlot = slotBtn.getAttribute("data-ark-slot"); A.pickQ = ""; render(A.view); return; }
+    if (t.closest("[data-ark-pick-clear]")) { if (A.calcSlot) { var pp = String(A.calcSlot).split("|"); var mm = calcEnsureRooms(); if (mm[pp[0]]) mm[pp[0]][Number(pp[1]) || 0] = ""; save("ark_calc_rooms_v1", mm); } A.calcSlot = null; render(A.view); return; }
     var pickBtn = t.closest("[data-ark-pick]");
-    if (pickBtn) { if (A.calcSlot) { var pp2 = String(A.calcSlot).split("|"); var m2 = calcEnsureRooms(); if (m2[pp2[0]]) m2[pp2[0]][Number(pp2[1]) || 0] = pickBtn.getAttribute("data-ark-pick") || ""; save("ark_calc_rooms_v1", m2); } A.calcSlot = null; render("calc"); return; }
+    if (pickBtn) { if (A.calcSlot) { var pp2 = String(A.calcSlot).split("|"); var m2 = calcEnsureRooms(); if (m2[pp2[0]]) m2[pp2[0]][Number(pp2[1]) || 0] = pickBtn.getAttribute("data-ark-pick") || ""; save("ark_calc_rooms_v1", m2); } A.calcSlot = null; render(A.view); return; }
     var act = t.closest("[data-ark-act]"); if (!act) return;
     var a = act.getAttribute("data-ark-act");
     if (a === "calc-layout") { A.layout = act.getAttribute("data-ark-layout") || "243"; save("ark_layout_v1", A.layout); A.calcRooms = null; A.calcSlot = null; render("calc"); return; }
     if (a === "calc-recommend") { if (!calcRecommend()) { showToast("请先导入或勾选本地 Box"); } render("calc"); return; }
     if (a === "calc-clear") { A.calcRooms = {}; A.calcCleared = true; try { localStorage.removeItem("ark_calc_rooms_v1"); } catch (e) {} A.calcSlot = null; render("calc"); return; }
-    if (a === "calc-picker-close") { A.calcSlot = null; render("calc"); return; }
+    if (a === "calc-picker-close") { A.calcSlot = null; render(A.view); return; }
     if (a === "ark-info-load") { loadArkInfo(); return; }
     if (a === "cost-refresh") { A.arkOpsTried = false; fetchArkOps(); return; }
     if (a === "act-store-refresh") { fetchActivityStore(true); if (A.view === "mat" && A.matTab === "shop") render("mat"); return; }
@@ -847,8 +859,9 @@
     if (a === "pull-calc") { render("pull"); return; }
     if (a === "box-clear") { A.box = []; save("ark_box_v1", A.box); render(A.view); return; }
     if (a === "box-export") { try { var blob = new Blob([JSON.stringify({ game: "arknights", owned: A.box }, null, 2)], { type: "application/json" }); var dl = document.createElement("a"); dl.href = URL.createObjectURL(blob); dl.download = "arknights-box.json"; document.body.appendChild(dl); dl.click(); dl.remove(); } catch (e) {} return; }
-    if (a === "riic-generate") { A.schedule = generateSchedule(); render(A.view); return; }
-    if (a === "riic-save") { A.schedule = A.schedule || generateSchedule(); save("ark_schedule_v1", { layout: A.layout, schedule: A.schedule }); showToast("已保存排班"); return; }
+    if (a === "riic-generate" || a === "riic-auto") { A.calcCleared = false; calcRecommend(); render(A.view); return; }
+    if (a === "riic-clear") { A.calcRooms = {}; A.calcCleared = true; A.calcSlot = null; try { localStorage.removeItem("ark_calc_rooms_v1"); } catch (e) {} render(A.view); return; }
+    if (a === "riic-save") { A.schedule = A.schedule || generateSchedule(); save("ark_schedule_v1", { layout: A.layout, schedule: A.schedule }); save("ark_calc_rooms_v1", calcEnsureRooms()); showToast("已保存排班"); return; }
     if (a === "riic-load") { try { var sv = JSON.parse(localStorage.getItem("ark_schedule_v1") || "null"); if (sv && Array.isArray(sv.schedule)) { A.layout = sv.layout || A.layout; A.schedule = sv.schedule; render("riic"); showToast("已恢复上次保存的排班"); } } catch (e) {} return; }
     if (a === "manual-save") { collectManual(); save("ark_manual_v1", A.manual); render(A.view); return; }
     if (a === "manual-export") { collectManual(); var blob2 = new Blob([JSON.stringify(A.manual, null, 2)], { type: "application/json" }); var dl2 = document.createElement("a"); dl2.href = URL.createObjectURL(blob2); dl2.download = "arknights-manual-schedule.json"; document.body.appendChild(dl2); dl2.click(); dl2.remove(); return; }
