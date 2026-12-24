@@ -429,48 +429,56 @@
       '<div class="ark-card ark-pie-card"><div class="ark-pie-wrap">' + pie + '<div class="ark-pie-legend"><h3 class="home-sec">抽数来源占比</h3>' + legend + '</div></div></div>' +
       '<p class="ark-note">按明日方舟常规六星保底规则估算：前 50 抽 2%，第 51 抽起每抽 +2%；未计入限定池特殊规则/赠抽/签到，结果仅供参考。饼图按合成玉等价来源统计，周收入计入“未来周收入”。</p>';
   }
+  var MAT_VALUE = {};
+  (ECON.stageRecs || []).forEach(function (r) { if (r.value != null) MAT_VALUE[String(r.itemId)] = Number(r.value); });
+  function matValueOf(id) { return MAT_VALUE[String(id)] != null ? MAT_VALUE[String(id)] : null; }
   R.mat = function () {
     var tabs = [["stage", "关卡推荐"], ["shop", "商店性价比"], ["value", "物品价值表"], ["cost", "精英化与专精性价比"]];
-    var head = '<div class="ark-head"><h2>材料收益</h2><span class="arch-en">MATERIALS</span></div><p class="plan-note">数据来自 PRTS stage_table / item_table；普通关卡掉率只提供定性倾向，精确掉率与商店价格缺失处标“待补”，不编造。</p>' +
+    var head = '<div class="ark-head"><h2>材料收益</h2><span class="arch-en">MATERIALS</span></div><p class="plan-note">参考一图流掉落统计与 PRTS 关卡数据：期望理智 = 单次理智 ÷ 单件掉率；仅统计常驻关卡，结果为参考值，不提供外部跳转。</p>' +
       '<div class="ark-toolbar">' + tabs.map(function (t) { return '<button type="button" class="btn-ghost' + (A.matTab === t[0] ? " is-active" : "") + '" data-ark-mat-tab="' + t[0] + '">' + t[1] + '</button>'; }).join("") + '</div>';
     var recs = ECON.stageRecs || [];
     if (A.matTab === "stage") {
       if (!recs.length) return head + '<div class="ark-card">关卡推荐数据待补</div>';
       var cur = matRecFor(A.matItem); A.matItem = cur.itemId;
       var opts = recs.map(function (r) { return '<option value="' + esc(r.itemId) + '"' + (String(r.itemId) === String(A.matItem) ? " selected" : "") + '>' + esc(r.name) + ' T' + esc(String(r.tier)) + '</option>'; }).join("");
-      var rows = (cur.stages || []).map(function (st, i) { return [esc(st.code), esc(st.name), st.ap + ' 理智', esc(st.occ) + '（' + matOccLabel(st.occ) + '）' + (i === 0 ? ' · 优先' : '')]; });
-      return head + '<div class="ark-toolbar"><select data-ark-mat-item>' + opts + '</select><span class="ark-muted">按 PRTS 常驻关卡（主线/支线/资源）掉落倾向排序</span></div>' +
-        table(["关卡", "名称", "单次理智", "PRTS 掉落倾向"], rows) + '<p class="ark-note">只展示常驻关卡；活动关卡会轮换，未列入推荐。PRTS 掉落倾向为定性标记（稳定/较常见/一般/较少），具体掉率待补。</p>';
+      var rows = (cur.stages || []).map(function (st, i) { return [esc(st.code), esc(st.name), st.ap + ' 理智', st.rate + '%', st.exp + ' 理智/个', esc(String(st.samples)), i === 0 ? '最优' : '']; });
+      return head + '<div class="ark-toolbar"><select data-ark-mat-item>' + opts + '</select><span class="ark-muted">常驻关卡 · 按期望理智从低到高排序</span></div>' +
+        table(["关卡", "名称", "单次理智", "单件掉率", "期望理智", "样本数", "推荐"], rows) + '<p class="ark-note">掉率来自公开掉落统计（quantity/times）；样本较少的关卡仅供参考；活动关卡随版本轮换，未列入常驻推荐。</p>';
     }
     if (A.matTab === "shop") {
       var recShop = matRecFor(A.matItem); A.matItem = recShop.itemId;
-      var sopts = recs.map(function (r) { return '<option value="' + esc(r.itemId) + '"' + (String(r.itemId) === String(A.matItem) ? " selected" : "") + '>' + esc(r.name) + '</option>'; }).join("");
-      var price = Math.max(0, Number(A.shopPrice) || 0), qty = Math.max(1, Number(A.shopQty) || 1); var unit = price / qty;
-      var refRows = (recShop.stages || []).slice(0, 2).map(function (st) { return [esc(st.code), esc(st.name), st.ap + ' 理智', esc(st.occ) + '（' + matOccLabel(st.occ) + '）']; });
-      return head + '<div class="ark-toolbar"><select data-ark-mat-item>' + sopts + '</select><input type="number" min="0" step="0.01" data-ark-shop-price placeholder="商店售价（货币）" value="' + esc(String(A.shopPrice)) + '"><input type="number" min="1" data-ark-shop-qty placeholder="数量" value="' + esc(String(A.shopQty)) + '"><button class="btn-ghost" type="button" data-ark-act="mat-shop-calc">计算单价</button></div>' +
-        '<div class="ark-card">物品：<b>' + esc(recShop.name) + '</b> · 单价：<b>' + (price > 0 ? unit.toFixed(2) : '待填写') + '</b> 货币/个' + (qty > 1 ? '（' + price + ' / ' + qty + '）' : '') + '</div>' +
-        (refRows.length ? table(["参考关卡", "名称", "单次理智", "PRTS 掉落倾向"], refRows) : '') +
-        '<p class="ark-note">官方商店/礼包价格数据未收录，暂不提供自动性价比排序；可填写不同商店方案比较单价，再对照上方参考关卡。精确单件理智价值待补。</p>';
+      var sopts = recs.map(function (r) { return '<option value="' + esc(r.itemId) + '"' + (String(r.itemId) === String(A.matItem) ? " selected" : "") + '>' + esc(r.name) + (r.value != null ? '（参考 ' + r.value + ' 理智）' : '') + '</option>'; }).join("");
+      var price = Math.max(0, Number(A.shopPrice) || 0), qty = Math.max(1, Number(A.shopQty) || 1); var unit = price / qty; var ref = recShop.value;
+      var ratio = (unit > 0 && ref != null) ? ref / unit : null;
+      var refRows = (recShop.stages || []).slice(0, 3).map(function (st) { return [esc(st.code), esc(st.name), st.ap + ' 理智', st.rate + '%', st.exp + ' 理智/个']; });
+      return head + '<div class="ark-toolbar"><select data-ark-mat-item>' + sopts + '</select><input type="number" min="0" step="0.01" data-ark-shop-price placeholder="售价（货币）" value="' + esc(String(A.shopPrice)) + '"><input type="number" min="1" data-ark-shop-qty placeholder="数量" value="' + esc(String(A.shopQty)) + '"><button class="btn-ghost" type="button" data-ark-act="mat-shop-calc">计算性价比</button></div>' +
+        '<div class="ark-card">物品：<b>' + esc(recShop.name) + '</b> · 参考理智价值：<b>' + (ref == null ? '待补' : ref + ' 理智') + '</b><br>' +
+        '单价：<b>' + (price > 0 ? unit.toFixed(2) : '待填写') + '</b> 货币/个' + (qty > 1 ? '（' + price + ' / ' + qty + '）' : '') + '<br>' +
+        '每 1 货币获得参考理智：<b>' + (ratio != null ? ratio.toFixed(2) : '待填写') + '</b></div>' +
+        (refRows.length ? table(["参考关卡", "名称", "单次理智", "单件掉率", "期望理智"], refRows) : '') +
+        '<p class="ark-note">官方商店/礼包价格数据未收录，不编造礼包内容；可用本计算器输入不同方案单价/数量，按“每 1 货币参考理智”横向比较，数值越高越划算。</p>';
     }
     if (A.matTab === "value") {
       var q = (A.matQ || "").trim().toLowerCase();
       var list = recs.filter(function (r) { return !q || (r.name + " " + r.itemId).toLowerCase().indexOf(q) >= 0; });
-      var r0 = list[0]; var rows = list.map(function (r) { var best = (r.stages || [])[0]; return ['<a href="?mat=' + esc(r.itemId) + '" data-ark-mat-go="' + esc(r.itemId) + '">' + esc(r.name) + '</a>', 'T' + esc(String(r.tier)), best ? esc(best.code) + ' ' + esc(best.name) : '待补', best ? best.ap + ' 理智' : '待补', best ? esc(best.occ) + '（' + matOccLabel(best.occ) + '）' : '待补', '待补（精确掉率/商店价）']; });
+      var rows = list.map(function (r) { var best = (r.stages || [])[0]; return ['<a href="?mat=' + esc(r.itemId) + '" data-ark-mat-go="' + esc(r.itemId) + '">' + esc(r.name) + '</a>', 'T' + esc(String(r.tier)), best ? esc(best.code) + ' ' + esc(best.name) : '待补', best ? best.rate + '%' : '待补', best ? best.exp + ' 理智' : '待补', best ? esc(String(best.samples)) : '待补']; });
       return head + '<div class="ark-toolbar"><input type="search" data-ark-mat-q placeholder="搜索材料名 / itemId…" value="' + esc(A.matQ || "") + '"><span class="ark-muted">共 ' + recs.length + ' 种材料</span></div>' +
-        (rows.length ? table(["材料", "阶级", "优先关卡", "单次理智", "PRTS 倾向", "单件理智价值"], rows) : '<div class="ark-card">没有匹配材料</div>') + '<p class="ark-note">“单件理智价值”需要精确掉率/商店价格，当前 PRTS 表未提供，统一标待补；可点击材料名跳到「关卡推荐」查看常驻关卡。</p>';
+        (rows.length ? table(["材料", "阶级", "最优关卡", "掉率", "参考理智价值", "样本数"], rows) : '<div class="ark-card">没有匹配材料</div>') +
+        '<p class="ark-note">参考理智价值 = 该材料在常驻关卡中的最低期望理智（单次理智 ÷ 单件掉率），不是官方定价；未收录掉率统计的材料标待补。</p>';
     }
     // cost
     var kind = A.matCostKind || "精二"; var kinds = ["精一", "精二", "专一", "专二", "专三"];
     var opNames = OPS.filter(function (o) { return o.rarity >= 3; }).map(function (o) { return o.name; });
     if (!A.matCostOp || !BY[A.matCostOp]) A.matCostOp = opNames[0] || "";
     var op = BY[A.matCostOp]; var totals = costTotals(op, kind); var qty = costQty(totals);
-    var matRows = Object.keys(totals).sort().map(function (id) { return [esc(ITEMS[id] || ("材料 " + id)), String(totals[id])]; });
-    var ranked = OPS.filter(function (o) { return o.rarity >= 4; }).map(function (o) { var tt = costTotals(o, kind); return { name: o.name, qty: costQty(tt), kinds: Object.keys(tt).length }; }).sort(function (a, b) { return b.qty - a.qty; }).slice(0, 12);
-    var rankRows = ranked.map(function (x) { return [esc(x.name), String(x.qty), String(x.kinds)]; });
-    return head + '<div class="ark-toolbar"><select data-ark-mat-cost-op>' + opNames.map(function (n) { return '<option value="' + esc(n) + '"' + (n === A.matCostOp ? " selected" : "") + '>' + esc(n) + '</option>'; }).join("") + '</select><select data-ark-mat-cost-kind>' + kinds.map(function (k) { return '<option value="' + k + '"' + (k === kind ? " selected" : "") + '>' + k + '</option>'; }).join("") + '</select><span class="ark-muted">' + (op ? esc(op.name) + ' ' + esc(kind) + '：共 ' + qty + ' 件材料 / ' + Object.keys(totals).length + ' 种' : '') + '</span></div>' +
-      (matRows.length ? table(["材料", "需要数量"], matRows) : '<div class="ark-card">该目标暂无材料数据（待补）</div>') +
-      '<h3 class="home-sec">' + esc(kind) + ' 材料数量排行（前 12）</h3>' + table(["干员", "材料总件数", "材料种类"], rankRows) +
-      '<p class="ark-note">仅统计 PRTS 晋升/专精材料数量，不含龙门币、经验与技能 1–7 级；“性价比”需要强度收益数据，当前以待补标注，不编造数值。</p>';
+    var sanity = 0, missing = 0; Object.keys(totals).forEach(function (id) { var v = matValueOf(id); if (v == null) missing += Number(totals[id] || 0); else sanity += v * Number(totals[id] || 0); });
+    var matRows = Object.keys(totals).sort().map(function (id) { var v = matValueOf(id); return [esc(ITEMS[id] || ("材料 " + id)), String(totals[id]), v == null ? '待补' : (v + ' 理智'), v == null ? '待补' : (Math.round(v * Number(totals[id]) * 10) / 10) + ' 理智']; });
+    var ranked = OPS.filter(function (o) { return o.rarity >= 4; }).map(function (o) { var tt = costTotals(o, kind); var cost = 0, miss = 0; Object.keys(tt).forEach(function (id) { var v = matValueOf(id); if (v == null) miss += tt[id]; else cost += v * tt[id]; }); return { name: o.name, qty: costQty(tt), cost: Math.round(cost * 10) / 10, miss: miss }; }).sort(function (a, b) { return b.cost - a.cost; }).slice(0, 12);
+    var rankRows = ranked.map(function (x) { return [esc(x.name), String(x.qty), x.cost + ' 理智' + (x.miss ? '（部分待补）' : '')]; });
+    return head + '<div class="ark-toolbar"><select data-ark-mat-cost-op>' + opNames.map(function (n) { return '<option value="' + esc(n) + '"' + (n === A.matCostOp ? " selected" : "") + '>' + esc(n) + '</option>'; }).join("") + '</select><select data-ark-mat-cost-kind>' + kinds.map(function (k) { return '<option value="' + k + '"' + (k === kind ? " selected" : "") + '>' + k + '</option>'; }).join("") + '</select><span class="ark-muted">' + (op ? esc(op.name) + ' ' + esc(kind) + '：' + qty + ' 件材料 / 参考 ' + (Math.round(sanity * 10) / 10) + ' 理智' + (missing ? '（' + missing + ' 件价值待补）' : '') : '') + '</span></div>' +
+      (matRows.length ? table(["材料", "数量", "参考单价", "参考总价值"], matRows) : '<div class="ark-card">该目标暂无材料数据（待补）</div>') +
+      '<h3 class="home-sec">' + esc(kind) + ' 材料参考花费排行（前 12）</h3>' + table(["干员", "材料件数", "参考理智花费"], rankRows) +
+      '<p class="ark-note">参考花费 = 各材料参考理智价值 × 数量之和；不含龙门币、经验、技能 1–7 级与强度收益，高花费不等于弱，仅作培养成本参考。</p>';
   };
   R.pull = function () {
     var v = A.pull || {};
