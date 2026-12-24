@@ -3552,10 +3552,10 @@ def run_checks(env, only):
         time.sleep(0.25)
         _c90 = [
             ("c0", okOpen),
-            ("c1", d["h1"] == "终末地 1.7 主流配队手册（社区整理版）"),
+            ("c1", d["h1"] == "终末地 主流配队手册（社区整理版）"),
             ("c2", d["sub"] == "静态网页｜数据随打包构建更新｜蓝图与排班离线可用"),
             ("c3", d["buildTime"] in d["meta"]),
-            ("c4", "版本 1.7" in d["meta"]),
+            ("c4", "1.7" not in d["meta"] and "1.7" not in d["h1"]),
             ("c5", "社区资料汇总，非官方结论" in d["disclaim"]),
             ("c6", d["stats"][0].startswith("干员：36")),
             ("c7", d["stats"][1].startswith("武器：57")),
