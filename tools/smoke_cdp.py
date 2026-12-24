@@ -3968,7 +3968,8 @@ def run_checks(env, only):
                    visibleNav: [...document.querySelectorAll('#site-nav .nav-item')].filter(b => getComputedStyle(b).display !== 'none').map(b => b.textContent.trim()),
                    account: (document.getElementById('sidebar-account') || {}).textContent || '',
                    hasArkBoard: !!document.querySelector('#ark-event-board .ev-card'),
-                   hasGuides: document.querySelectorAll('.ark-guide-card').length,
+                   hasGuides: document.querySelectorAll('.ark-guide-card, .ark-guide-video').length,
+                   hasGuideVideo: !!document.querySelector('.ark-guide-video[href*="bilibili.com/video/BV"]'),
                    hasEndfieldData: /36\s*名干员|73\s*张|已核验蓝图|帝江号/.test(txt) };""")
         cdp.js("const b=[...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim() === '配队'); if(b) b.click(); return 1;")
         time.sleep(0.3)
@@ -3983,7 +3984,7 @@ def run_checks(env, only):
         ok = (sw["btns"] == ["明日方舟终末地", "明日方舟"] and sw["active"] == "明日方舟终末地" and okArk
               and a["homeHidden"] and not a["arkHidden"] and "内容待补充" in a["rootText"]
               and "明日方舟" in a["h1"] and "基建" in a["nav"] and "仓库" in a["nav"] and all("蓝图" not in x for x in a["visibleNav"])
-              and a["hasArkBoard"] and a["hasGuides"] == 3 and "魔法ZC目录" in a["rootText"] and "活动倒计时" in a["rootText"]
+              and a["hasArkBoard"] and a["hasGuideVideo"] and a["hasGuides"] >= 8 and "魔法ZC目录" in a["rootText"] and "小鬼卡比" in a["rootText"] and "活动倒计时" in a["rootText"]
               and "共用账号" in a["account"] and "共用账号" in a["rootText"]
               and not a["hasEndfieldData"] and "配队" in a2["heading"] and a2["homeHidden"] and not a2["arkHidden"]
               and okEnd and not e["homeHidden"] and "终末地" in e["h1"] and any("帝江号" in x for x in e["nav"]) and e["active"] == "明日方舟终末地")

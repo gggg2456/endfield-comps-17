@@ -435,3 +435,8 @@ python tools/make_report.py        # 回填 P0-EXEC.yml（90 行 P0）/ P1-TARGE
 ## 侧边栏游戏图标
 
 - 侧边栏「明日方舟终末地 / 明日方舟」切换按钮加入官方图标：`images/game-endfield.png`（终末地官网官方 logo 资源）与 `images/game-arknights.png`（明日方舟官网 Rhodes Island 官方图标资源），本地 96×96 PNG，不依赖外链。
+
+## 明日方舟活动攻略扩展
+
+- 活动攻略按活动分组：未许之地复刻（BV1KRCxzCEPJ、BV1rmm9zdEuk）、星星不愿入睡（BV1MbCizGEzg）、新手入门（BV1bGmqYjEzw）；均为 B 站公开视频链接。
+- 新增主播/攻略组入口：魔法ZC目录、小鬼卡比、化学老施、血狼破军、黑蓑影卫攻略组、低配挂机研讨会（B 站搜索入口）。

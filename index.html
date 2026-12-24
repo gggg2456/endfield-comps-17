@@ -894,6 +894,14 @@
   .ark-placeholder-card{cursor:default;opacity:.85}
   .ark-placeholder-card:hover{border-color:var(--line)}
 
+
+  .ark-guide-group{margin-bottom:10px}
+  .ark-guide-videos{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-bottom:6px}
+  .ark-guide-video{display:flex;flex-direction:column;gap:4px;border:1px solid var(--line);background:#14171B;padding:12px 14px;color:#C9D2DC;text-decoration:none}
+  .ark-guide-video:hover{border-color:var(--accent)}
+  .ark-guide-video b{font-size:12px;color:var(--text);line-height:1.5}
+  .ark-guide-video span{font:10px var(--mono);color:var(--dim)}
+  .ark-guide-video em{font:10px var(--mono);color:var(--accent);font-style:normal}
   .ark-guide-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
   .ark-guide-card{display:flex;flex-direction:column;gap:4px;border:1px solid var(--line);background:var(--panel);padding:14px 16px;color:#C9D2DC;text-decoration:none}
   .ark-guide-card:hover{border-color:var(--accent)}
@@ -7614,7 +7622,14 @@
     { id: "ak_midyear", name: "跨年欢庆·中坚 限时寻访", type: "寻访", start: "2026-12-24T04:00:00+08:00", end: "2027-01-07T03:59:00+08:00" },
     { id: "ak_mid", name: "中坚寻访（嵯峨 / 赫拉格）", type: "寻访", start: "2026-12-10T04:00:00+08:00", end: "2026-12-24T03:59:00+08:00" }
   ];
-  var ARKNIGHTS_GUIDE_UPS = ["魔法ZC目录", "流星飞", "萧然Q"];
+  // 明日方舟活动攻略视频（B 站公开视频；BV 来自检索结果，不编造）
+  var ARKNIGHTS_GUIDE_VIDEOS = [
+    { activity: "未许之地复刻", title: "未许之地复刻怎么刷？炽合金明年不复刻，优先级拉满", bv: "BV1KRCxzCEPJ" },
+    { activity: "未许之地复刻", title: "UR-EX-4 低配 单核莫菲丝 未许之地复刻", bv: "BV1rmm9zdEuk" },
+    { activity: "星星不愿入睡", title: "DS-EX-1 至 DS-EX-8 挂机流，突袭也不愁", bv: "BV1MbCizGEzg" },
+    { activity: "新手入门", title: "2024 神级开局攻略：16 分钟少走 5 年弯路", bv: "BV1bGmqYjEzw" }
+  ];
+  var ARKNIGHTS_GUIDE_UPS = ["魔法ZC目录", "小鬼卡比", "化学老施", "血狼破军", "黑蓑影卫攻略组", "低配挂机研讨会"];
   function arknightsEventBoardHTML() {
     var now = Date.now();
     var shown = ARKNIGHTS_EVENTS.filter(function (ev) { var e0 = evTs(ev.end); return !(e0 && now >= e0); });
@@ -7639,10 +7654,20 @@
       '<div class="ev-flow-note">时间按明日方舟官方公告/国服服务器时间（UTC+8）整理；已结束活动自动移除，具体以游戏内为准。</div></div>';
   }
   function arknightsGuideHTML() {
-    return '<div class="ark-guide-grid">' + ARKNIGHTS_GUIDE_UPS.map(function (up) {
+    var groups = {};
+    ARKNIGHTS_GUIDE_VIDEOS.forEach(function (v) { if (!groups[v.activity]) groups[v.activity] = []; groups[v.activity].push(v); });
+    var videos = Object.keys(groups).map(function (act) {
+      return '<div class="ark-guide-group"><h3 class="home-sec">' + esc(act) + '</h3><div class="ark-guide-videos">' + groups[act].map(function (v) {
+        var href = "https://www.bilibili.com/video/" + v.bv;
+        return '<a class="ark-guide-video" href="' + href + '" target="_blank" rel="noopener"><b>' + esc(v.title) + '</b><span>' + esc(act) + ' · ' + esc(v.bv) + '</span><em>打开 B 站视频 ↗</em></a>';
+      }).join("") + '</div></div>';
+    }).join("");
+    var ups = '<div class="ark-guide-grid">' + ARKNIGHTS_GUIDE_UPS.map(function (up) {
       var href = "https://search.bilibili.com/all?keyword=" + encodeURIComponent(up + " 明日方舟 活动攻略");
-      return '<a class="ark-guide-card" href="' + href + '" target="_blank" rel="noopener"><b>' + esc(up) + '</b><span>明日方舟活动攻略</span><em>前往 B 站查看 ↗</em></a>';
-    }).join("") + '</div><p class="ark-note">仅收录三位主播的活动攻略入口：魔法ZC目录 / 流星飞 / 萧然Q；攻略内容持续整理中，不复制终末地数据。</p>';
+      return '<a class="ark-guide-card" href="' + href + '" target="_blank" rel="noopener"><b>' + esc(up) + '</b><span>明日方舟活动攻略 / 作业</span><em>前往 B 站查看 ↗</em></a>';
+    }).join("") + '</div>';
+    return videos + '<h3 class="home-sec">主播 / 攻略组入口</h3>' + ups +
+      '<p class="ark-note">视频链接为 B 站公开攻略，仅整理活动攻略入口；内容与时效以原视频为准，不复制终末地数据。</p>';
   }
   var currentArkSection = "首页";
   function arkSyncPanelHTML() {
