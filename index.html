@@ -991,6 +991,19 @@
   .verify-badge.is-pending{border-color:rgba(240,206,138,.5);color:#F0CE8A}
   .verify-line{margin:6px 0 0}
 
+
+  .live-card{border:1px solid rgba(124,196,255,.5);background:linear-gradient(120deg,rgba(124,196,255,.10),rgba(224,180,94,.06)),var(--panel);padding:12px 14px;margin:10px 0;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;text-decoration:none;color:var(--text)}
+  .live-card.is-live{border-color:#F0CE8A;box-shadow:0 0 18px rgba(240,206,138,.14)}
+  .live-main{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1 1 260px}
+  .live-kicker{font:10px var(--mono);color:var(--accent);letter-spacing:.06em}
+  .live-title{font-size:13px;font-weight:600;color:var(--text)}
+  .live-meta{font:10px var(--mono);color:var(--dim);line-height:1.6}
+  .live-countdown{color:#C9D2DC}
+  .live-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .live-enter{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line-strong);background:#111418;color:var(--text);font:11px var(--mono);padding:7px 10px;text-decoration:none;cursor:pointer}
+  .live-enter:hover{border-color:var(--accent)}
+  .live-card.is-live .live-enter{border-color:#F0CE8A;color:#F0CE8A}
+
   /* ---------- reduced motion ---------- */
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.001ms !important;animation-delay:0ms !important;transition-duration:.001ms !important}
@@ -9328,6 +9341,57 @@
     if (missing && !sklandHomeRefreshTried) { sklandHomeRefreshTried = true; setTimeout(function () { sklandRefreshHomeInfo(); }, 0); }
     return '<div class="skland-panel"><div class="skland-kv">' + rows + '</div><div class="bp-actions"><button class="btn-ghost" type="button" data-skland-refresh="1">刷新森空岛信息</button><button class="btn-ghost" type="button" data-skland-action="start">重新同步森空岛</button></div></div>';
   }
+  function liveEventsFor(game) {
+    var all = (window.__LIVE_EVENTS__ && window.__LIVE_EVENTS__[game]) || [];
+    var now = Date.now();
+    return all.filter(function (ev) {
+      var from = ev.visibleFrom ? new Date(ev.visibleFrom).getTime() : (new Date(ev.start).getTime() - 7 * 86400000);
+      var end = ev.end ? new Date(ev.end).getTime() : (new Date(ev.start).getTime() + 6 * 3600000);
+      return now >= from && now <= end;
+    }).sort(function (a, b) { return new Date(a.start) - new Date(b.start); });
+  }
+  function liveEventState(ev) {
+    var now = Date.now(), start = new Date(ev.start).getTime(), preheat = ev.preheat ? new Date(ev.preheat).getTime() : start, end = ev.end ? new Date(ev.end).getTime() : start + 6 * 3600000;
+    if (now > end) return { live: false, ended: true, label: "直播结束", countdown: "" };
+    if (now >= start) return { live: true, ended: false, label: "直播进行中", countdown: "直播已开始" };
+    if (now >= preheat) return { live: false, ended: false, label: "预热中", countdown: "即将开始" };
+    return { live: false, ended: false, label: "即将开播", countdown: "加载倒计时…" };
+  }
+  function liveWidgetHTML(game) {
+    var list = liveEventsFor(game);
+    if (!list.length) return "";
+    return list.map(function (ev) {
+      var st = liveEventState(ev);
+      if (st.ended) return "";
+      var start = new Date(ev.start).getTime();
+      return '<a class="live-card' + (st.live ? " is-live" : "") + '" data-live-card="' + esc(ev.id) + '" data-live-start="' + start + '" data-live-end="' + (ev.end ? new Date(ev.end).getTime() : start + 6 * 3600000) + '" data-live-preheat="' + (ev.preheat ? new Date(ev.preheat).getTime() : start) + '" href="' + esc(ev.url) + '" target="_blank" rel="noopener noreferrer">' +
+        '<div class="live-main"><span class="live-kicker">' + (st.live ? "LIVE · 官方直播进行中" : "版本前瞻 · 官方直播预告") + '</span>' +
+        '<span class="live-title">' + esc(ev.title) + '</span>' +
+        '<span class="live-meta">开播时间：' + esc(new Date(ev.start).toLocaleString("zh-CN", { hour12: false })) + ' · ' + esc(ev.platform || "官方直播间") + (ev.room ? "（房间 " + esc(ev.room) + "）" : "") + '</span>' +
+        '<span class="live-meta live-countdown" data-live-countdown>' + esc(st.live ? "直播已开始，点击卡片直接进入官方直播间" : "距开播：" + liveCountdownText(start - Date.now())) + '</span>' +
+        (ev.note ? '<span class="live-meta">' + esc(ev.note) + '</span>' : '') + '</div>' +
+        '<div class="live-actions"><span class="live-enter" data-live-enter>' + (st.live ? "进入官方直播间 →" : "打开官方直播间 ↗") + '</span></div></a>';
+    }).join("");
+  }
+  function liveCountdownText(ms) {
+    if (ms <= 0) return "直播已开始";
+    var sec = Math.floor(ms / 1000), d = Math.floor(sec / 86400), h = Math.floor(sec % 86400 / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+    return (d ? d + "天 " : "") + String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+  }
+  function tickLiveWidgets() {
+    var now = Date.now();
+    $$("[data-live-card]").forEach(function (el) {
+      var start = Number(el.getAttribute("data-live-start") || 0), end = Number(el.getAttribute("data-live-end") || 0), preheat = Number(el.getAttribute("data-live-preheat") || start), cd = el.querySelector("[data-live-countdown]"), enter = el.querySelector("[data-live-enter]");
+      if (now > end) { el.style.display = "none"; return; }
+      el.style.display = "";
+      var live = now >= start;
+      el.classList.toggle("is-live", live);
+      var kicker = el.querySelector(".live-kicker");
+      if (kicker) kicker.textContent = live ? "LIVE · 官方直播进行中" : "版本前瞻 · 官方直播预告";
+      if (cd) cd.textContent = live ? "直播已开始，点击卡片直接进入官方直播间" : (now >= preheat ? "预热中，即将开播" : "距开播：" + liveCountdownText(start - now));
+      if (enter) enter.textContent = live ? "进入官方直播间 →" : "打开官方直播间 ↗";
+    });
+  }
   function renderHome() {
     var root = $("#home-root");
     if (!root) return;
@@ -9358,6 +9422,7 @@
         '<span>已核验蓝图：<b>' + homeStat(bpN) + '</b></span>' +
         '</div>' +
       '<div class="fx-event-bar" id="event-board"></div>' +
+      '<div id="home-live">' + liveWidgetHTML("endfield") + '</div>' +
       '<h2 class="home-sec">森空岛账号 · 理智 / 基建</h2><div id="home-skland">' + homeSklandHTML() + '</div>' +
       '<div id="fx-carousel" class="fx-carousel" aria-label="六大流派透视轮播"><div class="fx-carousel-bg"></div><div class="fx-carousel-stage"></div><div class="fx-carousel-tabs"></div><div class="fx-carousel-nav"><button type="button" data-fx-carousel="prev">‹</button><button type="button" data-fx-carousel="next">›</button></div></div>' +
       '<h2 class="home-sec">快捷功能</h2><div class="home-quick" id="home-quick">' +
@@ -12381,6 +12446,8 @@
     var hstyle = parseCompsHash();
     if (hstyle !== null) openComps(hstyle, { updateHash: false });
     window.__SKLAND_BRIDGE__ = { loggedIn: function () { return !!sklandState.account; }, account: function () { return sklandState.account || null; }, rememberToken: function () { return sklandRememberToken(); }, openLogin: openSklandModal, apiBase: function () { return sklandApiBase(); } };
+    window.__LIVE_WIDGET__ = { html: liveWidgetHTML };
+    setInterval(tickLiveWidgets, 1000);
     document.body.dataset.ready = "1";
     sklandTryAutoRestore();
   }
@@ -12544,6 +12611,7 @@
   })();
 })();
 </script>
+<script src="live-events.js"></script>
 <script src="arknights-data.js"></script>
 <script src="arknights.js"></script>
 </body>
