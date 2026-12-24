@@ -2872,7 +2872,7 @@ def run_checks(env, only):
         cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
         cdp.js("var b=document.querySelector('#site-nav [data-nav=\"home\"]'); if (b) b.click(); return 1;")
         cdp.wait_for("!document.getElementById('view-home').hidden", 8)
-        labels = ["首页","配队","基建排班（帝江号）","技能 Wiki","基建蓝图库","BOX & 库存"]
+        labels = ["首页","配队","基建排班（帝江号）","技能 Wiki","基建蓝图库","BOX & 库存","抽卡分析"]
         nav = cdp.jsjson("""
           const items = [...document.querySelectorAll('#site-nav .nav-item')];
           const more = document.querySelector('#site-nav details.side-more');
@@ -2938,8 +2938,8 @@ def run_checks(env, only):
         cdp.send("Emulation.setDeviceMetricsOverride", {"width": 1440, "height": 900, "deviceScaleFactor": 1, "mobile": False})
         time.sleep(0.3)
         starts = [x.split(" ")[0] for x in []]  # placeholder
-        ok = (len(nav["labels"]) == 6
-              and all(nav["labels"][i].startswith(labels[i]) for i in range(6))
+        ok = (len(nav["labels"]) == 7
+              and all(nav["labels"][i].startswith(labels[i]) for i in range(7))
               and nav["navCount"] == 1 and not nav["moreExists"] and nav["moreItems"] == 0
               and nav["sideDup"] == 0 and nav["accountArea"] and "账号登录 / 森空岛同步" in nav["accountText"]
               and nav["active"] == ["首页"] and nav["labels"][0] == "首页"
@@ -3988,6 +3988,7 @@ def run_checks(env, only):
               and all(seen[k]["h2"] for k in seen) and len(set(v["text"] for v in seen.values())) == len(seen)
               and seen["calc"]["inputs"] > 0 and seen["manual"]["inputs"] > 0 and seen["cost"]["inputs"] > 0
               and seen["recruit"]["inputs"] > 0 and seen["wiki"]["inputs"] > 0 and seen["gacha"]["inputs"] > 0
+              and "请先登录账户" in seen["gacha"]["text"]
               and okEnd)
         return ok, "明日方舟导航=%s；打开=%s；坏页=%s；h2空=%s；重复text=%s；inputs=%s；切回=%s" % (
             "/".join(labels), okArk, bad, [k for k,v in seen.items() if not v["h2"]], len(seen)-len(set(v["text"] for v in seen.values())), {k:v["inputs"] for k,v in seen.items()}, okEnd)

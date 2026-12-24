@@ -219,11 +219,45 @@
       '<div class="ark-toolbar"><button class="btn-ghost" type="button" data-ark-act="box-export">导出 Box</button><label class="btn-ghost ark-file">导入 Box<input type="file" data-ark-file="box" accept=".json,.txt,.csv"></label><button class="btn-ghost" type="button" data-ark-act="ark-clear-data">清空明日方舟本地数据</button></div>' +
       '<p class="ark-note">未公开或未收录数据统一标“待补”，不编造；终末地模块数据不受影响。</p>';
   };
+  function arkGachaSummaryHTML(s) {
+    s = s || {}; var pools = s.pools || {}, sixPools = s.sixPools || {};
+    var rows = Object.keys(pools).sort(function (a, b) { return pools[b] - pools[a]; }).map(function (k) { return '<tr><td>' + esc(k) + '</td><td>' + pools[k] + '</td><td>' + (sixPools[k] || 0) + '</td></tr>'; }).join("");
+    return '<div class="ark-table-wrap"><table class="ark-table"><thead><tr><th>统计项</th><th>结果</th></tr></thead><tbody>' +
+      '<tr><td>已记录抽数</td><td>' + esc(String(s.total == null ? "待补" : s.total)) + '</td></tr>' +
+      '<tr><td>六星数量</td><td>' + esc(String(s.six == null ? "待补" : s.six)) + '</td></tr>' +
+      '<tr><td>六星出率</td><td>' + esc(String(s.rate == null ? "待补" : s.rate + "%")) + '</td></tr>' +
+      '<tr><td>平均出货抽数</td><td>' + esc(String(s.avg == null ? "待补" : s.avg)) + '</td></tr>' +
+      '<tr><td>当前保底进度</td><td>' + esc(s.pity == null ? "待补" : ("已连续 " + s.pity + " 抽未出六星")) + '</td></tr>' +
+      '<tr><td>UP 分布</td><td>' + esc(s.upNote || "接口抽卡记录不含 UP 标记，UP 分布待补") + '</td></tr></tbody></table></div>' +
+      (rows ? '<h3 class="home-sec">卡池分布（已记录）</h3><div class="ark-table-wrap"><table class="ark-table"><thead><tr><th>卡池</th><th>抽数</th><th>六星</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '') +
+      '<p class="ark-note">抽卡数据来自森空岛官方寻访记录接口；仅显示接口仍能返回的记录，历史抽卡可能缺失；不保存/不上传原始记录。</p>';
+  }
+  function arkGachaSid() {
+    var sid = "";
+    try { sid = sessionStorage.getItem("ef_skland_sid") || ""; } catch (e) {}
+    if (!sid) { try { sid = crypto.randomUUID(); } catch (e) { sid = "ark-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12); } try { sessionStorage.setItem("ef_skland_sid", sid); } catch (e) {} }
+    return sid;
+  }
+  function loadArkGacha() {
+    var br = window.__SKLAND_BRIDGE__;
+    var el = document.getElementById("ark-gacha-result"); if (!el) return;
+    if (!br || !br.loggedIn()) { el.innerHTML = '请先登录账户'; return; }
+    var tok = br.rememberToken ? br.rememberToken() : "";
+    if (!tok) { el.innerHTML = '请先登录账户（请重新同步一次森空岛，以启用自动抽卡记录）'; return; }
+    el.textContent = "正在从森空岛读取抽卡记录…";
+    fetch(br.apiBase() + "/gacha", { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json", "X-Session-Id": arkGachaSid() }, body: JSON.stringify({ game: "arknights", token: tok }) }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || j.error) throw new Error(j.error || "读取失败"); return j; });
+    }).then(function (j) { el.innerHTML = arkGachaSummaryHTML(j.summary || {}); }).catch(function (e) {
+      var msg = (e && e.message) || "读取失败"; el.textContent = /登录|令牌|LOGIN/.test(msg) ? "请先登录账户" : msg;
+    });
+  }
   R.gacha = function () {
-    var g = A.gacha;
-    var out = '<div class="ark-head"><h2>抽卡分析</h2><span class="arch-en">GACHA ANALYSIS</span></div><p class="plan-note">支持本地导入抽卡记录 JSON（如 MAA 导出）；前端解析统计六星数/出率/UP 分布/保底进度；不联网、不上传。</p><div class="ark-toolbar"><label class="btn-ghost ark-file">导入抽卡 JSON<input type="file" data-ark-file="gacha" accept=".json"></label></div>';
-    if (!g) return out + '<div class="ark-card">尚未导入抽卡记录。请导入本地 JSON 文件（不会上传到任何服务器）。</div>';
-    return out + table(["统计项", "结果"], [["总抽数", String(g.total)], ["六星数", String(g.six)], ["六星出率", g.total ? (g.six / g.total * 100).toFixed(2) + "%" : "待补"], ["平均出货抽数", g.six ? (g.total / g.six).toFixed(1) : "待补"], ["UP 分布", esc(g.upText || "待补（记录缺少 UP 字段）")], ["当前保底进度", g.pity == null ? "待补（记录缺少稀有度字段）" : g.pity + " 抽未出六星"]]) + '<p class="ark-note">解析文件：' + esc(g.file) + ' · 仅在本机内存/页面显示。</p>';
+    var br = window.__SKLAND_BRIDGE__; var logged = !!(br && br.loggedIn());
+    var head = '<div class="ark-head"><h2>抽卡分析</h2><span class="arch-en">GACHA ANALYSIS</span></div><p class="plan-note">数据来自森空岛同步：统计六星数、出率、各卡池分布与当前保底进度；未登录时只显示登录提示。</p>';
+    if (!logged) return head + '<div class="ark-card">请先登录账户</div><div class="ark-toolbar"><button class="btn-ghost" type="button" data-ark-login>账号登录 / 森空岛同步</button></div>';
+    if (!(br.rememberToken && br.rememberToken())) return head + '<div class="ark-card">请先登录账户（请重新同步一次森空岛，以启用自动抽卡记录）</div><div class="ark-toolbar"><button class="btn-ghost" type="button" data-ark-login>重新同步森空岛</button></div>';
+    setTimeout(loadArkGacha, 0);
+    return head + '<div class="ark-toolbar"><button class="btn-ghost" type="button" data-ark-act="gacha-refresh">刷新抽卡数据</button></div><div id="ark-gacha-result" class="ark-card">正在从森空岛读取抽卡记录…</div>';
   };
   var VIEWS = [
     ["riic", "基建排班"], ["calc", "基建计算器"], ["manual", "手动排班"],
@@ -284,6 +318,8 @@
     var t = ev.target; if (!t || !t.closest) return;
     var av = t.closest("[data-ark-view]");
     if (av) { A.view = av.getAttribute("data-ark-view"); showAll(); return; }
+    if (t.closest("[data-ark-login]")) { var br0 = window.__SKLAND_BRIDGE__; if (br0 && br0.openLogin) br0.openLogin(); return; }
+    if (t.closest('[data-ark-act="gacha-refresh"]')) { render("gacha"); return; }
     var q = t.closest("[data-ark-quick]"); if (q) { A.chatQ = q.getAttribute("data-ark-quick"); A.chat = assistantReply(A.chatQ, "assistant"); render(A.view); return; }
     var kq = t.closest("[data-ark-krooster-quick]"); if (kq) { A.kroosterQ = kq.getAttribute("data-ark-krooster-quick"); A.krooster = assistantReply(A.kroosterQ, "krooster"); render(A.view); return; }
     var act = t.closest("[data-ark-act]"); if (!act) return;

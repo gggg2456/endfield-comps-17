@@ -974,6 +974,7 @@
     <button class="nav-item" type="button" data-nav="wiki" data-view="wiki">技能 Wiki</button>
     <button class="nav-item" type="button" data-nav="blueprints" data-view="blueprints">基建蓝图库</button>
     <button class="nav-item" type="button" data-nav="inventory" data-view="inventory">BOX &amp; 库存</button>
+    <button class="nav-item" type="button" data-nav="gacha" data-view="gacha">抽卡分析</button>
   </nav>
   <div id="sidebar-account" class="side-account"></div>
 </aside>
@@ -1046,6 +1047,9 @@
   <section id="boot-error" class="boot-error" hidden aria-live="polite"></section>
 
   <p id="status" class="sr-only" aria-live="polite"></p>
+  <section id="view-gacha" class="view" aria-label="抽卡分析" hidden>
+    <div id="gacha-root"></div>
+  </section>
 </main>
 
 <div class="modal" id="poster-modal" role="dialog" aria-modal="true" aria-label="一图流海报" hidden></div>
@@ -7586,11 +7590,11 @@
     }
   }
 
-  var NAV_VIEWS = ["home", "comps", "arch", "chars", "wiki", "blueprints", "inventory", "riic", "riic-report"];
+  var NAV_VIEWS = ["home", "comps", "arch", "chars", "wiki", "blueprints", "inventory", "riic", "riic-report", "gacha"];
   var NAV_FOR_VIEW = { home: "home", comps: "comps", arch: "comps", chars: "comps", wiki: "wiki", blueprints: "blueprints",
-    inventory: "inventory", riic: "riic", riicreport: "riic" };
+    inventory: "inventory", riic: "riic", riicreport: "riic", gacha: "gacha" };
   var NAV_DOC_TITLES = { home: TITLE, comps: "配队 · 终末地 1.7", wiki: "技能 Wiki · 终末地 1.7", blueprints: "基建蓝图库 · 终末地 1.7",
- inventory: "BOX & 库存 · 终末地 1.7", riic: "基建排班 · 终末地 1.7", riicreport: "排班报告 · 终末地 1.7" };
+ inventory: "BOX & 库存 · 终末地 1.7", riic: "基建排班 · 终末地 1.7", riicreport: "排班报告 · 终末地 1.7", gacha: "抽卡分析 · 终末地" };
   var currentNav = null;
   function updateNav(key) {
     currentNav = key || "home";
@@ -7712,6 +7716,7 @@
       if (target === "riic") renderRiic();
       if (target === "wiki") renderWiki();
       if (target === "blueprints") renderBlueprints();
+      if (target === "gacha") renderGacha();
     }, key);
   }
 
@@ -8692,7 +8697,7 @@
     saveOwned(); saveOwnedWeapons();
     sklandStopPoll();
     sklandState = { sessionId: null, account: null, fields: {}, chars: [], weapons: [], preChars: null, preWeapons: null, qrTimer: null };
-    if (state.view === "home") renderHome(); else if (state.view === "inventory") renderInventory(); else if (state.view === "riic") renderRiic();
+    if (state.view === "home") renderHome(); else if (state.view === "inventory") renderInventory(); else if (state.view === "riic") renderRiic(); else if (state.view === "gacha") renderGacha();
     updateBoxBars(); renderSidebarAccount();
     showToast("已清除同步信息，恢复手动操作状态");
   }
@@ -8704,6 +8709,56 @@
     }
   }
 
+  function renderGacha() {
+    var root = document.getElementById("gacha-root");
+    if (!root) return;
+    var head = '<div class="inv-head"><h2>抽卡分析</h2><span class="arch-en">GACHA ANALYSIS</span></div><p class="plan-note">数据来自森空岛同步：统计六星数、出率、各卡池分布与当前保底进度；不上传抽卡记录。</p>';
+    var logged = !!sklandState.account && !!sklandRememberToken();
+    if (!sklandState.account) {
+      root.innerHTML = head + '<div class="ark-card">请先登录账户</div><div class="bp-actions"><button class="btn-ghost" type="button" data-skland-action="start">账号登录 / 森空岛同步</button></div>';
+      return;
+    }
+    if (!logged) {
+      root.innerHTML = head + '<div class="ark-card">请先登录账户（请重新同步一次森空岛，以启用自动抽卡记录）</div><div class="bp-actions"><button class="btn-ghost" type="button" data-skland-action="start">重新同步森空岛</button></div>';
+      return;
+    }
+    root.innerHTML = head + '<div class="ark-toolbar"><button class="btn-ghost" type="button" data-gacha-refresh>刷新抽卡数据</button><span class="ark-muted">账号：' + esc(sklandState.account.nickname || "") + '</span></div><div id="gacha-body" class="ark-card">正在从森空岛读取抽卡记录…</div>';
+    loadGachaSummary("endfield");
+  }
+  function loadGachaSummary(game) {
+    var body = document.getElementById("gacha-body");
+    if (body) body.textContent = "正在从森空岛读取抽卡记录…";
+    var tok = sklandRememberToken();
+    if (!tok) { if (body) body.textContent = "请先登录账户"; return; }
+    sklandApi("/gacha", { method: "POST", body: { game: game, token: tok } }).then(function (d) {
+      var s = (d && d.summary) || {};
+      var el = document.getElementById("gacha-body"); if (!el) return;
+      if (game === "arknights") {
+        if (typeof window.__ARK_SET_GACHA__ === "function") window.__ARK_SET_GACHA__(d);
+        var ab = document.getElementById("ark-gacha-result");
+        if (ab) ab.innerHTML = gachaSummaryHTML(s);
+        return;
+      }
+      el.innerHTML = gachaSummaryHTML(s);
+    }).catch(function (e) {
+      var msg = (e && e.message) || "读取失败";
+      var el = document.getElementById("gacha-body"); if (el) el.textContent = /登录|令牌|LOGIN/.test(msg) ? "请先登录账户" : msg;
+      if (typeof window.__ARK_SET_GACHA_ERROR__ === "function" && game === "arknights") window.__ARK_SET_GACHA_ERROR__(msg);
+    });
+  }
+  function gachaSummaryHTML(s) {
+    var pools = s.pools || {}; var sixPools = s.sixPools || {};
+    var rows = Object.keys(pools).sort(function (a, b) { return pools[b] - pools[a]; }).map(function (k) { return '<tr><td>' + esc(k) + '</td><td>' + pools[k] + '</td><td>' + (sixPools[k] || 0) + '</td></tr>'; }).join("");
+    return '<div class="ark-table-wrap"><table class="ark-table"><thead><tr><th>统计项</th><th>结果</th></tr></thead><tbody>' +
+      '<tr><td>已记录抽数</td><td>' + esc(String(s.total == null ? "待补" : s.total)) + '</td></tr>' +
+      '<tr><td>六星数量</td><td>' + esc(String(s.six == null ? "待补" : s.six)) + '</td></tr>' +
+      '<tr><td>六星出率</td><td>' + esc(String(s.rate == null ? "待补" : s.rate + "%")) + '</td></tr>' +
+      '<tr><td>平均出货抽数</td><td>' + esc(String(s.avg == null ? "待补" : s.avg)) + '</td></tr>' +
+      '<tr><td>当前保底进度</td><td>' + esc(s.pity == null ? "待补" : ("已连续 " + s.pity + " 抽未出六星")) + '</td></tr>' +
+      '<tr><td>UP 分布</td><td>' + esc(s.upNote || "接口抽卡记录不含 UP 标记，UP 分布待补") + '</td></tr></tbody></table></div>' +
+      (rows ? '<h3 class="home-sec">卡池分布（已记录）</h3><div class="ark-table-wrap"><table class="ark-table"><thead><tr><th>卡池</th><th>抽数</th><th>六星</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '') +
+      '<p class="ark-note">抽卡数据来自森空岛官方寻访记录接口；只显示接口仍能返回的记录，已过期的历史抽卡可能缺失；不保存/不上传原始记录。</p>';
+  }
   function renderInventory() {
     var view = document.getElementById("view-inventory");
     if (!view || !state.data) return;
@@ -9290,6 +9345,7 @@
     if (t.closest("[data-char-tag-clear]")) { charTags = []; applyCharFilter(); return; }
     var gsItem = t.closest("[data-gs-type]");
     if (gsItem) { runGlobalSearchAction(gsItem.getAttribute("data-gs-type"), gsItem.getAttribute("data-gs-id"), gsItem.getAttribute("data-gs-label")); return; }
+    if (t.closest("[data-gacha-refresh]")) { renderGacha(); return; }
     var gameBtn = t.closest(".game-btn[data-game]");
     if (gameBtn) { setGame(gameBtn.getAttribute("data-game")); return; }
     if (t.closest("#nav-toggle")) {
@@ -10416,6 +10472,8 @@
       renderRiic();
     } else if (state.view === "riic-report") {
       renderRiicReport();
+    } else if (state.view === "gacha") {
+      renderGacha();
     }
   }
 
@@ -10425,6 +10483,7 @@
     renderSidebarAccount();
     var hstyle = parseCompsHash();
     if (hstyle !== null) openComps(hstyle, { updateHash: false });
+    window.__SKLAND_BRIDGE__ = { loggedIn: function () { return !!sklandState.account; }, rememberToken: function () { return sklandRememberToken(); }, openLogin: openSklandModal, apiBase: function () { return sklandApiBase(); } };
     document.body.dataset.ready = "1";
     sklandTryAutoRestore();
   }
