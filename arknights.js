@@ -521,6 +521,35 @@
   var MAT_VALUE = {};
   (ECON.stageRecs || []).forEach(function (r) { if (r.value != null) MAT_VALUE[String(r.itemId)] = Number(r.value); });
   function matValueOf(id) { return MAT_VALUE[String(id)] != null ? MAT_VALUE[String(id)] : null; }
+  function stageChartHTML(rec) {
+    var stages = (rec && rec.stages) || [];
+    if (!stages.length) return '';
+    var data = stages.slice(0, 5).slice().sort(function (a, b) { return a.exp - b.exp; });
+    var max = Math.max.apply(null, data.map(function (x) { return x.exp; })) || 1;
+    var W = 620, H = 230, padL = 42, padR = 16, padT = 18, padB = 46;
+    var plotW = W - padL - padR, plotH = H - padT - padB;
+    var bars = data.map(function (x, i) {
+      var bw = Math.min(64, plotW / data.length * 0.62);
+      var step = plotW / data.length;
+      var cx = padL + step * i + step / 2;
+      var bh = Math.max(2, plotH * x.exp / max);
+      var y = padT + plotH - bh;
+      var color = i === 0 ? "#9ED8A7" : "#7CC4FF";
+      return '<rect x="' + (cx - bw / 2).toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="3" fill="' + color + '" opacity="' + (i === 0 ? "1" : ".72") + '"><title>' + esc(x.code + " " + x.name + "：期望 " + x.exp + " 理智/个 · 掉率 " + x.rate + "%") + '</title></rect>' +
+        '<text x="' + cx.toFixed(1) + '" y="' + (y - 6).toFixed(1) + '" text-anchor="middle" fill="' + color + '" font-size="11" font-family="ui-monospace,monospace">' + x.exp + '</text>' +
+        '<text x="' + cx.toFixed(1) + '" y="' + (H - padB + 16) + '" text-anchor="middle" fill="#C9D2DC" font-size="11" font-family="ui-monospace,monospace">' + esc(x.code) + '</text>' +
+        '<text x="' + cx.toFixed(1) + '" y="' + (H - padB + 31) + '" text-anchor="middle" fill="#8B98A8" font-size="9" font-family="ui-monospace,monospace">掉率 ' + x.rate + '%</text>';
+    }).join("");
+    var grid = [0, 0.25, 0.5, 0.75, 1].map(function (p) {
+      var y = padT + plotH * (1 - p);
+      return '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y.toFixed(1) + '" stroke="#1B1F24" stroke-width="1"></line><text x="' + (padL - 6) + '" y="' + (y + 3).toFixed(1) + '" text-anchor="end" fill="#8B98A8" font-size="9" font-family="ui-monospace,monospace">' + Math.round(max * p) + '</text>';
+    }).join("");
+    return '<div class="ark-chart-card"><div class="ark-chart-head"><b>关卡期望理智对比</b><span>柱越低越省理智（单位：理智/个，最多显示前 5 个常驻关卡）</span></div>' +
+      '<svg class="ark-chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(rec.name) + ' 各关卡期望理智对比柱状图">' + grid +
+      '<line x1="' + padL + '" y1="' + (padT + plotH) + '" x2="' + (W - padR) + '" y2="' + (padT + plotH) + '" stroke="#3A424C" stroke-width="1"></line>' +
+      bars + '<text x="' + padL + '" y="14" fill="#8B98A8" font-size="9" font-family="ui-monospace,monospace">期望理智</text></svg>' +
+      '<p class="ark-note">绿色为当前最优关卡；柱高表示单件期望理智（单次理智 ÷ 单件掉率），越低越省理智。</p></div>';
+  }
   R.mat = function () {
     var tabs = [["stage", "关卡推荐"], ["shop", "商店性价比"], ["value", "物品价值表"], ["cost", "精英化与专精性价比"]];
     var head = '<div class="ark-head"><h2>材料收益</h2><span class="arch-en">MATERIALS</span></div><p class="plan-note">参考一图流掉落统计与 PRTS 关卡数据：期望理智 = 单次理智 ÷ 单件掉率；仅统计常驻关卡，结果为参考值，不提供外部跳转。</p>' +
@@ -531,7 +560,10 @@
       var cur = matRecFor(A.matItem); A.matItem = cur.itemId;
       var opts = recs.map(function (r) { return '<option value="' + esc(r.itemId) + '"' + (String(r.itemId) === String(A.matItem) ? " selected" : "") + '>' + esc(r.name) + ' T' + esc(String(r.tier)) + '</option>'; }).join("");
       var rows = (cur.stages || []).map(function (st, i) { return [esc(st.code), esc(st.name), st.ap + ' 理智', st.rate + '%', st.exp + ' 理智/个', esc(String(st.samples)), i === 0 ? '最优' : '']; });
+      var best = (cur.stages || [])[0];
       return head + '<div class="ark-toolbar"><select data-ark-mat-item>' + opts + '</select><span class="ark-muted">常驻关卡 · 按期望理智从低到高排序</span></div>' +
+        (best ? '<div class="ark-card"><b>' + esc(cur.name) + '</b> · 最优关卡 <b>' + esc(best.code) + ' ' + esc(best.name) + '</b> · 期望 <b>' + best.exp + ' 理智/个</b> · 掉率 ' + best.rate + '% · 样本 ' + esc(String(best.samples)) + '</div>' : '') +
+        stageChartHTML(cur) +
         table(["关卡", "名称", "单次理智", "单件掉率", "期望理智", "样本数", "推荐"], rows) + '<p class="ark-note">掉率来自公开掉落统计（quantity/times）；样本较少的关卡仅供参考；活动关卡随版本轮换，未列入常驻推荐。</p>';
     }
     if (A.matTab === "shop") {
