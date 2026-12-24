@@ -3954,43 +3954,43 @@ def run_checks(env, only):
 
     def p0_101():
         _ensure_home()
-        sw = cdp.jsjson("""return { btns: [...document.querySelectorAll('.game-btn')].map(b => b.textContent.trim()), active: (document.querySelector('.game-btn.is-active') || {}).textContent || '' };""")
-        cdp.js("const b=document.querySelector('.game-btn[data-game=\"arknights\"]'); b.click(); return 1;")
-        okArk = cdp.wait_for("!document.getElementById('view-arknights').hidden && !!document.querySelector('#ark-root .home-hero') && !!document.querySelector('#ark-root .home-style-card') && !!document.querySelector('#ark-event-board .ev-card') && !!document.querySelector('.ark-guide-card')", 8)
-        a = cdp.jsjson("""
+        cdp.js("try{localStorage.removeItem('ef_saved_profile');}catch(e){} const b=document.querySelector('.game-btn[data-game=\"arknights\"]'); b.click(); return 1;")
+        okArk = cdp.wait_for("!document.getElementById('view-ark-riic').hidden && !!document.querySelector('#ark-root-riic .ark-head')", 8)
+        nav = cdp.jsjson("""const n=document.getElementById('ark-nav'); return [...n.querySelectorAll('.nav-item')].filter(b=>b.offsetParent!==null).map(b=>b.textContent.trim());""")
+        labels = nav
+        seen = {}
+        bad = []
+        for k in ["riic","calc","manual","grow","plan","check","cost","mastery","recruit","wiki","assistant","data","gacha"]:
+            cdp.js("document.querySelector('#ark-nav [data-ark-view=\"%s\"]').click(); return 1;" % k)
+            time.sleep(0.15)
+            d = cdp.jsjson("""
+              const id = %s;
+              const sec = document.getElementById('view-ark-' + id);
+              const root = document.getElementById('ark-root-' + id);
+              return { hidden: sec ? sec.hidden : true, text: root ? root.textContent.slice(0, 120) : '',
+                       h2: root && root.querySelector('h2') ? root.querySelector('h2').textContent.trim() : '',
+                       inputs: root ? root.querySelectorAll('input,select,button').length : 0 };""" % json.dumps(k))
+            seen[k] = d
+            secs = cdp.js("return [...document.querySelectorAll('#main > .view:not([hidden])')].map(s=>s.id);")
+            if d["hidden"] or "view-ark-" + k not in secs or len(secs) != 1:
+                bad.append(k)
+        cdp.js("document.querySelector('#ark-nav [data-ark-view=\"riic\"]').click(); return 1;")
+        time.sleep(0.2)
+        content = cdp.jsjson("""
           const main = document.getElementById('main');
-          const txt = ((document.getElementById('ark-root') || {}).textContent || '') + ((document.querySelector('.site-head') || {}).textContent || '');
-          return { homeHidden: document.getElementById('view-home').hidden,
-                   arkHidden: document.getElementById('view-arknights').hidden,
-                   rootText: (document.getElementById('ark-root') || {}).textContent || '',
-                   h1: (document.querySelector('.site-head h1') || {}).textContent || '',
-                   nav: [...document.querySelectorAll('#site-nav .nav-item')].map(b => b.textContent.trim()),
-                   visibleNav: [...document.querySelectorAll('#site-nav .nav-item')].filter(b => getComputedStyle(b).display !== 'none').map(b => b.textContent.trim()),
-                   account: (document.getElementById('sidebar-account') || {}).textContent || '',
-                   hasArkBoard: !!document.querySelector('#ark-event-board .ev-card'),
-                   hasGuides: document.querySelectorAll('.ark-guide-card, .ark-guide-video').length,
-                   hasGuideVideo: !!document.querySelector('.ark-guide-video[href*="bilibili.com/video/BV"]'),
-                   hasEndfieldData: /36\s*名干员|73\s*张|已核验蓝图|帝江号/.test(txt) };""")
-        cdp.js("const b=[...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim() === '配队'); if(b) b.click(); return 1;")
-        time.sleep(0.3)
-        a2 = cdp.jsjson("""return { heading: (document.querySelector('#ark-root h1') || {}).textContent || '', homeHidden: document.getElementById('view-home').hidden, arkHidden: document.getElementById('view-arknights').hidden };""")
+          const vis = [...main.querySelectorAll('.view:not([hidden])')].map(v => v.textContent).join(' ');
+          return { text: vis, hasBad: /建设中|页面占位|内容占位|功能占位|内容待补充|空白模块|可露希尔|活动攻略|UP主/.test(vis),
+                   navVisible: !document.getElementById('ark-nav').hidden, siteNavHidden: document.getElementById('site-nav').hidden };""")
         cdp.js("const b=document.querySelector('.game-btn[data-game=\"endfield\"]'); b.click(); return 1;")
-        okEnd = cdp.wait_for("!document.getElementById('view-home').hidden && document.getElementById('view-arknights').hidden", 8)
-        e = cdp.jsjson("""
-          return { homeHidden: document.getElementById('view-home').hidden,
-                   h1: (document.querySelector('.site-head h1') || {}).textContent || '',
-                   nav: [...document.querySelectorAll('#site-nav .nav-item')].map(b => b.textContent.trim()),
-                   active: (document.querySelector('.game-btn.is-active') || {}).textContent || '' };""")
-        ok = (sw["btns"] == ["明日方舟终末地", "明日方舟"] and sw["active"] == "明日方舟终末地" and okArk
-              and a["homeHidden"] and not a["arkHidden"] and "内容待补充" in a["rootText"]
-              and "明日方舟" in a["h1"] and "基建" in a["nav"] and "仓库" in a["nav"] and all("蓝图" not in x for x in a["visibleNav"])
-              and a["hasArkBoard"] and a["hasGuideVideo"] and a["hasGuides"] >= 8 and "魔法ZC目录" in a["rootText"] and "小鬼卡比" in a["rootText"] and "活动倒计时" in a["rootText"]
-              and "共用账号" in a["account"] and "共用账号" in a["rootText"]
-              and not a["hasEndfieldData"] and "配队" in a2["heading"] and a2["homeHidden"] and not a2["arkHidden"]
-              and okEnd and not e["homeHidden"] and "终末地" in e["h1"] and any("帝江号" in x for x in e["nav"]) and e["active"] == "明日方舟终末地")
-        return ok, "切换按钮=%s（当前=%s）；明日方舟页=%s（首页隐藏=%s、标题=%s、导航=%s、账号=%s、无终末地数据=%s）；导航占位=%s；切回终末地=%s（当前=%s、导航含帝江号=%s）" % (
-            "/".join(sw["btns"]), sw["active"], okArk, a["homeHidden"], a["h1"][:18], "/".join(a["nav"]), a["account"][:10], not a["hasEndfieldData"],
-            a2["heading"], okEnd, e["active"], "/".join(e["nav"]))
+        okEnd = cdp.wait_for("!document.getElementById('view-home').hidden && document.getElementById('ark-nav').hidden", 8)
+        expect = ["基建排班","基建计算器","手动排班","练卡建议","养成规划","账号体检","养成计算","专精规划","公招计算","技能Wiki","智能助理","数据工具","抽卡分析"]
+        ok = (okArk and labels == expect and not bad and not content["hasBad"] and content["navVisible"] and content["siteNavHidden"]
+              and all(seen[k]["h2"] for k in seen) and len(set(v["text"] for v in seen.values())) == len(seen)
+              and seen["calc"]["inputs"] > 0 and seen["manual"]["inputs"] > 0 and seen["cost"]["inputs"] > 0
+              and seen["recruit"]["inputs"] > 0 and seen["wiki"]["inputs"] > 0 and seen["gacha"]["inputs"] > 0
+              and okEnd)
+        return ok, "明日方舟导航=%s；打开=%s；坏页=%s；h2空=%s；重复text=%s；inputs=%s；切回=%s" % (
+            "/".join(labels), okArk, bad, [k for k,v in seen.items() if not v["h2"]], len(seen)-len(set(v["text"] for v in seen.values())), {k:v["inputs"] for k,v in seen.items()}, okEnd)
     do("P0-101", "侧边栏游戏切换：明日方舟终末地（当前页）/ 明日方舟（同布局空白占位，不复制终末地内容）", p0_101)
 
     def p0_102():
@@ -4037,12 +4037,12 @@ def run_checks(env, only):
             return Promise.resolve(new Response(JSON.stringify(out),{status:st,headers:{'Content-Type':'application/json'}}));
           }; return 1;""")
         cdp.js("document.querySelector('.game-btn[data-game=\"arknights\"]').click(); return 1;")
-        cdp.wait_for("!!document.querySelector('#ark-root [data-skland-action=\"start\"]')", 6)
-        cdp.js("document.querySelector('#ark-root [data-skland-action=\"start\"]').click(); return 1;")
+        cdp.wait_for("!!document.querySelector('#sidebar-account [data-skland-action=\"start\"]')", 6)
+        cdp.js("document.querySelector('#sidebar-account [data-skland-action=\"start\"]').click(); return 1;")
         cdp.wait_for("!document.getElementById('skland-modal').hidden", 6)
         cdp.js("const ag=document.getElementById('skland-agree'); if(ag && !ag.checked) ag.click(); document.getElementById('skland-cred').value='mock-cred'; document.querySelector('#skland-modal [data-skland-modal-action=\"import-cred\"]').click(); return 1;")
-        okSync = cdp.wait_for("document.getElementById('sidebar-account').textContent.indexOf('已同步') >= 0 && !document.querySelector('#ark-root .skland-panel')", 8)
-        a = cdp.jsjson("""return { text: document.getElementById('ark-root').textContent || '', account: (document.getElementById('sidebar-account') || {}).textContent || '', calls: (window.__shCalls||[]).filter(u=>u.indexOf('/api/skland/token')>=0).length, hasPanel: !!document.querySelector('#ark-root .skland-panel'), hasStart: !!document.querySelector('#ark-root [data-skland-action="start"]') };""")
+        okSync = cdp.wait_for("document.getElementById('sidebar-account').textContent.indexOf('已同步') >= 0 && !document.querySelector('#main .skland-panel')", 8)
+        a = cdp.jsjson("""const vis=[...document.querySelectorAll('#main > .view:not([hidden])')].map(v=>v.textContent).join(' '); return { text: vis, account: (document.getElementById('sidebar-account') || {}).textContent || '', calls: (window.__shCalls||[]).filter(u=>u.indexOf('/api/skland/token')>=0).length, hasPanel: !!document.querySelector('#main .skland-panel'), hasStart: !!document.querySelector('#main [data-skland-action="start"]') };""")
         cdp.js("document.querySelector('.game-btn[data-game=\"endfield\"]').click(); return 1;")
         cdp.wait_for("!document.getElementById('view-home').hidden", 6)
         cdp.js("const b=[...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim()==='BOX & 库存'); if(b)b.click(); return 1;")

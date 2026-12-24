@@ -912,6 +912,39 @@
   .ark-blank{border:1px dashed var(--line-strong);background:var(--panel);padding:18px 16px;color:var(--dim);font:12px var(--mono)}
   @media (max-width:900px){.game-switch{display:flex;margin:0}.game-btn{padding:4px 8px;font-size:10px}}
 
+
+  .ark-nav{display:flex;flex-direction:column;gap:4px}
+  .ark-nav-group{font:10px var(--mono);color:var(--accent);letter-spacing:.08em;margin:8px 0 2px;padding:0 4px}
+  .ark-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+  .ark-head h2{margin:0;font-size:20px}
+  .ark-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+  .ark-toolbar input,.ark-toolbar select,.ark-table input,.ark-table select,.ark-box-editor input[type=search]{background:#0E1012;border:1px solid var(--line-strong);color:var(--text);font:12px var(--mono);padding:6px 8px;min-width:0}
+  .ark-card{border:1px solid var(--line);background:var(--panel);padding:12px 14px;margin:8px 0;display:flex;flex-direction:column;gap:4px;font-size:12px;color:#C9D2DC}
+  .ark-card b{color:var(--text)}
+  .ark-table-wrap{overflow-x:auto;border:1px solid var(--line);margin:10px 0}
+  .ark-table{width:100%;border-collapse:collapse;font-size:12px;min-width:560px}
+  .ark-table th,.ark-table td{border-bottom:1px solid #1B1F24;padding:7px 9px;text-align:left;vertical-align:top;color:#C9D2DC}
+  .ark-table th{font:10px var(--mono);color:var(--muted);font-weight:400;white-space:nowrap}
+  .ark-table td input,.ark-table td select{width:100%;box-sizing:border-box}
+  .ark-box-editor{border:1px solid var(--line);background:var(--panel);padding:10px;margin:8px 0}
+  .ark-box-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:4px 10px;max-height:240px;overflow:auto;margin-top:8px}
+  .ark-box-item{font-size:11px;color:#C9D2DC;display:flex;align-items:center;gap:4px;cursor:pointer}
+  .ark-box-item em{font-style:normal;color:var(--dim);font:10px var(--mono)}
+  .ark-file{position:relative;overflow:hidden;display:inline-flex;align-items:center;cursor:pointer}
+  .ark-file input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer}
+  .ark-tag-list{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+  .ark-tag{display:inline-flex;align-items:center;gap:3px;font-size:11px;border:1px solid var(--line);background:var(--panel);padding:4px 7px;cursor:pointer}
+  .ark-err{color:#F0CE8A;font-size:12px;margin:6px 0}
+  .ark-ok{color:#9ED8A7;font-size:12px;margin:6px 0}
+  .ark-muted{font:11px var(--mono);color:var(--dim)}
+  .ark-note{font-size:11px;color:var(--dim);line-height:1.7;margin:6px 0}
+  .ark-skill{margin:4px 0}
+  .ark-skill span{font:10px var(--mono);color:var(--accent)}
+  .ark-chat{border:1px solid var(--line);background:var(--panel);padding:10px 12px;margin:10px 0;font-size:12px;line-height:1.6}
+  .ark-chat pre{white-space:pre-wrap;margin:6px 0 0;font:12px/1.6 var(--mono);color:#C9D2DC}
+  .ark-quick{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+  @media (max-width:679px){.ark-box-grid{grid-template-columns:1fr}.ark-table{min-width:520px}.ark-toolbar select,.ark-toolbar input{flex:1 1 100%;max-width:100%}}
+
   /* ---------- reduced motion ---------- */
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.001ms !important;animation-delay:0ms !important;transition-duration:.001ms !important}
@@ -1013,9 +1046,6 @@
   <section id="boot-error" class="boot-error" hidden aria-live="polite"></section>
 
   <p id="status" class="sr-only" aria-live="polite"></p>
-  <section id="view-arknights" class="view" aria-label="明日方舟（建设中）" hidden>
-    <div id="ark-root"></div>
-  </section>
 </main>
 
 <div class="modal" id="poster-modal" role="dialog" aria-modal="true" aria-label="一图流海报" hidden></div>
@@ -7488,7 +7518,7 @@
       '<h2 class="home-sec">快捷功能</h2><div class="home-quick" id="home-quick">' +
         '<button class="home-quick-card" type="button" data-home-go="comps"><b>配队归档</b><span>共 ' + esc(String(archs.length + subsN)) + ' 套方案</span></button>' +
         '<button class="home-quick-card" type="button" data-home-go="wiki"><b>技能 Wiki</b><span>35 名干员帝江号技能</span></button>' +
-        '<button class="home-quick-card" type="button" data-home-go="blueprints"><b>基建蓝图库</b><span>' + (bpN ? ("已核验 " + bpN) : "暂无收录 / 建设中") + '</span></button>' +
+        '<button class="home-quick-card" type="button" data-home-go="blueprints"><b>基建蓝图库</b><span>' + (bpN ? ("已核验 " + bpN) : "暂无收录") + '</span></button>' +
         '<button class="home-quick-card" type="button" data-home-go="riic"><b>基建排班（帝江号）</b><span>RIIC-Web 求解器</span></button>' +
         '<button class="home-quick-card" type="button" data-home-go="inventory"><b>BOX &amp; 库存</b><span>已录入干员 ' + esc(String(ownedN)) + '</span></button>' +
         '<button class="home-quick-card" type="button" data-home-search="1"><b>全站搜索</b><span>干员 / 武器 / 蓝图 / 技能</span></button></div>' +
@@ -7595,21 +7625,21 @@
     if (head) {
       var v = head.querySelector(".ver"); if (v) v.textContent = "ARK";
       var be = head.querySelector(".brand-en"); if (be) be.textContent = "Arknights";
-      var h1 = head.querySelector("h1"); if (h1) h1.textContent = "明日方舟 · 配队手册（建设中）";
-      var lede = head.querySelector(".lede"); if (lede) lede.textContent = "明日方舟页面布局占位：布局与本站一致，内容建设中，暂未收录干员、配队、基建与活动数据。";
+      var h1 = head.querySelector("h1"); if (h1) h1.textContent = "明日方舟 · 工具手册";
+      var lede = head.querySelector(".lede"); if (lede) lede.textContent = "明日方舟独立页面：基建排班、计算器、手动排班、养成、公招、技能 Wiki 与本地数据工具。";
     }
-    var mc = document.getElementById("meta-count"); if (mc) mc.textContent = "内容建设中";
-    var mu = document.getElementById("meta-updated"); if (mu) mu.textContent = "数据待补充";
-    var ms = document.getElementById("meta-source"); if (ms) ms.textContent = "尚未接入数据";
+    var mc = document.getElementById("meta-count"); if (mc) mc.textContent = "明日方舟工具";
+    var mu = document.getElementById("meta-updated"); if (mu) mu.textContent = "本地数据";
+    var ms = document.getElementById("meta-source"); if (ms) ms.textContent = "PRTS / 本地规则";
     var ub = document.getElementById("update-btn"); if (ub) ub.style.display = "none";
     var brand = document.querySelector(".side-brand"); if (brand) brand.innerHTML = "<b>Arknights</b><span>明日方舟</span>";
     var gs = document.getElementById("global-search");
-    if (gs) { gs.value = ""; gs.disabled = true; gs.setAttribute("placeholder", "搜索（建设中）"); }
+    if (gs) { gs.value = ""; gs.disabled = true; gs.setAttribute("placeholder", "搜索干员 / 技能…"); }
     var res = document.getElementById("global-search-results"); if (res) res.hidden = true;
     var ob = document.getElementById("fx-overview-btn"); if (ob) ob.style.display = "none";
     var ov = document.getElementById("fx-overview"); if (ov) ov.hidden = true;
-    var labels = { home: "首页", comps: "配队", riic: "基建", wiki: "技能", inventory: "仓库" };
-    $$("#site-nav .nav-item").forEach(function (b) { var k = b.getAttribute("data-nav"); if (k === "blueprints") { b.style.display = "none"; return; } if (labels[k]) b.textContent = labels[k]; });
+    var sn0 = document.getElementById("site-nav"); if (sn0) sn0.hidden = true;
+    var an0 = document.getElementById("ark-nav"); if (an0) an0.hidden = false;
   }
   function restoreEndfieldShell() {
     var S = ENDFIELD_SHELL; var head = document.querySelector(".site-head");
@@ -7628,95 +7658,9 @@
       var gs2 = document.getElementById("global-search"); if (gs2) { gs2.disabled = false; gs2.setAttribute("placeholder", S.searchPlaceholder || "搜索干员 / 武器 / 流派 / 蓝图 / 技能…"); }
     }
     var ob2 = document.getElementById("fx-overview-btn"); if (ob2) ob2.style.display = "";
+    var sn1 = document.getElementById("site-nav"); if (sn1) sn1.hidden = false;
+    var an1 = document.getElementById("ark-nav"); if (an1) an1.hidden = true;
     Object.keys(navOriginals).forEach(function (k) { var b = document.querySelector('#site-nav .nav-item[data-nav="' + k + '"]'); if (b) { b.textContent = navOriginals[k]; b.style.display = ""; } });
-  }
-  // 明日方舟国服活动（官方公告，服务器时间 UTC+8）；结束的活动自动隐藏
-  var ARKNIGHTS_EVENTS = [
-    { id: "ak_weixu", name: "SideStory「未许之地」复刻", type: "SideStory 复刻", start: "2026-12-16T04:00:00+08:00", end: "2026-12-30T03:59:00+08:00", note: "活动关卡 12/16–12/26，商店 12/16–12/30" },
-    { id: "ak_star", name: "SideStory「星星不愿入睡」", type: "SideStory", start: "2026-12-02T12:00:00+08:00", end: "2026-12-23T03:59:00+08:00" },
-    { id: "ak_midyear", name: "跨年欢庆·中坚 限时寻访", type: "寻访", start: "2026-12-24T04:00:00+08:00", end: "2027-01-07T03:59:00+08:00" },
-    { id: "ak_mid", name: "中坚寻访（嵯峨 / 赫拉格）", type: "寻访", start: "2026-12-10T04:00:00+08:00", end: "2026-12-24T03:59:00+08:00" }
-  ];
-  // 明日方舟活动攻略视频（B 站公开视频；BV 来自检索结果，不编造）
-  var ARKNIGHTS_GUIDE_VIDEOS = [
-    { activity: "未许之地复刻", title: "未许之地复刻怎么刷？炽合金明年不复刻，优先级拉满", bv: "BV1KRCxzCEPJ" },
-    { activity: "未许之地复刻", title: "UR-EX-4 低配 单核莫菲丝 未许之地复刻", bv: "BV1rmm9zdEuk" },
-    { activity: "星星不愿入睡", title: "DS-EX-1 至 DS-EX-8 挂机流，突袭也不愁", bv: "BV1MbCizGEzg" },
-    { activity: "新手入门", title: "2024 神级开局攻略：16 分钟少走 5 年弯路", bv: "BV1bGmqYjEzw" }
-  ];
-  var ARKNIGHTS_GUIDE_UPS = ["魔法ZC目录", "小鬼卡比", "化学老施", "血狼破军", "黑蓑影卫攻略组", "低配挂机研讨会"];
-  function arknightsEventBoardHTML() {
-    var now = Date.now();
-    var shown = ARKNIGHTS_EVENTS.filter(function (ev) { var e0 = evTs(ev.end); return !(e0 && now >= e0); });
-    if (!shown.length) return '<div class="ark-blank">暂无进行中的明日方舟活动 · 等待官方公告</div>';
-    var cards = shown.map(function (ev) {
-      var st = evState(ev, now);
-      return '<div class="ev-card is-' + st + '" data-ark-ev-card="' + ev.id + '">' +
-        '<div class="ev-kicker"><span>' + esc(ev.type) + '</span><em>' + (st === "active" ? "进行中" : "即将开始") + '</em></div>' +
-        '<div class="ev-name">' + esc(ev.name) + '</div>' +
-        '<div class="ev-clock" data-ark-ev-clock="' + ev.id + '">' + esc(evClockText(ev, now)) + '</div>' +
-        '<div class="ev-range">' + esc(evRange(ev)) + '</div>' +
-        (ev.note ? '<div class="ev-note">' + esc(ev.note) + '</div>' : '') + '</div>';
-    }).join("");
-    var winA = evTs("2026-12-01T00:00:00+08:00"), winB = evTs("2027-01-08T00:00:00+08:00"), span = winB - winA;
-    var rows = shown.map(function (ev) {
-      var s0 = evTs(ev.start), e0 = evTs(ev.end); var left = Math.max(0, Math.min(100, (s0 - winA) / span * 100)); var right = Math.max(0, Math.min(100, (e0 - winA) / span * 100)); var width = Math.max(1, right - left); var st = evState(ev, now);
-      return '<div class="ev-flow-row"><div class="ev-flow-name" title="' + esc(ev.name) + '">' + esc(ev.name) + '</div><div class="ev-track"><div class="ev-bar is-' + st + '" style="left:' + left.toFixed(2) + '%;width:' + width.toFixed(2) + '%" title="' + esc(ev.name + " · " + evRange(ev)) + '"></div><div class="ev-now" style="left:' + Math.max(0, Math.min(100, (now - winA) / span * 100)).toFixed(2) + '%"></div></div></div>';
-    }).join("");
-    return '<div class="ev-board-head"><span class="ev-board-title">明日方舟活动倒计时 · 流程图</span><a href="https://ak.hypergryph.com/news" target="_blank" rel="noopener">官方公告 ↗</a></div>' +
-      '<div class="ev-cards">' + cards + '</div>' +
-      '<div class="ev-flow"><div class="ev-flow-head"><b>活动流程图</b><span>2026-12-01 → 2027-01-07 · 服务器时间 UTC+8</span></div><div class="ev-flow-inner">' + rows + '</div>' +
-      '<div class="ev-flow-note">时间按明日方舟官方公告/国服服务器时间（UTC+8）整理；已结束活动自动移除，具体以游戏内为准。</div></div>';
-  }
-  function arknightsGuideHTML() {
-    var groups = {};
-    ARKNIGHTS_GUIDE_VIDEOS.forEach(function (v) { if (!groups[v.activity]) groups[v.activity] = []; groups[v.activity].push(v); });
-    var videos = Object.keys(groups).map(function (act) {
-      return '<div class="ark-guide-group"><h3 class="home-sec">' + esc(act) + '</h3><div class="ark-guide-videos">' + groups[act].map(function (v) {
-        var href = "https://www.bilibili.com/video/" + v.bv;
-        return '<a class="ark-guide-video" href="' + href + '" target="_blank" rel="noopener"><b>' + esc(v.title) + '</b><span>' + esc(act) + ' · ' + esc(v.bv) + '</span><em>打开 B 站视频 ↗</em></a>';
-      }).join("") + '</div></div>';
-    }).join("");
-    var ups = '<div class="ark-guide-grid">' + ARKNIGHTS_GUIDE_UPS.map(function (up) {
-      var href = "https://search.bilibili.com/all?keyword=" + encodeURIComponent(up + " 明日方舟 活动攻略");
-      return '<a class="ark-guide-card" href="' + href + '" target="_blank" rel="noopener"><b>' + esc(up) + '</b><span>明日方舟活动攻略 / 作业</span><em>前往 B 站查看 ↗</em></a>';
-    }).join("") + '</div>';
-    return videos + '<h3 class="home-sec">主播 / 攻略组入口</h3>' + ups +
-      '<p class="ark-note">视频链接为 B 站公开攻略，仅整理活动攻略入口；内容与时效以原视频为准，不复制终末地数据。</p>';
-  }
-  var currentArkSection = "首页";
-  function arkSyncPanelHTML() {
-    if (sklandState.account) return "";
-    return '<div class="skland-panel"><p class="plan-note">森空岛同步与终末地共用同一账号：任意一侧同步一次后，另一侧自动共享，无需重复同步。</p>' +
-      '<div class="bp-actions"><button class="btn-ghost" type="button" data-skland-action="start">森空岛同步（与终末地共用账号）</button></div>' +
-      '<p class="plan-note">支持扫码或代码/凭证输入；同步后返回同一账号的绑定角色信息。</p></div>';
-  }
-  function renderArknightsPlaceholder(sectionLabel) {
-    var root = document.getElementById("ark-root");
-    if (!root) return;
-    var label = sectionLabel || "首页"; currentArkSection = label; var cards = ""; var quick = ""; var i;
-    for (i = 1; i <= 6; i++) cards += '<div class="home-style-card ark-placeholder-card" aria-disabled="true"><span class="hs-name">占位 ' + i + '</span><span class="hs-core">内容待补充</span><span class="hs-count">明日方舟 · 空白模块</span></div>';
-    for (i = 1; i <= 6; i++) quick += '<div class="home-quick-card ark-placeholder-card" aria-disabled="true"><b>功能占位 ' + i + '</b><span>内容待补充</span></div>';
-    root.innerHTML = '<div class="home-hero"><div class="home-meta">明日方舟 · 页面占位</div>' +
-      '<h1>' + esc(label) + '</h1>' +
-      '<p class="home-sub">明日方舟页面为空白占位：布局与本站一致，内容尚未接入，不复制其他游戏数据。</p>' +
-      '<p class="home-meta">当前为「明日方舟」空白页 · 干员 / 配队 / 基建 / 技能 / 仓库 / 活动均待补充</p></div>' +
-      '<div class="home-stats"><span>干员：—</span><span>配队：—</span><span>基建：—</span><span>活动：—</span></div>' +
-      '<h2 class="home-sec">森空岛同步（与终末地共用账号）</h2>' + arkSyncPanelHTML() +
-      '<h2 class="home-sec">内容占位</h2><div class="home-styles">' + cards + '</div>' +
-      '<h2 class="home-sec">快捷功能</h2><div class="home-quick">' + quick + '</div>' +
-      '<h2 class="home-sec">活动倒计时 · 流程图</h2><div class="fx-event-bar" id="ark-event-board">' + arknightsEventBoardHTML() + '</div>' +
-      '<h2 class="home-sec">活动攻略</h2>' + arknightsGuideHTML() +
-      '<div class="home-footer"><p>明日方舟页面占位 · 内容建设中</p></div>';
-  }
-  function showArknightsPlaceholder(label) {
-    $$("#main > .view").forEach(function (v) { v.hidden = true; v.classList.remove("is-active"); });
-    var a = document.getElementById("view-arknights");
-    if (a) { a.hidden = false; requestAnimationFrame(function () { a.classList.add("is-active"); }); }
-    try { renderArknightsPlaceholder(label || "首页"); } catch (e) {}
-    var sb0 = document.getElementById("admin-sidebar"), ov0 = document.getElementById("nav-overlay"), nt0 = document.getElementById("nav-toggle");
-    if (sb0) sb0.classList.remove("is-open"); if (ov0) ov0.classList.remove("is-open"); if (nt0) nt0.setAttribute("aria-expanded", "false");
-    window.scrollTo(0, 0);
   }
   function setGame(game) {
     if (game === "arknights") {
@@ -7725,12 +7669,13 @@
       document.body.dataset.game = "arknights";
       applyArknightsShell();
       renderSidebarAccount();
-      showArknightsPlaceholder("首页");
+      if (window.__ARK_APP__) window.__ARK_APP__.show();
       updateNav("home");
-      document.title = "明日方舟 · 建设中";
+      document.title = "明日方舟 · 工具";
     } else {
       currentGame = "endfield";
       document.body.dataset.game = "endfield";
+      if (window.__ARK_APP__) window.__ARK_APP__.hide();
       restoreEndfieldShell();
       var a2 = document.getElementById("view-arknights"); if (a2) { a2.hidden = true; a2.classList.remove("is-active"); }
       var target = state.view || "home"; if (target === "arknights") target = "home";
@@ -7748,13 +7693,7 @@
     try { var _sb = document.getElementById("admin-sidebar"), _ov = document.getElementById("nav-overlay"), _nt = document.getElementById("nav-toggle"); if (_sb) _sb.classList.remove("is-open"); if (_ov) _ov.classList.remove("is-open"); if (_nt) _nt.setAttribute("aria-expanded", "false"); } catch (e) {}
     var key = btn.getAttribute("data-nav");
     var target = btn.getAttribute("data-view");
-    if (currentGame === "arknights") {
-      var lbl = btn.textContent.trim() || "首页";
-      showArknightsPlaceholder(lbl);
-      updateNav(key);
-      document.title = "明日方舟 · 建设中";
-      return;
-    }
+    if (currentGame === "arknights") { if (window.__ARK_APP__) window.__ARK_APP__.show(); return; }
     if (!target || NAV_VIEWS.indexOf(target) < 0) return;
     if (target === "home") {
       if (state.view === "home") {
@@ -8724,7 +8663,7 @@
     else if (state.view === "riic") renderRiic();
     else if (state.view === "riic-report") renderRiicReport();
     updateBoxBars(); renderSidebarAccount();
-    if (currentGame === "arknights") { renderArknightsPlaceholder(currentArkSection || "首页"); renderSidebarAccount(); }
+    if (currentGame === "arknights" && window.__ARK_APP__) { window.__ARK_APP__.render(); renderSidebarAccount(); }
     showToast("森空岛同步完成：干员 " + cm.files.length + "、武器 " + wm.names.length);
   }
   function sklandComplete(sid) {
@@ -10181,13 +10120,6 @@
     var now = Date.now();
     var shown = evVisibleEvents(now);
     if (board.querySelectorAll(".ev-card").length !== shown.length) { renderEventBoard(); return; }
-    var arkBoard = document.getElementById("ark-event-board");
-    if (arkBoard) {
-      ARKNIGHTS_EVENTS.forEach(function (ev) {
-        var ael = arkBoard.querySelector('[data-ark-ev-clock="' + ev.id + '"]');
-        if (ael) ael.textContent = evClockText(ev, now);
-      });
-    }
     shown.forEach(function (ev) {
       var el = board.querySelector('[data-ev-clock="' + ev.id + '"]');
       if (el) el.textContent = evClockText(ev, now);
@@ -10618,5 +10550,7 @@
   })();
 })();
 </script>
+<script src="arknights-data.js"></script>
+<script src="arknights.js"></script>
 </body>
 </html>

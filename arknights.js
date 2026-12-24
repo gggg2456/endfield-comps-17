@@ -1,0 +1,352 @@
+/* 明日方舟独立模块：数据来自 arknights-data.js（PRTS / Arknights 游戏数据），与终末地数据隔离。 */
+(function () {
+  var D = window.__ARK_DATA__ || { operators: [], recruit: [], tags: [], items: {}, professions: [], source: "" };
+  var OPS = D.operators || [];
+  var REC = D.recruit || [];
+  var ITEMS = D.items || {};
+  var TAGS = D.tags || [];
+  var BY = {};
+  OPS.forEach(function (o) { BY[o.name] = o; });
+  var A = {
+    view: "riic", box: [], layout: "243",
+    levels: { mfg: 3, trade: 3, power: 3, control: 5 },
+    schedule: null, manual: { rooms: {} }, plan: [], stock: {}, chat: "", krooster: "", gacha: null
+  };
+  var LAYOUTS = { "243": { mfg: 2, trade: 4, power: 3 }, "153": { mfg: 1, trade: 5, power: 3 }, "252": { mfg: 2, trade: 5, power: 2 }, "333": { mfg: 3, trade: 3, power: 3 }, "342": { mfg: 3, trade: 4, power: 2 } };
+  var ROOM_LABEL = { "制造站": "制造站", "贸易站": "贸易站", "发电站": "发电站", "控制中枢": "控制中枢", "会客室": "会客室", "办公室": "办公室", "训练室": "训练室", "加工站": "加工站", "宿舍": "宿舍" };
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function load() {
+    try { var b = JSON.parse(localStorage.getItem("ark_box_v1") || "[]"); if (Array.isArray(b)) A.box = b.filter(function (n) { return BY[n]; }); } catch (e) {}
+    try { var l = localStorage.getItem("ark_layout_v1"); if (l && LAYOUTS[l]) A.layout = l; } catch (e) {}
+    try { var lv = JSON.parse(localStorage.getItem("ark_levels_v1") || "null"); if (lv) Object.assign(A.levels, lv); } catch (e) {}
+    try { var m = JSON.parse(localStorage.getItem("ark_manual_v1") || "null"); if (m && m.rooms) A.manual = m; } catch (e) {}
+    try { var p = JSON.parse(localStorage.getItem("ark_plan_v1") || "[]"); if (Array.isArray(p)) A.plan = p; } catch (e) {}
+    try { var st = JSON.parse(localStorage.getItem("ark_stock_v1") || "{}"); if (st && typeof st === "object") A.stock = st; } catch (e) {}
+  }
+  function save(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
+  function boxSet() { var o = {}; A.box.forEach(function (n) { o[n] = 1; }); return o; }
+  function boxOps() { var s = boxSet(); return OPS.filter(function (o) { return s[o.name]; }); }
+  function baseRooms(o) { var r = {}; (o.base || []).forEach(function (b) { r[b.room] = 1; }); return Object.keys(r); }
+  function roomNeeds() { var L = LAYOUTS[A.layout] || LAYOUTS["243"]; var rows = []; for (var i = 1; i <= L.mfg; i++) rows.push({ key: "mfg" + i, name: "制造站 " + i, room: "制造站" }); for (var j = 1; j <= L.trade; j++) rows.push({ key: "trade" + j, name: "贸易站 " + j, room: "贸易站" }); for (var k = 1; k <= L.power; k++) rows.push({ key: "power" + k, name: "发电站 " + k, room: "发电站" }); rows.push({ key: "control", name: "控制中枢", room: "控制中枢" }); return rows; }
+  function pickForRoom(room, used) {
+    var cand = boxOps().filter(function (o) { return !used[o.name] && (o.base || []).some(function (b) { return b.room === room; }); });
+    cand.sort(function (a, b) { return (b.rarity - a.rarity) || (b.base.length - a.base.length) || a.name.localeCompare(b.name, "zh-Hans-CN"); });
+    return cand;
+  }
+  function generateSchedule() {
+    var rows = roomNeeds(); var out = [];
+    rows.forEach(function (row) {
+      var A_used = {}, B_used = {}; var a = [], b = [];
+      var needA = row.room === "控制中枢" ? 2 : 3;
+      var pool = pickForRoom(row.room, {});
+      for (var i = 0; i < pool.length && a.length < needA; i++) { a.push(pool[i].name); A_used[pool[i].name] = 1; }
+      pool = pickForRoom(row.room, A_used);
+      for (var j = 0; j < pool.length && b.length < needA; j++) b.push(pool[j].name);
+      out.push({ key: row.key, name: row.name, room: row.room, a: a, b: b, need: needA });
+    });
+    return out;
+  }
+  function boxEditor(limit) {
+    var list = OPS.slice(0, limit || 0);
+    var bs = boxSet();
+    var rows = list.map(function (o) { return '<label class="ark-box-item"><input type="checkbox" data-ark-box="' + esc(o.name) + '"' + (bs[o.name] ? " checked" : "") + '> ' + esc(o.name) + ' <em>' + o.rarity + '★ ' + esc(o.profession) + '</em></label>'; }).join("");
+    return '<div class="ark-box-editor"><div class="ark-toolbar"><input type="search" data-ark-box-filter placeholder="搜索干员名/职业/星级…" aria-label="搜索干员"><label class="btn-ghost ark-file">文件导入 Box<input type="file" data-ark-file="box" accept=".json,.txt,.csv"></label><button class="btn-ghost" type="button" data-ark-act="box-export">导出 Box</button><button class="btn-ghost" type="button" data-ark-act="box-clear">清空 Box</button><span class="ark-muted">已选 ' + A.box.length + ' / ' + OPS.length + '</span></div><div class="ark-box-grid" id="ark-box-grid">' + rows + '</div></div>';
+  }
+  function table(head, rows) { return '<div class="riic-table-wrap ark-table-wrap"><table class="ark-table"><thead><tr>' + head.map(function (x) { return "<th>" + x + "</th>"; }).join("") + "</tr></thead><tbody>" + rows.map(function (r) { return "<tr>" + r.map(function (x) { return "<td>" + x + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table></div>"; }
+  function boxSummary() { var b = boxOps(); return '<div class="ark-card"><b>本地 Box</b><span>已选 ' + b.length + ' 名干员' + (b.length ? '：' + esc(b.slice(0, 12).map(function (o) { return o.name; }).join("、")) + (b.length > 12 ? "…" : "") : "（尚未选择；可在下方勾选或文件导入）") + '</span></div>'; }
+
+  var R = {};
+  R.riic = function () {
+    var sc = A.schedule || generateSchedule();
+    var rows = sc.map(function (r) { return [esc(r.name), "A 班：" + (r.a.join("、") || "待补"), "B 班：" + (r.b.join("、") || "待补"), r.a.length + "/" + r.b.length + "/" + r.need]; });
+    return '<div class="ark-head"><h2>基建排班</h2><span class="arch-en">ARKNIGHTS BASE</span></div><p class="plan-note">布局：<b>' + esc(A.layout) + '</b>（制造/贸易/发电） · 设施等级：制造 ' + A.levels.mfg + ' / 贸易 ' + A.levels.trade + ' / 发电 ' + A.levels.power + ' / 控制中枢 ' + A.levels.control + '。</p>' + boxSummary() +
+      '<div class="ark-toolbar"><button class="btn-ghost" type="button" data-ark-act="riic-generate">生成/刷新排班</button><button class="btn-ghost" type="button" data-ark-act="riic-save">保存排班</button></div>' +
+      '<p class="plan-note">按基建技能规则从本地 Box 推荐；<b>预设参考，非最优求解器结果</b>；同房间优先高星与技能数量，缺员标待补。</p>' +
+      table(["设施", "A 班", "B 班", "人数/需求"], rows) +
+      '<h3 class="home-sec">本地 Box</h3>' + boxEditor(120) +
+      '<h3 class="home-sec">切换布局</h3><div class="ark-toolbar"><select data-ark-select="layout">' + Object.keys(LAYOUTS).map(function (k) { return '<option value="' + k + '"' + (k === A.layout ? " selected" : "") + '>' + k + '（制造' + LAYOUTS[k].mfg + '/贸易' + LAYOUTS[k].trade + '/发电' + LAYOUTS[k].power + '）</option>'; }).join("") + '</select></div>';
+  };
+  R.calc = function () {
+    var sc = generateSchedule(); var L = LAYOUTS[A.layout];
+    var rows = sc.map(function (r) { return [esc(r.name), esc(r.room), "A：" + (r.a.join("、") || "待补") + "<br>B：" + (r.b.join("、") || "待补")]; });
+    return '<div class="ark-head"><h2>基建计算器</h2><span class="arch-en">ARKNIGHTS BASE CALC</span></div><p class="plan-note">选择基建布局与设施等级，读取本地 Box（手动勾选 / 文件导入）生成规则推荐排班表；<b>预设参考</b>，按规则生成预设排班。</p>' +
+      '<div class="ark-toolbar"><label>基建布局<select data-ark-select="layout">' + Object.keys(LAYOUTS).map(function (k) { return '<option value="' + k + '"' + (k === A.layout ? " selected" : "") + '>' + k + '</option>'; }).join("") + '</select></label>' +
+      [["mfg", "制造站等级", 3], ["trade", "贸易站等级", 3], ["power", "发电站等级", 3], ["control", "控制中枢等级", 5]].map(function (x) { return '<label>' + x[1] + '<select data-ark-select="level:' + x[0] + '">' + [1, 2, 3, 4, 5].slice(0, x[2]).map(function (n) { return '<option value="' + n + '"' + (Number(A.levels[x[0]]) === n ? " selected" : "") + '>' + n + ' 级</option>'; }).join("") + '</select></label>'; }).join("") + '</div>' +
+      '<p class="plan-note">当前布局 ' + esc(A.layout) + '：制造站 ' + L.mfg + ' 间 / 贸易站 ' + L.trade + ' 间 / 发电站 ' + L.power + ' 间；共 ' + sc.length + ' 个设施。</p>' +
+      table(["设施", "房间", "预设参考排班"], rows) +
+      '<h3 class="home-sec">本地 Box</h3>' + boxEditor(120) +
+      '<p class="ark-note">运营数值/完整求解器（PRTS/RIIC 求解器）未接入；此处只做布局与技能覆盖推荐，缺项标“待补”。</p>';
+  };
+  R.manual = function () {
+    var rooms = roomNeeds(); var m = A.manual.rooms || {};
+    var rows = [];
+    rooms.forEach(function (rm) {
+      ["A", "B"].forEach(function (sh) {
+        var val = ((m[rm.key] && m[rm.key][sh]) || []).join("、");
+        rows.push(['<input data-ark-manual="' + rm.key + '|' + sh + '" value="' + esc(val) + '" placeholder="输入干员名，用、或逗号分隔">', esc(rm.name), sh + " 班"]);
+      });
+    });
+    var conflicts = manualConflicts();
+    return '<div class="ark-head"><h2>手动排班</h2><span class="arch-en">MANUAL SCHEDULE</span></div><p class="plan-note">可编辑设施、班次、干员；冲突校验：同一班次同一干员不可重复出现。支持导入/导出 JSON。</p>' +
+      '<div class="ark-toolbar"><button class="btn-ghost" type="button" data-ark-act="manual-save">保存手动排班</button><button class="btn-ghost" type="button" data-ark-act="manual-export">导出 JSON</button><label class="btn-ghost ark-file">导入 JSON<input type="file" data-ark-file="manual" accept=".json"></label><button class="btn-ghost" type="button" data-ark-act="manual-check">检查冲突</button></div>' +
+      (conflicts.length ? '<p class="ark-err">冲突：' + esc(conflicts.join("；")) + '</p>' : '<p class="ark-ok">冲突校验：通过</p>') +
+      table(["干员（A/B 班）", "设施", "班次"], rows);
+  };
+  function manualConflicts() {
+    var out = []; var m = A.manual.rooms || {};
+    Object.keys(m).forEach(function (rk) { ["A", "B"].forEach(function (sh) { var arr = m[rk][sh] || []; var seen = {}; arr.forEach(function (n) { if (!n) return; if (seen[n]) out.push(rk + " " + sh + " 班重复干员 " + n); seen[n] = 1; if (!BY[n]) out.push(rk + " " + sh + " 班未知干员 " + n); }); }); });
+    return out;
+  }
+  R.grow = function () {
+    var b = boxOps(); b.sort(function (a, c) { return (c.rarity - a.rarity) || (c.base.length - a.base.length); });
+    var rows = b.slice(0, 40).map(function (o) {
+      var rooms = baseRooms(o); var pr = o.rarity >= 6 ? "优先" : o.rarity >= 5 ? "次优先" : o.rarity >= 4 ? "按需" : "暂缓";
+      var reason = o.base.length ? "基建技能：" + o.base.slice(0, 3).map(function (x) { return x.name + "（" + x.room + "）"; }).join("；") : "基建技能数据待补";
+      return [o.rarity + "★ " + esc(o.name), esc(o.profession), pr, reason];
+    });
+    return '<div class="ark-head"><h2>练卡建议</h2><span class="arch-en">TRAINING ADVICE</span></div><p class="plan-note">仅基于本地 Box 的静态规则：按稀有度与已收录基建技能推荐优先培养干员、理由与优先级；理由与优先级来自本地 Box。</p>' + boxSummary() +
+      (rows.length ? table(["干员", "职业", "优先级", "理由（基建技能）"], rows) : '<div class="ark-card">尚未设置本地 Box：请到「基建排班 / 基建计算器」手动勾选或文件导入干员。</div>') + '<h3 class="home-sec">编辑 Box</h3>' + boxEditor(80);
+  };
+  R.plan = function () {
+    var rows = A.plan.map(function (p, i) { var o = BY[p.name] || {}; return [esc(p.name), esc(p.target), o.rarity ? o.rarity + "★" : "待补", '<button class="btn-ghost" type="button" data-ark-act="plan-remove" data-ark-idx="' + i + '">移除</button>']; });
+    return '<div class="ark-head"><h2>养成规划</h2><span class="arch-en">PROGRESSION PLAN</span></div><p class="plan-note">把本地 Box 中要培养的干员加入规划队列并选择目标（精一/精二/专三）；规划只保存在本机，不编造材料数值。</p>' +
+      '<div class="ark-toolbar"><select data-ark-plan-op>' + OPS.filter(function (o) { return o.rarity >= 4; }).map(function (o) { return '<option value="' + esc(o.name) + '">' + esc(o.name) + ' ' + o.rarity + '★</option>'; }).join("") + '</select><select data-ark-plan-target><option value="精一">精一</option><option value="精二">精二</option><option value="专三">专三</option></select><button class="btn-ghost" type="button" data-ark-act="plan-add">加入规划</button></div>' +
+      (rows.length ? table(["干员", "目标", "星级", "操作"], rows) : '<div class="ark-card">规划队列为空：选择干员与目标后加入；可结合「练卡建议」和「养成计算」使用。</div>');
+  };
+  R.check = function () {
+    var b = boxOps(); var cnt = {}; b.forEach(function (o) { cnt[o.rarity] = (cnt[o.rarity] || 0) + 1; });
+    var cover = {}; MAX_ROOMS.forEach(function (r) { cover[r] = 0; }); b.forEach(function (o) { baseRooms(o).forEach(function (r) { if (cover[r] !== undefined) cover[r]++; }); });
+    var gaps = []; MAX_ROOMS.forEach(function (r) { if (!cover[r]) gaps.push("缺少可进驻「" + r + "」的干员"); });
+    var rows = MAX_ROOMS.map(function (r) { return [esc(r), cover[r] + " 名", cover[r] ? "有覆盖" : "缺口"]; });
+    return '<div class="ark-head"><h2>账号体检</h2><span class="arch-en">BOX CHECKUP</span></div><p class="plan-note">本地分析 Box：统计稀有度/职业分布，检查基建核心技能覆盖缺口与可优化项；不走云端。</p>' + boxSummary() +
+      '<div class="ark-card"><b>Box 统计</b><span>共 ' + b.length + ' 名：' + [6, 5, 4, 3, 2, 1].map(function (r) { return r + "★ " + (cnt[r] || 0); }).join(" · ") + '</span></div>' +
+      table(["基建房间", "Box 可覆盖干员", "结论"], rows) + (gaps.length ? '<p class="ark-err">缺口：' + esc(gaps.join("；")) + '</p>' : '<p class="ark-ok">核心房间均有可用干员覆盖。</p>') +
+      '<h3 class="home-sec">编辑 Box</h3>' + boxEditor(80);
+  };
+  var MAX_ROOMS = ["制造站", "贸易站", "发电站", "控制中枢", "会客室", "办公室", "训练室", "加工站", "宿舍"];
+  R.cost = function () {
+    var opts = OPS.filter(function (o) { return o.rarity >= 3; });
+    var cur = A.costOp || (opts[0] && opts[0].name) || "";
+    var o = BY[cur]; var target = A.costTarget || "精二"; var skillIdx = Number(A.costSkill || 0);
+    var totals = {}; var notes = [];
+    function add(id, n) { totals[id] = (totals[id] || 0) + n; }
+    if (o) {
+      if (target === "精一" || target === "精二" || target === "精二专三") { if (o.promo && o.promo[0]) o.promo[0].forEach(function (x) { add(x[0], x[1]); }); }
+      if (target === "精二" || target === "精二专三") { if (o.promo && o.promo[1]) o.promo[1].forEach(function (x) { add(x[0], x[1]); }); }
+      if (target === "专三" || target === "精二专三") {
+        var sk = o.skills && o.skills[skillIdx]; if (sk) sk.mastery.forEach(function (lv) { lv.cost.forEach(function (x) { add(x[0], x[1]); }); }); else notes.push("专精技能数据待补");
+      }
+      if (target === "精二模组") notes.push("模组升级材料待补（未接入模组数据）");
+    }
+    var rows = Object.keys(totals).sort().map(function (id) {
+      var have = Number(A.stock[id] || 0); var need = totals[id]; return [esc(ITEMS[id] || ("材料 " + id)), String(need), '<input type="number" min="0" data-ark-stock="' + id + '" value="' + esc(String(have)) + '" style="width:80px">', String(Math.max(0, need - have))];
+    });
+    return '<div class="ark-head"><h2>养成计算</h2><span class="arch-en">GROWTH COST</span></div><p class="plan-note">选择干员与目标练度（精一/精二/专三/模组），按 PRTS 数据汇总晋升与专精材料及龙门币；可输入已有数量计算缺口。纯本地只读。</p>' +
+      '<div class="ark-toolbar"><select data-ark-cost-op>' + opts.map(function (x) { return '<option value="' + esc(x.name) + '"' + (x.name === cur ? " selected" : "") + '>' + esc(x.name) + ' ' + x.rarity + '★</option>'; }).join("") + '</select><select data-ark-cost-target>' + ["精一", "精二", "专三", "精二模组"].map(function (t) { return '<option value="' + t + '"' + (t === target ? " selected" : "") + '>' + t + '</option>'; }).join("") + '</select><select data-ark-cost-skill>' + ((o && o.skills) || []).map(function (s, i) { return '<option value="' + i + '"' + (i === skillIdx ? " selected" : "") + '>' + esc(s.name) + '</option>'; }).join("") + '</select></div>' +
+      (o ? '<p class="plan-note">干员：' + esc(o.name) + ' · 目标：' + esc(target) + ' · 不含等级经验/技能1-7级消耗；未收录项标待补。</p>' : '<p class="ark-card">该干员数据待补。</p>') +
+      (rows.length ? table(["材料", "需要", "已有", "缺口"], rows) : '<div class="ark-card">该目标没有可汇总的本地材料数据（待补）。</div>') + (notes.length ? '<p class="ark-err">' + esc(notes.join("；")) + '</p>' : '') +
+      '<p class="ark-note">材料数据来自 PRTS character_table / item_table；数据缺项会显示“待补”。</p>';
+  };
+  R.mastery = function () {
+    var b = boxOps().filter(function (o) { return o.rarity >= 4; }); if (!b.length) b = OPS.filter(function (o) { return o.rarity >= 5; }).slice(0, 60);
+    var cur = A.masteryOp || (b[0] && b[0].name) || ""; var o = BY[cur]; var skIdx = Number(A.masterySkill || 0); var sk = o && o.skills && o.skills[skIdx];
+    var total = sk && sk.mastery ? sk.mastery.reduce(function (n, lv) { return n + (lv.time || 0); }, 0) : 0;
+    return '<div class="ark-head"><h2>专精规划</h2><span class="arch-en">MASTERY PLAN</span></div><p class="plan-note">选择已精二干员与技能，给出省操作/极速方案表；训练员与换人时机缺数据时标“待补”，预计时间取自 PRTS 专精时间。</p>' +
+      '<div class="ark-toolbar"><select data-ark-mastery-op>' + b.map(function (x) { return '<option value="' + esc(x.name) + '"' + (x.name === cur ? " selected" : "") + '>' + esc(x.name) + ' ' + x.rarity + '★</option>'; }).join("") + '</select><select data-ark-mastery-skill>' + ((o && o.skills) || []).map(function (s, i) { return '<option value="' + i + '"' + (i === skIdx ? " selected" : "") + '>' + esc(s.name) + '</option>'; }).join("") + '</select></div>' +
+      table(["方案", "训练员", "换人时机", "预计时间"], [["省操作方案", "待补（训练室加速干员数据）", "待补（心情/换人数据）", total ? (total / 3600) + " 小时" : "待补"], ["极速方案", "待补（训练室加速干员数据）", "待补（心情/换人数据）", total ? (total / 3600) + " 小时（基础专三时长）" : "待补"]]) +
+      '<p class="ark-note">专精时间来自 PRTS skill levelUpCostCond 的 lvlUpTime；训练员/换人时机数据未收录，明确标记待补，不编造。</p>';
+  };
+  R.recruit = function () {
+    var sel = A.recruitSel || [];
+    var opts = TAGS.map(function (t) { return '<label class="ark-tag"><input type="checkbox" data-ark-recruit-tag="' + esc(t) + '"' + (sel.indexOf(t) >= 0 ? " checked" : "") + '>' + esc(t) + '</label>'; }).join("");
+    var cands = REC.filter(function (o) { var ok = sel.every(function (t) { return o.tags.indexOf(t) >= 0; }); if (sel.indexOf("高级资深干员") >= 0 && o.rarity !== 6) ok = false; if (sel.indexOf("资深干员") >= 0 && o.rarity !== 5) ok = false; return ok; });
+    var rows = cands.map(function (o) { return [esc(o.name), o.rarity + "★", esc(o.tags.join(" / "))]; });
+    return '<div class="ark-head"><h2>公招计算</h2><span class="arch-en">RECRUITMENT</span></div><p class="plan-note">勾选标签（本地内置 PRTS 公开招募标签数据）计算可能干员与星级；高资/资深需 9 小时，4★及以下组合待补。</p>' +
+      '<div class="ark-tag-list">' + opts + '</div><div class="ark-toolbar"><button class="btn-ghost" type="button" data-ark-act="recruit-clear">清空标签</button></div>' +
+      (sel.length ? (rows.length ? table(["可能干员", "星级", "全部标签"], rows) : '<div class="ark-card">当前本地数据未收录该组合；4★及以下或组合结果待补。</div>') : '<div class="ark-card">请选择标签；仅选择「高级资深干员」可列出 6★ 候选，仅选择「资深干员」列出 5★ 候选。</div>') +
+      '<p class="ark-note">当前本地公招库 ' + REC.length + ' 名（5★/6★，来自 PRTS 公开招募页面）；4★及以下待补。</p>';
+  };
+  R.wiki = function () {
+    var q = A.wikiQ || ""; var rar = A.wikiRar || "all"; var cls = A.wikiCls || "all"; var room = A.wikiRoom || "all"; var tag = A.wikiTag || "all";
+    var rooms = []; OPS.forEach(function (o) { (o.base || []).forEach(function (b) { if (rooms.indexOf(b.room) < 0) rooms.push(b.room); }); });
+    var tags = []; OPS.forEach(function (o) { wikiTags(o).forEach(function (t) { if (tags.indexOf(t) < 0) tags.push(t); }); });
+    var list = OPS.filter(function (o) {
+      if (!o.base || !o.base.length) return false;
+      if (rar !== "all" && String(o.rarity) !== String(rar)) return false;
+      if (cls !== "all" && o.profession !== cls) return false;
+      if (q && (o.name + " " + o.profession + " " + o.base.map(function (b) { return b.name + " " + b.desc + " " + b.room; }).join(" ")).toLowerCase().indexOf(q.toLowerCase()) < 0) return false;
+      if (room !== "all" && !o.base.some(function (b) { return b.room === room; })) return false;
+      if (tag !== "all" && wikiTags(o).indexOf(tag) < 0) return false;
+      return true;
+    });
+    var rows = list.map(function (o) { return [o.rarity + "★ " + esc(o.name), esc(o.profession), o.base.map(function (b) { return '<div class="ark-skill"><b>' + esc(b.name) + '</b> <span>' + esc(b.room) + ' · ' + esc(b.unlock) + '</span><div>' + esc(b.desc) + '</div></div>'; }).join("")]; });
+    return '<div class="ark-head"><h2>技能 Wiki</h2><span class="arch-en">ARKNIGHTS BASE SKILLS</span></div><p class="plan-note">沿用基建技能筛选：星级 / 职业 / 房间 / 技能标签 / 关键词搜索；数据来自 PRTS 游戏数据，缺失标“待补”。</p>' +
+      '<div class="ark-toolbar"><select data-ark-wiki="rar"><option value="all">全部星级</option>' + [6, 5, 4, 3, 2, 1].map(function (n) { return '<option value="' + n + '"' + (String(rar) === String(n) ? " selected" : "") + '>' + n + '★</option>'; }).join("") + '</select>' +
+      '<select data-ark-wiki="cls"><option value="all">全部职业</option>' + (D.professions || []).map(function (p) { return '<option value="' + esc(p) + '"' + (cls === p ? " selected" : "") + '>' + esc(p) + '</option>'; }).join("") + '</select>' +
+      '<select data-ark-wiki="room"><option value="all">全部房间</option>' + rooms.map(function (x) { return '<option value="' + esc(x) + '"' + (room === x ? " selected" : "") + '>' + esc(x) + '</option>'; }).join("") + '</select>' +
+      '<select data-ark-wiki="tag"><option value="all">全部技能标签</option>' + tags.map(function (x) { return '<option value="' + esc(x) + '"' + (tag === x ? " selected" : "") + '>' + esc(x) + '</option>'; }).join("") + '</select>' +
+      '<input type="search" data-ark-wiki-q placeholder="搜索干员 / 技能名 / 效果…" value="' + esc(q) + '"></div><p class="ark-muted">共 ' + list.length + ' 名干员（数据来自 PRTS，' + OPS.length + ' 名干员中 ' + OPS.filter(function (o) { return o.base && o.base.length; }).length + ' 名有基建技能）</p>' +
+      (rows.length ? table(["干员", "职业", "基建技能（房间 / 解锁 / 效果）"], rows) : '<div class="ark-card">没有符合筛选的干员（该条件数据待补）。</div>');
+  };
+  function wikiTags(o) { var out = []; (o.base || []).forEach(function (b) { if (b.room) out.push(b.room); var t = b.desc || ""; [["效率", /效率|生产力|速度/, "效率提升"], ["心情", /心情/, "心情"], ["线索", /线索/, "线索"], ["订单", /订单/, "订单"], ["贸易", /贸易/, "贸易"], ["制造", /制造/, "制造"], ["发电", /发电/, "发电"], ["会客", /会客/, "会客"], ["训练", /训练/, "训练"], ["宿舍", /宿舍/, "宿舍"]].forEach(function (x) { if (x[1].test(t) && out.indexOf(x[2]) < 0) out.push(x[2]); }); }); return out; }
+  function assistantReply(q, style) {
+    var s = String(q || "").trim();
+    if (!s) return "请输入问题，例如「243 怎么排」「高资怎么选」「技能 制造站」。";
+    if (/243|153|252|333|342/.test(s)) { var k = (s.match(/243|153|252|333|342/) || ["243"])[0]; var r = []; var old = A.layout; A.layout = k; var sc = generateSchedule(); A.layout = old; sc.slice(0, 6).forEach(function (x) { r.push(x.name + "：" + (x.a.join("、") || "待补") + " / " + (x.b.join("、") || "待补")); }); return "布局 " + k + " 预设参考（按本地 Box 规则推荐，非求解器）：\n" + r.join("\n") + "\n完整表见「基建计算器」。"; }
+    if (/高资|高级资深/.test(s)) { var six = REC.filter(function (o) { return o.rarity === 6; }).slice(0, 18).map(function (o) { return o.name; }); return "6★ 公招候选（需 9 小时；本地库 " + REC.length + " 名 5★/6★）：" + (six.join("、") || "待补"); }
+    if (/公招|标签/.test(s)) return "公招：先选高资/资深，再选 2–3 个标签；本地库仅收录 5★/6★ 标签组合，4★及以下待补。详见「公招计算」。";
+    if (/练|培养/.test(s)) { var b = boxOps().sort(function (a, c) { return (c.rarity - a.rarity) || (c.base.length - a.base.length); }); return b.length ? "按 Box 规则优先：" + b.slice(0, 8).map(function (o) { return o.name + "(" + o.rarity + "★)"; }).join("、") + "；理由见「练卡建议」。" : "尚未设置本地 Box，请先在「基建计算器」勾选干员。"; }
+    if (/技能|制造|贸易|发电|控制中枢/.test(s)) { var kws = s.split(/\s+/); var hits = []; OPS.forEach(function (o) { (o.base || []).forEach(function (b) { if (kws.some(function (w) { return w && (o.name.indexOf(w) >= 0 || b.name.indexOf(w) >= 0 || b.room.indexOf(w) >= 0 || b.desc.indexOf(w) >= 0); }) && hits.length < 12) hits.push(o.name + "：" + b.name + "（" + b.room + "）"); }); }); return hits.length ? "本地技能匹配：\n" + hits.join("\n") : "本地数据未找到匹配；可到「技能 Wiki」筛选，缺失项标待补。"; }
+    var byName = BY[s] || OPS.filter(function (o) { return o.name.indexOf(s) >= 0; })[0];
+    if (byName) return byName.name + " " + byName.rarity + "★ " + byName.profession + "：\n" + (byName.base.length ? byName.base.map(function (b) { return "- " + b.name + "（" + b.room + " / " + b.unlock + "）：" + b.desc; }).join("\n") : "基建技能待补");
+    return (style === "krooster" ? "可露希尔：本店只查本地数据。试试问「243 怎么排」「高资怎么选」「制造站技能」。\n" : "本地规则助手：") + "未找到直接结果；可试试「243 怎么排」「公招 高资」「技能 制造站」或干员名。";
+  }
+  R.assistant = function () {
+    return '<div class="ark-head"><h2>智能助理</h2><span class="arch-en">LOCAL ASSISTANT</span></div><p class="plan-note">纯本地规则问答/搜索助手：调用本地技能、公招、排班数据；不接外部 API，不假装云端 AI。</p>' +
+      '<div class="ark-toolbar"><input type="search" data-ark-chat-input placeholder="例如：243怎么排 / 公招高资怎么选 / 技能 制造站"><button class="btn-ghost" type="button" data-ark-act="assistant-ask">提问</button></div>' +
+      '<div class="ark-quick"><button class="btn-ghost" type="button" data-ark-quick="243怎么排">243怎么排</button><button class="btn-ghost" type="button" data-ark-quick="公招高资怎么选">公招高资怎么选</button><button class="btn-ghost" type="button" data-ark-quick="技能 制造站">技能 制造站</button><button class="btn-ghost" type="button" data-ark-quick="练谁">练谁</button></div>' +
+      (A.chat ? '<div class="ark-chat"><b>你：</b>' + esc(A.chatQ || "") + '<pre>' + esc(A.chat) + '</pre></div>' : '<div class="ark-card">输入问题或点快捷问题；回答仅依据本地数据。</div>');
+  };
+  R.krooster = function () {
+    return '<div class="ark-head"><h2>可露希尔助理</h2><span class="arch-en">KROOSER ASSISTANT</span></div><p class="plan-note">可露希尔风格的本地规则助手：查本地技能/公招/排班/Box；不联网、不调用外部 API。</p>' +
+      '<div class="ark-toolbar"><input type="search" data-ark-krooster-input placeholder="可露希尔，243 怎么排？公招高资怎么选？"><button class="btn-ghost" type="button" data-ark-act="krooster-ask">问可露希尔</button></div>' +
+      '<div class="ark-quick"><button class="btn-ghost" type="button" data-ark-krooster-quick="243怎么排">243 怎么排</button><button class="btn-ghost" type="button" data-ark-krooster-quick="高资怎么选">高资怎么选</button><button class="btn-ghost" type="button" data-ark-krooster-quick="制造站技能">制造站技能</button></div>' +
+      (A.krooster ? '<div class="ark-chat"><b>你：</b>' + esc(A.kroosterQ || "") + '<pre>' + esc(A.krooster) + '</pre></div>' : '<div class="ark-card">可露希尔只查本地货架：技能、公招、排班和你的 Box。</div>');
+  };
+  R.data = function () {
+    return '<div class="ark-head"><h2>数据工具</h2><span class="arch-en">LOCAL DATA</span></div><p class="plan-note">明日方舟数据与终末地隔离：独立文件 arknights-data.js + 独立本地存储 ark_*；下方可导入/导出/清理本地 Box 与规划数据。</p>' +
+      table(["项目", "数量 / 状态"], [["干员总数", String(OPS.length)], ["有基建技能干员", String(OPS.filter(function (o) { return o.base && o.base.length; }).length)], ["公招标签", String(TAGS.length)], ["公招 5★/6★ 干员", String(REC.length)], ["材料名称", String(Object.keys(ITEMS).length)], ["数据来源", esc(D.source || "PRTS")], ["本地 Box", A.box.length + " 名"]]) +
+      '<div class="ark-toolbar"><button class="btn-ghost" type="button" data-ark-act="box-export">导出 Box</button><label class="btn-ghost ark-file">导入 Box<input type="file" data-ark-file="box" accept=".json,.txt,.csv"></label><button class="btn-ghost" type="button" data-ark-act="ark-clear-data">清空明日方舟本地数据</button></div>' +
+      '<p class="ark-note">未公开或未收录数据统一标“待补”，不编造；终末地模块数据不受影响。</p>';
+  };
+  R.gacha = function () {
+    var g = A.gacha;
+    var out = '<div class="ark-head"><h2>抽卡分析</h2><span class="arch-en">GACHA ANALYSIS</span></div><p class="plan-note">支持本地导入抽卡记录 JSON（如 MAA 导出）；前端解析统计六星数/出率/UP 分布/保底进度；不联网、不上传。</p><div class="ark-toolbar"><label class="btn-ghost ark-file">导入抽卡 JSON<input type="file" data-ark-file="gacha" accept=".json"></label></div>';
+    if (!g) return out + '<div class="ark-card">尚未导入抽卡记录。请导入本地 JSON 文件（不会上传到任何服务器）。</div>';
+    return out + table(["统计项", "结果"], [["总抽数", String(g.total)], ["六星数", String(g.six)], ["六星出率", g.total ? (g.six / g.total * 100).toFixed(2) + "%" : "待补"], ["平均出货抽数", g.six ? (g.total / g.six).toFixed(1) : "待补"], ["UP 分布", esc(g.upText || "待补（记录缺少 UP 字段）")], ["当前保底进度", g.pity == null ? "待补（记录缺少稀有度字段）" : g.pity + " 抽未出六星"]]) + '<p class="ark-note">解析文件：' + esc(g.file) + ' · 仅在本机内存/页面显示。</p>';
+  };
+  var VIEWS = [
+    ["riic", "基建排班"], ["calc", "基建计算器"], ["manual", "手动排班"],
+    ["grow", "练卡建议"], ["plan", "养成规划"], ["check", "账号体检"], ["cost", "养成计算"], ["mastery", "专精规划"],
+    ["recruit", "公招计算"], ["wiki", "技能Wiki"], ["assistant", "智能助理"], ["data", "数据工具"], ["gacha", "抽卡分析"]
+  ];
+  function ensure() {
+    var main = document.getElementById("main"); if (!main) return;
+    var nav = document.getElementById("ark-nav");
+    if (!nav) {
+      nav = document.createElement("nav"); nav.id = "ark-nav"; nav.className = "site-nav ark-nav"; nav.hidden = true; nav.setAttribute("aria-label", "明日方舟导航");
+      nav.innerHTML = '<div class="ark-nav-group">基建</div>' + ["riic", "calc", "manual"].map(function (k) { return '<button class="nav-item" type="button" data-ark-view="' + k + '">' + labelOf(k) + '</button>'; }).join("") +
+        '<div class="ark-nav-group">养成</div>' + ["grow", "plan", "check", "cost", "mastery"].map(function (k) { return '<button class="nav-item" type="button" data-ark-view="' + k + '">' + labelOf(k) + '</button>'; }).join("") +
+        '<div class="ark-nav-group">工具</div>' + ["recruit", "wiki", "assistant", "data", "gacha"].map(function (k) { return '<button class="nav-item" type="button" data-ark-view="' + k + '">' + labelOf(k) + '</button>'; }).join("");
+      var siteNav = document.getElementById("site-nav"); if (siteNav && siteNav.parentNode) siteNav.parentNode.insertBefore(nav, siteNav.nextSibling); else (document.getElementById("admin-sidebar") || document.body).appendChild(nav);
+    }
+    VIEWS.forEach(function (v) {
+      var id = "view-ark-" + v[0]; var sec = document.getElementById(id);
+      if (!sec) { sec = document.createElement("section"); sec.id = id; sec.className = "view"; sec.hidden = true; sec.setAttribute("aria-label", "明日方舟 " + v[1]); sec.innerHTML = '<div id="ark-root-' + v[0] + '"></div>'; main.appendChild(sec); }
+    });
+  }
+  function labelOf(k) { for (var i = 0; i < VIEWS.length; i++) if (VIEWS[i][0] === k) return VIEWS[i][1]; return k; }
+  function render(id) {
+    ensure(); A.view = id;
+    var sec = document.getElementById("view-ark-" + id); if (!sec) return;
+    var root = document.getElementById("ark-root-" + id); if (!root) return;
+    try { root.innerHTML = (R[id] || function () { return ""; })(); } catch (e) { root.innerHTML = '<div class="ark-err">渲染出错：' + esc(e.message || e) + '</div>'; }
+    $$(".nav-item", document.getElementById("ark-nav")).forEach(function (b) { b.classList.toggle("is-active", b.getAttribute("data-ark-view") === id); });
+  }
+  function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function showAll() {
+    ensure(); $$("#main > .view").forEach(function (v) { v.hidden = true; v.classList.remove("is-active"); });
+    var sec = document.getElementById("view-ark-" + A.view); if (sec) { sec.hidden = false; sec.classList.add("is-active"); }
+    var nav = document.getElementById("ark-nav"); if (nav) nav.hidden = false;
+    var sn = document.getElementById("site-nav"); if (sn) sn.hidden = true;
+    render(A.view);
+  }
+  function hideAll() {
+    $$("#main > .view").forEach(function (v) { if (v.id.indexOf("view-ark-") === 0) { v.hidden = true; v.classList.remove("is-active"); } });
+    var nav = document.getElementById("ark-nav"); if (nav) nav.hidden = true;
+    var sn = document.getElementById("site-nav"); if (sn) sn.hidden = false;
+  }
+  function parseGacha(raw) {
+    var arr = Array.isArray(raw) ? raw : (raw.gacha || raw.data || raw.list || raw.records || null);
+    if (!Array.isArray(arr)) return null;
+    var total = arr.length, six = 0, pity = 0, up = {}, anyRarity = false;
+    arr.forEach(function (it) {
+      var r = Number(it.rarity || it.star || it.rarityLevel || 0); if (r) anyRarity = true;
+      if (r >= 6) { six++; pity = 0; } else if (anyRarity) pity++;
+      var pool = it.pool || it.poolName || it.gacha || ""; var isUp = it.isUp || it.up || (it.upChar && String(it.char || it.name || it.charName) === String(it.upChar));
+      var nm = it.char || it.name || it.charName || "";
+      if (isUp && nm) up[pool || "UP"] = (up[pool || "UP"] || 0) + 1;
+    });
+    var upText = Object.keys(up).map(function (k) { return k + "：" + up[k]; }).join("；");
+    return { total: total, six: six, pity: anyRarity ? pity : null, upText: upText || "待补（记录缺少 UP 字段）", file: A.gachaFile || "" };
+  }
+  document.addEventListener("click", function (ev) {
+    var t = ev.target; if (!t || !t.closest) return;
+    var av = t.closest("[data-ark-view]");
+    if (av) { A.view = av.getAttribute("data-ark-view"); showAll(); return; }
+    var q = t.closest("[data-ark-quick]"); if (q) { A.chatQ = q.getAttribute("data-ark-quick"); A.chat = assistantReply(A.chatQ, "assistant"); render(A.view); return; }
+    var kq = t.closest("[data-ark-krooster-quick]"); if (kq) { A.kroosterQ = kq.getAttribute("data-ark-krooster-quick"); A.krooster = assistantReply(A.kroosterQ, "krooster"); render(A.view); return; }
+    var act = t.closest("[data-ark-act]"); if (!act) return;
+    var a = act.getAttribute("data-ark-act");
+    if (a === "box-clear") { A.box = []; save("ark_box_v1", A.box); render(A.view); return; }
+    if (a === "box-export") { try { var blob = new Blob([JSON.stringify({ game: "arknights", owned: A.box }, null, 2)], { type: "application/json" }); var dl = document.createElement("a"); dl.href = URL.createObjectURL(blob); dl.download = "arknights-box.json"; document.body.appendChild(dl); dl.click(); dl.remove(); } catch (e) {} return; }
+    if (a === "riic-generate") { A.schedule = generateSchedule(); render(A.view); return; }
+    if (a === "riic-save") { A.schedule = A.schedule || generateSchedule(); save("ark_schedule_v1", { layout: A.layout, schedule: A.schedule }); return; }
+    if (a === "manual-save") { collectManual(); save("ark_manual_v1", A.manual); render(A.view); return; }
+    if (a === "manual-export") { collectManual(); var blob2 = new Blob([JSON.stringify(A.manual, null, 2)], { type: "application/json" }); var dl2 = document.createElement("a"); dl2.href = URL.createObjectURL(blob2); dl2.download = "arknights-manual-schedule.json"; document.body.appendChild(dl2); dl2.click(); dl2.remove(); return; }
+    if (a === "manual-check") { collectManual(); save("ark_manual_v1", A.manual); render(A.view); return; }
+    if (a === "plan-add") { var sel = document.querySelector("[data-ark-plan-op]"), tg = document.querySelector("[data-ark-plan-target]"); if (sel && !A.plan.some(function (x) { return x.name === sel.value && x.target === tg.value; })) { A.plan.push({ name: sel.value, target: tg.value }); save("ark_plan_v1", A.plan); } render(A.view); return; }
+    if (a === "plan-remove") { var idx = Number(act.getAttribute("data-ark-idx")); A.plan.splice(idx, 1); save("ark_plan_v1", A.plan); render(A.view); return; }
+    if (a === "recruit-clear") { A.recruitSel = []; render(A.view); return; }
+    if (a === "assistant-ask") { var inp = document.querySelector("[data-ark-chat-input]"); A.chatQ = inp ? inp.value : ""; A.chat = assistantReply(A.chatQ, "assistant"); render(A.view); return; }
+    if (a === "krooster-ask") { var ki = document.querySelector("[data-ark-krooster-input]"); A.kroosterQ = ki ? ki.value : ""; A.krooster = assistantReply(A.kroosterQ, "krooster"); render(A.view); return; }
+    if (a === "ark-clear-data") { try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf("ark_") === 0) localStorage.removeItem(k); }); } catch (e) {} A.box = []; A.plan = []; A.manual = { rooms: {} }; A.schedule = null; save("ark_box_v1", []); render(A.view); return; }
+  });
+  document.addEventListener("change", function (ev) {
+    var t = ev.target; if (!t) return;
+    if (t.matches && t.matches("[data-ark-box]")) { var n = t.getAttribute("data-ark-box"); if (t.checked) { if (A.box.indexOf(n) < 0) A.box.push(n); } else A.box = A.box.filter(function (x) { return x !== n; }); save("ark_box_v1", A.box); return; }
+    if (t.matches && t.matches("[data-ark-file]")) {
+      var kind = t.getAttribute("data-ark-file"); var f = t.files && t.files[0]; if (!f) return;
+      var rd = new FileReader(); rd.onload = function () {
+        try {
+          if (kind === "box") { var j = JSON.parse(rd.result); var arr = Array.isArray(j) ? j : (j.owned || j.operators || j.names || []); A.box = arr.filter(function (n) { return BY[n]; }); save("ark_box_v1", A.box); }
+          else if (kind === "manual") { var j2 = JSON.parse(rd.result); if (j2 && j2.rooms) { A.manual = j2; save("ark_manual_v1", A.manual); } }
+          else if (kind === "gacha") { var j3 = JSON.parse(rd.result); A.gachaFile = f.name; A.gacha = parseGacha(j3); }
+        } catch (e) { showToast("文件解析失败：请检查 JSON 格式"); }
+        render(A.view);
+      }; rd.readAsText(f, "utf-8"); return;
+    }
+    if (t.matches && t.matches("[data-ark-manual]")) { var p = String(t.getAttribute("data-ark-manual")).split("|"); setManual(p[0], p[1], t.value); return; }
+    if (t.matches && t.matches("[data-ark-select]")) {
+      var k = t.getAttribute("data-ark-select");
+      if (k === "layout") { A.layout = t.value; save("ark_layout_v1", A.layout); A.schedule = null; }
+      else if (k.indexOf("level:") === 0) { A.levels[k.slice(6)] = Number(t.value); save("ark_levels_v1", A.levels); }
+      render(A.view); return;
+    }
+    if (t.matches && t.matches("[data-ark-cost-op]")) { A.costOp = t.value; render(A.view); return; }
+    if (t.matches && t.matches("[data-ark-cost-target]")) { A.costTarget = t.value; render(A.view); return; }
+    if (t.matches && t.matches("[data-ark-cost-skill]")) { A.costSkill = t.value; render(A.view); return; }
+    if (t.matches && t.matches("[data-ark-stock]")) { A.stock[t.getAttribute("data-ark-stock")] = Math.max(0, Number(t.value) || 0); save("ark_stock_v1", A.stock); render(A.view); return; }
+    if (t.matches && t.matches("[data-ark-mastery-op]")) { A.masteryOp = t.value; A.masterySkill = 0; render(A.view); return; }
+    if (t.matches && t.matches("[data-ark-mastery-skill]")) { A.masterySkill = t.value; render(A.view); return; }
+    if (t.matches && t.matches("[data-ark-wiki]")) { var wk = t.getAttribute("data-ark-wiki"); if (wk === "rar") A.wikiRar = t.value; if (wk === "cls") A.wikiCls = t.value; if (wk === "room") A.wikiRoom = t.value; if (wk === "tag") A.wikiTag = t.value; render(A.view); return; }
+    if (t.matches && t.matches("[data-ark-recruit-tag]")) { var tg = t.getAttribute("data-ark-recruit-tag"); A.recruitSel = A.recruitSel || []; if (t.checked) { if (A.recruitSel.indexOf(tg) < 0) A.recruitSel.push(tg); } else A.recruitSel = A.recruitSel.filter(function (x) { return x !== tg; }); render(A.view); return; }
+  });
+  document.addEventListener("input", function (ev) {
+    var t = ev.target; if (!t) return;
+    if (t.matches && t.matches("[data-ark-wiki-q]")) { clearTimeout(A.wikiT); A.wikiT = setTimeout(function () { A.wikiQ = t.value; render("wiki"); }, 250); return; }
+    if (t.matches && t.matches("[data-ark-box-filter]")) {
+      var q = t.value.trim().toLowerCase(); var grid = document.getElementById("ark-box-grid"); if (!grid) return;
+      var bs = boxSet(); var list = OPS.filter(function (o) { return !q || (o.name + " " + o.profession + " " + o.rarity).toLowerCase().indexOf(q) >= 0; }).slice(0, 120);
+      grid.innerHTML = list.map(function (o) { return '<label class="ark-box-item"><input type="checkbox" data-ark-box="' + esc(o.name) + '"' + (bs[o.name] ? " checked" : "") + '> ' + esc(o.name) + ' <em>' + o.rarity + '★ ' + esc(o.profession) + '</em></label>'; }).join("");
+    }
+  });
+  function setManual(key, shift, val) { A.manual.rooms = A.manual.rooms || {}; A.manual.rooms[key] = A.manual.rooms[key] || {}; A.manual.rooms[key][shift] = String(val || "").split(/[、,，;；\s]+/).map(function (x) { return x.trim(); }).filter(Boolean); }
+  function collectManual() {
+    $$("[data-ark-manual]").forEach(function (inp) { var p = String(inp.getAttribute("data-ark-manual")).split("|"); setManual(p[0], p[1], inp.value); });
+  }
+  load();
+  ensure();
+  window.__ARK_APP__ = { show: showAll, hide: hideAll, render: render, state: A };
+  window.__ARK_READY__ = true;
+})();
