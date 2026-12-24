@@ -112,7 +112,7 @@
     var head = '<div class="ark-head"><h2>明日方舟 · 首页</h2><span class="arch-en">ARKNIGHTS HOME</span></div><p class="plan-note">森空岛同步账号的理智信息与基建信息（来自 player.getInfo）；下方为常用模块入口。</p>';
     var carousel = '<div id="ark-carousel" class="fx-carousel ark-carousel" aria-label="明日方舟模块透视轮播"><div class="fx-carousel-bg"></div><div class="fx-carousel-stage"></div><div class="fx-carousel-tabs"></div><div class="fx-carousel-nav"><button type="button" data-ark-carousel="prev">‹</button><button type="button" data-ark-carousel="next">›</button></div></div>';
     var info = logged ? '<div class="ark-toolbar"><button class="btn-ghost" type="button" data-ark-act="ark-home-refresh">刷新森空岛信息</button></div><div id="ark-home-info" class="ark-card">正在从森空岛读取理智与基建信息…</div>' : '<div class="ark-card">请先登录账户</div><div class="ark-toolbar"><button class="btn-ghost" type="button" data-ark-login>账号登录 / 森空岛同步</button></div>';
-    var mods = '<h3 class="home-sec">常用模块</h3><div class="home-quick">' + [["riic", "基建排班"], ["calc", "基建计算器"], ["manual", "手动排班"], ["cost", "养成计算"], ["recruit", "公招计算"], ["wiki", "技能Wiki"]].map(function (x) { return '<button class="home-quick-card" type="button" data-ark-view="' + x[0] + '"><b>' + x[1] + '</b><span>点击进入</span></button>'; }).join("") + '</div>';
+    var mods = '<h3 class="home-sec">常用模块</h3><div class="home-quick">' + [["riic", "基建排班"], ["calc", "基建计算器"], ["cost", "养成计算"], ["recruit", "公招计算"], ["wiki", "技能Wiki"]].map(function (x) { return '<button class="home-quick-card" type="button" data-ark-view="' + x[0] + '"><b>' + x[1] + '</b><span>点击进入</span></button>'; }).join("") + '</div>';
     if (logged) setTimeout(loadArkHomeInfo, 0);
     return head + carousel + info + mods;
   };
@@ -374,7 +374,7 @@
     setTimeout(loadArkGacha, 0);
     return head + '<div class="ark-toolbar"><button class="btn-ghost" type="button" data-ark-act="gacha-refresh">刷新抽卡数据</button></div><div id="ark-gacha-result" class="ark-card">正在从森空岛读取抽卡记录…</div>';
   };
-  var ARK_SLIDES = [["riic", "基建排班"], ["calc", "基建计算器"], ["manual", "手动排班"], ["cost", "养成计算"], ["recruit", "公招计算"], ["wiki", "技能Wiki"]];
+  var ARK_SLIDES = [["riic", "基建排班"], ["calc", "基建计算器"], ["plan", "养成规划"], ["cost", "养成计算"], ["recruit", "公招计算"], ["wiki", "技能Wiki"]];
   var arkCarIdx = 0, arkCarTimer = null;
   function arkCarUpdate() {
     var root = document.getElementById("ark-carousel"); if (!root) return;
@@ -396,18 +396,18 @@
     arkCarTimer = setInterval(function () { if (document.getElementById("ark-carousel") && !document.getElementById("view-ark-home").hidden) { arkCarIdx++; arkCarUpdate(); } }, 4200);
   }
   var VIEWS = [
-    ["home", "首页"], ["riic", "基建排班"], ["calc", "基建计算器"], ["manual", "手动排班"],
+    ["home", "首页"], ["riic", "基建排班"], ["calc", "基建计算器"],
     ["plan", "养成规划"], ["check", "账号体检"], ["cost", "养成计算"], ["mastery", "专精规划"],
-    ["recruit", "公招计算"], ["wiki", "技能Wiki"], ["assistant", "智能助理"], ["data", "数据工具"], ["gacha", "抽卡分析"]
+    ["recruit", "公招计算"], ["wiki", "技能Wiki"], ["data", "数据工具"], ["gacha", "抽卡分析"]
   ];
   function ensure() {
     var main = document.getElementById("main"); if (!main) return;
     var nav = document.getElementById("ark-nav");
     if (!nav) {
       nav = document.createElement("nav"); nav.id = "ark-nav"; nav.className = "site-nav ark-nav"; nav.hidden = true; nav.setAttribute("aria-label", "明日方舟导航");
-      nav.innerHTML = '<button class="nav-item" type="button" data-ark-view="home">首页</button><div class="ark-nav-group">基建</div>' + ["riic", "calc", "manual"].map(function (k) { return '<button class="nav-item" type="button" data-ark-view="' + k + '">' + labelOf(k) + '</button>'; }).join("") +
+      nav.innerHTML = '<button class="nav-item" type="button" data-ark-view="home">首页</button><div class="ark-nav-group">基建</div>' + ["riic", "calc"].map(function (k) { return '<button class="nav-item" type="button" data-ark-view="' + k + '">' + labelOf(k) + '</button>'; }).join("") +
         '<div class="ark-nav-group">养成</div>' + ["plan", "check", "cost", "mastery"].map(function (k) { return '<button class="nav-item" type="button" data-ark-view="' + k + '">' + labelOf(k) + '</button>'; }).join("") +
-        '<div class="ark-nav-group">工具</div>' + ["recruit", "wiki", "assistant", "data", "gacha"].map(function (k) { return '<button class="nav-item" type="button" data-ark-view="' + k + '">' + labelOf(k) + '</button>'; }).join("");
+        '<div class="ark-nav-group">工具</div>' + ["recruit", "wiki", "data", "gacha"].map(function (k) { return '<button class="nav-item" type="button" data-ark-view="' + k + '">' + labelOf(k) + '</button>'; }).join("");
       var siteNav = document.getElementById("site-nav"); if (siteNav && siteNav.parentNode) siteNav.parentNode.insertBefore(nav, siteNav.nextSibling); else (document.getElementById("admin-sidebar") || document.body).appendChild(nav);
     }
     VIEWS.forEach(function (v) {

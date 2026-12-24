@@ -7680,7 +7680,7 @@
       var v = head.querySelector(".ver"); if (v) v.textContent = "ARK";
       var be = head.querySelector(".brand-en"); if (be) be.textContent = "Arknights";
       var h1 = head.querySelector("h1"); if (h1) h1.textContent = "明日方舟 · 工具手册";
-      var lede = head.querySelector(".lede"); if (lede) lede.textContent = "明日方舟独立页面：基建排班、计算器、手动排班、养成、公招、技能 Wiki 与本地数据工具。";
+      var lede = head.querySelector(".lede"); if (lede) lede.textContent = "明日方舟独立页面：基建排班、计算器、养成、公招、技能 Wiki 与本地数据工具。";
     }
     var mc = document.getElementById("meta-count"); if (mc) mc.textContent = "明日方舟工具";
     var mu = document.getElementById("meta-updated"); if (mu) mu.textContent = "本地数据";
@@ -10333,7 +10333,7 @@
     var el = document.getElementById("fx-overview"); if (!el) return;
     var isArk = document.body.dataset.game === "arknights";
     var views = isArk
-      ? [["ark:riic", "基建排班", "Ark 基建总览"], ["ark:calc", "基建计算器", "布局与预设排班"], ["ark:manual", "手动排班", "冲突校验/导入导出"], ["ark:plan", "养成规划", "培养队列"], ["ark:cost", "养成计算", "材料缺口"], ["ark:mastery", "专精规划", "省操作/极速"], ["ark:recruit", "公招计算", "标签组合"], ["ark:wiki", "技能Wiki", "PRTS 基建技能"], ["ark:assistant", "智能助理", "本地规则问答"], ["ark:data", "数据工具", "本地数据管理"], ["ark:gacha", "抽卡分析", "森空岛寻访统计"]]
+      ? [["ark:riic", "基建排班", "Ark 基建总览"], ["ark:calc", "基建计算器", "布局与预设排班"], ["ark:plan", "养成规划", "培养队列"], ["ark:cost", "养成计算", "材料缺口"], ["ark:mastery", "专精规划", "省操作/极速"], ["ark:recruit", "公招计算", "标签组合"], ["ark:wiki", "技能Wiki", "PRTS 基建技能"], ["ark:data", "数据工具", "本地数据管理"], ["ark:gacha", "抽卡分析", "森空岛寻访统计"]]
       : [["home", "首页", "概览与森空岛同步"], ["comps", "配队", "六流派 · 装备多方案"], ["wiki", "技能 Wiki", "35 名干员帝江号技能"], ["blueprints", "基建蓝图库", "按地图/地区 · 新手蓝图"], ["inventory", "BOX & 库存", "持有清单"], ["riic", "基建排班（帝江号）", "RIIC-Web 求解器"], ["gacha", "抽卡分析", "森空岛寻访统计"]];
     el.innerHTML = '<h2>一键总览</h2><div class="fx-overview-grid">' + views.map(function (v) {
       return '<button type="button" class="fx-overview-card" data-fx-overview-go="' + v[0] + '"><b>' + v[1] + '</b><small>' + v[2] + '</small></button>';
