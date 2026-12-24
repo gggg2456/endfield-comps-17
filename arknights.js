@@ -13,7 +13,7 @@
     levels: { mfg: 3, trade: 3, power: 3, control: 5 },
     schedule: null, manual: { rooms: {} }, plan: [], stock: {}, chat: "", krooster: "", gacha: null,
     calcRooms: null, calcSlot: null, pickQ: "", calcCleared: false, arkOps: null, arkOpsLoading: false, arkOpsTried: false,
-    matTab: "stage", matItem: "30012", matCostOp: "", matCostKind: "精二", matQ: "", shopPrice: "", shopQty: "1",
+    matTab: "stage", matItem: "30012", matCostOp: "", matCostKind: "精二", matCostStar: "all", matQ: "", shopPrice: "", shopQty: "1",
     masteryTarget: "", masteryBonus: 0, actStore: (ECON.activityStore || []), actStoreUpdated: "", actStoreLoading: false, actStoreFetched: false,
     pull: { jade: 0, originite: 0, single: 0, ten: 0, weekly: 0, weeks: 0, pity: 0 }
   };
@@ -614,19 +614,20 @@
     }
     // cost
     var kind = A.matCostKind || "精二"; var kinds = ["精一", "精二", "专一", "专二", "专三"];
+    var starFilter = A.matCostStar || "all"; var stars = [["all", "全部星级"], ["4", "4★"], ["5", "5★"], ["6", "6★"]];
     var opNames = OPS.filter(function (o) { return o.rarity >= 3; }).map(function (o) { return o.name; });
     if (!A.matCostOp || !BY[A.matCostOp]) A.matCostOp = opNames[0] || "";
     var op = BY[A.matCostOp]; var totals = costTotals(op, kind); var qty = costQty(totals);
     var sanity = 0, missing = 0; Object.keys(totals).forEach(function (id) { var v = matValueOf(id); if (v == null) missing += Number(totals[id] || 0); else sanity += v * Number(totals[id] || 0); });
     var matRows = Object.keys(totals).sort().map(function (id) { var v = matValueOf(id); return [matNameCell(ITEMS[id] || ("材料 " + id)), String(totals[id]), v == null ? '待补' : (v + ' 理智'), v == null ? '待补' : (Math.round(v * Number(totals[id]) * 10) / 10) + ' 理智']; });
-    var ranked = OPS.filter(function (o) { return o.rarity >= 4; }).map(function (o) { var tt = costTotals(o, kind); var cost = 0, miss = 0; Object.keys(tt).forEach(function (id) { var v = matValueOf(id); if (v == null) miss += tt[id]; else cost += v * tt[id]; }); return { name: o.name, rarity: o.rarity, qty: costQty(tt), cost: Math.round(cost * 10) / 10, miss: miss }; }).sort(function (a, b) { return b.cost - a.cost; }).slice(0, 12);
-    var rankRows = ranked.map(function (x) { return [esc(x.name), x.rarity + '★', String(x.qty), x.cost + ' 理智' + (x.miss ? '（部分待补）' : '')]; });
-    return head + '<div class="ark-toolbar"><select data-ark-mat-cost-op>' + opNames.map(function (n) { return '<option value="' + esc(n) + '"' + (n === A.matCostOp ? " selected" : "") + '>' + esc(n) + '</option>'; }).join("") + '</select><select data-ark-mat-cost-kind>' + kinds.map(function (k) { return '<option value="' + k + '"' + (k === kind ? " selected" : "") + '>' + k + '</option>'; }).join("") + '</select><span class="ark-muted">' + (op ? esc(op.name) + ' ' + esc(kind) + '：' + qty + ' 件材料 / 参考 ' + (Math.round(sanity * 10) / 10) + ' 理智' + (missing ? '（' + missing + ' 件价值待补）' : '') : '') + '</span></div>' +
+    var ranked = OPS.filter(function (o) { return o.rarity >= 4 && (starFilter === "all" || Number(o.rarity) === Number(starFilter)); }).map(function (o) { var tt = costTotals(o, kind); var cost = 0, miss = 0; Object.keys(tt).forEach(function (id) { var v = matValueOf(id); if (v == null) miss += tt[id]; else cost += v * tt[id]; }); return { name: o.name, rarity: o.rarity, qty: costQty(tt), cost: Math.round(cost * 10) / 10, miss: miss }; }).sort(function (a, b) { return b.cost - a.cost; }).slice(0, 12);
+    var rankRows = ranked.map(function (x) { return [esc(x.name), String(x.qty), x.cost + ' 理智' + (x.miss ? '（部分待补）' : '')]; });
+    return head + '<div class="ark-toolbar"><select data-ark-mat-cost-op>' + opNames.map(function (n) { return '<option value="' + esc(n) + '"' + (n === A.matCostOp ? " selected" : "") + '>' + esc(n) + '</option>'; }).join("") + '</select><select data-ark-mat-cost-kind>' + kinds.map(function (k) { return '<option value="' + k + '"' + (k === kind ? " selected" : "") + '>' + k + '</option>'; }).join("") + '</select><select data-ark-mat-cost-star>' + stars.map(function (x) { return '<option value="' + x[0] + '"' + (String(starFilter) === x[0] ? " selected" : "") + '>' + x[1] + '</option>'; }).join("") + '</select><span class="ark-muted">' + (op ? esc(op.name) + ' ' + esc(kind) + '：' + qty + ' 件材料 / 参考 ' + (Math.round(sanity * 10) / 10) + ' 理智' + (missing ? '（' + missing + ' 件价值待补）' : '') : '') + '</span></div>' +
       (matRows.length ? table(["材料", "数量", "参考单价", "参考总价值"], matRows) : '<div class="ark-card">该目标暂无材料数据（待补）</div>') +
       (function () {
-        var pool = OPS.filter(function (o) { return o.rarity >= 4; });
+        var pool = OPS.filter(function (o) { return o.rarity >= 4 && (starFilter === "all" || Number(o.rarity) === Number(starFilter)); });
         function kindCost(o, kd) { var tt = costTotals(o, kd); var cost = 0, miss = 0; Object.keys(tt).forEach(function (id) { var v = matValueOf(id); if (v == null) miss += tt[id]; else cost += v * tt[id]; }); return { cost: cost, miss: miss, qty: costQty(tt) }; }
-        var rarities = [4, 5, 6].map(function (r) {
+        var rarities = [4, 5, 6].filter(function (r) { return starFilter === "all" || Number(starFilter) === r; }).map(function (r) {
           var arr = pool.filter(function (o) { return Number(o.rarity) === r; }).map(function (o) { return kindCost(o, kind); });
           var avg = arr.length ? arr.reduce(function (a, x) { return a + x.cost; }, 0) / arr.length : 0;
           var missN = arr.filter(function (x) { return x.miss > 0; }).length;
@@ -662,11 +663,10 @@
         });
         var side = '<div class="ark-card cost-chart-card"><h3 class="home-sec">星级分布（' + esc(kind) + ' 平均参考花费）</h3>' + starBars +
           '<p class="ark-note">按 4★ / 5★ / 6★ 统计当前目标（' + esc(kind) + '）的平均材料参考理智花费；人数为该星级已收录干员数。</p></div>' +
-          '<div class="ark-card cost-chart-card"><h3 class="home-sec">专精性价比 · 星级区分</h3>' + table(["星级", "人数", "专一", "专二", "专三"], specRows) +
-          '<p class="ark-note">按星级统计专一到专三的平均材料参考理智花费；高亮列为当前所选目标。不含龙门币、技能 1–7 级与强度收益。</p></div>' +
+
           '<div class="ark-card cost-chart-card"><h3 class="home-sec">不同精英化（平均参考花费）</h3>' + eliteBars +
           '<p class="ark-note">精一 / 精二为全干员平均材料参考花费；高亮条为当前所选目标。不含龙门币、经验与强度收益。</p></div>';
-        return '<div class="ark-cost-layout"><div class="ark-cost-rank"><h3 class="home-sec">' + esc(kind) + ' 材料参考花费排行（前 12）</h3>' + table(["干员", "星级", "材料件数", "参考理智花费"], rankRows) + '</div><div class="ark-cost-side">' + side + '</div></div>' +
+        return '<div class="ark-cost-layout"><div class="ark-cost-rank"><h3 class="home-sec">' + esc((starFilter === "all" ? "" : starFilter + "★ ")) + esc(kind) + ' 材料参考花费排行（前 12）</h3>' + table(["干员", "材料件数", "参考理智花费"], rankRows) + '</div><div class="ark-cost-side">' + side + '</div></div>' +
           '<p class="ark-note">参考花费 = 各材料参考理智价值 × 数量之和；不含龙门币、经验、技能 1–7 级与强度收益，高花费不等于弱，仅作培养成本参考。</p>';
       })();
   };
@@ -869,6 +869,7 @@
     if (t.matches && t.matches("[data-ark-mat-item]")) { A.matItem = t.value; render(A.view); return; }
     if (t.matches && t.matches("[data-ark-mat-cost-op]")) { A.matCostOp = t.value; render(A.view); return; }
     if (t.matches && t.matches("[data-ark-mat-cost-kind]")) { A.matCostKind = t.value; render(A.view); return; }
+    if (t.matches && t.matches("[data-ark-mat-cost-star]")) { A.matCostStar = t.value; render(A.view); return; }
     if (t.matches && t.matches("[data-ark-cost-target]")) { A.costTarget = t.value; render(A.view); return; }
     if (t.matches && t.matches("[data-ark-cost-skill]")) { A.costSkill = t.value; render(A.view); return; }
     if (t.matches && t.matches("[data-ark-stock]")) { A.stock[t.getAttribute("data-ark-stock")] = Math.max(0, Number(t.value) || 0); save("ark_stock_v1", A.stock); render(A.view); return; }
