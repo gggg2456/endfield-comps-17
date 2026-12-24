@@ -12,7 +12,7 @@
     view: "home", box: [], layout: "243",
     levels: { mfg: 3, trade: 3, power: 3, control: 5 },
     schedule: null, manual: { rooms: {} }, plan: [], stock: {}, chat: "", krooster: "", gacha: null,
-    calcRooms: null, calcSlot: null, pickQ: "", arkOps: null, arkOpsLoading: false, arkOpsTried: false,
+    calcRooms: null, calcSlot: null, pickQ: "", calcCleared: false, arkOps: null, arkOpsLoading: false, arkOpsTried: false,
     matTab: "stage", matItem: "30012", matCostOp: "", matCostKind: "精二", matQ: "", shopPrice: "", shopQty: "1",
     masteryTarget: "", masteryBonus: 0, pull: { jade: 0, originite: 0, single: 0, ten: 0, weekly: 0, weeks: 0, pity: 0 }
   };
@@ -53,13 +53,14 @@
   }
   function calcRoomForOp(o, roomLabel) { return (o.base || []).some(function (b) { return b.room === roomLabel; }); }
   function calcRecommend() {
-    var m = calcEnsureRooms(); var used = {}; var b = boxOps(); if (!b.length) return false;
+    var m = calcEnsureRooms(); var used = {}; var b = boxOps(); var hasBox = b.length > 0; if (!b.length) b = OPS;
     calcRoomList().forEach(function (r) {
       var def = ROOM_DEFS[r.group]; var arr = m[r.key] || [];
       for (var i = 0; i < arr.length; i++) {
-        var cand = b.filter(function (o) { return !used[o.name] && calcRoomForOp(o, def.room); }).sort(function (a, c) { return (c.rarity - a.rarity) || (c.base.length - a.base.length); });
+        var bs = boxSet();
+        var cand = b.filter(function (o) { return !used[o.name] && calcRoomForOp(o, def.room); }).sort(function (a, c) { var ab = bs[a.name] ? 0 : 1, cb = bs[c.name] ? 0 : 1; if (ab !== cb) return ab - cb; return (c.rarity - a.rarity) || (c.base.length - a.base.length); });
         var pick = cand[0] || null;
-        if (!pick && (r.group === "dorm" || r.group === "control" || r.group === "office" || r.group === "workshop")) pick = b.filter(function (o) { return !used[o.name]; }).sort(function (a, c) { return c.rarity - a.rarity; })[0] || null;
+        if (!pick && (r.group === "dorm" || r.group === "control" || r.group === "office" || r.group === "workshop")) pick = b.filter(function (o) { return !used[o.name]; }).sort(function (a, c) { var ab = bs[a.name] ? 0 : 1, cb = bs[c.name] ? 0 : 1; if (ab !== cb) return ab - cb; return c.rarity - a.rarity; })[0] || null;
         arr[i] = pick ? pick.name : ""; if (pick) used[pick.name] = 1;
       }
       m[r.key] = arr;
@@ -84,20 +85,26 @@
   function baseRooms(o) { var r = {}; (o.base || []).forEach(function (b) { r[b.room] = 1; }); return Object.keys(r); }
   function roomNeeds() { var L = LAYOUTS[A.layout] || LAYOUTS["243"]; var rows = []; for (var i = 1; i <= L.mfg; i++) rows.push({ key: "mfg" + i, name: "制造站 " + i, room: "制造站" }); for (var j = 1; j <= L.trade; j++) rows.push({ key: "trade" + j, name: "贸易站 " + j, room: "贸易站" }); for (var k = 1; k <= L.power; k++) rows.push({ key: "power" + k, name: "发电站 " + k, room: "发电站" }); rows.push({ key: "control", name: "控制中枢", room: "控制中枢" }); return rows; }
   function pickForRoom(room, used) {
-    var cand = boxOps().filter(function (o) { return !used[o.name] && (o.base || []).some(function (b) { return b.room === room; }); });
-    cand.sort(function (a, b) { return (b.rarity - a.rarity) || (b.base.length - a.base.length) || a.name.localeCompare(b.name, "zh-Hans-CN"); });
+    var bs = boxSet(); var hasBox = boxOps().length > 0;
+    var cand = OPS.filter(function (o) { return !used[o.name] && (o.base || []).some(function (b) { return b.room === room; }); });
+    cand.sort(function (a, b) {
+      var ab = bs[a.name] ? 0 : 1, bb = bs[b.name] ? 0 : 1;
+      if (ab !== bb) return ab - bb;
+      return (b.rarity - a.rarity) || (b.base.length - a.base.length) || a.name.localeCompare(b.name, "zh-Hans-CN");
+    });
     return cand;
   }
   function generateSchedule() {
-    var rows = roomNeeds(); var out = [];
+    var rows = roomNeeds(); var out = []; var hasBox = boxOps().length > 0;
     rows.forEach(function (row) {
       var A_used = {}, B_used = {}; var a = [], b = [];
       var needA = row.room === "控制中枢" ? 2 : 3;
       var pool = pickForRoom(row.room, {});
       for (var i = 0; i < pool.length && a.length < needA; i++) { a.push(pool[i].name); A_used[pool[i].name] = 1; }
       pool = pickForRoom(row.room, A_used);
-      for (var j = 0; j < pool.length && b.length < needA; j++) b.push(pool[j].name);
-      out.push({ key: row.key, name: row.name, room: row.room, a: a, b: b, need: needA });
+      for (var j = 0; j < pool.length && b.length < needA; j++) { b.push(pool[j].name); B_used[pool[j].name] = 1; }
+      var usedFallback = !hasBox || a.concat(b).some(function (n) { return !boxSet()[n]; });
+      out.push({ key: row.key, name: row.name, room: row.room, a: a, b: b, need: needA, source: hasBox ? (usedFallback ? "box+fallback" : "box") : "all" });
     });
     return out;
   }
@@ -108,7 +115,7 @@
     return '<div class="ark-box-editor"><div class="ark-toolbar"><input type="search" data-ark-box-filter placeholder="搜索干员名/职业/星级…" aria-label="搜索干员"><label class="btn-ghost ark-file">文件导入 Box<input type="file" data-ark-file="box" accept=".json,.txt,.csv"></label><button class="btn-ghost" type="button" data-ark-act="box-export">导出 Box</button><button class="btn-ghost" type="button" data-ark-act="box-clear">清空 Box</button><span class="ark-muted">已选 ' + A.box.length + ' / ' + OPS.length + '</span></div><div class="ark-box-grid" id="ark-box-grid">' + rows + '</div></div>';
   }
   function table(head, rows) { return '<div class="riic-table-wrap ark-table-wrap"><table class="ark-table"><thead><tr>' + head.map(function (x) { return "<th>" + x + "</th>"; }).join("") + "</tr></thead><tbody>" + rows.map(function (r) { return "<tr>" + r.map(function (x) { return "<td>" + x + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table></div>"; }
-  function boxSummary() { var b = boxOps(); return '<div class="ark-card"><b>本地 Box</b><span>已选 ' + b.length + ' 名干员' + (b.length ? '：' + esc(b.slice(0, 12).map(function (o) { return o.name; }).join("、")) + (b.length > 12 ? "…" : "") : "（尚未选择；可在下方勾选或文件导入）") + '</span></div>'; }
+  function boxSummary() { var b = boxOps(); return '<div class="ark-card"><b>本地 Box</b><span>已选 ' + b.length + ' 名干员' + (b.length ? '：' + esc(b.slice(0, 12).map(function (o) { return o.name; }).join("、")) + (b.length > 12 ? "…" : "") : "（尚未选择；排班将使用全干员预设参考，可勾选或文件导入你的 Box）") + '</span></div>'; }
 
   var R = {};
   R.home = function () {
@@ -146,12 +153,16 @@
     return '<div class="ark-head"><h2>基建排班</h2><span class="arch-en">ARKNIGHTS BASE</span></div>' +
       '<p class="plan-note">布局：<b>' + esc(A.layout) + '</b>（制造/贸易/发电） · 设施等级：制造 ' + A.levels.mfg + ' / 贸易 ' + A.levels.trade + ' / 发电 ' + A.levels.power + ' / 控制中枢 ' + A.levels.control + '。</p>' + boxSummary() +
       '<div class="ark-toolbar"><button class="btn-ghost" type="button" data-ark-act="riic-generate">生成/刷新排班</button><button class="btn-ghost" type="button" data-ark-act="riic-save">保存排班</button></div>' +
-      '<p class="plan-note">按基建技能规则从本地 Box 推荐；<b>预设参考，非最优求解器结果</b>；同房间优先高星与技能数量，缺员标待补。</p>' +
+      '<p class="plan-note">' + (boxOps().length ? '按本地 Box 优先推荐，Box 缺少对应技能时用全干员补位参考' : '尚未导入本地 Box：以下为全干员预设参考（不是你的账号；导入 Box 后按你的 Box 重排）') + '；<b>预设参考，非最优求解器结果</b>。</p>' +
       table(["设施", "A 班", "B 班", "人数/需求"], rows) +
       '<h3 class="home-sec">本地 Box</h3>' + boxEditor(120) +
       '<h3 class="home-sec">切换布局</h3><div class="ark-toolbar"><select data-ark-select="layout">' + Object.keys(LAYOUTS).map(function (k) { return '<option value="' + k + '"' + (k === A.layout ? " selected" : "") + '>' + k + '（制造' + LAYOUTS[k].mfg + '/贸易' + LAYOUTS[k].trade + '/发电' + LAYOUTS[k].power + '）</option>'; }).join("") + '</select></div>';
   };
   R.calc = function () {
+    if (!A.calcCleared) {
+      var anyAssigned = false; if (A.calcRooms) Object.keys(A.calcRooms).forEach(function (k) { if (Array.isArray(A.calcRooms[k]) && A.calcRooms[k].some(Boolean)) anyAssigned = true; });
+      if (!anyAssigned) calcRecommend();
+    }
     var m = calcEnsureRooms(); var rooms = calcRoomList(); var sc = generateSchedule();
     var L = LAYOUTS[A.layout] || LAYOUTS["243"];
     var layoutBtns = Object.keys(LAYOUTS).map(function (k) { return '<button type="button" class="btn-ghost' + (k === A.layout ? " is-active" : "") + '" data-ark-act="calc-layout" data-ark-layout="' + k + '">' + k + '</button>'; }).join("");
@@ -167,12 +178,13 @@
     var presetRows = sc.map(function (r) { return [esc(r.name), "A：" + (r.a.join("、") || "待补") + "<br>B：" + (r.b.join("、") || "待补")]; });
     var html = '<div class="ark-head"><h2>基建计算器</h2><span class="arch-en">ARKNIGHTS BASE CALC</span></div><p class="plan-note">选择基建布局与设施等级，读取本地 Box（手动勾选 / 文件导入）；可在下方房间卡片里逐岗位选择干员，或点击「一键推荐」按基建技能规则填充（<b>预设参考</b>）。</p>' +
       '<div class="ark-toolbar"><span class="ark-muted">布局：</span>' + layoutBtns + levels + '</div>' +
+      '<div class="ark-card">' + (boxOpsCount ? ('本地 Box 已选 ' + boxOpsCount + ' 名：排班优先用你的 Box，缺对应技能时用全干员补位参考。') : '本地 Box 为空：当前使用<b>全干员预设参考</b>（不是你的账号）；可在下方勾选干员或导入 Box 后按你的 Box 重新推荐。') + '</div>' +
       '<div class="ark-toolbar"><label class="btn-ghost ark-file">导入 Box<input type="file" data-ark-file="box" accept=".json,.txt,.csv"></label><button class="btn-ghost" type="button" data-ark-act="calc-recommend">一键推荐（预设参考）</button><button class="btn-ghost" type="button" data-ark-act="calc-clear">清空排班</button><span class="ark-muted">本地 Box：' + boxOpsCount + ' 名</span></div>' +
       (conflicts.length ? '<p class="ark-err">冲突：' + esc(conflicts.join("；")) + '</p>' : '') +
       (activeRoom ? calcPickerHTML(activeRoom) : '') +
       '<div class="ark-room-grid">' + roomHtml + '</div>' +
       '<h3 class="home-sec">预设参考排班表（' + esc(A.layout) + '，制造' + L.mfg + '/贸易' + L.trade + '/发电' + L.power + '）</h3>' + table(["设施", "预设参考排班（A/B 班）"], presetRows) +
-      '<p class="ark-note">房间卡片内的操作只保存到本机 `ark_calc_rooms_v1`；完整求解器未接入，结果为规则预设参考，缺员显示待补。</p>';
+      '<p class="ark-note">房间卡片内的操作只保存到本机 `ark_calc_rooms_v1`；完整求解器未接入，结果为规则预设参考；只有对应房间完全没有可用干员时才显示待补。</p>';
     return html;
   };
   R.manual = function () {
@@ -668,7 +680,7 @@
     var a = act.getAttribute("data-ark-act");
     if (a === "calc-layout") { A.layout = act.getAttribute("data-ark-layout") || "243"; save("ark_layout_v1", A.layout); A.calcRooms = null; A.calcSlot = null; render("calc"); return; }
     if (a === "calc-recommend") { if (!calcRecommend()) { showToast("请先导入或勾选本地 Box"); } render("calc"); return; }
-    if (a === "calc-clear") { A.calcRooms = {}; try { localStorage.removeItem("ark_calc_rooms_v1"); } catch (e) {} A.calcSlot = null; render("calc"); return; }
+    if (a === "calc-clear") { A.calcRooms = {}; A.calcCleared = true; try { localStorage.removeItem("ark_calc_rooms_v1"); } catch (e) {} A.calcSlot = null; render("calc"); return; }
     if (a === "calc-picker-close") { A.calcSlot = null; render("calc"); return; }
     if (a === "ark-info-load") { loadArkInfo(); return; }
     if (a === "cost-refresh") { A.arkOpsTried = false; fetchArkOps(); return; }
