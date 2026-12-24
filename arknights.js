@@ -398,12 +398,36 @@
     var pNone = 1; for (var k = 1; k <= Math.min(total, 500); k++) { var rn = pity + k; var rr = rn <= 50 ? 2 : Math.min(100, 2 + (rn - 50) * 2); pNone *= (1 - rr / 100); }
     var atLeast = total > 0 ? (1 - pNone) * 100 : 0;
     var to300 = Math.max(0, 300 - total);
+    var parts = [
+      { name: "现有合成玉", val: jade, color: "#7CC4FF" },
+      { name: "源石折算", val: stone * 180, color: "#B58BFF" },
+      { name: "单抽凭证", val: single * 600, color: "#9ED8A7" },
+      { name: "十连凭证", val: ten * 6000, color: "#F0CE8A" },
+      { name: "未来周收入", val: futureJade, color: "#FF8E6B" }
+    ];
+    var totalVal = parts.reduce(function (a, x) { return a + x.val; }, 0);
+    var pie = "", legend = "";
+    if (totalVal > 0) {
+      var circ = 2 * Math.PI * 42, offset = 0;
+      parts.forEach(function (x) {
+        if (x.val <= 0) return;
+        var len = circ * x.val / totalVal, pct = (x.val / totalVal * 100);
+        pie += '<circle cx="60" cy="60" r="42" fill="none" stroke="' + x.color + '" stroke-width="18" stroke-dasharray="' + len.toFixed(2) + ' ' + circ.toFixed(2) + '" stroke-dashoffset="' + (-offset).toFixed(2) + '" transform="rotate(-90 60 60)"><title>' + esc(x.name) + '：' + x.val + ' 玉（' + pct.toFixed(1) + '%）</title></circle>';
+        offset += len;
+        legend += '<div class="ark-pie-item"><span class="ark-pie-dot" style="background:' + x.color + '"></span><span class="ark-pie-name">' + esc(x.name) + '</span><span class="ark-pie-val">' + x.val + ' 玉 · ' + Math.floor(x.val / 600) + ' 抽 · ' + pct.toFixed(1) + '%</span></div>';
+      });
+      pie = '<svg class="ark-pie" viewBox="0 0 120 120" role="img" aria-label="抽数来源占比饼图"><circle cx="60" cy="60" r="42" fill="none" stroke="#1B1F24" stroke-width="18"></circle>' + pie + '<text x="60" y="57" text-anchor="middle" fill="#E8EEF5" font-size="15" font-family="ui-monospace,monospace">' + total + '</text><text x="60" y="72" text-anchor="middle" fill="#8B98A8" font-size="8" font-family="ui-monospace,monospace">预计总抽数</text></svg>';
+    } else {
+      pie = '<svg class="ark-pie" viewBox="0 0 120 120" role="img" aria-label="暂无数据"><circle cx="60" cy="60" r="42" fill="none" stroke="#1B1F24" stroke-width="18"></circle><text x="60" y="63" text-anchor="middle" fill="#8B98A8" font-size="9" font-family="ui-monospace,monospace">暂无抽数</text></svg>';
+      legend = '<div class="ark-pie-item"><span class="ark-pie-name" style="color:var(--dim)">填写合成玉/源石/凭证或周收入后显示来源占比</span></div>';
+    }
     return '<div class="ark-card"><b>合计可抽：' + total + ' 抽</b>（现有 ' + currentPulls + ' 抽 + 未来 ' + futurePulls + ' 抽）<br>' +
       '合成玉等价合计：' + (currentJade + futureJade) + ' 玉<br>' +
       '距离 300 抽限定井还差：' + to300 + ' 抽' + (total >= 300 ? '（已够 1 井）' : '') + '<br>' +
       '当前垫抽 ' + pity + ' 抽 → 下一抽六星率 ' + rate + '%（50 抽后每抽 +2%，100% 封顶）<br>' +
       '预计到下一个六星还需约 ' + exp.toFixed(1) + ' 抽；这 ' + total + ' 抽内至少出 1 个六星的概率约 ' + atLeast.toFixed(1) + '%</div>' +
-      '<p class="ark-note">按明日方舟常规六星保底规则估算：前 50 抽 2%，第 51 抽起每抽 +2%；未计入限定池特殊规则/赠抽/签到，结果仅供参考。</p>';
+      '<div class="ark-card ark-pie-card"><div class="ark-pie-wrap">' + pie + '<div class="ark-pie-legend"><h3 class="home-sec">抽数来源占比</h3>' + legend + '</div></div></div>' +
+      '<p class="ark-note">按明日方舟常规六星保底规则估算：前 50 抽 2%，第 51 抽起每抽 +2%；未计入限定池特殊规则/赠抽/签到，结果仅供参考。饼图按合成玉等价来源统计，周收入计入“未来周收入”。</p>';
   }
   R.mat = function () {
     var tabs = [["stage", "关卡推荐"], ["shop", "商店性价比"], ["value", "物品价值表"], ["cost", "精英化与专精性价比"]];
