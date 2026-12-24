@@ -6,7 +6,10 @@
 <meta name="color-scheme" content="dark">
 <meta name="description" content="明日方舟：终末地 主流配队手册 · 物理 / 自然 / 冰 / 电 / 火 / 洛茜混伤 六个流派，主方案与副方案一览。">
 <title>终末地 · 主流配队手册</title>
-<link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAErElEQVR4nMVX3YtVVRT/rX2+7z13Js3Ajx4MMxuoKAxzyoIwUwxDcEQ0jVJf/CN667Wnnnwoy6/G0oyMPshQiIQgC2sMNQWbxKg0cc4993zcc/aKdc69zjjOjI53mBZsuHeffdbH77fW2uvQgoUPXzUMo8kAYxqFQMjzzDaVoZwwrIv9aXVApFL1HZMBzcwa/4OIbRPMRILINFNQesBktjyZfuMiRFw4MBECsikPScl5kGQK6+GEUa19+a1ln8vzk0JgPCmMU2EQYUAFUmKwUikxE0NhnaAZLL8rVS7PT8IJs2VozOhFmdaAbQNPL47FNsKYcGbA1sooDT25JFGOzcg0cPoXh/O8dKYdQMcUKAVqNIjfePNa19JHUyvIgDUr51z79bSdJTHh1W1BdXNf6MrZ7TtmDX24309mzNSUZcOOjCvMwuxEzwHDKGHetbMrygHUTGDz64HbaBBsh/HOzlo01KTi7JatgWeaXKB2pxSowlCrC41eokQg7b5H44vPKum5QTPXDKxe03DmP5Apy2L8dNLNvjvhpKJnyeLE6l0WW/WAWBmlDzzBEgpUm4Ii00etNgqWBbryj+JD/dVYETC3W6t1G+pOPVBQirFvVy3KCPBUgYLbzKhMxjF03qSfb0NByznoHPBrjI/6a/GfQ4oFhfWb6l53t6aKxzj6tZcOnLMy2X9hReT09KRGIySpGOqIAm4tKTPPYzp/ztRffu4lgkLP/MxYubphhyEhChX69/ixRD2rwrRhc92VfSmbjiigEUt6geMy9r1Xi+o5oBjY9FrgCYZ+TePwIT8evGJoQWHt+tCdPSenJMWNPn/XFLQl12DfZ/rhezc7ccItkm7pksR6qje20oRw+ZLBnx6uFDmyYHauXl4XOkGgpIqIO6WAR+YDA3t31aKcgEqRdHU3SQhVn/HBbj++lhDLCxu31D3Jj9GN6a4poBYKXV0aR7/y0oHzZdKteLHhLFyUGkQsnTA/dsxLRdkTj6Tm88sjW1Bol2RHFIxoTHT9usKBPX4B933VIumcel1B+sLed2tRAsAG8MrWwG1PGtwpBTyiMfldjI8P+sngVaVzDaztC91Z92qSJP32uNs8ecrOpBs+tyx2Hns8McL6cEl2RIGIeOo6TH9cNPSRT6qJoYCH5uZG38agQKHZJPTv9iMpwRkuY/uOIS9KCgduaUyTpuBGIurySt7/vh8NXLDw+6CJ3meSityKUpIHD/jxkW+8/NTPNubOy9375+VGqyRvaUzm3UxEMpC4HuPCBStftXzOvwaVl5ZXYQoC4lUvRd5fF0319yUTg5eNPAyJBSnwqMmX7uA6HtcJBkyZCTLkTQBJCjg2KGoQep+N1PZtQRHtj2csfvutbq5WmWRioslMRLcVmXxUmT8SYLvr6Wz4iNZExYFxpiSzk6G0eKloO21jINsBfjtr8bHjrtxhOHve0iPvhJuEiOnBRT1BFIbxVIzl7RlSOmOalvEaBhcJO9ac6FWrXmcUjBJql6nL8LwyHvk/0YRkjnB+ykS63x0ppFYVjOgzHctYisZRLryQSUoV3xpT5cBkRGybeZapStWfWX7TTB0StxH5giGd5fF/HbdvRxfJN5cAAAAASUVORK5CYII=">
+<link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="images/favicon.png">
+<link rel="apple-touch-icon" href="images/favicon-180.png">
+<link rel="manifest" href="site.webmanifest">
 <style>
   :root{
     --bg:#0C0D0F;
@@ -731,7 +734,9 @@
   .side-more summary{cursor:pointer;font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--dim);padding:4px 4px 6px}
   .side-more .nav-item{font-size:11px;color:var(--dim)}
   .side-more .nav-item em{font-style:normal;font-family:var(--mono);font-size:9px;color:#E0B45E;margin-left:4px}
-  .side-brand{display:flex;flex-direction:column;gap:2px;padding:4px 6px 14px;border-bottom:1px solid var(--line);margin-bottom:10px}
+  .side-brand{display:flex;flex-direction:row;align-items:center;gap:8px;padding:4px 6px 14px;border-bottom:1px solid var(--line);margin-bottom:10px}
+  .brand-text{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .brand-mark{width:28px;height:28px;border-radius:7px;flex:0 0 28px;object-fit:cover;display:block}
   .side-brand b{font-family:var(--mono);font-size:14px;color:var(--accent);letter-spacing:.08em}
   .side-brand span{font-size:10px;color:var(--dim)}
   .side-nav{display:flex;flex-direction:column;gap:4px}
@@ -784,7 +789,8 @@
   @media (max-width:900px){
     body{padding-left:0}
     .admin-sidebar{position:static;width:auto;flex-direction:row;flex-wrap:wrap;align-items:center;border-right:0;border-bottom:1px solid var(--line);padding:8px 12px;overflow:visible;gap:6px}
-    .side-brand{border-bottom:0;margin:0;padding:0 8px 0 0;flex-direction:row;align-items:baseline;gap:6px}
+    .side-brand{border-bottom:0;margin:0;padding:0 8px 0 0;flex-direction:row;align-items:center;gap:6px}
+    .brand-mark{width:24px;height:24px;flex:0 0 24px}
     .side-nav{flex-direction:row;flex-wrap:wrap;gap:4px;flex:1 1 auto}
     .side-group{display:none}
     .side-account{margin:0;border-top:0;padding:0;flex-direction:row;flex-wrap:wrap;align-items:center}
@@ -1057,7 +1063,7 @@
 <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="admin-sidebar">☰ 导航</button>
 <div id="nav-overlay" class="nav-overlay"></div>
 <aside id="admin-sidebar" class="admin-sidebar" aria-label="项目侧边栏">
-  <div class="side-brand"><b>Endfield</b><span>终末地</span></div>
+  <div class="side-brand"><img class="brand-mark" src="images/favicon.png" alt="EA 站点图标"><div class="brand-text"><b>Endfield</b><span>终末地</span></div></div>
   <div class="game-switch" role="tablist" aria-label="游戏切换">
     <button class="game-btn is-active" type="button" role="tab" aria-selected="true" data-game="endfield"><img class="game-icon" src="images/game-endfield.png" alt="" width="16" height="16"><span>明日方舟终末地</span></button>
     <button class="game-btn" type="button" role="tab" aria-selected="false" data-game="arknights"><img class="game-icon" src="images/game-arknights.png" alt="" width="16" height="16"><span>明日方舟</span></button>
@@ -9580,7 +9586,7 @@
     var mu = document.getElementById("meta-updated"); if (mu) mu.textContent = "本地数据";
     var ms = document.getElementById("meta-source"); if (ms) ms.textContent = "PRTS / 本地规则";
     var ub = document.getElementById("update-btn"); if (ub) ub.style.display = "none";
-    var brand = document.querySelector(".side-brand"); if (brand) brand.innerHTML = "<b>Arknights</b><span>明日方舟</span>";
+    var brand = document.querySelector(".side-brand"); if (brand) brand.innerHTML = '<img class="brand-mark" src="images/favicon.png" alt="EA 站点图标"><div class="brand-text"><b>Arknights</b><span>明日方舟</span></div>';
     var gs = document.getElementById("global-search");
     if (gs) { gs.value = ""; gs.disabled = true; gs.setAttribute("placeholder", "搜索干员 / 技能…"); }
     var res = document.getElementById("global-search-results"); if (res) res.hidden = true;
