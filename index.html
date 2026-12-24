@@ -963,6 +963,18 @@
   .ark-quick{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
   @media (max-width:679px){.ark-box-grid{grid-template-columns:1fr}.ark-table{min-width:520px}.ark-toolbar select,.ark-toolbar input{flex:1 1 100%;max-width:100%}}
 
+
+  .feedback-open{margin:6px 0 2px;border-top:1px solid var(--line);border-radius:0}
+  .feedback-box .ark-toolbar{margin-top:6px}
+  .fb-field{display:flex;flex-direction:column;gap:4px;margin:8px 0;font:11px var(--mono);color:var(--dim)}
+  .fb-field input,.fb-field select,.fb-field textarea{background:#0E1012;border:1px solid var(--line-strong);color:var(--text);font:12px var(--mono);padding:7px 8px;box-sizing:border-box;width:100%}
+  .fb-field textarea{min-height:110px;resize:vertical}
+  .fb-list{display:flex;flex-direction:column;gap:6px;max-height:180px;overflow:auto;margin:6px 0}
+  .fb-item{border:1px solid var(--line);background:#12161A;padding:6px 8px;font-size:11px;color:#C9D2DC}
+  .fb-item b{color:var(--text);font-weight:600}
+  .fb-item span{font:10px var(--mono);color:var(--dim);margin-left:6px}
+  .fb-item p{margin:3px 0 0;white-space:pre-wrap;color:var(--dim)}
+
   /* ---------- reduced motion ---------- */
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.001ms !important;animation-delay:0ms !important;transition-duration:.001ms !important}
@@ -994,6 +1006,7 @@
     <button class="nav-item" type="button" data-nav="inventory" data-view="inventory">BOX &amp; 库存</button>
     <button class="nav-item" type="button" data-nav="gacha" data-view="gacha">抽卡分析</button>
   </nav>
+  <button id="feedback-open" class="nav-item feedback-open" type="button" data-feedback-open>反馈中心</button>
   <div id="sidebar-account" class="side-account"></div>
 </aside>
 <header class="site-head">
@@ -9249,6 +9262,30 @@
   document.addEventListener("click", function (ev) {
     var t = ev.target;
     if (!t || !t.closest) return;
+    if (t.closest("[data-feedback-open]")) { openFeedbackModal(); return; }
+    if (t.closest("[data-feedback-close]")) { var fm0 = document.getElementById("feedback-modal"); if (fm0) fm0.hidden = true; return; }
+    var fbDel = t.closest("[data-feedback-del]"); if (fbDel) { var idx = Number(fbDel.getAttribute("data-feedback-del")); var rr = feedbackRead(); rr.splice(idx, 1); feedbackWrite(rr); feedbackRender(); return; }
+    if (t.closest("[data-feedback-copy]")) {
+      var fbt = document.getElementById("fb-title"), fbc = document.getElementById("fb-content"), fbs = document.getElementById("fb-type"), fbct = document.getElementById("fb-contact");
+      var txt = "[" + (fbs ? fbs.value : "反馈") + "] " + ((fbt && fbt.value) || "") + "\n页面：" + feedbackCtx() + "\n" + ((fbc && fbc.value) || "") + (((fbct && fbct.value)) ? "\n联系方式：" + fbct.value : "");
+      try { navigator.clipboard.writeText(txt).then(function () { var st = document.getElementById("fb-status"); if (st) st.textContent = "已复制反馈文本"; }, function () {}); } catch (e) {}
+      return;
+    }
+    if (t.closest("[data-feedback-submit]")) {
+      var ft = (document.getElementById("fb-title") || {}).value || ""; var fc = (document.getElementById("fb-content") || {}).value || "";
+      var fty = (document.getElementById("fb-type") || {}).value || "功能建议"; var fco = (document.getElementById("fb-contact") || {}).value || "";
+      var stEl = document.getElementById("fb-status");
+      if (!ft.trim() || !fc.trim()) { if (stEl) stEl.textContent = "请填写标题和详细内容"; return; }
+      var rec = { type: fty, title: ft.trim(), content: fc.trim(), contact: fco.trim(), page: feedbackCtx(), time: new Date().toLocaleString("zh-CN") };
+      var arr = feedbackRead(); arr.unshift(rec); feedbackWrite(arr);
+      var url = feedbackIssueUrl(rec);
+      if (stEl) stEl.innerHTML = '已保存到本机并尝试打开 GitHub 新建 Issue；若未弹出请 <a href="' + esc(url) + '" target="_blank" rel="noopener">点此打开 GitHub 提交</a>。';
+      try { window.open(url, "_blank", "noopener"); } catch (e) {}
+      var fbt2 = document.getElementById("fb-title"), fbc2 = document.getElementById("fb-content"); if (fbt2) fbt2.value = ""; if (fbc2) fbc2.value = "";
+      var keep = stEl ? stEl.innerHTML : "";
+      setTimeout(function () { feedbackRender(); var s2 = document.getElementById("fb-status"); if (s2) s2.innerHTML = keep; }, 30);
+      return;
+    }
     var navItem = t.closest("#site-nav [data-nav]");
     if (navItem) { openNavItem(navItem); return; }
     var ric2 = t.closest("[data-ric2]");
@@ -10656,6 +10693,44 @@
   if (ub) ub.addEventListener("click", checkForUpdate);
   var ocBtn = $("#open-chars");
   if (ocBtn) ocBtn.addEventListener("click", openChars);
+  var FEEDBACK_KEY = "ef_feedback_v1";
+  function feedbackRead() { try { var a = JSON.parse(localStorage.getItem(FEEDBACK_KEY) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  function feedbackWrite(a) { try { localStorage.setItem(FEEDBACK_KEY, JSON.stringify(a.slice(0, 40))); } catch (e) {} }
+  function feedbackCtx() {
+    var label = currentGame === "arknights" ? "明日方舟" : "终末地";
+    var view = currentGame === "arknights" ? (document.querySelector("#ark-nav .nav-item.is-active") || {}).textContent || "" : (document.querySelector("#site-nav .nav-item.is-active") || {}).textContent || "";
+    return label + (view ? " / " + view.trim() : "") + " · " + location.href.split("#")[0];
+  }
+  function feedbackIssueUrl(rec) {
+    var title = "[" + rec.type + "] " + rec.title;
+    var body = "反馈类型：" + rec.type + "\n页面：" + rec.page + "\n\n" + rec.content + (rec.contact ? "\n\n联系方式：" + rec.contact : "") + "\n\n---\n（由站内反馈中心生成，请确认不含隐私信息）";
+    return "https://github.com/gggg2456/endfield-comps-17/issues/new?title=" + encodeURIComponent(title) + "&body=" + encodeURIComponent(body);
+  }
+  function feedbackRender() {
+    var m = document.getElementById("feedback-modal"); if (!m) return;
+    var recs = feedbackRead();
+    var list = recs.length ? recs.map(function (r, i) { return '<div class="fb-item"><b>' + esc(r.type + " / " + r.title) + '</b><span>' + esc(r.time) + '</span><p>' + esc((r.content || "").slice(0, 160)) + '</p><button class="btn-ghost" type="button" data-feedback-del="' + i + '">删除</button></div>'; }).join("") : '<div class="plan-note">还没有本地反馈记录。</div>';
+    m.innerHTML = '<div class="modal-box feedback-box"><button class="modal-close" type="button" data-feedback-close>关闭</button><h3>反馈中心</h3>' +
+      '<p class="plan-note">遇到问题或有建议可在这里反馈：内容会先保存到本机，并打开 GitHub Issue 新建页提交；反馈公开，请勿填写账号凭证等隐私信息。</p>' +
+      '<div class="fb-field">反馈类型<select id="fb-type"><option value="功能建议">功能建议</option><option value="内容纠错">内容纠错</option><option value="Bug 反馈">Bug 反馈</option><option value="数据问题">数据问题</option><option value="其他">其他</option></select></div>' +
+      '<div class="fb-field">标题<input id="fb-title" type="text" maxlength="80" placeholder="一句话概括问题或建议"></div>' +
+      '<div class="fb-field">详细内容<textarea id="fb-content" maxlength="2000" placeholder="请描述复现步骤、涉及页面/干员/蓝图码、期望结果等"></textarea></div>' +
+      '<div class="fb-field">联系方式（可选）<input id="fb-contact" type="text" maxlength="100" placeholder="QQ / 邮箱 / B站，方便回复"></div>' +
+      '<div class="ark-toolbar"><button class="btn-ghost" type="button" data-feedback-submit>保存并在 GitHub 提交</button><button class="btn-ghost" type="button" data-feedback-copy>复制反馈文本</button><a class="btn-ghost" href="https://github.com/gggg2456/endfield-comps-17/issues" target="_blank" rel="noopener">查看全部公开反馈 ↗</a></div>' +
+      '<p class="plan-note" id="fb-status"></p><div class="bp-sec">我的本机反馈记录</div><div class="fb-list">' + list + '</div>' +
+      '<div class="bp-sec">近期公开反馈</div><div class="fb-list" id="fb-public">正在读取 GitHub Issues…</div></div>';
+    m.hidden = false;
+    fetch("https://api.github.com/repos/gggg2456/endfield-comps-17/issues?state=all&per_page=8&sort=updated", { headers: { "Accept": "application/vnd.github+json" } }).then(function (r) { return r.ok ? r.json() : []; }).then(function (arr) {
+      var box = document.getElementById("fb-public"); if (!box) return;
+      if (!Array.isArray(arr) || !arr.length) { box.innerHTML = '<div class="plan-note">暂无公开反馈，或 GitHub 接口暂时限流。</div>'; return; }
+      box.innerHTML = arr.map(function (x) { return '<div class="fb-item"><b><a href="' + esc(x.html_url) + '" target="_blank" rel="noopener">' + esc(x.title) + '</a></b><span>' + (x.state === "closed" ? "已关闭" : "开放中") + ' · ' + esc((x.created_at || "").slice(0, 10)) + '</span></div>'; }).join("");
+    }).catch(function () { var box = document.getElementById("fb-public"); if (box) box.textContent = "读取公开反馈失败（可点上方链接前往 GitHub Issues 查看）。"; });
+  }
+  function openFeedbackModal() {
+    var m = document.getElementById("feedback-modal");
+    if (!m) { m = document.createElement("div"); m.id = "feedback-modal"; m.className = "modal"; m.hidden = true; document.body.appendChild(m); }
+    feedbackRender();
+  }
   sklandRestoreProfile();
   boot();
   (function firstSklandPrompt() {

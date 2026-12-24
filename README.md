@@ -482,3 +482,8 @@ python tools/make_report.py        # 回填 P0-EXEC.yml（90 行 P0）/ P1-TARGE
 
 - 明日方舟 `/api/skland/ark-info` 现在返回 `operators`（干员名/星级/等级/精英化/技能专精/模组列表，来自 player.getInfo 的 chars + charInfoMap）。
 - 养成计算自动读取森空岛已同步干员：下拉优先显示已拥有干员及当前「精二 Lv.xx」状态，目标默认按当前练度推荐（未精二→精二，已精二→专三）；已精一/精二/已专精的材料自动扣除，只算缺口；未登录可手动选择全部干员。
+
+## 反馈中心（纯静态，免后端）
+
+- 侧边栏新增「反馈中心」按钮（终末地/明日方舟模式均可见）。弹窗支持：选择反馈类型、标题、详细内容、可选联系方式；提交时先在 localStorage `ef_feedback_v1` 保存本地记录，并打开 GitHub Issue 新建页（仓库公开，需 GitHub 账号；不经过任何自建后端）；同时提供「复制反馈文本」、查看全部公开反馈链接、读取最近 GitHub Issues 列表；本机记录可删除。
+- 该功能纯静态，不需要 Netlify 后端部署，不消耗 Netlify credits。
