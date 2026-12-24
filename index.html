@@ -941,6 +941,21 @@
 
   .ark-wiki-name{display:inline-flex;align-items:center;gap:6px}
   .ark-wiki-avatar{width:36px;height:36px;border-radius:4px;object-fit:cover;background:#0E1012;flex:0 0 36px}
+
+  .ark-room-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin:10px 0}
+  .ark-room{border:1px solid var(--line);background:var(--panel);padding:10px 12px}
+  .ark-room-head{display:flex;justify-content:space-between;gap:6px;font:11px var(--mono);color:#C9D2DC;margin-bottom:8px}
+  .ark-room-head span{color:var(--dim)}
+  .ark-slots{display:flex;flex-wrap:wrap;gap:5px}
+  .ark-slot{min-width:58px;flex:1 1 58px;min-height:30px;border:1px dashed var(--line-strong);background:#0E1012;color:var(--dim);font:11px var(--mono);cursor:pointer;padding:4px 5px}
+  .ark-slot.is-filled{border-style:solid;border-color:var(--accent);color:var(--text)}
+  .ark-slot:hover{border-color:var(--accent)}
+  .ark-picker{border:1px solid var(--accent);background:#111418;padding:10px 12px;margin:10px 0}
+  .ark-picker-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;margin-bottom:6px}
+  .ark-picker-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:5px;max-height:260px;overflow:auto;margin-top:6px}
+  .ark-pick-item{display:flex;flex-direction:column;gap:2px;text-align:left;border:1px solid var(--line);background:var(--panel);color:#C9D2DC;padding:6px 8px;cursor:pointer;font-size:11px}
+  .ark-pick-item:hover{border-color:var(--accent)}
+  .ark-pick-item span{font:10px var(--mono);color:var(--dim)}
   .ark-skill{margin:4px 0}
   .ark-skill span{font:10px var(--mono);color:var(--accent)}
   .ark-chat{border:1px solid var(--line);background:var(--panel);padding:10px 12px;margin:10px 0;font-size:12px;line-height:1.6}

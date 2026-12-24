@@ -10,9 +10,10 @@
   var A = {
     view: "home", box: [], layout: "243",
     levels: { mfg: 3, trade: 3, power: 3, control: 5 },
-    schedule: null, manual: { rooms: {} }, plan: [], stock: {}, chat: "", krooster: "", gacha: null
+    schedule: null, manual: { rooms: {} }, plan: [], stock: {}, chat: "", krooster: "", gacha: null,
+    calcRooms: null, calcSlot: null, pickQ: ""
   };
-  var LAYOUTS = { "243": { mfg: 2, trade: 4, power: 3 }, "153": { mfg: 1, trade: 5, power: 3 }, "252": { mfg: 2, trade: 5, power: 2 }, "333": { mfg: 3, trade: 3, power: 3 }, "342": { mfg: 3, trade: 4, power: 2 } };
+  var LAYOUTS = { "243": { mfg: 2, trade: 4, power: 3 }, "153": { mfg: 1, trade: 5, power: 3 }, "252": { mfg: 2, trade: 5, power: 2 }, "333": { mfg: 3, trade: 3, power: 3 }, "342": { mfg: 3, trade: 4, power: 2 }, "423": { mfg: 4, trade: 2, power: 3 } };
   var ROOM_LABEL = { "制造站": "制造站", "贸易站": "贸易站", "发电站": "发电站", "控制中枢": "控制中枢", "会客室": "会客室", "办公室": "办公室", "训练室": "训练室", "加工站": "加工站", "宿舍": "宿舍" };
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function load() {
@@ -22,7 +23,57 @@
     try { var m = JSON.parse(localStorage.getItem("ark_manual_v1") || "null"); if (m && m.rooms) A.manual = m; } catch (e) {}
     try { var p = JSON.parse(localStorage.getItem("ark_plan_v1") || "[]"); if (Array.isArray(p)) A.plan = p; } catch (e) {}
     try { var st = JSON.parse(localStorage.getItem("ark_stock_v1") || "{}"); if (st && typeof st === "object") A.stock = st; } catch (e) {}
+    try { var cr = JSON.parse(localStorage.getItem("ark_calc_rooms_v1") || "null"); if (cr && typeof cr === "object") A.calcRooms = cr; } catch (e) {}
   }
+  var ROOM_DEFS = { control: { name: "控制中枢", room: "控制中枢", slots: 5 }, trade: { name: "贸易站", room: "贸易站", slots: 3 }, mfg: { name: "制造站", room: "制造站", slots: 3 }, power: { name: "发电站", room: "发电站", slots: 1 }, meeting: { name: "会客室", room: "会客室", slots: 2 }, training: { name: "训练室", room: "训练室", slots: 2 }, recycle: { name: "回收站", room: "回收站", slots: 2 }, dorm: { name: "宿舍", room: "宿舍", slots: 5 }, office: { name: "办公室", room: "办公室", slots: 1 }, workshop: { name: "加工站", room: "加工站", slots: 1 } };
+  function calcRoomList() {
+    var L = LAYOUTS[A.layout] || LAYOUTS["243"]; var out = [{ key: "control", group: "control", idx: 1 }];
+    for (var i = 1; i <= L.trade; i++) out.push({ key: "trade" + i, group: "trade", idx: i });
+    for (var j = 1; j <= L.mfg; j++) out.push({ key: "mfg" + j, group: "mfg", idx: j });
+    for (var k = 1; k <= L.power; k++) out.push({ key: "power" + k, group: "power", idx: k });
+    out.push({ key: "meeting", group: "meeting", idx: 1 }, { key: "training", group: "training", idx: 1 }, { key: "recycle", group: "recycle", idx: 1 });
+    for (var d = 1; d <= 4; d++) out.push({ key: "dorm" + d, group: "dorm", idx: d });
+    out.push({ key: "office", group: "office", idx: 1 }, { key: "workshop", group: "workshop", idx: 1 });
+    return out;
+  }
+  function calcEnsureRooms() {
+    if (!A.calcRooms || typeof A.calcRooms !== "object") A.calcRooms = {};
+    calcRoomList().forEach(function (r) { var def = ROOM_DEFS[r.group]; if (!Array.isArray(A.calcRooms[r.key])) A.calcRooms[r.key] = new Array(def.slots).fill(""); if (A.calcRooms[r.key].length < def.slots) A.calcRooms[r.key].push(""); if (A.calcRooms[r.key].length > def.slots) A.calcRooms[r.key] = A.calcRooms[r.key].slice(0, def.slots); });
+    return A.calcRooms;
+  }
+  function calcRoomName(r) { var def = ROOM_DEFS[r.group]; return def.name === "控制中枢" ? "控制中枢" : def.name + " " + r.idx; }
+  function calcConflicts() {
+    var m = calcEnsureRooms(); var seen = {}, out = [];
+    calcRoomList().forEach(function (r) { (m[r.key] || []).forEach(function (n) { if (!n) return; if (seen[n]) out.push(n + " 在多个房间/岗位重复"); seen[n] = 1; }); });
+    return out;
+  }
+  function calcRoomForOp(o, roomLabel) { return (o.base || []).some(function (b) { return b.room === roomLabel; }); }
+  function calcRecommend() {
+    var m = calcEnsureRooms(); var used = {}; var b = boxOps(); if (!b.length) return false;
+    calcRoomList().forEach(function (r) {
+      var def = ROOM_DEFS[r.group]; var arr = m[r.key] || [];
+      for (var i = 0; i < arr.length; i++) {
+        var cand = b.filter(function (o) { return !used[o.name] && calcRoomForOp(o, def.room); }).sort(function (a, c) { return (c.rarity - a.rarity) || (c.base.length - a.base.length); });
+        var pick = cand[0] || null;
+        if (!pick && (r.group === "dorm" || r.group === "control" || r.group === "office" || r.group === "workshop")) pick = b.filter(function (o) { return !used[o.name]; }).sort(function (a, c) { return c.rarity - a.rarity; })[0] || null;
+        arr[i] = pick ? pick.name : ""; if (pick) used[pick.name] = 1;
+      }
+      m[r.key] = arr;
+    });
+    A.calcRooms = m; save("ark_calc_rooms_v1", m); return true;
+  }
+  function calcPickerHTML(room) {
+    var q = (A.pickQ || "").trim().toLowerCase(); var bs = boxSet();
+    var def = ROOM_DEFS[room.group];
+    var list = OPS.filter(function (o) { if (q && (o.name + " " + o.profession + " " + o.rarity).toLowerCase().indexOf(q) < 0) return false; return true; });
+    list.sort(function (a, c) { var ab = bs[a.name] ? 0 : 1, cb = bs[c.name] ? 0 : 1; if (ab !== cb) return ab - cb; var am = calcRoomForOp(a, def.room) ? 0 : 1, cm = calcRoomForOp(c, def.room) ? 0 : 1; if (am !== cm) return am - cm; return (c.rarity - a.rarity) || a.name.localeCompare(c.name, "zh-Hans-CN"); });
+    var rows = list.slice(0, 80).map(function (o) {
+      var sk = (o.base || []).filter(function (b) { return b.room === def.room; }).map(function (b) { return b.name; }).join("、");
+      return '<button type="button" class="ark-pick-item" data-ark-pick="' + esc(o.name) + '"><b>' + esc(o.name) + '</b><span>' + o.rarity + '★ ' + esc(o.profession) + (sk ? " · " + esc(sk) : "") + '</span></button>';
+    }).join("");
+    return '<div class="ark-picker"><div class="ark-picker-head"><b>选择干员 · ' + esc(calcRoomName(room)) + '</b><button class="btn-ghost" type="button" data-ark-act="calc-picker-close">关闭</button></div><div class="ark-toolbar"><input type="search" data-ark-pick-search placeholder="搜索干员名 / 职业 / 星级…" value="' + esc(A.pickQ || "") + '"><button class="btn-ghost" type="button" data-ark-pick-clear>移除当前岗位</button></div><div class="ark-picker-list">' + (rows || '<div class="ark-card">没有匹配干员</div>') + '</div></div>';
+  }
+
   function save(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
   function boxSet() { var o = {}; A.box.forEach(function (n) { o[n] = 1; }); return o; }
   function boxOps() { var s = boxSet(); return OPS.filter(function (o) { return s[o.name]; }); }
@@ -96,15 +147,28 @@
       '<h3 class="home-sec">切换布局</h3><div class="ark-toolbar"><select data-ark-select="layout">' + Object.keys(LAYOUTS).map(function (k) { return '<option value="' + k + '"' + (k === A.layout ? " selected" : "") + '>' + k + '（制造' + LAYOUTS[k].mfg + '/贸易' + LAYOUTS[k].trade + '/发电' + LAYOUTS[k].power + '）</option>'; }).join("") + '</select></div>';
   };
   R.calc = function () {
-    var sc = generateSchedule(); var L = LAYOUTS[A.layout];
-    var rows = sc.map(function (r) { return [esc(r.name), esc(r.room), "A：" + (r.a.join("、") || "待补") + "<br>B：" + (r.b.join("、") || "待补")]; });
-    return '<div class="ark-head"><h2>基建计算器</h2><span class="arch-en">ARKNIGHTS BASE CALC</span></div><p class="plan-note">选择基建布局与设施等级，读取本地 Box（手动勾选 / 文件导入）生成规则推荐排班表；<b>预设参考</b>，按规则生成预设排班。</p>' +
-      '<div class="ark-toolbar"><label>基建布局<select data-ark-select="layout">' + Object.keys(LAYOUTS).map(function (k) { return '<option value="' + k + '"' + (k === A.layout ? " selected" : "") + '>' + k + '</option>'; }).join("") + '</select></label>' +
-      [["mfg", "制造站等级", 3], ["trade", "贸易站等级", 3], ["power", "发电站等级", 3], ["control", "控制中枢等级", 5]].map(function (x) { return '<label>' + x[1] + '<select data-ark-select="level:' + x[0] + '">' + [1, 2, 3, 4, 5].slice(0, x[2]).map(function (n) { return '<option value="' + n + '"' + (Number(A.levels[x[0]]) === n ? " selected" : "") + '>' + n + ' 级</option>'; }).join("") + '</select></label>'; }).join("") + '</div>' +
-      '<p class="plan-note">当前布局 ' + esc(A.layout) + '：制造站 ' + L.mfg + ' 间 / 贸易站 ' + L.trade + ' 间 / 发电站 ' + L.power + ' 间；共 ' + sc.length + ' 个设施。</p>' +
-      table(["设施", "房间", "预设参考排班"], rows) +
-      '<h3 class="home-sec">本地 Box</h3>' + boxEditor(120) +
-      '<p class="ark-note">运营数值/完整求解器（PRTS/RIIC 求解器）未接入；此处只做布局与技能覆盖推荐，缺项标“待补”。</p>';
+    var m = calcEnsureRooms(); var rooms = calcRoomList(); var sc = generateSchedule();
+    var L = LAYOUTS[A.layout] || LAYOUTS["243"];
+    var layoutBtns = Object.keys(LAYOUTS).map(function (k) { return '<button type="button" class="btn-ghost' + (k === A.layout ? " is-active" : "") + '" data-ark-act="calc-layout" data-ark-layout="' + k + '">' + k + '</button>'; }).join("");
+    var levels = '<label>制造站等级<select data-ark-select="level:mfg">' + [1,2,3].map(function (n) { return '<option value="' + n + '"' + (Number(A.levels.mfg) === n ? " selected" : "") + '>' + n + ' 级</option>'; }).join("") + '</select></label><label>贸易站等级<select data-ark-select="level:trade">' + [1,2,3].map(function (n) { return '<option value="' + n + '"' + (Number(A.levels.trade) === n ? " selected" : "") + '>' + n + ' 级</option>'; }).join("") + '</select></label><label>发电站等级<select data-ark-select="level:power">' + [1,2,3].map(function (n) { return '<option value="' + n + '"' + (Number(A.levels.power) === n ? " selected" : "") + '>' + n + ' 级</option>'; }).join("") + '</select></label>';
+    var roomHtml = rooms.map(function (r) {
+      var def = ROOM_DEFS[r.group]; var arr = (m[r.key] || []).slice(); while (arr.length < def.slots) arr.push("");
+      var filled = arr.filter(Boolean).length;
+      return '<div class="ark-room" data-room="' + esc(r.key) + '"><div class="ark-room-head"><b>' + esc(calcRoomName(r)) + '</b><span>' + filled + '/' + def.slots + '</span></div><div class="ark-slots">' + arr.map(function (n, idx) { return '<button type="button" class="ark-slot' + (n ? " is-filled" : "") + '" data-ark-slot="' + esc(r.key) + '|' + idx + '">' + (n ? esc(n) : "+") + '</button>'; }).join("") + '</div></div>';
+    }).join("");
+    var activeRoom = null; if (A.calcSlot) { var parts = String(A.calcSlot).split("|"); rooms.forEach(function (r) { if (r.key === parts[0]) activeRoom = r; }); }
+    var conflicts = calcConflicts();
+    var boxOpsCount = boxOps().length;
+    var presetRows = sc.map(function (r) { return [esc(r.name), "A：" + (r.a.join("、") || "待补") + "<br>B：" + (r.b.join("、") || "待补")]; });
+    var html = '<div class="ark-head"><h2>基建计算器</h2><span class="arch-en">ARKNIGHTS BASE CALC</span></div><p class="plan-note">选择基建布局与设施等级，读取本地 Box（手动勾选 / 文件导入）；可在下方房间卡片里逐岗位选择干员，或点击「一键推荐」按基建技能规则填充（<b>预设参考</b>）。</p>' +
+      '<div class="ark-toolbar"><span class="ark-muted">布局：</span>' + layoutBtns + levels + '</div>' +
+      '<div class="ark-toolbar"><label class="btn-ghost ark-file">导入 Box<input type="file" data-ark-file="box" accept=".json,.txt,.csv"></label><button class="btn-ghost" type="button" data-ark-act="calc-recommend">一键推荐（预设参考）</button><button class="btn-ghost" type="button" data-ark-act="calc-clear">清空排班</button><span class="ark-muted">本地 Box：' + boxOpsCount + ' 名</span></div>' +
+      (conflicts.length ? '<p class="ark-err">冲突：' + esc(conflicts.join("；")) + '</p>' : '') +
+      (activeRoom ? calcPickerHTML(activeRoom) : '') +
+      '<div class="ark-room-grid">' + roomHtml + '</div>' +
+      '<h3 class="home-sec">预设参考排班表（' + esc(A.layout) + '，制造' + L.mfg + '/贸易' + L.trade + '/发电' + L.power + '）</h3>' + table(["设施", "预设参考排班（A/B 班）"], presetRows) +
+      '<p class="ark-note">房间卡片内的操作只保存到本机 `ark_calc_rooms_v1`；完整求解器未接入，结果为规则预设参考，缺员显示待补。</p>';
+    return html;
   };
   R.manual = function () {
     var rooms = roomNeeds(); var m = A.manual.rooms || {};
@@ -398,8 +462,17 @@
     if (t.closest('[data-ark-act="ark-home-refresh"]')) { loadArkHomeInfo(); return; }
     var q = t.closest("[data-ark-quick]"); if (q) { A.chatQ = q.getAttribute("data-ark-quick"); A.chat = assistantReply(A.chatQ, "assistant"); render(A.view); return; }
     var kq = t.closest("[data-ark-krooster-quick]"); if (kq) { A.kroosterQ = kq.getAttribute("data-ark-krooster-quick"); A.krooster = assistantReply(A.kroosterQ, "krooster"); render(A.view); return; }
+    var slotBtn = t.closest("[data-ark-slot]");
+    if (slotBtn) { A.calcSlot = slotBtn.getAttribute("data-ark-slot"); A.pickQ = ""; render("calc"); return; }
+    if (t.closest("[data-ark-pick-clear]")) { if (A.calcSlot) { var pp = String(A.calcSlot).split("|"); var mm = calcEnsureRooms(); if (mm[pp[0]]) mm[pp[0]][Number(pp[1]) || 0] = ""; save("ark_calc_rooms_v1", mm); } A.calcSlot = null; render("calc"); return; }
+    var pickBtn = t.closest("[data-ark-pick]");
+    if (pickBtn) { if (A.calcSlot) { var pp2 = String(A.calcSlot).split("|"); var m2 = calcEnsureRooms(); if (m2[pp2[0]]) m2[pp2[0]][Number(pp2[1]) || 0] = pickBtn.getAttribute("data-ark-pick") || ""; save("ark_calc_rooms_v1", m2); } A.calcSlot = null; render("calc"); return; }
     var act = t.closest("[data-ark-act]"); if (!act) return;
     var a = act.getAttribute("data-ark-act");
+    if (a === "calc-layout") { A.layout = act.getAttribute("data-ark-layout") || "243"; save("ark_layout_v1", A.layout); A.calcRooms = null; A.calcSlot = null; render("calc"); return; }
+    if (a === "calc-recommend") { if (!calcRecommend()) { showToast("请先导入或勾选本地 Box"); } render("calc"); return; }
+    if (a === "calc-clear") { A.calcRooms = {}; try { localStorage.removeItem("ark_calc_rooms_v1"); } catch (e) {} A.calcSlot = null; render("calc"); return; }
+    if (a === "calc-picker-close") { A.calcSlot = null; render("calc"); return; }
     if (a === "ark-info-load") { loadArkInfo(); return; }
     if (a === "box-clear") { A.box = []; save("ark_box_v1", A.box); render(A.view); return; }
     if (a === "box-export") { try { var blob = new Blob([JSON.stringify({ game: "arknights", owned: A.box }, null, 2)], { type: "application/json" }); var dl = document.createElement("a"); dl.href = URL.createObjectURL(blob); dl.download = "arknights-box.json"; document.body.appendChild(dl); dl.click(); dl.remove(); } catch (e) {} return; }
@@ -447,6 +520,7 @@
   });
   document.addEventListener("input", function (ev) {
     var t = ev.target; if (!t) return;
+    if (t.matches && t.matches("[data-ark-pick-search]")) { A.pickQ = t.value; var picker = document.querySelector(".ark-picker-list"); if (picker) { clearTimeout(A.pickT); A.pickT = setTimeout(function () { render("calc"); }, 220); } return; }
     if (t.matches && t.matches("[data-ark-wiki-q]")) { clearTimeout(A.wikiT); A.wikiT = setTimeout(function () { A.wikiQ = t.value; render("wiki"); }, 250); return; }
     if (t.matches && t.matches("[data-ark-box-filter]")) {
       var q = t.value.trim().toLowerCase(); var grid = document.getElementById("ark-box-grid"); if (!grid) return;
