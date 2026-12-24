@@ -913,7 +913,7 @@
   @media (max-width:900px){.game-switch{display:flex;margin:0}.game-btn{padding:4px 8px;font-size:10px}}
 
 
-  .ark-nav{display:flex;flex-direction:column;gap:4px}
+  .ark-nav{display:flex;flex-direction:column;gap:4px;position:relative}
   .ark-nav-group{font:10px var(--mono);color:var(--accent);letter-spacing:.08em;margin:8px 0 2px;padding:0 4px}
   .ark-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}
   .ark-head h2{margin:0;font-size:20px}
@@ -7695,6 +7695,7 @@
       window.scrollTo(0, 0);
     }
     $$(".game-btn").forEach(function (b) { var on = b.getAttribute("data-game") === currentGame; b.classList.toggle("is-active", on); b.setAttribute("aria-selected", on ? "true" : "false"); });
+    if (typeof fxSchedule === "function") fxSchedule();
   }
   function openNavItem(btn) {
     try { var _sb = document.getElementById("admin-sidebar"), _ov = document.getElementById("nav-overlay"), _nt = document.getElementById("nav-toggle"); if (_sb) _sb.classList.remove("is-open"); if (_ov) _ov.classList.remove("is-open"); if (_nt) _nt.setAttribute("aria-expanded", "false"); } catch (e) {}
