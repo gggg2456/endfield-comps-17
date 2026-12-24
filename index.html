@@ -1161,6 +1161,29 @@
   .ai-note{font:10px var(--mono);color:var(--dim);line-height:1.6;margin:6px 0 0}
   @media (max-width:679px){.ai-fab{right:10px;bottom:12px;padding:4px 5px 5px}.ai-fab img{width:46px;height:46px}}
 
+
+  .riic-room-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin:10px 0}
+  .riic-room-card{border:1px solid var(--line);background:var(--panel);padding:12px;display:flex;flex-direction:column;gap:8px}
+  .riic-room-card.room-center{border-color:rgba(124,196,255,.55)}
+  .riic-room-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .riic-room-head b{font-size:14px;color:var(--text)}
+  .riic-room-head span{font:10px var(--mono);color:var(--dim)}
+  .riic-room-kpi{display:flex;gap:6px;flex-wrap:wrap}
+  .riic-kpi{border:1px solid var(--line);background:var(--panel2);padding:4px 7px;font:10px var(--mono);color:var(--text2)}
+  .riic-kpi b{color:var(--accent);font-size:12px}
+  .riic-shift{border:1px solid var(--line);background:var(--panel2);padding:8px;display:flex;flex-direction:column;gap:6px}
+  .riic-shift-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font:11px var(--mono);color:var(--text2)}
+  .riic-shift-time{color:var(--accent);font-weight:600}
+  .riic-shift-bonus{font:11px var(--mono);color:var(--text)}
+  .riic-shift-crew{display:flex;flex-wrap:wrap;gap:6px}
+  .riic-op{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--panel);padding:3px 7px 3px 3px;font:11px var(--sans);color:var(--text)}
+  .riic-op-ava{width:28px;height:28px;border-radius:50%;object-fit:cover;background:#0E1012;flex:0 0 28px;display:inline-flex;align-items:center;justify-content:center;font:11px var(--mono);color:var(--dim);overflow:hidden}
+  .riic-shift-mood{font:10px var(--mono);color:var(--dim)}
+  .riic-shift-bar{height:5px;background:var(--line);border-radius:3px;overflow:hidden;display:flex}
+  .riic-shift-bar i{display:block;height:100%;background:var(--accent)}
+  .riic-shift-bar i.b{background:#B58BFF}
+  @media (max-width:679px){.riic-room-grid{grid-template-columns:1fr}.riic-room-card{padding:10px}.riic2-config{max-width:100%}}
+
   /* ---------- reduced motion ---------- */
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.001ms !important;animation-delay:0ms !important;transition-duration:.001ms !important}
@@ -12331,6 +12354,55 @@
       showToast("已导出手动排班 JSON");
     } catch (e) { showToast("导出失败", "error"); }
   }
+  function riic2HH(h) { var n = Math.max(0, Math.min(24, Math.round(Number(h) || 0))); return (n < 10 ? "0" : "") + n + ":00"; }
+  function riic2Ava(name) {
+    var c = (typeof charIndex !== "undefined") ? charIndex[name] : null;
+    var src = c && (c.avatarLocal || c.avatar);
+    if (src) return '<img class="riic-op-ava" src="' + esc(relSrc(src)) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">';
+    return '<span class="riic-op-ava">' + esc((name || "?").slice(0, 1)) + '</span>';
+  }
+  function riic2CrewHTML(crew, key, shift, roster) {
+    if (riic2Edit && key) {
+      var arr = [];
+      for (var i = 0; i < Math.max((crew || []).length, 1); i++) arr.push(riic2EditSelect(key, shift, i, (crew || [])[i] || "", roster));
+      return arr.join(" ");
+    }
+    var list = (crew || []).filter(Boolean);
+    if (!list.length) return '<span class="riic-op-ava is-fb">空</span>';
+    return list.map(function (n) { return '<span class="riic-op">' + riic2Ava(n) + '<span>' + esc(n) + '</span></span>'; }).join("");
+  }
+  function riic2ShiftHTML(label, range, crew, bonus, mood, key, shift, roster, single) {
+    var bar = single ? '<div class="riic-shift-bar"><i style="width:100%"></i></div>' : '<div class="riic-shift-bar"><i style="width:50%"></i><i class="b" style="width:50%"></i></div>';
+    return '<div class="riic-shift"><div class="riic-shift-head"><span>' + esc(label) + ' · <span class="riic-shift-time">' + esc(range) + '</span></span>' +
+      (bonus !== undefined && bonus !== null ? '<span class="riic-shift-bonus">加成 ' + riic2Pct(bonus) + '</span>' : '') + '</div>' +
+      '<div class="riic-shift-crew">' + riic2CrewHTML(crew, key, shift, roster) + '</div>' +
+      bar + '<div class="riic-shift-mood">' + esc(mood) + '</div></div>';
+  }
+  function riic2RoomCards(rooms, roster) {
+    return (rooms || []).map(function (r) {
+      var h = Math.max(1, Math.min(24, Number(r.hour) || 24));
+      var single = !!r.single || h >= 24;
+      var rangeA = "00:00–" + riic2HH(h), rangeB = riic2HH(h) + "–24:00";
+      var aHTML = riic2ShiftHTML("A 班", rangeA, r.a, r.bonusA, riic2Mood(r.moodA), r.key, "A", roster, single);
+      var bHTML = single ? "" : riic2ShiftHTML("B 班", rangeB, r.b, r.bonusB, riic2Mood(r.moodB), r.key, "B", roster, false);
+      return '<article class="riic-room-card' + (r.key === "总控中枢" ? " room-center" : "") + '" data-ric2-room="' + esc(r.key) + '">' +
+        '<div class="riic-room-head"><b>' + esc(r.key) + '</b><span>' + esc(r.category || "设施") + '</span></div>' +
+        '<div class="riic-room-kpi"><span class="riic-kpi">综合产出 <b>' + riic2Num(r.value) + '</b></span>' +
+        '<span class="riic-kpi">A 加成 <b>' + riic2Pct(r.bonusA) + '</b></span>' + (single ? '' : '<span class="riic-kpi">B 加成 <b>' + riic2Pct(r.bonusB) + '</b></span>') +
+        '<span class="riic-kpi">班次 <b>' + esc(single ? "全天 24h" : (h + "h / " + (24 - h) + "h")) + '</b></span></div>' +
+        aHTML + bHTML + '</article>';
+    }).join("");
+  }
+  function riic2CenterCard(c, roster) {
+    if (!c) return "";
+    var h = Math.max(1, Math.min(24, Number(c.hour) || 24));
+    var single = h >= 24;
+    var aHTML = riic2ShiftHTML("A 班", "00:00–" + riic2HH(h), c.a, null, "恢复 A " + riic2Num(c.recoveryA), null, null, roster, single);
+    var bHTML = single ? "" : riic2ShiftHTML("B 班", riic2HH(h) + "–24:00", c.b, null, "恢复 B " + riic2Num(c.recoveryB), null, null, roster, false);
+    return '<article class="riic-room-card room-center" data-ric2-room="中枢"><div class="riic-room-head"><b>总控中枢</b><span>中枢</span></div>' +
+      '<div class="riic-room-kpi"><span class="riic-kpi">全天轮换 <b>' + esc(single ? "24h" : (h + "h / " + (24 - h) + "h")) + '</b></span>' +
+      '<span class="riic-kpi">恢复 A <b>' + riic2Num(c.recoveryA) + '</b></span>' + (single ? '' : '<span class="riic-kpi">恢复 B <b>' + riic2Num(c.recoveryB) + '</b></span>') + '</div>' + aHTML + bHTML + '</article>';
+  }
   function renderRiic() {
     var view = document.getElementById("view-riic");
     if (!view) return;
@@ -12390,15 +12462,9 @@
       if (r.scores && Object.keys(r.scores).length) {
         html += '<p class="riic-note">评分：' + Object.keys(r.scores).map(function (k) { return esc(k) + "=" + riic2Num(r.scores[k]); }).join(" · ") + '</p>';
       }
-      var rows = "";
-      if (r.center) {
-        var c = r.center;
-        rows += '<tr data-ric2-room="中枢"><td>总控中枢</td><td>中枢</td><td>A 班（' + esc(String(c.hour)) + 'h） / B 班（' + esc(String(24 - c.hour)) + 'h）</td>' +
-          '<td>A：' + esc((c.a || []).join("、") || "空") + '<br>B：' + esc((c.b || []).join("、") || "空") + '</td><td>恢复 A ' + riic2Num(c.recoveryA) + ' / B ' + riic2Num(c.recoveryB) + '</td><td>—</td><td>—</td></tr>';
-      }
-      rows += riic2RoomRows(r.rooms, roster);
-      if (!rows) html += '<p class="riic-note">求解器未返回可用排班：' + esc(JSON.stringify(r.status || {})) + '</p>';
-      else html += '<div class="riic-table-wrap" style="overflow-x:auto"><table class="hometable" style="width:100%;min-width:760px;border-collapse:collapse;font-size:12px"><thead><tr><th>设施</th><th>类别</th><th>班次 / 时长</th><th>干员</th><th>加成</th><th>综合产出</th><th>心情消耗 / 恢复</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+      var cards = riic2CenterCard(r.center, roster) + riic2RoomCards(r.rooms, roster);
+      if (!cards) html += '<p class="riic-note">求解器未返回可用排班：' + esc(JSON.stringify(r.status || {})) + '</p>';
+      else html += '<div class="riic-room-grid">' + cards + '</div>';
       if (r.production && Object.keys(r.production).length) {
         html += '<div class="bp-sec">产物 / 产出</div><ul class="riic-materials">' + Object.keys(r.production).map(function (k) {
           var p = r.production[k] || {};
