@@ -215,10 +215,32 @@
       '<div class="ark-quick"><button class="btn-ghost" type="button" data-ark-krooster-quick="243怎么排">243 怎么排</button><button class="btn-ghost" type="button" data-ark-krooster-quick="高资怎么选">高资怎么选</button><button class="btn-ghost" type="button" data-ark-krooster-quick="制造站技能">制造站技能</button></div>' +
       (A.krooster ? '<div class="ark-chat"><b>你：</b>' + esc(A.kroosterQ || "") + '<pre>' + esc(A.krooster) + '</pre></div>' : '<div class="ark-card">可露希尔只查本地货架：技能、公招、排班和你的 Box。</div>');
   };
+  function loadArkInfo() {
+    var box = document.getElementById("ark-info-box"); if (!box) return;
+    var br = window.__SKLAND_BRIDGE__;
+    if (!br || !br.loggedIn() || !br.rememberToken || !br.rememberToken()) { box.textContent = "请先登录账户"; return; }
+    box.textContent = "正在从森空岛读取明日方舟理智与基建…";
+    fetch(br.apiBase() + "/ark-info", { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json", "X-Session-Id": arkGachaSid() }, body: JSON.stringify({ token: br.rememberToken() }) }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || j.error) throw new Error(j.error || "读取失败"); return j; });
+    }).then(function (j) {
+      var s = (j && j.summary) || {}; var ap = s.ap || {}; var b = s.building || {};
+      var rooms = ["control", "powers", "manufactures", "tradings", "dormitories"].map(function (k) { var v = b[k]; var n = Array.isArray(v) ? v.length : (v ? 1 : 0); var lv = []; if (Array.isArray(v)) v.forEach(function (x) { lv.push(x.level); }); else if (v) lv.push(v.level); return (k === "control" ? "控制中枢" : k === "powers" ? "发电站" : k === "manufactures" ? "制造站" : k === "tradings" ? "贸易站" : "宿舍") + "：" + n + " 间" + (lv.length ? "（等级 " + lv.join("/") + "）" : ""); });
+      var controlChars = (b.control && b.control.chars || []).filter(Boolean).join("、") || "待补";
+      box.innerHTML = '<div class="ark-kv"><div><span>账号 / 等级：</span>' + esc((s.name || "待补") + " / " + (s.level == null ? "待补" : "Lv." + s.level)) + '</div>' +
+        '<div><span>当前理智 / 上限：</span>' + esc(ap.current == null ? "待补" : (ap.current + " / " + (ap.max == null ? "待补" : ap.max))) + (ap.completeRecoveryTime ? "（恢复完成时间戳 " + esc(String(ap.completeRecoveryTime)) + "）" : "") + '</div>' +
+        '<div><span>干员数：</span>' + esc(s.charsCount == null ? "待补" : String(s.charsCount)) + '</div>' +
+        '<div><span>基建：</span>' + esc(rooms.join(" · ")) + '</div>' +
+        '<div><span>控制中枢干员：</span>' + esc(controlChars) + '</div>' +
+        '<div><span>无人机：</span>' + esc(b.labor ? ("当前 " + b.labor.value + " / 上限 " + b.labor.maxValue) : "待补") + '</div>' +
+        '<div><span>疲劳干员：</span>' + esc(b.tiredChars == null ? "待补" : String(b.tiredChars) + " 名") + '</div></div>' +
+        '<p class="ark-note">数据来自森空岛 player.getInfo（明日方舟角色卡）：status.ap 理智 + building 基建房间/干员；不保存原始数据。</p>';
+    }).catch(function (e) { box.textContent = /登录|LOGIN/.test(e.message || "") ? "请先登录账户" : (e.message || "读取失败"); });
+  }
   R.data = function () {
     return '<div class="ark-head"><h2>数据工具</h2><span class="arch-en">LOCAL DATA</span></div><p class="plan-note">明日方舟数据与终末地隔离：独立文件 arknights-data.js + 独立本地存储 ark_*；下方可导入/导出/清理本地 Box 与规划数据。</p>' +
       table(["项目", "数量 / 状态"], [["干员总数", String(OPS.length)], ["有基建技能干员", String(OPS.filter(function (o) { return o.base && o.base.length; }).length)], ["公招标签", String(TAGS.length)], ["公招 5★/6★ 干员", String(REC.length)], ["材料名称", String(Object.keys(ITEMS).length)], ["数据来源", esc(D.source || "PRTS")], ["本地 Box", A.box.length + " 名"]]) +
       '<div class="ark-toolbar"><button class="btn-ghost" type="button" data-ark-act="box-export">导出 Box</button><label class="btn-ghost ark-file">导入 Box<input type="file" data-ark-file="box" accept=".json,.txt,.csv"></label><button class="btn-ghost" type="button" data-ark-act="ark-clear-data">清空明日方舟本地数据</button></div>' +
+      '<h3 class="home-sec">森空岛账号信息（理智 / 基建）</h3><div class="ark-toolbar"><button class="btn-ghost" type="button" data-ark-act="ark-info-load">读取森空岛理智与基建</button></div><div id="ark-info-box" class="ark-card">登录森空岛并同步后，可读取明日方舟当前理智与基建房间/干员信息。</div>' +
       '<p class="ark-note">未公开或未收录数据统一标“待补”，不编造；终末地模块数据不受影响。</p>';
   };
   function arkGachaSummaryHTML(s) {
@@ -350,6 +372,7 @@
     var kq = t.closest("[data-ark-krooster-quick]"); if (kq) { A.kroosterQ = kq.getAttribute("data-ark-krooster-quick"); A.krooster = assistantReply(A.kroosterQ, "krooster"); render(A.view); return; }
     var act = t.closest("[data-ark-act]"); if (!act) return;
     var a = act.getAttribute("data-ark-act");
+    if (a === "ark-info-load") { loadArkInfo(); return; }
     if (a === "box-clear") { A.box = []; save("ark_box_v1", A.box); render(A.view); return; }
     if (a === "box-export") { try { var blob = new Blob([JSON.stringify({ game: "arknights", owned: A.box }, null, 2)], { type: "application/json" }); var dl = document.createElement("a"); dl.href = URL.createObjectURL(blob); dl.download = "arknights-box.json"; document.body.appendChild(dl); dl.click(); dl.remove(); } catch (e) {} return; }
     if (a === "riic-generate") { A.schedule = generateSchedule(); render(A.view); return; }

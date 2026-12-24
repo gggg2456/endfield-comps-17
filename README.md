@@ -467,3 +467,8 @@ python tools/make_report.py        # 回填 P0-EXEC.yml（90 行 P0）/ P1-TARGE
 - 技能Wiki 增加 PRTS 官方头像（media.prts.wiki 头像_<干员名>.png），角色数据重新从 PRTS 最新 gamedata 拉取（2026-12-24，471 名干员），缺失标待补。
 - 明日方舟页面具备与终末地同款视觉交互：侧栏流体高亮、卡片追光、滚动错落浮现、卡片原位展开、一键总览（按当前游戏显示对应模块卡片）、基建排班页 3D 透视轮播（模块卡片 + 背景光影）。
 - 抽卡分析（两端）：数据来自森空岛官方寻访记录接口；未登录显示「请先登录账户」；终末地侧栏与明日方舟页面均提供入口。
+
+## 森空岛理智 / 基建信息
+
+- 终末地：EndfieldDetails.domain[].dungeon（curStamina/maxStamina/maxTs → 当前理智/上限/恢复时间）与 domain[].spaceShip.rooms（房间类型/等级/入驻干员/报告）；后端 normalizeDetail 已解析并显示在 BOX 森空岛账号面板（理智、设施等级摘要）。
+- 明日方舟：player.getInfo 的 status.ap（理智 current/max/恢复完成时间）与 building（控制中枢/发电站/制造站/贸易站/宿舍/办公室/训练室/会客室/无人机/疲劳干员/干员数）；新增 `/api/skland/ark-info`，在「数据工具 → 森空岛账号信息（理智 / 基建）」查看。
