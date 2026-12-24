@@ -892,6 +892,14 @@
   .game-btn.is-active{border-color:var(--accent);color:var(--accent);background:rgba(124,196,255,.08)}
   .ark-placeholder-card{cursor:default;opacity:.85}
   .ark-placeholder-card:hover{border-color:var(--line)}
+
+  .ark-guide-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+  .ark-guide-card{display:flex;flex-direction:column;gap:4px;border:1px solid var(--line);background:var(--panel);padding:14px 16px;color:#C9D2DC;text-decoration:none}
+  .ark-guide-card:hover{border-color:var(--accent)}
+  .ark-guide-card b{font-size:14px;color:var(--text)}
+  .ark-guide-card span{font-size:11px;color:var(--dim)}
+  .ark-guide-card em{font:10px var(--mono);color:var(--accent);font-style:normal}
+  .ark-note{font-size:11px;color:var(--dim);margin:8px 0 0;line-height:1.6}
   .ark-blank{border:1px dashed var(--line-strong);background:var(--panel);padding:18px 16px;color:var(--dim);font:12px var(--mono)}
   @media (max-width:900px){.game-switch{display:flex;margin:0}.game-btn{padding:4px 8px;font-size:10px}}
 
@@ -7576,8 +7584,8 @@
     var res = document.getElementById("global-search-results"); if (res) res.hidden = true;
     var ob = document.getElementById("fx-overview-btn"); if (ob) ob.style.display = "none";
     var ov = document.getElementById("fx-overview"); if (ov) ov.hidden = true;
-    var labels = { home: "首页", comps: "配队", riic: "基建", wiki: "技能", blueprints: "蓝图", inventory: "仓库" };
-    $$("#site-nav .nav-item").forEach(function (b) { var k = b.getAttribute("data-nav"); if (labels[k]) b.textContent = labels[k]; });
+    var labels = { home: "首页", comps: "配队", riic: "基建", wiki: "技能", inventory: "仓库" };
+    $$("#site-nav .nav-item").forEach(function (b) { var k = b.getAttribute("data-nav"); if (k === "blueprints") { b.style.display = "none"; return; } if (labels[k]) b.textContent = labels[k]; });
   }
   function restoreEndfieldShell() {
     var S = ENDFIELD_SHELL; var head = document.querySelector(".site-head");
@@ -7596,17 +7604,48 @@
       var gs2 = document.getElementById("global-search"); if (gs2) { gs2.disabled = false; gs2.setAttribute("placeholder", S.searchPlaceholder || "搜索干员 / 武器 / 流派 / 蓝图 / 技能…"); }
     }
     var ob2 = document.getElementById("fx-overview-btn"); if (ob2) ob2.style.display = "";
-    Object.keys(navOriginals).forEach(function (k) { var b = document.querySelector('#site-nav .nav-item[data-nav="' + k + '"]'); if (b) b.textContent = navOriginals[k]; });
+    Object.keys(navOriginals).forEach(function (k) { var b = document.querySelector('#site-nav .nav-item[data-nav="' + k + '"]'); if (b) { b.textContent = navOriginals[k]; b.style.display = ""; } });
+  }
+  // 明日方舟国服活动（官方公告，服务器时间 UTC+8）；结束的活动自动隐藏
+  var ARKNIGHTS_EVENTS = [
+    { id: "ak_weixu", name: "SideStory「未许之地」复刻", type: "SideStory 复刻", start: "2026-12-16T04:00:00+08:00", end: "2026-12-30T03:59:00+08:00", note: "活动关卡 12/16–12/26，商店 12/16–12/30" },
+    { id: "ak_star", name: "SideStory「星星不愿入睡」", type: "SideStory", start: "2026-12-02T12:00:00+08:00", end: "2026-12-23T03:59:00+08:00" },
+    { id: "ak_midyear", name: "跨年欢庆·中坚 限时寻访", type: "寻访", start: "2026-12-24T04:00:00+08:00", end: "2027-01-07T03:59:00+08:00" },
+    { id: "ak_mid", name: "中坚寻访（嵯峨 / 赫拉格）", type: "寻访", start: "2026-12-10T04:00:00+08:00", end: "2026-12-24T03:59:00+08:00" }
+  ];
+  var ARKNIGHTS_GUIDE_UPS = ["魔法ZC目录", "流星飞", "萧然Q"];
+  function arknightsEventBoardHTML() {
+    var now = Date.now();
+    var shown = ARKNIGHTS_EVENTS.filter(function (ev) { var e0 = evTs(ev.end); return !(e0 && now >= e0); });
+    if (!shown.length) return '<div class="ark-blank">暂无进行中的明日方舟活动 · 等待官方公告</div>';
+    var cards = shown.map(function (ev) {
+      var st = evState(ev, now);
+      return '<div class="ev-card is-' + st + '" data-ark-ev-card="' + ev.id + '">' +
+        '<div class="ev-kicker"><span>' + esc(ev.type) + '</span><em>' + (st === "active" ? "进行中" : "即将开始") + '</em></div>' +
+        '<div class="ev-name">' + esc(ev.name) + '</div>' +
+        '<div class="ev-clock" data-ark-ev-clock="' + ev.id + '">' + esc(evClockText(ev, now)) + '</div>' +
+        '<div class="ev-range">' + esc(evRange(ev)) + '</div>' +
+        (ev.note ? '<div class="ev-note">' + esc(ev.note) + '</div>' : '') + '</div>';
+    }).join("");
+    var winA = evTs("2026-12-01T00:00:00+08:00"), winB = evTs("2027-01-08T00:00:00+08:00"), span = winB - winA;
+    var rows = shown.map(function (ev) {
+      var s0 = evTs(ev.start), e0 = evTs(ev.end); var left = Math.max(0, Math.min(100, (s0 - winA) / span * 100)); var right = Math.max(0, Math.min(100, (e0 - winA) / span * 100)); var width = Math.max(1, right - left); var st = evState(ev, now);
+      return '<div class="ev-flow-row"><div class="ev-flow-name" title="' + esc(ev.name) + '">' + esc(ev.name) + '</div><div class="ev-track"><div class="ev-bar is-' + st + '" style="left:' + left.toFixed(2) + '%;width:' + width.toFixed(2) + '%" title="' + esc(ev.name + " · " + evRange(ev)) + '"></div><div class="ev-now" style="left:' + Math.max(0, Math.min(100, (now - winA) / span * 100)).toFixed(2) + '%"></div></div></div>';
+    }).join("");
+    return '<div class="ev-board-head"><span class="ev-board-title">明日方舟活动倒计时 · 流程图</span><a href="https://ak.hypergryph.com/news" target="_blank" rel="noopener">官方公告 ↗</a></div>' +
+      '<div class="ev-cards">' + cards + '</div>' +
+      '<div class="ev-flow"><div class="ev-flow-head"><b>活动流程图</b><span>2026-12-01 → 2027-01-07 · 服务器时间 UTC+8</span></div><div class="ev-flow-inner">' + rows + '</div>' +
+      '<div class="ev-flow-note">时间按明日方舟官方公告/国服服务器时间（UTC+8）整理；已结束活动自动移除，具体以游戏内为准。</div></div>';
+  }
+  function arknightsGuideHTML() {
+    return '<div class="ark-guide-grid">' + ARKNIGHTS_GUIDE_UPS.map(function (up) {
+      var href = "https://search.bilibili.com/all?keyword=" + encodeURIComponent(up + " 明日方舟 活动攻略");
+      return '<a class="ark-guide-card" href="' + href + '" target="_blank" rel="noopener"><b>' + esc(up) + '</b><span>明日方舟活动攻略</span><em>前往 B 站查看 ↗</em></a>';
+    }).join("") + '</div><p class="ark-note">仅收录三位主播的活动攻略入口：魔法ZC目录 / 流星飞 / 萧然Q；攻略内容持续整理中，不复制终末地数据。</p>';
   }
   var currentArkSection = "首页";
   function arkSyncPanelHTML() {
-    if (sklandState.account) {
-      var a = sklandState.account; var roles = sklandState.arknightsRoles || [];
-      var row = '<div class="skland-panel"><p class="plan-note">森空岛账号已同步（终末地与明日方舟共用同一账号，无需再次同步）。</p><div class="skland-kv">' +
-        '<div><span>账号：</span>' + esc(a.nickname || "未知") + '</div><div><span>UID：</span>' + esc(String(a.uid || "未知")) + '</div><div><span>服务器：</span>' + esc(a.server || "未知") + '</div>' +
-        (roles.length ? roles.map(function (r) { return '<div><span>明日方舟角色：</span>' + esc(r.name || "") + (r.server ? "（" + esc(r.server) + "）" : "") + '</div>'; }).join("") : '<div><span>明日方舟角色：</span>接口未返回绑定角色（可在明日方舟游戏内确认绑定）</div>') +
-        '</div></div>'; return row;
-    }
+    if (sklandState.account) return "";
     return '<div class="skland-panel"><p class="plan-note">森空岛同步与终末地共用同一账号：任意一侧同步一次后，另一侧自动共享，无需重复同步。</p>' +
       '<div class="bp-actions"><button class="btn-ghost" type="button" data-skland-action="start">森空岛同步（与终末地共用账号）</button></div>' +
       '<p class="plan-note">支持扫码或代码/凭证输入；同步后返回同一账号的绑定角色信息。</p></div>';
@@ -7625,7 +7664,8 @@
       '<h2 class="home-sec">森空岛同步（与终末地共用账号）</h2>' + arkSyncPanelHTML() +
       '<h2 class="home-sec">内容占位</h2><div class="home-styles">' + cards + '</div>' +
       '<h2 class="home-sec">快捷功能</h2><div class="home-quick">' + quick + '</div>' +
-      '<h2 class="home-sec">活动</h2><div class="ark-blank">活动倒计时与流程图占位 · 内容待补充</div>' +
+      '<h2 class="home-sec">活动倒计时 · 流程图</h2><div class="fx-event-bar" id="ark-event-board">' + arknightsEventBoardHTML() + '</div>' +
+      '<h2 class="home-sec">活动攻略</h2>' + arknightsGuideHTML() +
       '<div class="home-footer"><p>明日方舟页面占位 · 内容建设中</p></div>';
   }
   function showArknightsPlaceholder(label) {
@@ -8571,6 +8611,29 @@
       sklandApplySyncData(d, sid);
     }).catch(function (e) { sklandFail(e); });
   }
+  var SKLAND_PROFILE_KEY = "ef_saved_profile";
+  function sklandSaveProfile() {
+    try {
+      if (!sklandState.account) return;
+      localStorage.setItem(SKLAND_PROFILE_KEY, JSON.stringify({
+        account: sklandState.account,
+        fields: sklandState.fields || {},
+        arknightsRoles: sklandState.arknightsRoles || [],
+        savedAt: Date.now()
+      }));
+    } catch (e) {}
+  }
+  function sklandRestoreProfile() {
+    try {
+      var raw = localStorage.getItem(SKLAND_PROFILE_KEY);
+      if (!raw) return;
+      var o = JSON.parse(raw);
+      if (!o || !o.account || typeof o.account !== "object") return;
+      sklandState.account = o.account;
+      sklandState.fields = (o.fields && typeof o.fields === "object") ? o.fields : {};
+      sklandState.arknightsRoles = Array.isArray(o.arknightsRoles) ? o.arknightsRoles : [];
+    } catch (e) {}
+  }
   function sklandApplySyncData(d, sid) {
     var acc = d.account || {};
     var chars = Array.isArray(d.characters) ? d.characters : [];
@@ -8592,6 +8655,7 @@
       charactersTotal: cm.files.length,
       weaponsTotal: wm.names.length
     };
+    sklandSaveProfile();
     (Array.isArray(d.operatorDetails) ? d.operatorDetails : []).forEach(function (op) {
       if (!op || !op.name) return;
       var ch = charIndex[op.name] || charByFile[op.name];
@@ -8636,6 +8700,7 @@
     else sklandSetStatus(sklandNeutralConnectMsg(), false);
   }
   function clearSklandSync() {
+    try { localStorage.removeItem(SKLAND_PROFILE_KEY); } catch (e) {}
     var sid = sklandState.sessionId;
     if (sid) { try { sklandApi("/clear", { method: "POST", body: { sessionId: sid } }).catch(function () {}); } catch (e) {} }
     if (sklandState.preChars) ownedFiles = sklandState.preChars.slice();
@@ -9832,7 +9897,7 @@
     if (riic2Mode === "manual") {
       html += '<p class="riic-note">手动排班：自行选择各设施 A/B 班干员（每班最多 2 人），保存在本机；不会调用求解器计算效率。</p>' +
         riic2ManualTable(roster) +
-        '<div class="riic-toolbar"><button class="btn-ghost" type="button" data-ric2="save-manual">保存手动排班</button><button class="btn-ghost" type="button" data-ric2="clear-manual">清空手动排班</button><button class="btn-ghost" type="button" data-ric2="export">导出手动排班 JSON</button>' + (sklandState.account ? '<span class="plan-note" id="riic-sync-state">森空岛已同步（共用账号），无需再次同步</span>' : '<button class="btn-ghost" type="button" data-ric2="sync">森空岛同步</button>') + '</div>' +
+        '<div class="riic-toolbar"><button class="btn-ghost" type="button" data-ric2="save-manual">保存手动排班</button><button class="btn-ghost" type="button" data-ric2="clear-manual">清空手动排班</button><button class="btn-ghost" type="button" data-ric2="export">导出手动排班 JSON</button>' + (sklandState.account ? '' : '<button class="btn-ghost" type="button" data-ric2="sync">森空岛同步</button>') + '</div>' +
         '<p class="riic-note">当前名单：<b>' + (riic2Demo ? "示例 Box" : "我的 Box") + '</b> · ' + roster.length + ' 名干员 · 手动排班已保存在 localStorage（ef_riic_manual）</p>';
       view.innerHTML = html; return;
     }
@@ -9860,7 +9925,7 @@
         '<button class="btn-ghost" type="button" data-ric2="edit"' + (riic2Busy || !riic2Result ? " disabled" : "") + '>' + (riic2Edit ? "取消微调" : "微调") + '</button>' +
         (riic2Edit ? '<button class="btn-ghost" type="button" data-ric2="apply-edit"' + (riic2Busy ? " disabled" : "") + '>应用微调</button>' : '') +
         '<button class="btn-ghost" type="button" data-ric2="export"' + (!riic2Result ? " disabled" : "") + '>导出 JSON</button>' +
-        (sklandState.account ? '<span class="plan-note" id="riic-sync-state">森空岛已同步（共用账号），无需再次同步</span>' : '<button class="btn-ghost" type="button" data-ric2="sync">森空岛同步</button>') +
+        (sklandState.account ? '' : '<button class="btn-ghost" type="button" data-ric2="sync">森空岛同步</button>') +
       '</div>' +
       '<p class="riic-note">当前名单：<b>' + (riic2Demo ? "示例 Box" : "我的 Box") + '</b> · ' + roster.length + ' 名干员' + (own.length ? "" : "（我的 Box 为空，自动使用示例 Box）") + (riic2Note ? " · " + esc(riic2Note) : "") + '</p>' +
       (riic2Error ? '<p class="riic-note" style="color:#F0CE8A">' + esc(riic2Error) + '</p>' : '');
@@ -10071,6 +10136,13 @@
     var now = Date.now();
     var shown = evVisibleEvents(now);
     if (board.querySelectorAll(".ev-card").length !== shown.length) { renderEventBoard(); return; }
+    var arkBoard = document.getElementById("ark-event-board");
+    if (arkBoard) {
+      ARKNIGHTS_EVENTS.forEach(function (ev) {
+        var ael = arkBoard.querySelector('[data-ark-ev-clock="' + ev.id + '"]');
+        if (ael) ael.textContent = evClockText(ev, now);
+      });
+    }
     shown.forEach(function (ev) {
       var el = board.querySelector('[data-ev-clock="' + ev.id + '"]');
       if (el) el.textContent = evClockText(ev, now);
@@ -10487,6 +10559,7 @@
   if (ub) ub.addEventListener("click", checkForUpdate);
   var ocBtn = $("#open-chars");
   if (ocBtn) ocBtn.addEventListener("click", openChars);
+  sklandRestoreProfile();
   boot();
   (function firstSklandPrompt() {
     try {

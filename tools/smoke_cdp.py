@@ -3281,7 +3281,7 @@ def run_checks(env, only):
           return { kv: v.querySelectorAll('.skland-kv').length, startBtn: !!v.querySelector('[data-skland-action=\"start\"]'),
                    storageKeys: keys, credLeak: keys.some(k => /skland|cred|token/i.test(k)),
                    inHtml: document.documentElement.innerHTML.indexOf('skland.com') >= 0 };""")
-        cdp.js("['endfield_owned_ops','endfield_owned_weapons'].forEach(function(k){ localStorage.removeItem(k); }); return 1;")
+        cdp.js("['endfield_owned_ops','endfield_owned_weapons','ef_saved_profile'].forEach(function(k){ localStorage.removeItem(k); }); return 1;")
         cdp.send("Page.reload", {"ignoreCache": True})
         cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
         cdp.js("window.scrollTo(0,0); return 1;")
@@ -3340,8 +3340,8 @@ def run_checks(env, only):
             ("c39", "理智信息：接口不支持" in unsupported["text"]),
             ("c40", "主线 / 章节进度：接口不支持" in unsupported["text"]),
             ("c41", not unsupported["hasBad"]),
-            ("c42", afterReload["kv"] == 0),
-            ("c43", afterReload["startBtn"]),
+            ("c42", afterReload["kv"] >= 1),
+            ("c43", not afterReload["startBtn"]),
             ("c44", not afterReload["credLeak"]),
             ("c45", not afterReload["inHtml"]),
         ]
@@ -3956,7 +3956,7 @@ def run_checks(env, only):
         _ensure_home()
         sw = cdp.jsjson("""return { btns: [...document.querySelectorAll('.game-btn')].map(b => b.textContent.trim()), active: (document.querySelector('.game-btn.is-active') || {}).textContent || '' };""")
         cdp.js("const b=document.querySelector('.game-btn[data-game=\"arknights\"]'); b.click(); return 1;")
-        okArk = cdp.wait_for("!document.getElementById('view-arknights').hidden && !!document.querySelector('#ark-root .home-hero') && !!document.querySelector('#ark-root .home-style-card')", 8)
+        okArk = cdp.wait_for("!document.getElementById('view-arknights').hidden && !!document.querySelector('#ark-root .home-hero') && !!document.querySelector('#ark-root .home-style-card') && !!document.querySelector('#ark-event-board .ev-card') && !!document.querySelector('.ark-guide-card')", 8)
         a = cdp.jsjson("""
           const main = document.getElementById('main');
           const txt = ((document.getElementById('ark-root') || {}).textContent || '') + ((document.querySelector('.site-head') || {}).textContent || '');
@@ -3965,7 +3965,10 @@ def run_checks(env, only):
                    rootText: (document.getElementById('ark-root') || {}).textContent || '',
                    h1: (document.querySelector('.site-head h1') || {}).textContent || '',
                    nav: [...document.querySelectorAll('#site-nav .nav-item')].map(b => b.textContent.trim()),
+                   visibleNav: [...document.querySelectorAll('#site-nav .nav-item')].filter(b => getComputedStyle(b).display !== 'none').map(b => b.textContent.trim()),
                    account: (document.getElementById('sidebar-account') || {}).textContent || '',
+                   hasArkBoard: !!document.querySelector('#ark-event-board .ev-card'),
+                   hasGuides: document.querySelectorAll('.ark-guide-card').length,
                    hasEndfieldData: /36\s*名干员|73\s*张|已核验蓝图|帝江号/.test(txt) };""")
         cdp.js("const b=[...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim() === '配队'); if(b) b.click(); return 1;")
         time.sleep(0.3)
@@ -3979,7 +3982,9 @@ def run_checks(env, only):
                    active: (document.querySelector('.game-btn.is-active') || {}).textContent || '' };""")
         ok = (sw["btns"] == ["明日方舟终末地", "明日方舟"] and sw["active"] == "明日方舟终末地" and okArk
               and a["homeHidden"] and not a["arkHidden"] and "内容待补充" in a["rootText"]
-              and "明日方舟" in a["h1"] and "基建" in a["nav"] and "仓库" in a["nav"] and "共用账号" in a["account"] and "共用账号" in a["rootText"]
+              and "明日方舟" in a["h1"] and "基建" in a["nav"] and "仓库" in a["nav"] and all("蓝图" not in x for x in a["visibleNav"])
+              and a["hasArkBoard"] and a["hasGuides"] == 3 and "魔法ZC目录" in a["rootText"] and "活动倒计时" in a["rootText"]
+              and "共用账号" in a["account"] and "共用账号" in a["rootText"]
               and not a["hasEndfieldData"] and "配队" in a2["heading"] and a2["homeHidden"] and not a2["arkHidden"]
               and okEnd and not e["homeHidden"] and "终末地" in e["h1"] and any("帝江号" in x for x in e["nav"]) and e["active"] == "明日方舟终末地")
         return ok, "切换按钮=%s（当前=%s）；明日方舟页=%s（首页隐藏=%s、标题=%s、导航=%s、账号=%s、无终末地数据=%s）；导航占位=%s；切回终末地=%s（当前=%s、导航含帝江号=%s）" % (
@@ -4018,6 +4023,9 @@ def run_checks(env, only):
 
     def p0_103():
         _ensure_home()
+        cdp.js("try{localStorage.removeItem('ef_saved_profile');localStorage.removeItem('ef_prompt_seen_v1');}catch(e){} return 1;")
+        cdp.send("Page.reload", {"ignoreCache": True})
+        cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
         cdp.js("window.__SKLAND_PROXY_BASE__ = 'https://mock-proxy.test'; return 1;")
         cdp.js("""
           window.__shCalls=[]; window.__shFetch=window.fetch;
@@ -4032,17 +4040,17 @@ def run_checks(env, only):
         cdp.js("document.querySelector('#ark-root [data-skland-action=\"start\"]').click(); return 1;")
         cdp.wait_for("!document.getElementById('skland-modal').hidden", 6)
         cdp.js("const ag=document.getElementById('skland-agree'); if(ag && !ag.checked) ag.click(); document.getElementById('skland-cred').value='mock-cred'; document.querySelector('#skland-modal [data-skland-modal-action=\"import-cred\"]').click(); return 1;")
-        okSync = cdp.wait_for("document.getElementById('ark-root').textContent.indexOf('阿米娅') >= 0 && document.getElementById('ark-root').textContent.indexOf('已同步') >= 0", 8)
-        a = cdp.jsjson("""return { text: document.getElementById('ark-root').textContent || '', account: (document.getElementById('sidebar-account') || {}).textContent || '', calls: (window.__shCalls||[]).filter(u=>u.indexOf('/api/skland/token')>=0).length };""")
+        okSync = cdp.wait_for("document.getElementById('sidebar-account').textContent.indexOf('已同步') >= 0 && !document.querySelector('#ark-root .skland-panel')", 8)
+        a = cdp.jsjson("""return { text: document.getElementById('ark-root').textContent || '', account: (document.getElementById('sidebar-account') || {}).textContent || '', calls: (window.__shCalls||[]).filter(u=>u.indexOf('/api/skland/token')>=0).length, hasPanel: !!document.querySelector('#ark-root .skland-panel'), hasStart: !!document.querySelector('#ark-root [data-skland-action="start"]') };""")
         cdp.js("document.querySelector('.game-btn[data-game=\"endfield\"]').click(); return 1;")
         cdp.wait_for("!document.getElementById('view-home').hidden", 6)
         cdp.js("const b=[...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim()==='BOX & 库存'); if(b)b.click(); return 1;")
         cdp.wait_for("!document.getElementById('view-inventory').hidden && !!document.querySelector('#view-inventory .skland-kv')", 8)
         b = cdp.jsjson("""return { side: (document.getElementById('sidebar-account') || {}).textContent || '', kv: (document.querySelector('#view-inventory .skland-kv') || {}).textContent || '', calls: (window.__shCalls||[]).filter(u=>u.indexOf('/api/skland/token')>=0).length, hasStart: !!document.querySelector('#view-inventory [data-skland-action=\"start\"]') };""")
-        cdp.js("window.fetch = window.__shFetch; window.__SKLAND_PROXY_BASE__=''; try{localStorage.removeItem('endfield_owned_ops');localStorage.removeItem('endfield_owned_weapons')}catch(e){} return 1;")
+        cdp.js("window.fetch = window.__shFetch; window.__SKLAND_PROXY_BASE__=''; try{localStorage.removeItem('endfield_owned_ops');localStorage.removeItem('endfield_owned_weapons');localStorage.removeItem('ef_saved_profile')}catch(e){} return 1;")
         cdp.send("Page.reload", {"ignoreCache": True})
         cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
-        ok = (okSync and "已同步" in a["text"] and "阿米娅" in a["text"] and "共用账号" in a["account"] and a["calls"] == 1
+        ok = (okSync and not a["hasPanel"] and not a["hasStart"] and "共用账号" in a["account"] and a["calls"] == 1
               and "已同步" in b["side"] and "博士" in b["kv"] and b["calls"] == 1 and not b["hasStart"])
         return ok, "明日方舟页同步=%s（%s，token 调用=%d）；切回终末地共享账号=%s（侧栏=%s，Box=%s，token 调用=%d，无需再次同步=%s）" % (
             okSync, a["text"][:40].replace("\n", " "), a["calls"], "已同步" in b["side"], b["side"][:18], b["kv"][:22], b["calls"], not b["hasStart"])
@@ -4050,7 +4058,7 @@ def run_checks(env, only):
 
     def p0_104():
         _ensure_home()
-        cdp.js("try{localStorage.removeItem('ef_prompt_seen_v1');}catch(e){} return 1;")
+        cdp.js("try{localStorage.removeItem('ef_prompt_seen_v1');localStorage.removeItem('ef_saved_profile');}catch(e){} return 1;")
         cdp.send("Page.reload", {"ignoreCache": True})
         cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
         okPopup = cdp.wait_for("!document.getElementById('skland-modal').hidden && !!document.getElementById('skland-agree') && document.getElementById('skland-agree').checked === false", 6)
@@ -4067,18 +4075,18 @@ def run_checks(env, only):
         cdp.js("const ag=document.getElementById('skland-agree'); if(ag && !ag.checked) ag.click(); document.getElementById('skland-cred').value='mock'; document.querySelector('#skland-modal [data-skland-modal-action=\"import-cred\"]').click(); return 1;")
         cdp.wait_for("document.getElementById('skland-modal').hidden", 8)
         cdp.js("const b=[...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim().indexOf('基建排班') === 0); if(b)b.click(); return 1;")
-        cdp.wait_for("!document.getElementById('view-riic').hidden && !!document.getElementById('riic-sync-state')", 8)
-        r = cdp.jsjson("""return { syncBtn: !!document.querySelector('#view-riic [data-ric2=\"sync\"]'), state: (document.getElementById('riic-sync-state') || {}).textContent || '' };""")
+        cdp.wait_for("!document.getElementById('view-riic').hidden && !!document.querySelector('#view-riic [data-ric2=\"solve\"]')", 8)
+        r = cdp.jsjson("""return { syncBtn: !!document.querySelector('#view-riic [data-ric2=\"sync\"]'), state: (document.getElementById('riic-sync-state') || {}).textContent || '', hasSyncUi: !!document.querySelector('#view-riic #riic-sync-state') };""")
         cdp.js("document.querySelector('#view-riic [data-ric2-mode=\"manual\"]').click(); return 1;")
         cdp.wait_for("!!document.querySelector('#view-riic [data-ric2-manual]')", 6)
-        r2 = cdp.jsjson("""return { syncBtn: !!document.querySelector('#view-riic [data-ric2=\"sync\"]'), state: (document.getElementById('riic-sync-state') || {}).textContent || '' };""")
-        cdp.js("window.fetch=window.__r104; window.__SKLAND_PROXY_BASE__=''; try{localStorage.removeItem('endfield_owned_ops');localStorage.removeItem('endfield_owned_weapons')}catch(e){} return 1;")
+        r2 = cdp.jsjson("""return { syncBtn: !!document.querySelector('#view-riic [data-ric2=\"sync\"]'), state: (document.getElementById('riic-sync-state') || {}).textContent || '', hasSyncUi: !!document.querySelector('#view-riic #riic-sync-state') };""")
+        cdp.js("window.fetch=window.__r104; window.__SKLAND_PROXY_BASE__=''; try{localStorage.removeItem('endfield_owned_ops');localStorage.removeItem('endfield_owned_weapons');localStorage.removeItem('ef_saved_profile')}catch(e){} return 1;")
         cdp.send("Page.reload", {"ignoreCache": True})
         cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
         ok = (okPopup and p["open"] and p["seen"] == "1" and p["hasQr"] and not p2["open"] and p2["seen"] == "1"
-              and not r["syncBtn"] and "无需再次同步" in r["state"] and not r2["syncBtn"] and "无需再次同步" in r2["state"])
-        return ok, "首次访问自动弹窗=%s（标记=%s，二维码入口=%s）；再次访问不弹=%s；已同步后 RIIC 自动/手动模式均无同步按钮=%s/%s（状态=%s）" % (
-            okPopup, p["seen"], p["hasQr"], not p2["open"], not r["syncBtn"], not r2["syncBtn"], r["state"][:14])
+              and not r["syncBtn"] and not r["hasSyncUi"] and not r2["syncBtn"] and not r2["hasSyncUi"])
+        return ok, "首次访问自动弹窗=%s（标记=%s，二维码入口=%s）；再次访问不弹=%s；已同步后 RIIC 自动/手动模式无同步界面=%s/%s" % (
+            okPopup, p["seen"], p["hasQr"], not p2["open"], not r["hasSyncUi"] and not r["syncBtn"], not r2["hasSyncUi"] and not r2["syncBtn"])
     do("P0-104", "首次访问自动弹出森空岛同步界面（仅一次）；同步一次后基建排班自动/手动模式都不再显示森空岛同步按钮", p0_104)
     def p0_100():
         _ensure_home()
