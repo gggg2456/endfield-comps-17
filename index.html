@@ -1197,6 +1197,40 @@
   .riic-base-slot:hover{border-color:var(--accent)}
   @media (max-width:679px){.riic-base-grid{grid-template-columns:1fr}}
 
+
+  .ark-riic-top{display:flex;flex-direction:column;gap:6px;margin:6px 0 10px}
+  .ark-riic-tabs{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+  .ark-riic-tabs .is-active{border-color:var(--accent);color:var(--accent)}
+  .riic-layout-canvas{position:relative;width:100%;height:1180px;margin:8px 0 12px}
+  .riic-layout-canvas .riic-base-room{position:absolute;min-height:96px;width:22%;box-sizing:border-box}
+  .riic-layout-canvas [data-riic-room="control"]{left:0;top:0;width:44%}
+  .riic-layout-canvas [data-riic-room="meeting"]{left:56%;top:0;width:23%}
+  .riic-layout-canvas [data-riic-room="office"]{left:81%;top:0;width:19%}
+  .riic-layout-canvas [data-riic-room="training"]{left:56%;top:13%;width:23%}
+  .riic-layout-canvas [data-riic-room="trade1"]{left:0;top:14%;width:23%}
+  .riic-layout-canvas [data-riic-room="trade2"]{left:28%;top:14%;width:23%}
+  .riic-layout-canvas [data-riic-room="recycle"]{left:56%;top:26%;width:23%}
+  .riic-layout-canvas [data-riic-room="workshop"]{left:81%;top:16%;width:19%}
+  .riic-layout-canvas [data-riic-room="mfg1"]{left:0;top:30%;width:23%}
+  .riic-layout-canvas [data-riic-room="mfg2"]{left:28%;top:30%;width:23%}
+  .riic-layout-canvas [data-riic-room="dorm1"]{left:56%;top:39%;width:23%}
+  .riic-layout-canvas [data-riic-room="mfg3"]{left:0;top:44%;width:23%}
+  .riic-layout-canvas [data-riic-room="mfg4"]{left:28%;top:44%;width:23%}
+  .riic-layout-canvas [data-riic-room="dorm2"]{left:56%;top:53%;width:23%}
+  .riic-layout-canvas [data-riic-room="power1"]{left:0;top:60%;width:17%}
+  .riic-layout-canvas [data-riic-room="power2"]{left:20%;top:60%;width:17%}
+  .riic-layout-canvas [data-riic-room="power3"]{left:40%;top:60%;width:17%}
+  .riic-layout-canvas [data-riic-room="dorm3"]{left:56%;top:67%;width:23%}
+  .riic-layout-canvas [data-riic-room="dorm4"]{left:56%;top:81%;width:23%}
+  .riic-layout-canvas [data-riic-room="trade3"]{left:0;top:74%;width:22%}
+  .riic-layout-canvas [data-riic-room="trade4"]{left:28%;top:74%;width:22%}
+  .riic-empty-slot{width:100%;justify-content:center;min-height:44px}
+  .riic-wait{color:var(--dim);font:11px var(--mono)}
+  @media (max-width:1000px){
+    .riic-layout-canvas{height:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+    .riic-layout-canvas .riic-base-room{position:static;width:auto !important;min-height:0}
+  }
+
   /* ---------- reduced motion ---------- */
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.001ms !important;animation-delay:0ms !important;transition-duration:.001ms !important}
