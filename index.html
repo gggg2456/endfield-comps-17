@@ -8464,7 +8464,9 @@
     var el = document.getElementById("skland-status");
     if (el) el.classList.remove("is-err");
     var msg = (e && e.message) || "";
-    sklandSetStatus(msg.indexOf("唤醒") >= 0 ? "后端正在唤醒，请稍候重试" : sklandNeutralConnectMsg(), false);
+    if (msg.indexOf("唤醒") >= 0) sklandSetStatus("后端正在唤醒，请稍候重试", false);
+    else if (/换取会话失败|会话不存在|获取账号信息失败|未返回干员|会话已过期/.test(msg)) sklandSetStatus(msg, false);
+    else sklandSetStatus(sklandNeutralConnectMsg(), false);
   }
   function clearSklandSync() {
     var sid = sklandState.sessionId;
