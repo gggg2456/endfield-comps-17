@@ -133,7 +133,7 @@ def bilibili_blueprints():
     arr = load_json("blueprints.json", [])
     if not isinstance(arr, list):
         return []
-    allowed_up = {"魔法ZC目录", "流星飞", "萧然Q"}
+    allowed_up = {"魔法ZC目录", "流星飞", "萧然Q", "金乌___", "Bio-Hazard", "夏后曦和"}
     out = []
     for b in arr:
         if not isinstance(b, dict):

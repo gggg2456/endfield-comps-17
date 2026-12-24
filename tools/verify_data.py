@@ -524,7 +524,7 @@ def main():
             err("blueprints.json 解析失败: %s" % exc); bps = []
         if not isinstance(bps, list):
             err("blueprints.json 必须是数组"); bps = []
-        allowed_up = {"魔法ZC目录", "流星飞", "萧然Q"}
+        allowed_up = {"魔法ZC目录", "流星飞", "萧然Q", "金乌___", "Bio-Hazard", "夏后曦和"}
         seen_bv = set()
         for i, b in enumerate(bps):
             where = "blueprints[%d]" % i
