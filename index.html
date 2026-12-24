@@ -697,23 +697,23 @@
   .ev-board-head{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline;justify-content:space-between;margin-bottom:8px}
   .ev-board-title{font:11px var(--mono);letter-spacing:.08em;color:var(--accent)}
   .ev-board-head a{font:10px var(--mono);color:var(--accent)}
-  .ev-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:10px}
-  .ev-card{border:1px solid var(--line);background:linear-gradient(135deg,rgba(124,196,255,.06),rgba(224,180,94,.04));padding:10px 12px;min-width:0}
+  .ev-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+  .ev-card{border:1px solid var(--line);background:linear-gradient(135deg,rgba(124,196,255,.06),rgba(224,180,94,.04));padding:14px 16px;min-width:0}
   .ev-card.is-active{border-color:rgba(124,196,255,.45)}
-  .ev-kicker{font:10px var(--mono);color:var(--accent);display:flex;justify-content:space-between;gap:6px}
+  .ev-kicker{font:11px var(--mono);color:var(--accent);display:flex;justify-content:space-between;gap:6px}
   .ev-kicker em{font-style:normal;color:#8FA0B2}
-  .ev-name{font-size:12px;color:var(--text);margin:4px 0 2px;line-height:1.45}
-  .ev-clock{font:700 15px/1.35 var(--mono);color:var(--text)}
+  .ev-name{font-size:14px;color:var(--text);margin:6px 0 4px;line-height:1.5}
+  .ev-clock{font:700 20px/1.35 var(--mono);color:var(--text)}
   .ev-card.is-ended .ev-clock{color:var(--dim)}
-  .ev-range{font:10px var(--mono);color:var(--dim);margin-top:3px}
-  .ev-note{font-size:10px;color:var(--muted);margin-top:2px}
-  .ev-flow{margin-top:12px;border:1px solid var(--line);background:var(--panel);padding:10px 12px;overflow-x:auto}
-  .ev-flow-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;font:10px var(--mono);color:var(--dim);margin-bottom:8px}
+  .ev-range{font:11px var(--mono);color:var(--dim);margin-top:5px}
+  .ev-note{font-size:11px;color:var(--muted);margin-top:4px}
+  .ev-flow{margin-top:16px;border:1px solid var(--line);background:var(--panel);padding:14px 16px;overflow-x:auto}
+  .ev-flow-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;font:11px var(--mono);color:var(--dim);margin-bottom:10px}
   .ev-flow-head b{color:var(--accent);font-weight:400}
   .ev-flow-inner{position:relative;min-width:520px}
-  .ev-flow-row{display:grid;grid-template-columns:172px 1fr;gap:8px;align-items:center;margin:5px 0;font-size:10px}
+  .ev-flow-row{display:grid;grid-template-columns:190px 1fr;gap:10px;align-items:center;margin:7px 0;font-size:11px}
   .ev-flow-name{color:#B9C3CE;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .ev-track{position:relative;height:16px;background:#0C0E10;border:1px solid var(--line);min-width:0}
+  .ev-track{position:relative;height:20px;background:#0C0E10;border:1px solid var(--line);min-width:0}
   .ev-bar{position:absolute;top:2px;bottom:2px;border-radius:2px;background:rgba(124,196,255,.35);border:1px solid rgba(124,196,255,.5)}
   .ev-bar.is-active{background:rgba(224,180,94,.45);border-color:rgba(224,180,94,.75)}
   .ev-bar.is-upcoming{background:rgba(124,196,255,.22);border-style:dashed}
@@ -721,7 +721,7 @@
   .ev-bar.is-tbd{border-style:dashed;opacity:.8}
   .ev-now{position:absolute;top:-2px;bottom:-2px;width:1px;background:#E0B45E;pointer-events:none}
   .ev-now-tag{position:absolute;top:-14px;left:0;transform:translateX(-50%);font:9px var(--mono);color:#E0B45E;white-space:nowrap}
-  .ev-flow-note{font-size:10px;color:var(--dim);margin-top:8px;line-height:1.6}
+  .ev-flow-note{font-size:11px;color:var(--dim);margin-top:10px;line-height:1.7}
   /* ---------- 管理员侧边栏 ---------- */
   body{padding-left:210px}
   .admin-sidebar{position:fixed;left:0;top:0;bottom:0;width:210px;z-index:60;background:#0E1012;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:16px 12px;box-sizing:border-box;overflow-y:auto}
@@ -875,7 +875,7 @@
   .fx-carousel-tabs{position:absolute;left:8px;bottom:6px;z-index:3;display:flex;flex-wrap:wrap;gap:4px;max-width:calc(100% - 86px)}
   .fx-carousel-tab{background:rgba(17,20,24,.85);border:1px solid var(--line-strong);color:#B9C3CE;font:9px var(--mono);padding:2px 6px;cursor:pointer;border-radius:10px}
   .fx-carousel-tab:hover,.fx-carousel-tab.is-active{border-color:var(--accent);color:var(--accent)}
-  @media (max-width:679px){.fx-carousel{height:140px}.fx-carousel .fx-slide{width:82%;margin-left:-41%}main{padding-bottom:76px}}
+  @media (max-width:679px){.fx-carousel{height:108px;margin:8px 0 14px}.fx-carousel .fx-slide{width:88%;margin-left:-44%;min-height:78px;margin-top:-39px;padding:8px 10px}.fx-carousel .fx-slide h4{font-size:14px;margin:0 0 2px}.fx-carousel .fx-slide p{font-size:10px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fx-carousel .fx-slide span{font-size:9px;margin-top:2px}.fx-carousel-tabs{left:6px;bottom:5px;flex-wrap:nowrap;overflow-x:auto;max-width:calc(100% - 66px);scrollbar-width:none}.fx-carousel-tabs::-webkit-scrollbar{display:none}.fx-carousel-tab{flex:0 0 auto;font-size:8px;padding:1px 5px}.fx-carousel-nav{bottom:4px;right:6px}.fx-carousel-nav button{padding:1px 6px;font-size:10px}main{padding-bottom:76px}}
   @media (prefers-reduced-motion:reduce){.fx-reveal{opacity:1;transform:none;transition:none}.fx-slide{transition:none}.fx-spot::before{transition:none}}
   /* ---------- reduced motion ---------- */
   @media (prefers-reduced-motion:reduce){
@@ -9831,11 +9831,15 @@
     var sec = Math.floor(ms / 1000), d = Math.floor(sec / 86400), h = Math.floor((sec % 86400) / 3600), m = Math.floor((sec % 3600) / 60), s2 = sec % 60;
     return "距结束：" + d + " 天 " + String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0") + ":" + String(s2).padStart(2, "0");
   }
+  function evVisibleEvents(now) {
+    return ENDFIELD_EVENTS.filter(function (ev) { var e0 = evTs(ev.end); return !(e0 && now >= e0); });
+  }
   function renderEventBoard() {
     var board = document.getElementById("event-board");
     if (!board) return;
     var now = Date.now();
-    var cards = ENDFIELD_EVENTS.map(function (ev) {
+    var shown = evVisibleEvents(now);
+    var cards = shown.map(function (ev) {
       var st = evState(ev, now);
       return '<div class="ev-card is-' + st + '" data-ev-card="' + ev.id + '">' +
         '<div class="ev-kicker"><span>' + esc(ev.type) + '</span><em>' + (st === "active" ? "进行中" : st === "upcoming" ? "即将开始" : "已结束") + '</em></div>' +
@@ -9845,7 +9849,7 @@
         (ev.note ? '<div class="ev-note">' + esc(ev.note) + '</div>' : '') + '</div>';
     }).join("");
     var winA = evTs("2026-11-25T00:00:00+08:00"), winB = evTs("2027-01-08T00:00:00+08:00"), span = winB - winA;
-    var rows = ENDFIELD_EVENTS.map(function (ev) {
+    var rows = shown.map(function (ev) {
       var s0 = evTs(ev.start), e0 = evTs(ev.end) || evTs("2027-01-07T23:59:00+08:00");
       var left = Math.max(0, Math.min(100, (s0 - winA) / span * 100));
       var right = Math.max(0, Math.min(100, (e0 - winA) / span * 100));
@@ -9868,7 +9872,9 @@
     if (!board) return;
     if (!board.querySelector(".ev-card")) { renderEventBoard(); return; }
     var now = Date.now();
-    ENDFIELD_EVENTS.forEach(function (ev) {
+    var shown = evVisibleEvents(now);
+    if (board.querySelectorAll(".ev-card").length !== shown.length) { renderEventBoard(); return; }
+    shown.forEach(function (ev) {
       var el = board.querySelector('[data-ev-clock="' + ev.id + '"]');
       if (el) el.textContent = evClockText(ev, now);
       var card = board.querySelector('[data-ev-card="' + ev.id + '"]');
