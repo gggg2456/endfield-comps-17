@@ -7506,6 +7506,20 @@
 
   /* ---------- 首页（着陆页，仅概览/导航/森空岛模块） ---------- */
   function homeStat(n) { return (typeof n === "number" && n > 0) ? String(n) : "暂无"; }
+  var sklandHomeRefreshTried = false;
+  var sklandRefreshBusy = false;
+  function sklandRefreshHomeInfo() {
+    if (sklandRefreshBusy) return;
+    var tok = sklandRememberToken();
+    if (!tok || !sklandState.account) return;
+    sklandRefreshBusy = true;
+    sklandNewFlowSid();
+    sklandApi("/session/restore", { method: "POST", body: { token: tok } }).then(function (d) {
+      sklandRefreshBusy = false;
+      if (d && d.rememberToken) sklandSaveRemember(d.rememberToken);
+      sklandApplySyncData(d || {}, (d && d.sessionId) || sklandState.sessionId || "");
+    }).catch(function () { sklandRefreshBusy = false; });
+  }
   function homeSklandHTML() {
     if (!sklandState.account) {
       return '<div class="skland-panel"><div class="ark-card">请先登录账户</div><div class="bp-actions"><button class="btn-ghost" type="button" data-skland-action="start">账号登录 / 森空岛同步</button></div></div>';
@@ -7515,11 +7529,13 @@
     var max = sklandPick(f, ["sanityMax", "maxSanity", "sanityLimit", "sanity_max", "maxAp", "apMax"]);
     var rec = sklandPick(f, ["recoverTime", "recoveryTime", "sanityRecoverTime", "nextRecover", "recoverCountdown", "sanityRecover"]);
     var fac = sklandPick(f, ["facilitySummary", "baseLevel", "baseInfo"]);
+    var missing = (cur === null && max === null) && fac === null;
     var rows = '<div><span>账号：</span>' + esc(sklandShow(a.nickname)) + '（UID ' + esc(sklandShow(a.uid)) + ' · ' + esc(sklandShow(a.server)) + '）</div>' +
-      '<div><span>当前理智 / 上限：</span>' + (cur === null && max === null ? '待补（请重新同步森空岛）' : esc(sklandShow(cur)) + ' / ' + esc(sklandShow(max))) + '</div>' +
+      '<div><span>当前理智 / 上限：</span>' + (cur === null && max === null ? '待补（请点刷新或重新同步森空岛）' : esc(sklandShow(cur)) + ' / ' + esc(sklandShow(max))) + '</div>' +
       (rec !== null ? '<div><span>理智恢复时间：</span>' + esc(String(rec)) + '</div>' : '') +
-      '<div><span>基建信息：</span>' + (fac !== null ? esc(String(fac)) : '待补（请重新同步森空岛）') + '</div>';
-    return '<div class="skland-panel"><div class="skland-kv">' + rows + '</div><div class="bp-actions"><button class="btn-ghost" type="button" data-skland-action="start">重新同步森空岛</button></div></div>';
+      '<div><span>基建信息：</span>' + (fac !== null ? esc(String(fac)) : '待补（请点刷新或重新同步森空岛）') + '</div>';
+    if (missing && !sklandHomeRefreshTried) { sklandHomeRefreshTried = true; setTimeout(function () { sklandRefreshHomeInfo(); }, 0); }
+    return '<div class="skland-panel"><div class="skland-kv">' + rows + '</div><div class="bp-actions"><button class="btn-ghost" type="button" data-skland-refresh="1">刷新森空岛信息</button><button class="btn-ghost" type="button" data-skland-action="start">重新同步森空岛</button></div></div>';
   }
   function renderHome() {
     var root = $("#home-root");
@@ -9380,6 +9396,7 @@
     if (t.closest("[data-char-tag-clear]")) { charTags = []; applyCharFilter(); return; }
     var gsItem = t.closest("[data-gs-type]");
     if (gsItem) { runGlobalSearchAction(gsItem.getAttribute("data-gs-type"), gsItem.getAttribute("data-gs-id"), gsItem.getAttribute("data-gs-label")); return; }
+    if (t.closest("[data-skland-refresh]")) { sklandHomeRefreshTried = true; sklandRefreshHomeInfo(); return; }
     if (t.closest("[data-gacha-refresh]")) { renderGacha(); return; }
     var gameBtn = t.closest(".game-btn[data-game]");
     if (gameBtn) { setGame(gameBtn.getAttribute("data-game")); return; }
