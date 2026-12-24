@@ -975,6 +975,17 @@
   .fb-item span{font:10px var(--mono);color:var(--dim);margin-left:6px}
   .fb-item p{margin:3px 0 0;white-space:pre-wrap;color:var(--dim)}
 
+
+  .defense-sec{margin:14px 0 18px;border-top:1px solid var(--line);padding-top:10px}
+  .defense-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin:10px 0}
+  .defense-card{border:1px solid var(--line);background:var(--panel);padding:11px 12px;display:flex;flex-direction:column;gap:6px}
+  .defense-meta{display:flex;flex-wrap:wrap;gap:5px;font:10px var(--mono);color:var(--dim)}
+  .defense-meta span{border:1px solid var(--line);padding:2px 5px}
+  .defense-card h4{margin:0;font-size:12px;line-height:1.55;color:var(--text)}
+  .defense-note{margin:0;font-size:11px;color:var(--dim);line-height:1.6}
+  .defense-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;font:10px var(--mono);color:var(--dim);flex-wrap:wrap}
+  .defense-foot a{text-decoration:none}
+
   /* ---------- reduced motion ---------- */
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.001ms !important;animation-delay:0ms !important;transition-duration:.001ms !important}
@@ -7926,6 +7937,25 @@
     if (!h || (h.play == null && h.like == null && h.favorite == null)) return "热度待确认";
     return "播放 " + (h.play == null ? "待确认" : h.play) + " / 点赞 " + (h.like == null ? "待确认" : h.like) + " / 收藏 " + (h.favorite == null ? "待确认" : h.favorite);
   }
+  var ENDFIELD_DEFENSE_VIDEOS = [
+    { bv: "BV1QkzWBJEJn", title: "【终末地】四号谷地/武陵 预警终端全难度 摆完挂机 简单好抄 据点入侵 基地塔防 干员介入/自动防御", author: "萧然Q", area: "四号谷地 / 武陵", level: "1–3 级 / 全难度", mode: "auto", modeLabel: "自动防御 / 干员介入", duration: "40:28", note: "源石研究园 / 谷地通道 / 景玉谷预警终端；摆完可按 M 看俯视图。" },
+    { bv: "BV14gti6JEMB", title: "【终末地1.5】武陵 应龙关塔防 预警终端4级 摆完挂机 简单好抄 据点入侵 干员介入/自动防御 盈天台建设站", author: "萧然Q", area: "武陵 · 应龙关 / 盈天台建设站", level: "4 级", mode: "auto", modeLabel: "自动防御 / 干员介入", duration: "03:37", note: "在 3 级作业基础上多摆 1 个毒沼即可，求稳可多摆 2 个电荷。" },
+    { bv: "BV1mRzNBtE6Q", title: "【终末地塔防全攻略】等级一/二/三/四 干员介入/自动防御 谷地通道/源石工业园/景玉谷/难民暂居处/基建前站/天王坪/四号谷地/武陵/盈天台", author: "杨颜同学", area: "全地图合集", level: "1–4 级", mode: "all", modeLabel: "合集（自动防御 + 干员介入）", duration: "2:26:57", note: "33 个分P合集，按据点与等级选看。" },
+    { bv: "BV1Dxc6zDE9Y", title: "终末地天王坪援建点预警终端等级三 干员介入与自动防御摆法", author: "细雨ヽ烟尘", area: "天王坪援建点", level: "3 级", mode: "intervene", modeLabel: "干员介入 / 自动防御", duration: "03:20", note: "等级三 干员介入与自动防御通用摆法。" }
+  ];
+  var bpDefenseFilter = "all";
+  function defenseGuideHTML() {
+    var tabs = [["all", "全部"], ["auto", "自动防御"], ["intervene", "干员介入"]];
+    var list = ENDFIELD_DEFENSE_VIDEOS.filter(function (v) { return bpDefenseFilter === "all" || v.mode === "all" || v.mode === bpDefenseFilter; });
+    var cards = list.map(function (v) {
+      return '<div class="defense-card"><div class="defense-meta"><span>' + esc(v.area) + '</span><span>' + esc(v.level) + '</span><span>' + esc(v.duration) + '</span></div>' +
+        '<h4>' + esc(v.title) + '</h4><p class="defense-note">' + esc(v.note) + '</p>' +
+        '<div class="defense-foot"><span>UP：' + esc(v.author) + ' · ' + esc(v.modeLabel) + '</span><a class="btn-ghost" href="https://www.bilibili.com/video/' + esc(v.bv) + '/" target="_blank" rel="noopener">在 Bilibili 观看 ↗</a></div></div>';
+    }).join("");
+    return '<h3 class="home-sec">据点防守攻略（B站热门视频）</h3><p class="plan-note">终末地据点入侵 / 预警终端：自动防御需提前摆好防御塔并通电，塔与塔之间保持间距；优先减速塔配合火力塔。以下为人工核对的公开 B 站视频，点击卡片前往原视频。</p>' +
+      '<div class="ark-toolbar">' + tabs.map(function (t) { return '<button class="btn-ghost' + (bpDefenseFilter === t[0] ? " is-active" : "") + '" type="button" data-bp-defense-filter="' + t[0] + '">' + t[1] + '</button>'; }).join("") + '<a class="btn-ghost" href="https://search.bilibili.com/all?keyword=' + encodeURIComponent("终末地 据点防守 预警终端") + '" target="_blank" rel="noopener">更多 B 站搜索 ↗</a></div>' +
+      '<div class="defense-grid">' + cards + '</div>';
+  }
   function renderBlueprints() {
     var view = document.getElementById("view-blueprints");
     if (!view) return;
@@ -7945,6 +7975,7 @@
         '<span id="bp-count" class="bp-count"></span>' +
       '</div>' +
       '<div id="bp-content"></div>' +
+      '<div id="bp-defense-guide" class="defense-sec">' + defenseGuideHTML() + '</div>' +
       '<div id="bp-follow-panel" class="bp-follow-panel"></div>';
     renderBlueprintsList();
     renderFollow();
@@ -9286,6 +9317,7 @@
       setTimeout(function () { feedbackRender(); var s2 = document.getElementById("fb-status"); if (s2) s2.innerHTML = keep; }, 30);
       return;
     }
+    var dfBtn = t.closest("[data-bp-defense-filter]"); if (dfBtn) { bpDefenseFilter = dfBtn.getAttribute("data-bp-defense-filter") || "all"; if (state.view === "blueprints") { renderBlueprints(); var dsec = document.getElementById("bp-defense-guide"); if (dsec) dsec.scrollIntoView({ block: "nearest" }); } return; }
     var navItem = t.closest("#site-nav [data-nav]");
     if (navItem) { openNavItem(navItem); return; }
     var ric2 = t.closest("[data-ric2]");
