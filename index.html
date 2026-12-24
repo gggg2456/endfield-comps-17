@@ -985,6 +985,19 @@
   .ark-chart-head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font:10px var(--mono);color:var(--dim);margin-bottom:4px}
   .ark-chart-head b{font:12px var(--mono);color:var(--text)}
   .ark-chart{display:block;width:100%;height:auto;max-height:280px}
+
+  .ark-cost-layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(240px,1fr);gap:12px;align-items:start;margin:6px 0}
+  .ark-cost-side{display:flex;flex-direction:column;gap:10px}
+  .cost-chart-card{padding:10px 12px}
+  .cost-chart-card .home-sec{margin-top:0}
+  .cost-bar-row{display:grid;grid-template-columns:62px minmax(60px,1fr) auto;gap:6px;align-items:center;font:10px var(--mono);color:#C9D2DC;margin:6px 0}
+  .cost-bar-label{color:var(--text);white-space:nowrap}
+  .cost-bar-label em{display:block;font-style:normal;color:var(--dim);font-size:9px}
+  .cost-bar-track{height:12px;background:#0E1012;border:1px solid var(--line);border-radius:3px;overflow:hidden;min-width:50px}
+  .cost-bar-fill{display:block;height:100%;background:linear-gradient(90deg,#7CC4FF,#9ED8A7);opacity:.8;border-radius:2px}
+  .cost-bar-fill.is-current{background:linear-gradient(90deg,#F0CE8A,#FF8E6B);opacity:1}
+  .cost-bar-val{color:var(--dim)}
+  @media (max-width:900px){.ark-cost-layout{grid-template-columns:1fr}}
   .ark-skill{margin:4px 0}
   .ark-skill span{font:10px var(--mono);color:var(--accent)}
   .ark-chat{border:1px solid var(--line);background:var(--panel);padding:10px 12px;margin:10px 0;font-size:12px;line-height:1.6}
