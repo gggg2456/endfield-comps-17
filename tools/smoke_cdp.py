@@ -2964,14 +2964,15 @@ def run_checks(env, only):
           const v = document.getElementById('view-inventory');
           const txt = v.textContent;
           return { tabs: [...v.querySelectorAll('[data-inv-tab]')].map(b => b.textContent.trim()),
+                   hasResPane: !!v.querySelector('[data-inv-pane="res"], .inv-cat, [data-inv-tab="res"]'),
                    checks: v.querySelectorAll('.inv-box-check').length,
                    weaponChecks: v.querySelectorAll('.inv-weapon-check').length,
                    extraRows: v.querySelectorAll('.inv-extra-row').length,
                    extraHtml: txt.indexOf('ef_box_extra') >= 0 || txt.indexOf('等级') >= 0 && txt.indexOf('武器练度') >= 0,
-                   notice: txt.indexOf('本项目不再提供养成资源计算、材料规划功能') >= 0,
+                   notice: txt.indexOf('资源库存、养成资源计算、材料规划功能已移除') >= 0,
                    sklandBtn: (() => { const b = v.querySelector('[data-skland-action="start"]'); return b ? b.textContent.trim() : ''; })(),
                    guide: txt.indexOf('手动勾选 / 文件导入 / 粘贴名单导入') >= 0,
-                   sklandHint: txt.indexOf('森空岛仅同步账号信息、干员与武器，材料、基质、资源库存暂不支持自动同步') >= 0,
+                   sklandHint: txt.indexOf('森空岛仅同步账号基础信息、干员与已装备武器；理智、材料、基质与资源库存接口不提供，不在同步范围') >= 0,
                    boxStorage: localStorage.getItem('ef_box_extra') };""")
         # 干员勾选 + 武器勾选
         cdp.js("""
@@ -3015,14 +3016,6 @@ def run_checks(env, only):
         okPlan = cdp.wait_for("!document.getElementById('plan-modal').hidden", 6)
         plan = cdp.jsjson("return { title: (document.getElementById('plan-modal-title') || {}).textContent || '', hasCalc: /材料|缺口|冷却脂|蚀刻/.test((document.getElementById('plan-modal') || {}).textContent || '') };")
         cdp.js("document.querySelector('#plan-modal [data-close]').click(); return 1;")
-        # 切到资源库存 tab（手动清单保留）
-        cdp.js("document.querySelector('#view-inventory [data-inv-tab=\"res\"]').click(); return 1;")
-        time.sleep(0.2)
-        res = cdp.jsjson("""
-          const v = document.getElementById('view-inventory');
-          return { cats: v.querySelectorAll('.inv-cat').length, rows: v.querySelectorAll('.inv-row').length,
-                   unset: v.querySelectorAll('.inv-row.is-unset').length,
-                   chips: v.querySelectorAll('[data-inv-cat-btn]').length };""")
         # 375px
         cdp.send("Emulation.setDeviceMetricsOverride", {"width": 375, "height": 812, "deviceScaleFactor": 2, "mobile": True})
         time.sleep(0.4)
@@ -3032,7 +3025,7 @@ def run_checks(env, only):
         cdp.js("['endfield_owned_ops','endfield_owned_weapons','ef_inventory_data','endfield_plan_ops'].forEach(function(k){ localStorage.removeItem(k); }); return 1;")
         cdp.send("Page.reload", {"ignoreCache": True})
         cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
-        ok = (okOpen and d0["tabs"] == ["BOX 设置", "资源库存"] and d0["checks"] == 36 and d0["weaponChecks"] == 57
+        ok = (okOpen and d0["tabs"] == [] and not d0["hasResPane"] and d0["checks"] == 36 and d0["weaponChecks"] == 57
               and d0["extraRows"] == 0 and not d0["extraHtml"] and d0["notice"]
               and d0["sklandBtn"] == "森空岛同步（扫码 / 凭证）" and d0["guide"] and d0["sklandHint"] and not d0["boxStorage"]
               and own["chars"] == ["ArgentFlow", "Mimino"] and set(own["weapons"]) == {"唤月", "终点之声"}
@@ -3043,12 +3036,11 @@ def run_checks(env, only):
               and okExp and exp["name"] == "endfield-box.json" and set(exp["weapons"]) == {"唤月", "终点之声"}
               and set(exp["names"]) == {"明河"} and exp["owned"] == ["ArgentFlow"]
               and okPlan and plan["title"].startswith("角色计划") and not plan["hasCalc"]
-              and res["cats"] == 8 and res["rows"] == 34 and res["unset"] == 34 and res["chips"] == 9
               and mob <= 1)
-        return ok, "BOX 页签=%s；干员勾选/武器勾选=%d/%d（共 36/57）；粘贴=%s；文件导入=%s；导出 %s weapons=%s；无 ef_box_extra 字段=%s；提示文案=%s；资源库存=%d 类 %d 行；375px 溢出=%d" % (
-            "/".join(d0["tabs"]), own["checked"], own["wchecked"], paste["status"][:18], fileSt["status"], exp["name"],
-            "/".join(exp["weapons"]), not d0["extraHtml"], d0["notice"], res["cats"], res["rows"], mob)
-    do("P0-85", "BOX & 库存（持有清单版）：干员+武器勾选/粘贴/文件导入导出、资源库存手动清单、无养成字段与计算", p0_85)
+        return ok, "BOX 无页签=%s、无资源库存=%s；干员勾选/武器勾选=%d/%d（共 36/57）；粘贴=%s；文件导入=%s；导出 %s weapons=%s；无 ef_box_extra 字段=%s；提示文案=%s；375px 溢出=%d" % (
+            d0["tabs"] == [], not d0["hasResPane"], own["checked"], own["wchecked"], paste["status"][:18], fileSt["status"], exp["name"],
+            "/".join(exp["weapons"]), not d0["extraHtml"], d0["notice"], mob)
+    do("P0-85", "BOX & 库存（持有清单版）：干员+武器勾选/粘贴/文件导入导出、资源库存已删除、无养成字段与计算", p0_85)
 
     def p0_86():
         _ensure_home()
@@ -3223,7 +3215,7 @@ def run_checks(env, only):
                    weapons: JSON.parse(localStorage.getItem('endfield_owned_weapons') || '[]'),
                    checkedChars: v.querySelectorAll('.inv-box-check:checked').length,
                    checkedWeapons: v.querySelectorAll('.inv-weapon-check:checked').length,
-                   hint: txt.indexOf('森空岛仅同步账号信息、干员与武器，材料、基质、资源库存暂不支持自动同步') >= 0,
+                   hint: txt.indexOf('森空岛仅同步账号基础信息、干员与已装备武器；理智、材料、基质与资源库存接口不提供，不在同步范围') >= 0,
                    calls: window.__skCalls, qrCount: window.__skQrCount,
                    html: document.documentElement.innerHTML,
                    storageKeys: Object.keys(localStorage) };""")
@@ -3957,6 +3949,40 @@ def run_checks(env, only):
             okBoard, d0["cards"], d0["rows"], cd["clocks"][0][:24], d0["search"], d0["placeholder"], sr["count"], "weapon" in wItems, "bp" in bpItems["items"], wikiItems, okChar, okBp, mob)
     do("P0-99", "活动倒计时与流程图（多活动卡片/进度条/官方公告链接）与全站搜索（干员/武器/流派/蓝图/技能/页面）", p0_99)
 
+    def p0_101():
+        _ensure_home()
+        sw = cdp.jsjson("""return { btns: [...document.querySelectorAll('.game-btn')].map(b => b.textContent.trim()), active: (document.querySelector('.game-btn.is-active') || {}).textContent || '' };""")
+        cdp.js("const b=document.querySelector('.game-btn[data-game=\"arknights\"]'); b.click(); return 1;")
+        okArk = cdp.wait_for("!document.getElementById('view-arknights').hidden && !!document.querySelector('#ark-root .home-hero') && !!document.querySelector('#ark-root .home-style-card')", 8)
+        a = cdp.jsjson("""
+          const main = document.getElementById('main');
+          const txt = ((document.getElementById('ark-root') || {}).textContent || '') + ((document.querySelector('.site-head') || {}).textContent || '');
+          return { homeHidden: document.getElementById('view-home').hidden,
+                   arkHidden: document.getElementById('view-arknights').hidden,
+                   rootText: (document.getElementById('ark-root') || {}).textContent || '',
+                   h1: (document.querySelector('.site-head h1') || {}).textContent || '',
+                   nav: [...document.querySelectorAll('#site-nav .nav-item')].map(b => b.textContent.trim()),
+                   account: (document.getElementById('sidebar-account') || {}).textContent || '',
+                   hasEndfieldData: /36\s*名干员|73\s*张|已核验蓝图|帝江号/.test(txt) };""")
+        cdp.js("const b=[...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim() === '配队'); if(b) b.click(); return 1;")
+        time.sleep(0.3)
+        a2 = cdp.jsjson("""return { heading: (document.querySelector('#ark-root h1') || {}).textContent || '', homeHidden: document.getElementById('view-home').hidden, arkHidden: document.getElementById('view-arknights').hidden };""")
+        cdp.js("const b=document.querySelector('.game-btn[data-game=\"endfield\"]'); b.click(); return 1;")
+        okEnd = cdp.wait_for("!document.getElementById('view-home').hidden && document.getElementById('view-arknights').hidden", 8)
+        e = cdp.jsjson("""
+          return { homeHidden: document.getElementById('view-home').hidden,
+                   h1: (document.querySelector('.site-head h1') || {}).textContent || '',
+                   nav: [...document.querySelectorAll('#site-nav .nav-item')].map(b => b.textContent.trim()),
+                   active: (document.querySelector('.game-btn.is-active') || {}).textContent || '' };""")
+        ok = (sw["btns"] == ["明日方舟终末地", "明日方舟"] and sw["active"] == "明日方舟终末地" and okArk
+              and a["homeHidden"] and not a["arkHidden"] and "内容待补充" in a["rootText"]
+              and "明日方舟" in a["h1"] and "基建" in a["nav"] and "仓库" in a["nav"] and "暂未开放" in a["account"]
+              and not a["hasEndfieldData"] and "配队" in a2["heading"] and a2["homeHidden"] and not a2["arkHidden"]
+              and okEnd and not e["homeHidden"] and "终末地" in e["h1"] and any("帝江号" in x for x in e["nav"]) and e["active"] == "明日方舟终末地")
+        return ok, "切换按钮=%s（当前=%s）；明日方舟页=%s（首页隐藏=%s、标题=%s、导航=%s、账号=%s、无终末地数据=%s）；导航占位=%s；切回终末地=%s（当前=%s、导航含帝江号=%s）" % (
+            "/".join(sw["btns"]), sw["active"], okArk, a["homeHidden"], a["h1"][:18], "/".join(a["nav"]), a["account"][:10], not a["hasEndfieldData"],
+            a2["heading"], okEnd, e["active"], "/".join(e["nav"]))
+    do("P0-101", "侧边栏游戏切换：明日方舟终末地（当前页）/ 明日方舟（同布局空白占位，不复制终末地内容）", p0_101)
     def p0_100():
         _ensure_home()
         cdp.js("window.__SKLAND_PROXY_BASE__ = 'https://mock-proxy.test'; localStorage.removeItem('ef_skland_proxy_base'); return 1;")

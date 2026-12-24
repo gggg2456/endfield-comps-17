@@ -885,6 +885,16 @@
   .fx-carousel-tab:hover,.fx-carousel-tab.is-active{border-color:var(--accent);color:var(--accent)}
   @media (max-width:679px){.fx-carousel{height:108px;margin:8px 0 14px}.fx-carousel .fx-slide{width:88%;margin-left:-44%;min-height:78px;margin-top:-39px;padding:8px 10px}.fx-carousel .fx-slide h4{font-size:14px;margin:0 0 2px}.fx-carousel .fx-slide p{font-size:10px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fx-carousel .fx-slide span{font-size:9px;margin-top:2px}.fx-carousel-tabs{left:6px;bottom:5px;flex-wrap:nowrap;overflow-x:auto;max-width:calc(100% - 66px);scrollbar-width:none}.fx-carousel-tabs::-webkit-scrollbar{display:none}.fx-carousel-tab{flex:0 0 auto;font-size:8px;padding:1px 5px}.fx-carousel-nav{bottom:4px;right:6px}.fx-carousel-nav button{padding:1px 6px;font-size:10px}main{padding-bottom:76px}}
   @media (prefers-reduced-motion:reduce){.fx-reveal{opacity:1;transform:none;transition:none}.fx-slide{transition:none}.fx-spot::before{transition:none}}
+
+  .game-switch{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0 0 10px}
+  .game-btn{background:#111418;border:1px solid var(--line-strong);color:#B9C3CE;font:11px/1.3 var(--mono);padding:6px 4px;cursor:pointer;text-align:center;white-space:normal}
+  .game-btn:hover{border-color:var(--accent)}
+  .game-btn.is-active{border-color:var(--accent);color:var(--accent);background:rgba(124,196,255,.08)}
+  .ark-placeholder-card{cursor:default;opacity:.85}
+  .ark-placeholder-card:hover{border-color:var(--line)}
+  .ark-blank{border:1px dashed var(--line-strong);background:var(--panel);padding:18px 16px;color:var(--dim);font:12px var(--mono)}
+  @media (max-width:900px){.game-switch{display:flex;margin:0}.game-btn{padding:4px 8px;font-size:10px}}
+
   /* ---------- reduced motion ---------- */
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.001ms !important;animation-delay:0ms !important;transition-duration:.001ms !important}
@@ -902,6 +912,10 @@
 <div id="nav-overlay" class="nav-overlay"></div>
 <aside id="admin-sidebar" class="admin-sidebar" aria-label="项目侧边栏">
   <div class="side-brand"><b>Endfield</b><span>终末地 1.7</span></div>
+  <div class="game-switch" role="tablist" aria-label="游戏切换">
+    <button class="game-btn is-active" type="button" role="tab" aria-selected="true" data-game="endfield">明日方舟终末地</button>
+    <button class="game-btn" type="button" role="tab" aria-selected="false" data-game="arknights">明日方舟</button>
+  </div>
   <div class="global-search"><input id="global-search" type="search" placeholder="搜索干员 / 武器 / 流派 / 蓝图 / 技能…" aria-label="全站搜索" autocomplete="off"><div id="global-search-results" class="gs-results" hidden></div></div>
   <nav id="site-nav" class="site-nav" aria-label="主导航">
     <button class="nav-item is-active" type="button" data-nav="home" data-view="home" aria-current="page">首页</button>
@@ -982,6 +996,9 @@
   <section id="boot-error" class="boot-error" hidden aria-live="polite"></section>
 
   <p id="status" class="sr-only" aria-live="polite"></p>
+  <section id="view-arknights" class="view" aria-label="明日方舟（建设中）" hidden>
+    <div id="ark-root"></div>
+  </section>
 </main>
 
 <div class="modal" id="poster-modal" role="dialog" aria-modal="true" aria-label="一图流海报" hidden></div>
@@ -7521,10 +7538,128 @@
       if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
     });
   }
+  var currentGame = "endfield";
+  var ENDFIELD_SHELL = null;
+  var navOriginals = {};
+  function captureEndfieldShell() {
+    if (ENDFIELD_SHELL) return;
+    var head = document.querySelector(".site-head");
+    if (!head) return;
+    ENDFIELD_SHELL = {
+      ver: (head.querySelector(".ver") || {}).textContent || "",
+      brandEn: (head.querySelector(".brand-en") || {}).textContent || "",
+      h1: (head.querySelector("h1") || {}).textContent || "",
+      lede: (head.querySelector(".lede") || {}).textContent || "",
+      metaCount: (document.getElementById("meta-count") || {}).textContent || "",
+      metaUpdated: (document.getElementById("meta-updated") || {}).textContent || "",
+      metaSource: (document.getElementById("meta-source") || {}).textContent || "",
+      updateDisplay: (document.getElementById("update-btn") || {}).style ? document.getElementById("update-btn").style.display : "",
+      brandHTML: (document.querySelector(".side-brand") || {}).innerHTML || "",
+      searchPlaceholder: (document.getElementById("global-search") || {}).getAttribute ? document.getElementById("global-search").getAttribute("placeholder") : ""
+    };
+  }
+  function applyArknightsShell() {
+    var head = document.querySelector(".site-head");
+    if (head) {
+      var v = head.querySelector(".ver"); if (v) v.textContent = "ARK";
+      var be = head.querySelector(".brand-en"); if (be) be.textContent = "Arknights";
+      var h1 = head.querySelector("h1"); if (h1) h1.textContent = "明日方舟 · 配队手册（建设中）";
+      var lede = head.querySelector(".lede"); if (lede) lede.textContent = "明日方舟页面布局占位：布局与本站一致，内容建设中，暂未收录干员、配队、基建与活动数据。";
+    }
+    var mc = document.getElementById("meta-count"); if (mc) mc.textContent = "内容建设中";
+    var mu = document.getElementById("meta-updated"); if (mu) mu.textContent = "数据待补充";
+    var ms = document.getElementById("meta-source"); if (ms) ms.textContent = "尚未接入数据";
+    var ub = document.getElementById("update-btn"); if (ub) ub.style.display = "none";
+    var brand = document.querySelector(".side-brand"); if (brand) brand.innerHTML = "<b>Arknights</b><span>明日方舟</span>";
+    var gs = document.getElementById("global-search");
+    if (gs) { gs.value = ""; gs.disabled = true; gs.setAttribute("placeholder", "搜索（建设中）"); }
+    var res = document.getElementById("global-search-results"); if (res) res.hidden = true;
+    var ob = document.getElementById("fx-overview-btn"); if (ob) ob.style.display = "none";
+    var ov = document.getElementById("fx-overview"); if (ov) ov.hidden = true;
+    var labels = { home: "首页", comps: "配队", riic: "基建", wiki: "技能", blueprints: "蓝图", inventory: "仓库" };
+    $$("#site-nav .nav-item").forEach(function (b) { var k = b.getAttribute("data-nav"); if (labels[k]) b.textContent = labels[k]; });
+  }
+  function restoreEndfieldShell() {
+    var S = ENDFIELD_SHELL; var head = document.querySelector(".site-head");
+    if (head && S) {
+      var v = head.querySelector(".ver"); if (v) v.textContent = S.ver;
+      var be = head.querySelector(".brand-en"); if (be) be.textContent = S.brandEn;
+      var h1 = head.querySelector("h1"); if (h1) h1.textContent = S.h1;
+      var lede = head.querySelector(".lede"); if (lede) lede.textContent = S.lede;
+    }
+    if (S) {
+      var mc = document.getElementById("meta-count"); if (mc) mc.textContent = S.metaCount;
+      var mu = document.getElementById("meta-updated"); if (mu) mu.textContent = S.metaUpdated;
+      var ms = document.getElementById("meta-source"); if (ms) ms.textContent = S.metaSource;
+      var ub = document.getElementById("update-btn"); if (ub) ub.style.display = S.updateDisplay || "";
+      var brand = document.querySelector(".side-brand"); if (brand) brand.innerHTML = S.brandHTML;
+      var gs2 = document.getElementById("global-search"); if (gs2) { gs2.disabled = false; gs2.setAttribute("placeholder", S.searchPlaceholder || "搜索干员 / 武器 / 流派 / 蓝图 / 技能…"); }
+    }
+    var ob2 = document.getElementById("fx-overview-btn"); if (ob2) ob2.style.display = "";
+    Object.keys(navOriginals).forEach(function (k) { var b = document.querySelector('#site-nav .nav-item[data-nav="' + k + '"]'); if (b) b.textContent = navOriginals[k]; });
+  }
+  function renderArknightsPlaceholder(sectionLabel) {
+    var root = document.getElementById("ark-root");
+    if (!root) return;
+    var label = sectionLabel || "首页"; var cards = ""; var quick = ""; var i;
+    for (i = 1; i <= 6; i++) cards += '<div class="home-style-card ark-placeholder-card" aria-disabled="true"><span class="hs-name">占位 ' + i + '</span><span class="hs-core">内容待补充</span><span class="hs-count">明日方舟 · 空白模块</span></div>';
+    for (i = 1; i <= 6; i++) quick += '<div class="home-quick-card ark-placeholder-card" aria-disabled="true"><b>功能占位 ' + i + '</b><span>内容待补充</span></div>';
+    root.innerHTML = '<div class="home-hero"><div class="home-meta">明日方舟 · 页面占位</div>' +
+      '<h1>' + esc(label) + '</h1>' +
+      '<p class="home-sub">明日方舟页面为空白占位：布局与本站一致，内容尚未接入，不复制其他游戏数据。</p>' +
+      '<p class="home-meta">当前为「明日方舟」空白页 · 干员 / 配队 / 基建 / 技能 / 仓库 / 活动均待补充</p></div>' +
+      '<div class="home-stats"><span>干员：—</span><span>配队：—</span><span>基建：—</span><span>活动：—</span></div>' +
+      '<h2 class="home-sec">内容占位</h2><div class="home-styles">' + cards + '</div>' +
+      '<h2 class="home-sec">快捷功能</h2><div class="home-quick">' + quick + '</div>' +
+      '<h2 class="home-sec">活动</h2><div class="ark-blank">活动倒计时与流程图占位 · 内容待补充</div>' +
+      '<div class="home-footer"><p>明日方舟页面占位 · 内容建设中</p></div>';
+  }
+  function showArknightsPlaceholder(label) {
+    $$("#main > .view").forEach(function (v) { v.hidden = true; v.classList.remove("is-active"); });
+    var a = document.getElementById("view-arknights");
+    if (a) { a.hidden = false; requestAnimationFrame(function () { a.classList.add("is-active"); }); }
+    try { renderArknightsPlaceholder(label || "首页"); } catch (e) {}
+    var sb0 = document.getElementById("admin-sidebar"), ov0 = document.getElementById("nav-overlay"), nt0 = document.getElementById("nav-toggle");
+    if (sb0) sb0.classList.remove("is-open"); if (ov0) ov0.classList.remove("is-open"); if (nt0) nt0.setAttribute("aria-expanded", "false");
+    window.scrollTo(0, 0);
+  }
+  function setGame(game) {
+    if (game === "arknights") {
+      captureEndfieldShell();
+      currentGame = "arknights";
+      document.body.dataset.game = "arknights";
+      applyArknightsShell();
+      renderSidebarAccount();
+      showArknightsPlaceholder("首页");
+      updateNav("home");
+      document.title = "明日方舟 · 建设中";
+    } else {
+      currentGame = "endfield";
+      document.body.dataset.game = "endfield";
+      restoreEndfieldShell();
+      var a2 = document.getElementById("view-arknights"); if (a2) { a2.hidden = true; a2.classList.remove("is-active"); }
+      var target = state.view || "home"; if (target === "arknights") target = "home";
+      var v2 = document.getElementById("view-" + target);
+      if (!v2) { target = "home"; v2 = document.getElementById("view-home"); }
+      $$("#main > .view").forEach(function (x) { if (x.id === "view-arknights") return; var on = x === v2; x.hidden = !on; x.classList.toggle("is-active", on); });
+      updateNav(NAV_FOR_VIEW[target] || target || "home");
+      renderSidebarAccount();
+      document.title = TITLE;
+      window.scrollTo(0, 0);
+    }
+    $$(".game-btn").forEach(function (b) { var on = b.getAttribute("data-game") === currentGame; b.classList.toggle("is-active", on); b.setAttribute("aria-selected", on ? "true" : "false"); });
+  }
   function openNavItem(btn) {
     try { var _sb = document.getElementById("admin-sidebar"), _ov = document.getElementById("nav-overlay"), _nt = document.getElementById("nav-toggle"); if (_sb) _sb.classList.remove("is-open"); if (_ov) _ov.classList.remove("is-open"); if (_nt) _nt.setAttribute("aria-expanded", "false"); } catch (e) {}
     var key = btn.getAttribute("data-nav");
     var target = btn.getAttribute("data-view");
+    if (currentGame === "arknights") {
+      var lbl = btn.textContent.trim() || "首页";
+      showArknightsPlaceholder(lbl);
+      updateNav(key);
+      document.title = "明日方舟 · 建设中";
+      return;
+    }
     if (!target || NAV_VIEWS.indexOf(target) < 0) return;
     if (target === "home") {
       if (state.view === "home") {
@@ -8132,6 +8267,7 @@
   function renderSidebarAccount() {
     var el = document.getElementById("sidebar-account");
     if (!el) return;
+    if (currentGame === "arknights") { el.innerHTML = '<div class="sa-state">建设中</div><button class="side-account-btn" type="button" disabled>账号同步（暂未开放）</button>'; return; }
     var synced = !!sklandState.account;
     var count = 0;
     ownedFiles.forEach(function (f) { if (charByFile[f]) count++; });
@@ -8143,7 +8279,7 @@
   }
   function sklandPanelHTML() {
     var a = sklandState.account;
-    var fixed = '<p class="plan-note">森空岛仅同步账号信息、干员与武器，材料、基质、资源库存暂不支持自动同步</p>';
+    var fixed = '<p class="plan-note">森空岛仅同步账号基础信息、干员与已装备武器；理智、材料、基质与资源库存接口不提供，不在同步范围</p>';
     if (!a) {
       return '<div class="skland-panel"><div class="bp-actions"><button class="btn-ghost" type="button" data-skland-action="start">森空岛同步（扫码 / 凭证）</button></div>' +
         '<p class="plan-note">请先启动或部署 skland-proxy 后端，或使用代码/凭证输入；也可改用手动勾选 / 文件导入 / 粘贴名单导入。</p>' + fixed + '</div>';
@@ -8241,7 +8377,7 @@
     m.innerHTML = '<div class="modal-box skland-modal-box">' +
       '<button class="modal-close" type="button" data-close="skland-modal">关闭</button>' +
       '<h3 id="skland-title">森空岛同步</h3>' +
-      '<p class="plan-note">非官方工具：仅同步账号信息、干员与武器；材料、基质、资源库存暂不支持自动同步。凭证仅用于获取当前账号 Box，不在浏览器持久保存。</p>' +
+      '<p class="plan-note">非官方工具：仅同步账号基础信息、干员与已装备武器；理智、材料、基质与资源库存接口不提供，不在同步范围。凭证仅用于获取当前账号 Box，不在浏览器持久保存。</p>' +
       '<label class="skland-agree"><input type="checkbox" id="skland-agree" autocomplete="off"> 我已阅读并同意 <button type="button" data-skland-legal="terms">《用户协议》</button> 与 <button type="button" data-skland-legal="privacy">《隐私政策》</button></label>' +
       '<p class="box-status" id="skland-status"></p>' +
       '<div class="bp-sec">扫码登录</div>' +
@@ -8503,8 +8639,8 @@
     var chars = state.data.characters || [];
     var ownedChars = chars.filter(function (ch) { return isOwnedFile(ch.file); });
     var weapons = weaponNamesFromData();
-    var boxPane = '<div class="inv-pane" data-inv-pane="box"' + (invTab === "box" ? "" : " hidden") + '>' +
-      '<p class="box-guide">BOX &amp; 库存仅作为持有清单：干员与武器用于配队筛选，资源库存仅手动记录。<b>本项目不再提供养成资源计算、材料规划功能。</b></p>' +
+    var boxPane = '<div class="inv-pane" data-inv-pane="box">' +
+      '<p class="box-guide">BOX &amp; 库存仅作为持有清单：干员与武器用于配队筛选。<b>资源库存、养成资源计算、材料规划功能已移除。</b></p>' +
       '<div id="skland-panel">' + sklandPanelHTML() + '</div>' +
       '<div class="inv-sec">持有干员（' + ownedFiles.length + ' / ' + chars.length + '）</div>' +
       '<div class="inv-box-grid">' + chars.map(function (ch) {
@@ -8531,41 +8667,7 @@
       '</div>' +
       '<p class="box-status" id="inv-box-status"></p>' +
     '</div>';
-    var resPane = '<div class="inv-pane" data-inv-pane="res"' + (invTab === "res" ? "" : " hidden") + '>' +
-      '<div class="inv-bar">' +
-        '<input id="inv-search" class="inv-search" type="search" placeholder="搜索资源名称…" aria-label="搜索资源名称" value="' + esc(invQuery) + '">' +
-        '<button class="btn-ghost" type="button" data-inv-action="save">批量保存</button>' +
-        '<button class="btn-ghost" type="button" data-inv-action="export-inv">导出库存 JSON</button>' +
-        '<label class="inv-file-label">导入库存 JSON<input type="file" id="inv-import-inv" accept=".json"></label>' +
-      '</div>' +
-      '<p class="plan-note">空 = 未录入（灰色，null）；填 0 = 数量 0。数据存 localStorage（ef_inventory_data）。</p>' +
-      '<div class="inv-chips">' + [["all", "全部"]].concat(INVENTORY_CATEGORIES.map(function (c) { return [c.id, c.name]; })).map(function (c) {
-        return '<button class="chip' + (invCat === c[0] ? " is-active" : "") + '" type="button" data-inv-cat-btn="' + c[0] +
-          '" aria-pressed="' + (invCat === c[0] ? "true" : "false") + '">' + esc(c[1]) + '</button>';
-      }).join("") + '</div>' +
-      '<div class="inv-cats">' + INVENTORY_CATEGORIES.map(function (cat) {
-        return '<section class="inv-cat" data-inv-cat="' + cat.id + '">' +
-          '<h3 class="inv-cat-head">' + esc(cat.name) + '<span>' + cat.items.length + ' 项</span></h3>' +
-          '<div class="inv-rows">' + cat.items.map(function (it) {
-            var v = invValue(it.id);
-            var unset = v === null;
-            return '<div class="inv-row' + (unset ? " is-unset" : "") + '" data-inv-id="' + it.id + '" data-inv-cat="' + cat.id +
-              '" data-inv-name="' + esc(it.name) + '">' +
-              '<span class="inv-name">' + esc(it.name) + '</span>' +
-              '<input class="inv-qty' + (unset ? " is-unset" : "") + '" type="number" min="0" step="1" inputmode="numeric" data-inv-id="' + it.id +
-              '" value="' + (unset ? "" : esc(String(v))) + '" placeholder="未录入" aria-label="' + esc(it.name) + ' 数量">' +
-            '</div>';
-          }).join("") + '</div></section>';
-      }).join("") + '</div>' +
-      '<p id="inv-empty" class="plan-note" hidden>没有匹配的资源。</p>' +
-      '<p class="box-status" id="inv-res-status"></p>' +
-    '</div>';
-    view.innerHTML = '<div class="inv-head"><h2>BOX &amp; 库存</h2><span class="arch-en">BOX &amp; INVENTORY</span></div>' +
-      '<div class="inv-tabs" role="tablist" aria-label="BOX 与库存页签">' +
-        '<button class="inv-tab' + (invTab === "box" ? " is-active" : "") + '" type="button" role="tab" aria-selected="' + (invTab === "box" ? "true" : "false") + '" data-inv-tab="box">BOX 设置</button>' +
-        '<button class="inv-tab' + (invTab === "res" ? " is-active" : "") + '" type="button" role="tab" aria-selected="' + (invTab === "res" ? "true" : "false") + '" data-inv-tab="res">资源库存</button>' +
-      '</div>' + boxPane + resPane;
-    applyInventoryFilter();
+    view.innerHTML = '<div class="inv-head"><h2>BOX &amp; 库存</h2><span class="arch-en">BOX &amp; INVENTORY</span></div>' + boxPane;
   }
   function handleInventoryBoxFile(file) {
     if (!file) return;
@@ -9112,6 +9214,8 @@
     if (t.closest("[data-char-tag-clear]")) { charTags = []; applyCharFilter(); return; }
     var gsItem = t.closest("[data-gs-type]");
     if (gsItem) { runGlobalSearchAction(gsItem.getAttribute("data-gs-type"), gsItem.getAttribute("data-gs-id"), gsItem.getAttribute("data-gs-label")); return; }
+    var gameBtn = t.closest(".game-btn[data-game]");
+    if (gameBtn) { setGame(gameBtn.getAttribute("data-game")); return; }
     if (t.closest("#nav-toggle")) {
       var sb = document.getElementById("admin-sidebar"), ov = document.getElementById("nav-overlay");
       var open = sb && sb.classList.toggle("is-open");
@@ -10283,6 +10387,15 @@
     }, 120);
   });
 
+  document.body.dataset.game = "endfield";
+  $$("#site-nav .nav-item").forEach(function (b) { navOriginals[b.getAttribute("data-nav")] = b.textContent; });
+  (function () {
+    var sb0 = document.getElementById("admin-sidebar");
+    if (!sb0) return;
+    function syncNavOpen() { document.body.classList.toggle("nav-open", sb0.classList.contains("is-open")); }
+    syncNavOpen();
+    if (window.MutationObserver) new MutationObserver(syncNavOpen).observe(sb0, { attributes: true, attributeFilter: ["class"] });
+  })();
   loadStore();
   updateNav("home");
   var ub = $("#update-btn");
@@ -10291,14 +10404,6 @@
   if (ocBtn) ocBtn.addEventListener("click", openChars);
   boot();
 })();
-
-  (function () {
-    var sb = document.getElementById("admin-sidebar");
-    if (!sb) return;
-    function syncNav() { document.body.classList.toggle("nav-open", sb.classList.contains("is-open")); }
-    syncNav();
-    if (window.MutationObserver) new MutationObserver(syncNav).observe(sb, { attributes: true, attributeFilter: ["class"] });
-  })();
 </script>
 </body>
 </html>
