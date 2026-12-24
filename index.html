@@ -8097,9 +8097,8 @@
   /* ---------- 森空岛扫码同步（前端只调用后端代理，不直连 skland、不持久化凭证） ---------- */
   var SKLAND_PROXY_KEY = "ef_skland_proxy_base";
   function sklandProxyBase() {
-    var saved = "";
-    try { saved = localStorage.getItem(SKLAND_PROXY_KEY) || ""; } catch (e) {}
-    if (saved.trim()) return saved.trim().replace(/\/+$/, "");
+    // 代理地址不再由用户界面维护；清掉旧版保存的本地覆盖（如已失效的 Vercel/本地地址），统一使用站长内置地址。
+    try { localStorage.removeItem(SKLAND_PROXY_KEY); } catch (e) {}
     var val = (typeof window !== "undefined" && typeof window.__SKLAND_PROXY_BASE__ === "string") ? window.__SKLAND_PROXY_BASE__.trim() : "";
     return val.replace(/\/+$/, "");
   }
