@@ -1285,9 +1285,10 @@ def run_checks(env, only):
                    hasLocs: m.querySelectorAll('.loc').length };
         """)
         cdp.js("[...document.querySelectorAll('[data-close]')].forEach(b => b.click()); return 1;")
-        ok = (d.get("found") and d.get("open") and "该武器基质刷取地点待确认" in d["text"] and d.get("hasLocs") == 0)
-        return ok, "点「%s」→ %s" % (d.get("name","?"), d.get("text", "")[:52])
-    do("P0-45", "无数据武器弹窗文案", p0_45)
+        ok = (d.get("found") and d.get("open") and d.get("hasLocs", 0) > 0 and "待确认" not in d.get("text", "")
+              and "基础属性" in d.get("text", "") and "技能属性" in d.get("text", ""))
+        return ok, "点「%s」→ 词条/地点已补全，地点=%d，无待确认=%s" % (d.get("name","?"), d.get("hasLocs",0), "待确认" not in d.get("text",""))
+    do("P0-45", "补全后武器弹窗有属性与刷取地点，无待确认", p0_45)
 
     def p0_46():
         if cdp.ev("!document.getElementById('view-home').hidden") is not True:
@@ -2440,7 +2441,7 @@ def run_checks(env, only):
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
             env.open(home)
-        ok = (len(no_data) == 22 and not bad and rebuilt and snap_ok and okW)
+        ok = (len(no_data) == 0 and not bad and rebuilt and snap_ok and okW)
         return ok, "真实数据无 stats 武器 %d 把（均 farmLocations 为空=%s）；夹具改「唤月」→ inline_data.py 退出=%s 快照一致=%s → 弹窗显示 力量提升/攻击提升/测试技能 + 测试地点甲/乙、无待确认、外链 2、iframe 0" % (
             len(no_data), not bad, rebuilt, snap_ok)
     do("P0-76", "无 stats 武器保持待确认（22 把）；改 JSON+inline_data 后弹窗显示新属性/地点", p0_76)
@@ -3026,7 +3027,7 @@ def run_checks(env, only):
         cdp.js("['endfield_owned_ops','endfield_owned_weapons','ef_inventory_data','endfield_plan_ops'].forEach(function(k){ localStorage.removeItem(k); }); return 1;")
         cdp.send("Page.reload", {"ignoreCache": True})
         cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
-        ok = (okOpen and d0["tabs"] == [] and not d0["hasResPane"] and d0["checks"] == 36 and d0["weaponChecks"] == 57
+        ok = (okOpen and d0["tabs"] == [] and not d0["hasResPane"] and d0["checks"] == 36 and d0["weaponChecks"] == 56
               and d0["extraRows"] == 0 and not d0["extraHtml"] and d0["notice"]
               and d0["sklandBtn"] == "森空岛同步（扫码 / 凭证）" and d0["guide"] and d0["sklandHint"] and not d0["boxStorage"]
               and own["chars"] == ["ArgentFlow", "Mimino"] and set(own["weapons"]) == {"唤月", "终点之声"}
@@ -3038,7 +3039,7 @@ def run_checks(env, only):
               and set(exp["names"]) == {"明河"} and exp["owned"] == ["ArgentFlow"]
               and okPlan and plan["title"].startswith("角色计划") and not plan["hasCalc"]
               and mob <= 1)
-        return ok, "BOX 无页签=%s、无资源库存=%s；干员勾选/武器勾选=%d/%d（共 36/57）；粘贴=%s；文件导入=%s；导出 %s weapons=%s；无 ef_box_extra 字段=%s；提示文案=%s；375px 溢出=%d" % (
+        return ok, "BOX 无页签=%s、无资源库存=%s；干员勾选/武器勾选=%d/%d（共 36/56）；粘贴=%s；文件导入=%s；导出 %s weapons=%s；无 ef_box_extra 字段=%s；提示文案=%s；375px 溢出=%d" % (
             d0["tabs"] == [], not d0["hasResPane"], own["checked"], own["wchecked"], paste["status"][:18], fileSt["status"], exp["name"],
             "/".join(exp["weapons"]), not d0["extraHtml"], d0["notice"], mob)
     do("P0-85", "BOX & 库存（持有清单版）：干员+武器勾选/粘贴/文件导入导出、资源库存已删除、无养成字段与计算", p0_85)
@@ -3558,7 +3559,7 @@ def run_checks(env, only):
             ("c4", "1.7" not in d["meta"] and "1.7" not in d["h1"]),
             ("c5", "社区资料汇总，非官方结论" in d["disclaim"]),
             ("c6", d["stats"][0].startswith("干员：36")),
-            ("c7", d["stats"][1].startswith("武器：57")),
+            ("c7", d["stats"][1].startswith("武器：56")),
             ("c8", d["stats"][2].startswith("配队流派：6")),
             ("c9", len(d["stats"]) == 4),
             ("c10", (("暂无" in d["stats"][3]) if d["bpN"] == 0 else (str(d["bpN"]) in d["stats"][3]))),
