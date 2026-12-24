@@ -14,7 +14,8 @@
     schedule: null, manual: { rooms: {} }, plan: [], stock: {}, chat: "", krooster: "", gacha: null,
     calcRooms: null, calcSlot: null, pickQ: "", calcCleared: false, arkOps: null, arkOpsLoading: false, arkOpsTried: false,
     matTab: "stage", matItem: "30012", matCostOp: "", matCostKind: "精二", matQ: "", shopPrice: "", shopQty: "1",
-    masteryTarget: "", masteryBonus: 0, pull: { jade: 0, originite: 0, single: 0, ten: 0, weekly: 0, weeks: 0, pity: 0 }
+    masteryTarget: "", masteryBonus: 0, actStore: (ECON.activityStore || []), actStoreUpdated: "", actStoreLoading: false, actStoreFetched: false,
+    pull: { jade: 0, originite: 0, single: 0, ten: 0, weekly: 0, weeks: 0, pity: 0 }
   };
   var LAYOUTS = { "243": { mfg: 2, trade: 4, power: 3 }, "153": { mfg: 1, trade: 5, power: 3 }, "252": { mfg: 2, trade: 5, power: 2 }, "333": { mfg: 3, trade: 3, power: 3 }, "342": { mfg: 3, trade: 4, power: 2 }, "423": { mfg: 4, trade: 2, power: 3 } };
   var ROOM_LABEL = { "制造站": "制造站", "贸易站": "贸易站", "发电站": "发电站", "控制中枢": "控制中枢", "会客室": "会客室", "办公室": "办公室", "训练室": "训练室", "加工站": "加工站", "宿舍": "宿舍" };
@@ -28,6 +29,7 @@
     try { var st = JSON.parse(localStorage.getItem("ark_stock_v1") || "{}"); if (st && typeof st === "object") A.stock = st; } catch (e) {}
     try { var cr = JSON.parse(localStorage.getItem("ark_calc_rooms_v1") || "null"); if (cr && typeof cr === "object") A.calcRooms = cr; } catch (e) {}
     try { var ao = JSON.parse(localStorage.getItem("ark_ops_v1") || "null"); if (Array.isArray(ao)) A.arkOps = ao; } catch (e) {}
+    try { var ac = JSON.parse(localStorage.getItem("ark_activity_store_v1") || "null"); if (ac && Array.isArray(ac.d) && ac.d.length) { A.actStore = ac.d; A.actStoreUpdated = ac.t || ""; } } catch (e) {}
   }
   var ROOM_DEFS = { control: { name: "控制中枢", room: "控制中枢", slots: 5 }, trade: { name: "贸易站", room: "贸易站", slots: 3 }, mfg: { name: "制造站", room: "制造站", slots: 3 }, power: { name: "发电站", room: "发电站", slots: 1 }, meeting: { name: "会客室", room: "会客室", slots: 2 }, training: { name: "训练室", room: "训练室", slots: 2 }, recycle: { name: "回收站", room: "回收站", slots: 2 }, dorm: { name: "宿舍", room: "宿舍", slots: 5 }, office: { name: "办公室", room: "办公室", slots: 1 }, workshop: { name: "加工站", room: "加工站", slots: 1 } };
   function calcRoomList() {
@@ -416,6 +418,46 @@
         '<p class="ark-note">数据来自森空岛 player.getInfo（明日方舟角色卡）：status.ap 理智 + building 基建房间/干员；不保存原始数据。</p>';
     }).catch(function (e) { box.textContent = /登录|LOGIN/.test(e.message || "") ? "请先登录账户" : (e.message || "读取失败"); });
   }
+  function md5hex(str) {
+    var bytes = unescape(encodeURIComponent(String(str))), K = [], S = [7,12,17,22,7,12,17,22,7,12,17,22,7,12,17,22,5,9,14,20,5,9,14,20,5,9,14,20,5,9,14,20,4,11,16,23,4,11,16,23,4,11,16,23,4,11,16,23,6,10,15,21,6,10,15,21,6,10,15,21,6,10,15,21];
+    for (var i = 0; i < 64; i++) K[i] = Math.floor(Math.abs(Math.sin(i + 1)) * 4294967296) >>> 0;
+    var bitLen = bytes.length * 8, msg = bytes + String.fromCharCode(0x80);
+    while (msg.length % 64 !== 56) msg += String.fromCharCode(0);
+    msg += String.fromCharCode(bitLen & 255, (bitLen >>> 8) & 255, (bitLen >>> 16) & 255, (bitLen >>> 24) & 255, 0, 0, 0, 0);
+    var a0 = 0x67452301, b0 = 0xefcdab89, c0 = 0x98badcfe, d0 = 0x10325476;
+    for (var off = 0; off < msg.length; off += 64) {
+      var M = []; for (var j = 0; j < 16; j++) { var idx = off + j * 4; M[j] = (msg.charCodeAt(idx) | (msg.charCodeAt(idx + 1) << 8) | (msg.charCodeAt(idx + 2) << 16) | (msg.charCodeAt(idx + 3) << 24)) >>> 0; }
+      var A = a0, B = b0, C = c0, D = d0;
+      for (var j2 = 0; j2 < 64; j2++) {
+        var F, g;
+        if (j2 < 16) { F = (B & C) | (~B & D); g = j2; }
+        else if (j2 < 32) { F = (D & B) | (~D & C); g = (5 * j2 + 1) % 16; }
+        else if (j2 < 48) { F = B ^ C ^ D; g = (3 * j2 + 5) % 16; }
+        else { F = C ^ (B | ~D); g = (7 * j2) % 16; }
+        F = (F + A + K[j2] + M[g]) >>> 0;
+        A = D; D = C; C = B; B = (B + ((F << S[j2]) | (F >>> (32 - S[j2])))) >>> 0;
+      }
+      a0 = (a0 + A) >>> 0; b0 = (b0 + B) >>> 0; c0 = (c0 + C) >>> 0; d0 = (d0 + D) >>> 0;
+    }
+    function hex(n) { var out = ""; for (var i = 0; i < 4; i++) out += ("0" + ((n >>> (i * 8)) & 255).toString(16)).slice(-2); return out; }
+    return hex(a0) + hex(b0) + hex(c0) + hex(d0);
+  }
+  function itemIconURL(name) { if (!name) return ""; var fn = "道具_带框_" + name + ".png"; var h = md5hex(fn); return "https://media.prts.wiki/" + h.charAt(0) + "/" + h.slice(0, 2) + "/" + encodeURIComponent(fn); }
+  function itemIconHTML(name, cls) { if (!name) return ""; return '<img class="' + (cls || "ark-item-icon") + '" src="' + esc(itemIconURL(name)) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">'; }
+  function matNameCell(name) { return '<span class="ark-mat-name">' + itemIconHTML(name) + '<span>' + esc(name) + '</span></span>'; }
+  function fetchActivityStore(force) {
+    if (A.actStoreLoading) return;
+    if (A.actStoreFetched && !force) return;
+    A.actStoreLoading = true; A.actStoreFetched = true;
+    fetch("https://backend.yituliu.cn/item/v5/store/activity", { headers: { "Accept": "application/json" } }).then(function (r) { return r.json(); }).then(function (j) {
+      if (j && j.code === 200 && Array.isArray(j.data)) {
+        A.actStore = j.data; A.actStoreUpdated = new Date().toLocaleString("zh-CN", { hour12: false });
+        try { localStorage.setItem("ark_activity_store_v1", JSON.stringify({ t: A.actStoreUpdated, d: j.data })); } catch (e) {}
+      }
+      A.actStoreLoading = false;
+      if (A.view === "mat" && A.matTab === "shop") render("mat");
+    }).catch(function () { A.actStoreLoading = false; if (A.view === "mat" && A.matTab === "shop") render("mat"); });
+  }
   function matRecFor(id) { var a = (ECON.stageRecs || []); if (!a.length) return null; for (var i = 0; i < a.length; i++) if (String(a[i].itemId) === String(id)) return a[i]; return a[0]; }
   function matOccLabel(occ) { return { ALWAYS: "稳定", OFTEN: "较常见", USUAL: "一般", SOMETIMES: "较少", ALMOST: "较稳定" }[occ] || (occ || "待补"); }
   function costTotals(op, kind) {
@@ -493,22 +535,41 @@
         table(["关卡", "名称", "单次理智", "单件掉率", "期望理智", "样本数", "推荐"], rows) + '<p class="ark-note">掉率来自公开掉落统计（quantity/times）；样本较少的关卡仅供参考；活动关卡随版本轮换，未列入常驻推荐。</p>';
     }
     if (A.matTab === "shop") {
-      var recShop = matRecFor(A.matItem); A.matItem = recShop.itemId;
-      var sopts = recs.map(function (r) { return '<option value="' + esc(r.itemId) + '"' + (String(r.itemId) === String(A.matItem) ? " selected" : "") + '>' + esc(r.name) + (r.value != null ? '（参考 ' + r.value + ' 理智）' : '') + '</option>'; }).join("");
-      var price = Math.max(0, Number(A.shopPrice) || 0), qty = Math.max(1, Number(A.shopQty) || 1); var unit = price / qty; var ref = recShop.value;
-      var ratio = (unit > 0 && ref != null) ? ref / unit : null;
-      var refRows = (recShop.stages || []).slice(0, 3).map(function (st) { return [esc(st.code), esc(st.name), st.ap + ' 理智', st.rate + '%', st.exp + ' 理智/个']; });
-      return head + '<div class="ark-toolbar"><select data-ark-mat-item>' + sopts + '</select><input type="number" min="0" step="0.01" data-ark-shop-price placeholder="售价（货币）" value="' + esc(String(A.shopPrice)) + '"><input type="number" min="1" data-ark-shop-qty placeholder="数量" value="' + esc(String(A.shopQty)) + '"><button class="btn-ghost" type="button" data-ark-act="mat-shop-calc">计算性价比</button></div>' +
-        '<div class="ark-card">物品：<b>' + esc(recShop.name) + '</b> · 参考理智价值：<b>' + (ref == null ? '待补' : ref + ' 理智') + '</b><br>' +
-        '单价：<b>' + (price > 0 ? unit.toFixed(2) : '待填写') + '</b> 货币/个' + (qty > 1 ? '（' + price + ' / ' + qty + '）' : '') + '<br>' +
-        '每 1 货币获得参考理智：<b>' + (ratio != null ? ratio.toFixed(2) : '待填写') + '</b></div>' +
-        (refRows.length ? table(["参考关卡", "名称", "单次理智", "单件掉率", "期望理智"], refRows) : '') +
-        '<p class="ark-note">官方商店/礼包价格数据未收录，不编造礼包内容；可用本计算器输入不同方案单价/数量，按“每 1 货币参考理智”横向比较，数值越高越划算。</p>';
+      fetchActivityStore(false);
+      var acts = A.actStore || [];
+      var updated = A.actStoreUpdated ? '最后更新：' + esc(A.actStoreUpdated) + ' · ' : '';
+      if (!acts.length) return head + '<div class="ark-toolbar"><button class="btn-ghost" type="button" data-ark-act="act-store-refresh">刷新活动商店</button></div><div class="ark-card">活动商店数据暂未获取，请点击刷新（实时接口）；当前数据待补。</div>';
+      var storeHtml = '';
+      acts.forEach(function (act) {
+        var base = Number(act.actPPRBase) || 2.5, stair = Number(act.actPPRStair) || 0.5;
+        var byArea = {};
+        (act.actStore || []).forEach(function (it) {
+          var qty = Number(it.itemQuantity) || 1, price = Number(it.itemPrice) || 0;
+          var val = matValueOf(it.itemId); var eff = (val != null && price > 0) ? val * qty / price : null;
+          (byArea[it.itemArea] = byArea[it.itemArea] || []).push({ it: it, val: val, eff: eff, qty: qty, price: price });
+        });
+        var areaHtml = Object.keys(byArea).sort(function (a, b) { return Number(a) - Number(b); }).map(function (area) {
+          byArea[area].sort(function (a, b) { if (a.eff == null && b.eff == null) return 0; if (a.eff == null) return 1; if (b.eff == null) return -1; return b.eff - a.eff; });
+          var cards = byArea[area].map(function (x) {
+            var cls = "eff-t5";
+            if (x.eff != null) { if (x.eff < 0) cls = "eff-t6"; else if (x.eff < base - 3 * stair) cls = "eff-t1"; else if (x.eff < base - 2 * stair) cls = "eff-t2"; else if (x.eff < base - stair) cls = "eff-t3"; else if (x.eff < base) cls = "eff-t4"; }
+            return '<div class="act-good">' + itemIconHTML(x.it.itemName, "act-good-icon") +
+              '<div class="act-good-info"><b>' + esc(x.it.itemName) + '</b>' +
+              '<span>价格：' + esc(String(x.price)) + ' 活动币 · 数量：' + esc(String(x.qty)) + '</span>' +
+              '<span>参考理智价值：' + (x.val == null ? '待补' : (Math.round(x.val * 10) / 10) + ' 理智') + '</span>' +
+              '<span class="act-eff ' + cls + '">性价比：' + (x.eff == null ? '待补' : x.eff.toFixed(2)) + (x.eff != null ? ' 理智/币' : '') + '</span></div></div>';
+          }).join("");
+          return '<h3 class="home-sec">第 ' + esc(String(area)) + ' 层</h3><div class="act-good-grid">' + cards + '</div>';
+        }).join("");
+        storeHtml += '<div class="ark-card"><b>' + esc(act.actName || '当前活动商店') + '</b>' + (act.endTime ? ' · 结束时间 ' + esc(new Date(Number(act.endTime)).toLocaleString("zh-CN", { hour12: false })) : '') + '<br><span class="ark-muted">' + updated + (A.actStoreLoading ? '正在刷新实时数据…' : '活动商店性价比 = 物品参考理智价值 × 数量 ÷ 活动币价格；≥' + base + ' 为高性价比（颜色越绿越划算）') + '</span></div>' + areaHtml;
+      });
+      return head + '<div class="ark-toolbar"><button class="btn-ghost" type="button" data-ark-act="act-store-refresh">刷新活动商店（实时）</button><span class="ark-muted">' + updated + '</span></div>' +
+        storeHtml + '<p class="ark-note">活动商店物品与价格通过公开活动商店接口实时获取（每次进入/点击刷新会更新），参考理智价值来自常驻关卡掉落统计；未收录掉率的新材料/芯片/经验书等参考价值标待补，不编造数值。</p>';
     }
     if (A.matTab === "value") {
       var q = (A.matQ || "").trim().toLowerCase();
       var list = recs.filter(function (r) { return !q || (r.name + " " + r.itemId).toLowerCase().indexOf(q) >= 0; });
-      var rows = list.map(function (r) { var best = (r.stages || [])[0]; return ['<a href="?mat=' + esc(r.itemId) + '" data-ark-mat-go="' + esc(r.itemId) + '">' + esc(r.name) + '</a>', 'T' + esc(String(r.tier)), best ? esc(best.code) + ' ' + esc(best.name) : '待补', best ? best.rate + '%' : '待补', best ? best.exp + ' 理智' : '待补', best ? esc(String(best.samples)) : '待补']; });
+      var rows = list.map(function (r) { var best = (r.stages || [])[0]; return [matNameCell(r.name), 'T' + esc(String(r.tier)), best ? esc(best.code) + ' ' + esc(best.name) : '待补', best ? best.rate + '%' : '待补', best ? best.exp + ' 理智' : '待补', best ? esc(String(best.samples)) : '待补']; });
       return head + '<div class="ark-toolbar"><input type="search" data-ark-mat-q placeholder="搜索材料名 / itemId…" value="' + esc(A.matQ || "") + '"><span class="ark-muted">共 ' + recs.length + ' 种材料</span></div>' +
         (rows.length ? table(["材料", "阶级", "最优关卡", "掉率", "参考理智价值", "样本数"], rows) : '<div class="ark-card">没有匹配材料</div>') +
         '<p class="ark-note">参考理智价值 = 该材料在常驻关卡中的最低期望理智（单次理智 ÷ 单件掉率），不是官方定价；未收录掉率统计的材料标待补。</p>';
@@ -519,7 +580,7 @@
     if (!A.matCostOp || !BY[A.matCostOp]) A.matCostOp = opNames[0] || "";
     var op = BY[A.matCostOp]; var totals = costTotals(op, kind); var qty = costQty(totals);
     var sanity = 0, missing = 0; Object.keys(totals).forEach(function (id) { var v = matValueOf(id); if (v == null) missing += Number(totals[id] || 0); else sanity += v * Number(totals[id] || 0); });
-    var matRows = Object.keys(totals).sort().map(function (id) { var v = matValueOf(id); return [esc(ITEMS[id] || ("材料 " + id)), String(totals[id]), v == null ? '待补' : (v + ' 理智'), v == null ? '待补' : (Math.round(v * Number(totals[id]) * 10) / 10) + ' 理智']; });
+    var matRows = Object.keys(totals).sort().map(function (id) { var v = matValueOf(id); return [matNameCell(ITEMS[id] || ("材料 " + id)), String(totals[id]), v == null ? '待补' : (v + ' 理智'), v == null ? '待补' : (Math.round(v * Number(totals[id]) * 10) / 10) + ' 理智']; });
     var ranked = OPS.filter(function (o) { return o.rarity >= 4; }).map(function (o) { var tt = costTotals(o, kind); var cost = 0, miss = 0; Object.keys(tt).forEach(function (id) { var v = matValueOf(id); if (v == null) miss += tt[id]; else cost += v * tt[id]; }); return { name: o.name, qty: costQty(tt), cost: Math.round(cost * 10) / 10, miss: miss }; }).sort(function (a, b) { return b.cost - a.cost; }).slice(0, 12);
     var rankRows = ranked.map(function (x) { return [esc(x.name), String(x.qty), x.cost + ' 理智' + (x.miss ? '（部分待补）' : '')]; });
     return head + '<div class="ark-toolbar"><select data-ark-mat-cost-op>' + opNames.map(function (n) { return '<option value="' + esc(n) + '"' + (n === A.matCostOp ? " selected" : "") + '>' + esc(n) + '</option>'; }).join("") + '</select><select data-ark-mat-cost-kind>' + kinds.map(function (k) { return '<option value="' + k + '"' + (k === kind ? " selected" : "") + '>' + k + '</option>'; }).join("") + '</select><span class="ark-muted">' + (op ? esc(op.name) + ' ' + esc(kind) + '：' + qty + ' 件材料 / 参考 ' + (Math.round(sanity * 10) / 10) + ' 理智' + (missing ? '（' + missing + ' 件价值待补）' : '') : '') + '</span></div>' +
@@ -684,6 +745,7 @@
     if (a === "calc-picker-close") { A.calcSlot = null; render("calc"); return; }
     if (a === "ark-info-load") { loadArkInfo(); return; }
     if (a === "cost-refresh") { A.arkOpsTried = false; fetchArkOps(); return; }
+    if (a === "act-store-refresh") { fetchActivityStore(true); if (A.view === "mat" && A.matTab === "shop") render("mat"); return; }
     if (a === "mat-shop-calc") { var sp = document.querySelector('[data-ark-shop-price]'), sq = document.querySelector('[data-ark-shop-qty]'); A.shopPrice = sp ? sp.value : ""; A.shopQty = sq ? sq.value : "1"; render("mat"); return; }
     if (a === "pull-calc") { render("pull"); return; }
     if (a === "box-clear") { A.box = []; save("ark_box_v1", A.box); render(A.view); return; }
