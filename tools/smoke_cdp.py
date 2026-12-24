@@ -3961,7 +3961,7 @@ def run_checks(env, only):
         labels = nav
         seen = {}
         bad = []
-        for k in ["home","riic","calc","plan","check","cost","mastery","recruit","wiki","data","gacha"]:
+        for k in ["home","riic","calc","plan","check","cost","mastery","recruit","wiki","mat","pull","data","gacha"]:
             cdp.js("document.querySelector('#ark-nav [data-ark-view=\"%s\"]').click(); return 1;" % k)
             time.sleep(0.15)
             d = cdp.jsjson("""
@@ -3984,11 +3984,11 @@ def run_checks(env, only):
                    navVisible: !document.getElementById('ark-nav').hidden, siteNavHidden: document.getElementById('site-nav').hidden };""")
         cdp.js("const b=document.querySelector('.game-btn[data-game=\"endfield\"]'); b.click(); return 1;")
         okEnd = cdp.wait_for("!document.getElementById('view-home').hidden && document.getElementById('ark-nav').hidden", 8)
-        expect = ["首页","基建排班","基建计算器","养成规划","账号体检","养成计算","专精规划","公招计算","技能Wiki","数据工具","抽卡分析"]
+        expect = ["首页","基建排班","基建计算器","养成规划","账号体检","养成计算","专精规划","公招计算","技能Wiki","材料收益","攒抽计算器","数据工具","抽卡分析"]
         ok = (okArk and labels == expect and not bad and not content["hasBad"] and content["navVisible"] and content["siteNavHidden"]
               and all(seen[k]["h2"] for k in seen) and len(set(v["text"] for v in seen.values())) == len(seen)
               and seen["calc"]["inputs"] > 0 and seen["cost"]["inputs"] > 0
-              and seen["recruit"]["inputs"] > 0 and seen["wiki"]["inputs"] > 0 and seen["gacha"]["inputs"] > 0
+              and seen["recruit"]["inputs"] > 0 and seen["wiki"]["inputs"] > 0 and seen["mat"]["inputs"] > 0 and seen["pull"]["inputs"] > 0 and seen["gacha"]["inputs"] > 0
               and "请先登录账户" in seen["gacha"]["text"] and "请先登录账户" in seen["home"]["text"]
               and arkFx["carousel"] == 6 and arkFx["active"] == 1 and arkFx["navFluid"] and arkFx["spot"] > 0 and arkFx["overview"]
               and okEnd)
