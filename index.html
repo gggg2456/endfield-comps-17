@@ -801,7 +801,8 @@
   .nav-toggle{display:none}
   .nav-overlay{display:none}
   @media (max-width:679px){
-    .nav-toggle{display:inline-flex;align-items:center;gap:6px;position:fixed;top:10px;left:10px;z-index:110;background:var(--panel);border:1px solid var(--line-strong);color:var(--text);font:12px var(--mono);padding:7px 10px;cursor:pointer}
+    .nav-toggle{display:inline-flex;align-items:center;gap:6px;position:fixed;top:10px;left:10px;z-index:120;background:var(--accent);border:1px solid var(--accent);color:#0C0D0F;font:700 12px var(--mono);padding:7px 10px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+    body.nav-open .nav-toggle{left:calc(min(260px, 82vw) - 82px);background:var(--accent);color:#0C0D0F;border-color:var(--accent)}
     .admin-sidebar{position:fixed;top:0;left:0;bottom:0;width:260px;max-width:82vw;transform:translateX(-105%);transition:transform .18s ease;z-index:100;flex-direction:column;flex-wrap:nowrap;align-items:stretch;overflow-y:auto;background:var(--input-bg);border-right:1px solid var(--line);border-bottom:0;padding:14px 12px;box-sizing:border-box;gap:6px}
     .admin-sidebar.is-open{transform:translateX(0)}
     .admin-sidebar .site-nav{flex-direction:column;flex-wrap:nowrap;align-items:stretch}
@@ -905,6 +906,7 @@
   html[data-theme="light"] input,html[data-theme="light"] select,html[data-theme="light"] textarea{background:var(--input-bg) !important;color:var(--text) !important;border-color:var(--line-strong) !important}
   html[data-theme="light"] .ark-table th,html[data-theme="light"] .bp-table th{color:var(--muted)}
   html[data-theme="light"] .ark-table td,html[data-theme="light"] .bp-table td,html[data-theme="light"] .riic-table-wrap{border-color:var(--line)}
+  html[data-theme="light"] .nav-toggle,html[data-theme="light"] body.nav-open .nav-toggle{background:var(--accent);color:#FFFFFF;border-color:var(--accent)}
   html[data-theme="light"] .bp-guide,html[data-theme="light"] .live-card,html[data-theme="light"] .defense-card,html[data-theme="light"] .follow-box,html[data-theme="light"] .fb-item,html[data-theme="light"] .ai-config,html[data-theme="light"] .ai-chat{background:var(--panel);color:var(--text)}
   html[data-theme="light"] .fx-overview,html[data-theme="light"] .modal{color:var(--text)}
   html[data-theme="light"] .poster,html[data-theme="light"] .poster *{color:#E8EAED}
@@ -11850,13 +11852,14 @@
       var open = sb && sb.classList.toggle("is-open");
       if (ov) ov.classList.toggle("is-open", !!open);
       t.setAttribute("aria-expanded", open ? "true" : "false");
+      t.textContent = open ? "✕ 关闭" : "☰ 导航";
       return;
     }
     if (t.closest("#nav-overlay")) {
       var sb2 = document.getElementById("admin-sidebar"), ov2 = document.getElementById("nav-overlay");
       if (sb2) sb2.classList.remove("is-open");
       if (ov2) ov2.classList.remove("is-open");
-      var nt = document.getElementById("nav-toggle"); if (nt) nt.setAttribute("aria-expanded", "false");
+      var nt = document.getElementById("nav-toggle"); if (nt) { nt.setAttribute("aria-expanded", "false"); nt.textContent = "☰ 导航"; }
       return;
     }
     var sideTarget = t.closest("[data-side-target]");
