@@ -14,7 +14,7 @@
     schedule: null, manual: { rooms: {} }, plan: [], stock: {}, chat: "", krooster: "", gacha: null,
     calcRooms: null, calcSlot: null, pickQ: "", calcCleared: false, arkOps: null, arkOpsLoading: false, arkOpsTried: false,
     matTab: "stage", matItem: "30012", matCostOp: "", matCostKind: "精二", matCostStar: "all", matQ: "", shopPrice: "", shopQty: "1",
-    masteryTarget: "", masteryBonus: 0, riicView: "grid", riicSearch: "", actStore: (ECON.activityStore || []), actStoreUpdated: "", actStoreLoading: false, actStoreFetched: false,
+    masteryTarget: "", masteryBonus: 0, riicView: "grid", riicSearch: "", funTab: "chars", funQ: "", funProf: "all", funBondType: "all", actStore: (ECON.activityStore || []), actStoreUpdated: "", actStoreLoading: false, actStoreFetched: false,
     pull: { jade: 0, originite: 0, single: 0, ten: 0, weekly: 0, weeks: 0, pity: 0 }
   };
   var LAYOUTS = { "243": { mfg: 2, trade: 4, power: 3 }, "153": { mfg: 1, trade: 5, power: 3 }, "252": { mfg: 2, trade: 5, power: 2 }, "333": { mfg: 3, trade: 3, power: 3 }, "342": { mfg: 3, trade: 4, power: 2 }, "423": { mfg: 4, trade: 2, power: 3 } };
@@ -770,6 +770,80 @@
       var msg = (e && e.message) || "读取失败"; el.textContent = /登录|令牌|LOGIN/.test(msg) ? "请先登录账户" : msg;
     });
   }
+  var FUN_PROF = { WARRIOR: "近卫", TANK: "重装", SNIPER: "狙击", CASTER: "术师", MEDIC: "医疗", SUPPORT: "辅助", PIONEER: "先锋", SPECIAL: "特种" };
+  function funText(v) {
+    return String(v == null ? "" : v)
+      .replace(/<@[^>]*>/g, "")
+      .replace(/<color=[^>]*>/g, "")
+      .replace(/<\/color>/g, "")
+      .replace(/<\/>/g, "")
+      .replace(/<[^>]+>/g, "")
+      .replace(/\\n/g, "\n")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim();
+  }
+  function funSafe(v) { return esc(v == null ? "" : String(v)); }
+  function funImg(url, cls) {
+    if (!url) return "";
+    return '<img class="' + (cls || "fun-ico") + '" src="' + funSafe(url) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">';
+  }
+  function funSectionDesc(text) { return text ? '<div class="fun-desc">' + funSafe(funText(text)).replace(/\n/g, "<br>") + '</div>' : ""; }
+  R.fun = function () {
+    var F = window.__ARK_FUN__;
+    if (!F || !F.chars) return '<div class="ark-head"><h2>趣味数据</h2><span class="arch-en">FUN STATS</span></div><div class="ark-card">暂无可用的森空岛趣味数据，请先运行数据抓取脚本。</div>';
+    var season = (F.season || [])[0] || {}; var vi = F.versionInfo || {};
+    var tab = A.funTab || "chars";
+    var tabs = [["chars", "干员", F.chars.length], ["items", "道具", F.items.length], ["strategies", "策略", F.strategies.length], ["bonds", "盟约", F.bonds.length]];
+    var q = (A.funQ || "").trim().toLowerCase();
+    function hit(arr) { if (!q) return true; return arr.join(" ").toLowerCase().indexOf(q) >= 0; }
+    var body = "";
+    if (tab === "chars") {
+      var profs = {}; F.chars.forEach(function (c) { profs[FUN_PROF[c.charProfession] || c.charProfession || "其他"] = 1; });
+      var list = F.chars.filter(function (c) {
+        var pn = FUN_PROF[c.charProfession] || c.charProfession || "";
+        if (A.funProf !== "all" && pn !== A.funProf) return false;
+        var bonds = (c.bonds || []).map(function (b) { return b.name || ""; }).join(" ");
+        var skills = (c.skills || []).map(function (x) { return x.name || ""; }).join(" ");
+        return hit([c.name, pn, c.charSubProfession || "", bonds, skills]);
+      });
+      body = '<div class="ark-toolbar fun-filter"><select data-ark-fun-prof><option value="all">全部职业</option>' + Object.keys(profs).map(function (p) { return '<option value="' + funSafe(p) + '"' + (A.funProf === p ? " selected" : "") + '>' + funSafe(p) + '</option>'; }).join("") + '</select><span class="ark-muted">共 ' + list.length + ' / ' + F.chars.length + ' 名干员</span></div>' +
+        '<div class="fun-grid fun-grid-char">' + list.map(function (c) {
+          var pn = FUN_PROF[c.charProfession] || c.charProfession || "—";
+          var bondNames = (c.bonds || []).map(function (b) { return b.name || ""; }).filter(Boolean).join("、");
+          var traits = (c.traits || []).map(function (t) { return '<div class="fun-trait"><b>' + funSafe(t.traitType || "") + '</b> ' + funSectionDesc(t.traitDesc) + '</div>'; }).join("");
+          var skills = (c.skills || []).map(function (x) { return '<span class="fun-tag">' + funSafe(x.name || "") + '</span>'; }).join("");
+          var mods = (c.modules || []).map(function (m) { return '<span class="fun-tag">' + funSafe(m.name || "") + '</span>'; }).join("");
+          return '<details class="fun-card fun-char-card"><summary>' + funImg(c.avatarUrl, "fun-char-ava") + '<span class="fun-card-main"><b>' + funSafe(c.name) + '</b><em>' + funSafe(pn) + ' · 商店' + funSafe(c.shopLevel) + '级 · 售价 ' + funSafe(c.purchasePrice) + '</em><span class="fun-card-sub">' + funSafe(bondNames || "无盟约") + '</span></span></summary>' +
+            '<div class="fun-card-body">' + (traits ? '<div class="fun-block"><h4>特性 / 效果</h4>' + traits + '</div>' : '') + (skills ? '<div class="fun-block"><h4>技能</h4><div class="fun-tags">' + skills + '</div></div>' : '') + (mods ? '<div class="fun-block"><h4>模组</h4><div class="fun-tags">' + mods + '</div></div>' : '') + (bondNames ? '<div class="fun-block"><h4>盟约</h4><div class="fun-tags"><span class="fun-tag">' + funSafe(bondNames) + '</span></div></div>' : '') + '</div></details>';
+        }).join("") + '</div>';
+    } else if (tab === "items") {
+      var items = F.items.filter(function (it) { return hit([it.name, it.effectDesc]); });
+      body = '<div class="ark-muted" style="margin:4px 0">共 ' + items.length + ' / ' + F.items.length + ' 件道具；点击展开效果</div><div class="fun-grid">' + items.map(function (it) {
+        return '<details class="fun-card"><summary>' + funImg(it.iconUrl, "fun-item-ico") + '<span class="fun-card-main"><b>' + funSafe(it.name) + '</b><em>商店 ' + funSafe(it.shopLevel) + ' 级 · 价格 ' + funSafe(it.purchasePrice) + (it.cannotPurchase ? " · 不可购买" : "") + '</em></span></summary><div class="fun-card-body">' + funSectionDesc(it.effectDesc) + '</div></details>';
+      }).join("") + '</div>';
+    } else if (tab === "strategies") {
+      var sts = F.strategies.filter(function (x) { return hit([x.name, x.initiatorName, x.effect]); });
+      body = '<div class="ark-muted" style="margin:4px 0">共 ' + sts.length + ' / ' + F.strategies.length + ' 个策略；点击展开效果</div><div class="fun-grid">' + sts.map(function (x) {
+        return '<details class="fun-card"><summary>' + funImg(x.iconUrl, "fun-strategy-ico") + '<span class="fun-card-main"><b>' + funSafe(x.name) + '</b><em>发起人：' + funSafe(x.initiatorName || "—") + ' · 生命 ' + funSafe(x.hp) + '</em></span></summary><div class="fun-card-body">' + funSectionDesc(x.effect) + '</div></details>';
+      }).join("") + '</div>';
+    } else {
+      var types = [["all", "全部盟约"], ["1", "盟约"], ["2", "特殊"]];
+      var bonds = F.bonds.filter(function (b) {
+        if (A.funBondType !== "all" && String(b.bondType) !== String(A.funBondType)) return false;
+        var names = (b.chars || []).map(function (c) { return c.name || (BY[c.charId] || {}).name || ""; }).join(" ");
+        return hit([b.name, b.effect, names]);
+      });
+      body = '<div class="ark-toolbar fun-filter"><select data-ark-fun-bond-type>' + types.map(function (x) { return '<option value="' + x[0] + '"' + (A.funBondType === x[0] ? " selected" : "") + '>' + x[1] + '</option>'; }).join("") + '</select><span class="ark-muted">共 ' + bonds.length + ' / ' + F.bonds.length + ' 个盟约</span></div><div class="fun-grid">' + bonds.map(function (b) {
+        var members = (b.chars || []).map(function (c) { var name = c.name || (BY[c.charId] || {}).name || c.charId || ""; return '<span class="fun-op">' + funImg(c.avatarUrl, "fun-op-ava") + '<span>' + funSafe(name) + '</span></span>'; }).join("");
+        return '<details class="fun-card"><summary>' + funImg(b.iconUrl, "fun-bond-ico") + '<span class="fun-card-main"><b>' + funSafe(b.name) + '</b><em>' + (b.bondType === 1 ? "盟约" : b.bondType === 2 ? "特殊" : "羁绊") + ' · 激活 ' + funSafe(b.activeCount) + ' 人</em></span></summary><div class="fun-card-body">' + funSectionDesc(b.effect) + (members ? '<div class="fun-block"><h4>相关干员（' + (b.chars || []).length + '）</h4><div class="fun-ops">' + members + '</div></div>' : '') + '</div></details>';
+      }).join("") + '</div>';
+    }
+    return '<div class="ark-head"><h2>趣味数据</h2><span class="arch-en">森空岛 · 卫戍协议</span></div>' +
+      '<div class="ark-mastery-summary"><div class="ark-card"><span>收录内容</span><b>卫戍协议完整资料</b><em>干员 / 道具 / 策略 / 盟约</em></div><div class="ark-card"><span>赛季 / 版本</span><b>' + funSafe(season.name || season.seasonId || "—") + '</b><em>' + funSafe(vi.phaseName || "") + ' · ' + funSafe(vi.versionId || "") + '</em></div><div class="ark-card"><span>干员</span><b>' + F.chars.length + '</b><em>道具 ' + F.items.length + ' · 策略 ' + F.strategies.length + ' · 盟约 ' + F.bonds.length + '</em></div></div>' +
+      '<div class="ark-riic-tabs fun-tabs">' + tabs.map(function (t) { return '<button class="btn-ghost' + (tab === t[0] ? " is-active" : "") + '" type="button" data-ark-fun-tab="' + t[0] + '">' + t[1] + '（' + t[2] + '）</button>'; }).join("") + '</div>' +
+      '<div class="ark-toolbar"><input type="search" data-ark-fun-search placeholder="搜索' + (tab === "chars" ? "干员名 / 职业 / 技能 / 盟约" : tab === "items" ? "道具名 / 效果" : tab === "strategies" ? "策略名 / 发起人 / 效果" : "盟约名 / 效果 / 干员") + '" value="' + funSafe(A.funQ || "") + '"></div>' + body +
+      '<p class="ark-note">数据来源：森空岛公开资料接口（' + funSafe(F.generated || "") + ' 抓取），展示卫戍协议全部干员/道具/策略/盟约数据；点击卡片可展开完整效果与成员。</p>';
+  };
   R.gacha = function () {
     var br = window.__SKLAND_BRIDGE__; var logged = !!(br && br.loggedIn());
     var head = '<div class="ark-head"><h2>抽卡分析</h2><span class="arch-en">GACHA ANALYSIS</span></div><p class="plan-note">数据来自森空岛同步：统计六星数、出率、各卡池分布与当前保底进度；未登录时只显示登录提示。</p>';
@@ -802,7 +876,7 @@
   var VIEWS = [
     ["home", "首页"], ["riic", "基建排班"], ["calc", "基建计算器"],
     ["check", "账号体检"], ["cost", "养成计算"], ["mastery", "专精规划"],
-    ["recruit", "公招计算"], ["wiki", "技能Wiki"], ["mat", "材料收益"], ["pull", "攒抽计算器"], ["data", "数据工具"], ["gacha", "抽卡分析"]
+    ["recruit", "公招计算"], ["wiki", "技能Wiki"], ["mat", "材料收益"], ["pull", "攒抽计算器"], ["data", "数据工具"], ["gacha", "抽卡分析"], ["fun", "趣味数据"]
   ];
   function ensure() {
     var main = document.getElementById("main"); if (!main) return;
@@ -811,7 +885,7 @@
       nav = document.createElement("nav"); nav.id = "ark-nav"; nav.className = "site-nav ark-nav"; nav.hidden = true; nav.setAttribute("aria-label", "明日方舟导航");
       nav.innerHTML = '<button class="nav-item" type="button" data-ark-view="home">首页</button><div class="ark-nav-group">基建</div>' + ["riic", "calc"].map(function (k) { return '<button class="nav-item" type="button" data-ark-view="' + k + '">' + labelOf(k) + '</button>'; }).join("") +
         '<div class="ark-nav-group">养成</div>' + ["check", "cost", "mastery"].map(function (k) { return '<button class="nav-item" type="button" data-ark-view="' + k + '">' + labelOf(k) + '</button>'; }).join("") +
-        '<div class="ark-nav-group">工具</div>' + ["recruit", "wiki", "mat", "pull", "data", "gacha"].map(function (k) { return '<button class="nav-item" type="button" data-ark-view="' + k + '">' + labelOf(k) + '</button>'; }).join("");
+        '<div class="ark-nav-group">工具</div>' + ["recruit", "wiki", "mat", "pull", "data", "gacha", "fun"].map(function (k) { return '<button class="nav-item" type="button" data-ark-view="' + k + '">' + labelOf(k) + '</button>'; }).join("");
       var siteNav = document.getElementById("site-nav"); if (siteNav && siteNav.parentNode) siteNav.parentNode.insertBefore(nav, siteNav.nextSibling); else (document.getElementById("admin-sidebar") || document.body).appendChild(nav);
     }
     VIEWS.forEach(function (v) {
@@ -866,6 +940,7 @@
     if (t.closest('[data-ark-act="ark-home-refresh"]')) { loadArkHomeInfo(); return; }
     var q = t.closest("[data-ark-quick]"); if (q) { A.chatQ = q.getAttribute("data-ark-quick"); A.chat = assistantReply(A.chatQ, "assistant"); render(A.view); return; }
     var kq = t.closest("[data-ark-krooster-quick]"); if (kq) { A.kroosterQ = kq.getAttribute("data-ark-krooster-quick"); A.krooster = assistantReply(A.kroosterQ, "krooster"); render(A.view); return; }
+    var funtab = t.closest("[data-ark-fun-tab]"); if (funtab) { A.funTab = funtab.getAttribute("data-ark-fun-tab") || "chars"; A.funQ = ""; A.funProf = "all"; A.funBondType = "all"; render(A.view); return; }
     var riicv = t.closest("[data-ark-riic-view]"); if (riicv) { A.riicView = riicv.getAttribute("data-ark-riic-view") || "grid"; render(A.view); return; }
     var mtab = t.closest("[data-ark-mat-tab]"); if (mtab) { A.matTab = mtab.getAttribute("data-ark-mat-tab") || "stage"; render("mat"); return; }
     var mgo = t.closest("[data-ark-mat-go]"); if (mgo) { A.matTab = "stage"; A.matItem = mgo.getAttribute("data-ark-mat-go"); render("mat"); return; }
@@ -917,6 +992,8 @@
       }; rd.readAsText(f, "utf-8"); return;
     }
     if (t.matches && t.matches("[data-ark-manual]")) { var p = String(t.getAttribute("data-ark-manual")).split("|"); setManual(p[0], p[1], t.value); return; }
+    if (t.matches && t.matches("[data-ark-fun-prof]")) { A.funProf = t.value; render(A.view); return; }
+    if (t.matches && t.matches("[data-ark-fun-bond-type]")) { A.funBondType = t.value; render(A.view); return; }
     if (t.matches && t.matches("[data-ark-select]")) {
       var k = t.getAttribute("data-ark-select");
       if (k === "layout") { A.layout = t.value; save("ark_layout_v1", A.layout); A.schedule = null; }
@@ -947,6 +1024,7 @@
       var box = document.getElementById("ark-pull-result"); if (box) box.innerHTML = pullResultHTML(vals);
       return;
     }
+    if (t.matches && t.matches("[data-ark-fun-search]")) { clearTimeout(A.funT); var fv = t.value; A.funT = setTimeout(function () { A.funQ = fv; render(A.view); }, 220); return; }
     if (t.matches && t.matches("[data-ark-riic-search]")) { A.riicSearch = t.value; var qv = t.value.trim().toLowerCase(); document.querySelectorAll(".riic-base-room").forEach(function (c) { var hit = !qv || (c.textContent || "").toLowerCase().indexOf(qv) >= 0; c.style.opacity = hit ? "1" : ".2"; }); return; }
     if (t.matches && t.matches("[data-ark-pick-search]")) { A.pickQ = t.value; var picker = document.querySelector(".ark-picker-list"); if (picker) { clearTimeout(A.pickT); A.pickT = setTimeout(function () { render("calc"); }, 220); } return; }
     if (t.matches && t.matches("[data-ark-wiki-q]")) { clearTimeout(A.wikiT); A.wikiT = setTimeout(function () { A.wikiQ = t.value; render("wiki"); }, 250); return; }

@@ -1257,6 +1257,36 @@
   .riic-prod-ico i{font-style:normal;font-size:11px;color:var(--muted)}
   .riic-prod-ico img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--panel)}
 
+
+  .fun-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+  .fun-tabs .is-active{border-color:var(--accent);color:var(--accent)}
+  .fun-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;margin:8px 0}
+  .fun-grid-char{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+  .fun-card{border:1px solid var(--line);background:var(--panel);padding:0;overflow:hidden}
+  .fun-card>summary{display:flex;align-items:center;gap:8px;padding:8px 10px;cursor:pointer;list-style:none;min-height:56px}
+  .fun-card>summary::-webkit-details-marker{display:none}
+  .fun-card>summary:hover{background:var(--panel2)}
+  .fun-card[open]>summary{border-bottom:1px solid var(--line)}
+  .fun-char-ava{width:48px;height:48px;object-fit:cover;border-radius:8px;background:var(--panel2);flex:0 0 48px}
+  .fun-item-ico,.fun-strategy-ico,.fun-bond-ico{width:40px;height:40px;object-fit:contain;background:var(--panel2);border-radius:6px;flex:0 0 40px}
+  .fun-card-main{display:flex;flex-direction:column;min-width:0;gap:1px}
+  .fun-card-main b{font:600 13px var(--sans);color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fun-card-main em{font:10px var(--mono);color:var(--dim);font-style:normal}
+  .fun-card-sub{font:10px var(--mono);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fun-card-body{padding:8px 10px 10px;font-size:12px;color:var(--text2);line-height:1.7}
+  .fun-desc{white-space:pre-wrap;word-break:break-word}
+  .fun-block{margin-top:8px}
+  .fun-block h4{margin:0 0 4px;font:10px var(--mono);color:var(--dim);font-weight:400}
+  .fun-trait{margin:4px 0;padding:6px 8px;border:1px solid var(--line);background:var(--panel2)}
+  .fun-trait b{color:var(--text)}
+  .fun-tags{display:flex;flex-wrap:wrap;gap:4px}
+  .fun-tag{border:1px solid var(--line);background:var(--panel2);padding:2px 6px;font:10px var(--mono);color:var(--text2)}
+  .fun-ops{display:flex;flex-wrap:wrap;gap:4px}
+  .fun-op{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);background:var(--panel2);padding:2px 6px 2px 2px;font:10px var(--mono);color:var(--text2)}
+  .fun-op-ava{width:22px;height:22px;border-radius:50%;object-fit:cover;background:var(--panel)}
+  .fun-filter{align-items:center}
+  @media (max-width:679px){.fun-grid,.fun-grid-char{grid-template-columns:1fr}.fun-card-main b{white-space:normal}}
+
   /* ---------- reduced motion ---------- */
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.001ms !important;animation-delay:0ms !important;transition-duration:.001ms !important}
@@ -13271,6 +13301,7 @@
 <div id="ai-modal" class="modal" hidden></div>
 <script src="live-events.js"></script>
 <script src="arknights-data.js"></script>
+<script src="arknights-fun-data.js"></script>
 <script src="arknights.js"></script>
 </body>
 </html>
