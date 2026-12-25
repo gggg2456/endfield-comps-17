@@ -852,7 +852,7 @@
 
   /* ---------- 视觉增强（流体导航/追光/浮现/展开/磁吸/总览/3D轮播/玻璃停靠栏） ---------- */
   #site-nav{position:relative}
-  .nav-fluid{position:absolute;left:0;top:0;width:10px;height:10px;border-radius:6px;background:linear-gradient(120deg,rgba(124,196,255,.20),rgba(224,180,94,.16));box-shadow:0 0 18px rgba(124,196,255,.18);pointer-events:none;z-index:0;transition:transform .45s cubic-bezier(.18,1.35,.28,1),width .35s ease,height .35s ease,opacity .25s;opacity:0}
+  .nav-fluid{position:absolute;left:0;top:0;width:10px;height:10px;border-radius:6px;background:linear-gradient(120deg,rgba(124,196,255,.16),rgba(224,180,94,.12));box-shadow:0 0 12px rgba(124,196,255,.12);pointer-events:none;z-index:0;transition:transform .18s ease,width .18s ease,height .18s ease,opacity .2s;opacity:0}
   .nav-item{position:relative;z-index:1;transition:transform .2s cubic-bezier(.2,.8,.2,1),color .2s}
   .fx-spot{position:relative;overflow:hidden}
   .fx-spot::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity .28s ease;background:radial-gradient(220px circle at var(--fx-mx,50%) var(--fx-my,50%),rgba(124,196,255,.16),rgba(224,180,94,.06) 42%,transparent 68%)}
@@ -1482,6 +1482,19 @@
   .pack-metrics b{color:var(--text)}
   @media (max-width:679px){.pack-grid{grid-template-columns:1fr}.pack-img{height:150px}}
 
+
+  .update-banner{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:230;display:flex;align-items:center;gap:8px;max-width:min(94vw,900px);width:max-content;background:var(--panel);border:1px solid var(--accent);box-shadow:0 8px 28px rgba(0,0,0,.35);padding:6px 10px;border-radius:4px;overflow:hidden}
+  .update-banner .ub-badge{flex:0 0 auto;background:var(--accent);color:#0C0D0F;font:700 10px var(--mono);padding:2px 6px;letter-spacing:.08em}
+  .update-banner .ub-track{position:relative;overflow:hidden;width:min(56vw,520px);height:18px;flex:0 1 auto}
+  .update-banner .ub-msg{position:absolute;white-space:nowrap;font:11px var(--mono);color:var(--text);line-height:18px;animation:ubScroll 16s linear infinite}
+  @keyframes ubScroll{0%{transform:translateX(100%)}100%{transform:translateX(-100%)}}
+  .update-banner .ub-go{flex:0 0 auto;background:var(--accent);border:1px solid var(--accent);color:#0C0D0F;font:700 11px var(--mono);padding:3px 8px;cursor:pointer}
+  .update-banner .ub-close{flex:0 0 auto;background:none;border:0;color:var(--dim);font:14px var(--mono);cursor:pointer;padding:0 2px;line-height:1}
+  html[data-theme="light"] .update-banner .ub-go,html[data-theme="light"] .update-banner .ub-badge{color:#fff}
+  .update-btn.has-update{animation:ubPulse 1.2s ease-in-out infinite}
+  @keyframes ubPulse{0%,100%{box-shadow:0 0 0 0 rgba(232,255,89,.4)}50%{box-shadow:0 0 0 5px rgba(232,255,89,0)}}
+  @media (max-width:679px){.update-banner{top:6px;max-width:96vw;width:96vw;padding:5px 6px;gap:5px}.update-banner .ub-track{width:auto;flex:1 1 auto}.update-banner .ub-msg{font-size:10px}}
+
   /* ---------- reduced motion ---------- */
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.001ms !important;animation-delay:0ms !important;transition-duration:.001ms !important}
@@ -1492,6 +1505,7 @@
 </head>
 <body>
 <a class="skip" href="#main">跳到主要内容</a>
+<div id="update-banner" class="update-banner" role="status" hidden><span class="ub-badge">动态播报</span><div class="ub-track"><span id="update-msg" class="ub-msg"></span></div><button id="update-now" class="ub-go" type="button">立即更新</button><button id="update-dismiss" class="ub-close" type="button" aria-label="关闭播报">×</button></div>
 
 <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="admin-sidebar">☰ 导航</button>
 <div id="nav-overlay" class="nav-overlay"></div>
@@ -10314,6 +10328,7 @@
       applyArknightsShell();
       renderSidebarAccount();
       if (window.__ARK_APP__) window.__ARK_APP__.show(); else ensureArkLoaded(function () { if (currentGame === "arknights" && window.__ARK_APP__) window.__ARK_APP__.show(); });
+      setTimeout(checkArkDataUpdate, 300);
       updateNav("home");
       document.title = "明日方舟 · 工具";
     } else {
@@ -13265,11 +13280,10 @@
       moveFluid(active);
       if (!nav.hasAttribute("data-fluid-bound")) {
         nav.setAttribute("data-fluid-bound", "1");
-        $$(".nav-item", nav).forEach(function (b) {
-          b.addEventListener("pointerenter", function () { moveFluid(b); });
-          b.addEventListener("focus", function () { moveFluid(b); });
-          b.addEventListener("pointerleave", function () { var a = nav.querySelector(".nav-item.is-active") || nav.querySelector(".nav-item"); moveFluid(a); });
-          b.addEventListener("click", function () { setTimeout(function () { moveFluid(b); }, 20); });
+        // 只在切换选中项时移动，不再跟随鼠标悬停乱飞
+        nav.addEventListener("click", function (e) {
+          var b = e.target && e.target.closest ? e.target.closest(".nav-item") : null;
+          if (b) setTimeout(function () { moveFluid(b); }, 40);
         });
       }
     });
@@ -13462,6 +13476,7 @@
     var subs = data.archetypes.reduce(function (n, a) { return n + ((a.subComps || []).length); }, 0);
     $("#meta-count").textContent = mains + " 个流派 · " + mains + " 套主方案 · " + subs + " 套副方案";
     $("#meta-updated").textContent = "数据更新 " + ((data.lastUpdated || data.updated) || "—") + " · 版本 " + (data.version || "—");
+    markCurrentRelease(data);
     $("#meta-source").textContent = source === "snapshot"
       ? "内置快照（file:// 直开；改数据请用本地服务器或跑 tools/inline_data.py）"
       : "来源 comps.json";
@@ -13533,6 +13548,52 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { t.hidden = true; }, 3600);
   }
+  var UPDATE_SEEN_KEY = "ef_seen_release_v1";
+  function updateReleaseKey(d) { return String((d && d.version) || "") + "|" + String((d && (d.lastUpdated || d.updated)) || ""); }
+  function showUpdateBanner(msg) {
+    var b = document.getElementById("update-banner"); if (!b) return;
+    var m = document.getElementById("update-msg"); if (m) m.textContent = msg;
+    b.hidden = false;
+    var ub = document.getElementById("update-btn"); if (ub) ub.classList.add("has-update");
+  }
+  function hideUpdateBanner() {
+    var b = document.getElementById("update-banner"); if (b) b.hidden = true;
+    var ub = document.getElementById("update-btn"); if (ub) ub.classList.remove("has-update");
+  }
+  function markCurrentRelease(d) { try { if (d) localStorage.setItem(UPDATE_SEEN_KEY, updateReleaseKey(d)); } catch (e) {} }
+  function checkRemoteUpdate() {
+    fetch("./comps.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (next) {
+      if (!next || !Array.isArray(next.archetypes)) return;
+      var cur = state.data || {}; var key = updateReleaseKey(next); var seen = "";
+      try { seen = localStorage.getItem(UPDATE_SEEN_KEY) || ""; } catch (e) {}
+      var curKey = updateReleaseKey(cur);
+      if (dataSignature(next) !== dataSignature(cur) || (seen && seen !== key)) {
+        if (seen === key && dataSignature(next) === dataSignature(cur)) { hideUpdateBanner(); return; }
+        var latest = (next.changelog && next.changelog[0] && next.changelog[0].date) ? ("最新变更 " + next.changelog[0].date) : "";
+        showUpdateBanner("项目已更新 · 版本 " + (next.version || "—") + " · " + (next.lastUpdated || next.updated || "—") + (latest ? " · " + latest : "") + " · 点击「立即更新」获取最新内容");
+      } else if (!seen) {
+        markCurrentRelease(next); hideUpdateBanner();
+      } else {
+        hideUpdateBanner();
+      }
+    }).catch(function () {});
+  }
+  function checkArkDataUpdate() {
+    var d = window.__ARK_DATA__; if (!d) return;
+    var key = String(d.generated || d.source || ""); if (!key) return;
+    var seen = ""; try { seen = localStorage.getItem("ef_seen_ark_release_v1") || ""; } catch (e) {}
+    if (seen && seen !== key) {
+      try { localStorage.setItem("ef_seen_ark_release_v1", key); } catch (e) {}
+      showUpdateBanner("明日方舟数据已更新 · " + key + " · 点击「立即更新」刷新页面获取最新数据");
+    } else if (!seen) {
+      try { localStorage.setItem("ef_seen_ark_release_v1", key); } catch (e) {}
+    }
+  }
+  document.addEventListener("click", function (e) {
+    var t = e.target; if (!t || !t.closest) return;
+    if (t.closest("#update-now")) { if (document.body.dataset.game === "arknights") { location.reload(); return; } var ub = document.getElementById("update-btn"); if (ub && !ub.disabled) ub.click(); else location.reload(); return; }
+    if (t.closest("#update-dismiss")) { var cur = state.data || {}; markCurrentRelease(cur); try { var ad = window.__ARK_DATA__; if (ad) localStorage.setItem("ef_seen_ark_release_v1", String(ad.generated || ad.source || "")); } catch (er) {} hideUpdateBanner(); return; }
+  });
   function checkForUpdate() {
     if (updateBusy) return;
     updateBusy = true;
@@ -13551,6 +13612,7 @@
           return;
         }
         renderAll(next, "json");
+        markCurrentRelease(next); hideUpdateBanner();
         showToast("已更新至 " + (next.version || "—") + " · " + (next.lastUpdated || next.updated || "—"));
       })
       .catch(function () {
@@ -13583,7 +13645,7 @@
         if (!res.ok) throw new Error("HTTP " + res.status);
         return res.json();
       })
-      .then(function (d) { init(d, "json"); })
+      .then(function (d) { init(d, "json"); setTimeout(checkRemoteUpdate, 900); setInterval(checkRemoteUpdate, 10 * 60 * 1000); })
       .catch(function (err) {
         var snap = embeddedData();
         if (snap) { init(snap, "snapshot"); return; }
