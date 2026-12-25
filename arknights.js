@@ -870,6 +870,7 @@
       '<div class="ark-card"><h3 class="home-sec">生涯其他字段</h3><div class="fun-kv-grid">' + (scalar || '<span class="fun-note">暂无</span>') + '</div><details class="fun-raw"><summary>查看生涯原始 JSON</summary><pre>' + funSafe(JSON.stringify(career, null, 2)) + '</pre></details></div></div>' +
       '<h3 class="home-sec">对战记录（' + recs.length + '）</h3>' + (cards || '<div class="ark-card">暂无对战记录</div>') + '</div>';
   }
+  var funCharReturn = null, funCurrentDetail = null;
   function funCharModalHTML(c) {
     var pn = FUN_PROF[c.charProfession] || c.charProfession || "—";
     var photo = c.halfBodyLocal || c.halfBodyUrl || c.avatarLocal || c.avatarUrl || "";
@@ -887,16 +888,23 @@
       '<div class="fun-char-photo-wrap">' + funImg(photo, "fun-char-photo") + '</div>' +
       '<h4 class="fun-detail-h">进阶</h4><div class="fun-adv-list">' + adv + '</div></div>';
   }
-  function openFunChar(charId) {
+  function openFunChar(charId, keepReturn) {
     var F = window.__ARK_FUN__; if (!F) return;
     var c = (F.chars || []).find(function (x) { return String(x.charId) === String(charId); }); if (!c) return;
     var m = document.getElementById("ark-fun-char-modal"); if (!m) return;
+    if (!keepReturn) funCharReturn = null;
+    funCurrentDetail = { kind: "char", id: charId };
     m.innerHTML = funCharModalHTML(c); m.hidden = false;
   }
-  function closeFunChar() { var m = document.getElementById("ark-fun-char-modal"); if (m) m.hidden = true; }
+  function closeFunChar() {
+    var m = document.getElementById("ark-fun-char-modal"); if (!m) return;
+    if (funCharReturn) { var r = funCharReturn; funCharReturn = null; if (r.kind === "bond") { openFunDetail("bond", r.id); return; } }
+    funCurrentDetail = null; m.hidden = true;
+  }
   function openFunDetail(kind, id) {
     var F = window.__ARK_FUN__; if (!F) return;
     var m = document.getElementById("ark-fun-char-modal"); if (!m) return;
+    funCurrentDetail = { kind: kind, id: id };
     var title = "", ico = "", meta = "", body = "", raw = null;
     if (kind === "item") {
       var it = (F.items || []).find(function (x) { return String(x.itemId) === String(id); }); if (!it) return;
@@ -909,7 +917,7 @@
       title = b.name || "盟约"; ico = b.iconLocal || b.iconUrl; meta = (b.bondType === 1 ? "核心盟约" : b.bondType === 2 ? "附加盟约" : "羁绊") + " · 激活 " + (b.activeCount != null ? b.activeCount : "—") + " 人";
       var cmap = {}; (F.chars || []).forEach(function (x) { cmap[x.charId] = x; });
       var bc = funBondMembers(b);
-      var members = bc.map(function (c) { var name = c.name || (BY[c.charId] || {}).name || c.charId || ""; var ch = cmap[c.charId] || {}; return '<button type="button" class="fun-op fun-op-btn" data-ark-fun-jump-char="' + funSafe(c.charId) + '">' + funImg(ch.avatarLocal || c.avatarLocal || c.avatarUrl, "fun-op-ava") + '<span>' + funSafe(name) + '</span></button>'; }).join("");
+      var members = bc.map(function (c) { var ch = cmap[c.charId] || {}; var name = c.name || ch.name || c.charId || ""; return '<button type="button" class="fun-op fun-op-btn" data-ark-fun-jump-char="' + funSafe(c.charId) + '">' + funImg(ch.avatarLocal || c.avatarLocal || c.avatarUrl, "fun-op-ava") + '<span>' + funSafe(name) + '</span></button>'; }).join("");
       body = funSectionDesc(b.effect) + (members ? '<div class="fun-block"><h4>相关干员（' + bc.length + '）· 点击干员查看</h4><div class="fun-ops">' + members + '</div></div>' : ""); raw = b;
     } else return;
     m.innerHTML = '<div class="modal-box fun-char-modal-box"><button class="modal-close" type="button" data-ark-fun-char-close="1" aria-label="关闭">关闭</button>' +
@@ -943,8 +951,15 @@
   }
   function funBondMembers(b) {
     var F = window.__ARK_FUN__ || {}; var out = [], seen = {};
-    (b.chars || []).forEach(function (c) { if (c && c.charId && !seen[c.charId]) { seen[c.charId] = 1; out.push(c); } });
-    (F.chars || []).forEach(function (c) { if (!seen[c.charId] && (c.bonds || []).some(function (x) { return String(x.bondId) === String(b.bondId); })) { seen[c.charId] = 1; out.push({ charId: c.charId, name: c.name, avatarLocal: c.avatarLocal, avatarUrl: c.avatarUrl }); } });
+    var byId = {}; (F.chars || []).forEach(function (c) { byId[c.charId] = c; });
+    function push(c) {
+      if (!c || !c.charId || seen[c.charId]) return;
+      seen[c.charId] = 1;
+      var cm = byId[c.charId] || {};
+      out.push({ charId: c.charId, name: c.name || cm.name || c.charId || "", avatarLocal: cm.avatarLocal || c.avatarLocal, avatarUrl: cm.avatarUrl || c.avatarUrl });
+    }
+    (b.chars || []).forEach(push);
+    (F.chars || []).forEach(function (c) { if ((c.bonds || []).some(function (x) { return String(x.bondId) === String(b.bondId); })) push(c); });
     return out;
   }
   function funBondChips(bonds, bondById) {
@@ -1117,7 +1132,7 @@
     var funtab = t.closest("[data-ark-fun-tab]"); if (funtab) { A.funTab = funtab.getAttribute("data-ark-fun-tab") || "chars"; A.funQ = ""; A.funProf = "all"; A.funBondType = "all"; A.funTier = "all"; A.funStratType = "general"; render(A.view); return; }
     var funtier = t.closest("[data-ark-fun-tier]"); if (funtier) { A.funTier = funtier.getAttribute("data-ark-fun-tier") || "all"; render(A.view); return; }
     var funst = t.closest("[data-ark-fun-strat-type]"); if (funst) { A.funStratType = funst.getAttribute("data-ark-fun-strat-type") || "general"; render(A.view); return; }
-    var funjump = t.closest("[data-ark-fun-jump-char]"); if (funjump) { var jcid = funjump.getAttribute("data-ark-fun-jump-char"); closeFunChar(); A.funTab = "chars"; A.funQ = ""; A.funProf = "all"; A.funTier = "all"; render(A.view); openFunChar(jcid); return; }
+    var funjump = t.closest("[data-ark-fun-jump-char]"); if (funjump) { var jcid = funjump.getAttribute("data-ark-fun-jump-char"); funCharReturn = funCurrentDetail && funCurrentDetail.kind === "bond" ? { kind: "bond", id: funCurrentDetail.id } : null; openFunChar(jcid, true); return; }
     var riicv = t.closest("[data-ark-riic-view]"); if (riicv) { A.riicView = riicv.getAttribute("data-ark-riic-view") || "grid"; render(A.view); return; }
     var mtab = t.closest("[data-ark-mat-tab]"); if (mtab) { A.matTab = mtab.getAttribute("data-ark-mat-tab") || "stage"; render("mat"); return; }
     var mgo = t.closest("[data-ark-mat-go]"); if (mgo) { A.matTab = "stage"; A.matItem = mgo.getAttribute("data-ark-mat-go"); render("mat"); return; }
