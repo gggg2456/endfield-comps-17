@@ -195,6 +195,38 @@ async function garrisonPayload(rem, body) {
   const records = ((histRaw.data || {}).records || []).filter(function (r) { return r && String(r.activityId || seasonId) === seasonId; });
   return { ok: true, uid, name, roles, seasonId, career, records };
 }
+function endfieldRolesFromBinding(binding) {
+  const out = [], seen = new Set();
+  const walk = (x) => {
+    if (!x || typeof x !== "object") return;
+    if (Array.isArray(x)) { x.forEach(walk); return; }
+    if (x.roleId && (x.serverId || x.channelMasterId)) {
+      const roleId = String(x.roleId), serverId = String(x.serverId || x.channelMasterId);
+      const key = roleId + "|" + serverId;
+      if (!seen.has(key)) { seen.add(key); out.push({ roleId, serverId, name: x.nickname || x.roleName || x.name || x.nickName || "", isDefault: !!x.isDefault }); }
+    }
+    Object.values(x).forEach(walk);
+  };
+  walk(binding);
+  return out;
+}
+async function endfieldWarPayload(rem, body) {
+  const binding = await skSignedGet(rem, "/api/v1/game/player/binding", {});
+  if (binding.code !== 0) throw new Error("binding " + (binding.message || binding.code));
+  const roles = endfieldRolesFromBinding((binding.data || {}).list || binding.data || {});
+  if (!roles.length) throw new Error("NO_ENDFIELD_ROLE");
+  let role = null;
+  if (body.roleId) role = roles.find(function (r) { return r.roleId === String(body.roleId) && (!body.serverId || r.serverId === String(body.serverId)); });
+  if (!role) role = roles.find(function (r) { return r.isDefault; }) || roles[0];
+  const userId = String(rem.userId || body.userId || "");
+  if (!userId) throw new Error("NO_USER_ID");
+  const q = { roleId: role.roleId, serverId: role.serverId, userId };
+  if (body.seasonId) q.seasonId = String(body.seasonId);
+  const raw = await skSignedGet(rem, "/api/v1/game/endfield/card/war-echoes", q);
+  if (raw.code !== 0) throw new Error("war-echoes " + (raw.message || raw.code));
+  const warEchoes = (raw.data || {}).warEchoes || (raw.data || {});
+  return { ok: true, role, roles, userId, warEchoes };
+}
 async function handleQr(request, url, path, origin) {
   if (request.method === "OPTIONS") {
     const h = { "Access-Control-Allow-Origin": allowOrigin(origin), "Access-Control-Allow-Headers": "Content-Type, Accept, X-Session-Id", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Max-Age": "600" };
@@ -336,6 +368,19 @@ async function handleQr(request, url, path, origin) {
       const msg = String(e && e.message || "");
       if (msg === "NO_ARK_ROLE") return json(404, { error: "该森空岛账号未绑定明日方舟角色", code: "NO_ROLE" }, origin);
       return json(502, { error: "获取卫戍协议数据失败：" + msg.slice(0, 80) }, origin);
+    }
+  }
+  if (path === "/api/skland/endfield-war-echoes" && request.method === "POST") {
+    const body = await readBody(request);
+    if (body === null) return json(400, { error: "请求体不是合法 JSON" }, origin);
+    const rem = await getRemember(String(body.token || ""));
+    if (!rem) return json(401, { error: "请先登录账户", code: "LOGIN_REQUIRED" }, origin);
+    try {
+      return json(200, await endfieldWarPayload(rem, body), origin);
+    } catch (e) {
+      const msg = String(e && e.message || "");
+      if (msg === "NO_ENDFIELD_ROLE") return json(404, { error: "该森空岛账号未绑定终末地角色", code: "NO_ROLE" }, origin);
+      return json(502, { error: "获取战争回响数据失败：" + msg.slice(0, 80) }, origin);
     }
   }
   if (path === "/api/skland/ark-info" && request.method === "POST") {

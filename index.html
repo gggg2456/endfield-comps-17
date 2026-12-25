@@ -1325,6 +1325,12 @@
   .fun-facts b{color:var(--text)}
   @media (max-width:679px){.fun-end-grid{grid-template-columns:1fr}}
 
+
+  .fun-war-groups{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+  .fun-war-diff{border:1px solid var(--line);background:var(--panel2);padding:6px 8px;margin:4px 0}
+  .fun-war-diff-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font:11px var(--mono);color:var(--text2);margin-bottom:4px}
+  .fun-war-diff-head b{color:var(--text)}
+
   /* ---------- reduced motion ---------- */
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.001ms !important;animation-delay:0ms !important;transition-duration:.001ms !important}
@@ -11254,6 +11260,83 @@
     }
   }
 
+  var efWar = { data: null, loading: false, error: "", tried: false, seasonId: "", weekId: "", roleId: "", roleName: "" };
+  function efWarTime(v) {
+    var n = Number(v); if (!isFinite(n) || n <= 0) return "";
+    var d = new Date(n < 1e12 ? n * 1000 : n);
+    try { return d.toLocaleDateString("zh-CN", { year: "numeric", month: "2-digit", day: "2-digit" }); } catch (e) { return ""; }
+  }
+  function efWarRating(stars, allPlus) {
+    var n = Math.max(0, Math.min(9, Math.round(Number(stars) || 0)));
+    if (n === 9 && allPlus) return "S+";
+    if (n === 9) return "S";
+    if (n >= 7) return "A"; if (n >= 5) return "B"; if (n >= 3) return "C"; if (n >= 1) return "D"; return "--";
+  }
+  function fetchEndfieldWar() {
+    if (efWar.loading) return;
+    var br = window.__SKLAND_BRIDGE__;
+    if (!br || !br.loggedIn || !br.loggedIn() || !br.rememberToken || !br.rememberToken()) {
+      efWar.error = "登录并同步森空岛后，可查看你的战争回响赛季与轮换战绩。"; efWar.tried = true; if (state.view === "fun") renderEndfieldFun(); return;
+    }
+    efWar.loading = true; efWar.error = ""; efWar.tried = true; if (state.view === "fun") renderEndfieldFun();
+    var body = { token: br.rememberToken() };
+    if (efWar.roleId) { body.roleId = efWar.roleId; }
+    if (efWar.seasonId) body.seasonId = efWar.seasonId;
+    fetch(sklandApiBase() + "/endfield-war-echoes", { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json", "X-Session-Id": (sklandState.flowSid || "efwar") }, body: JSON.stringify(body) }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || j.ok === false) throw new Error(j.error || ("HTTP " + r.status)); return j; });
+    }).then(function (j) {
+      efWar.data = j; efWar.loading = false; efWar.roleId = (j.role && j.role.roleId) || efWar.roleId; efWar.roleName = (j.role && j.role.name) || efWar.roleName;
+      var seasons = (j.warEchoes && j.warEchoes.seasons) || [];
+      if (!seasons.some(function (x) { return String(x.id) === String(efWar.seasonId); })) {
+        var now = Date.now(); var act = seasons.find(function (x) { var st = Number(x.startTs), en = Number(x.endTs); if (st < 1e12) st *= 1000; if (en < 1e12) en *= 1000; return st <= now && now <= en; });
+        efWar.seasonId = String((act || seasons[seasons.length - 1] || {}).id || "");
+        efWar.weekId = "";
+      }
+      if (state.view === "fun") renderEndfieldFun();
+    }).catch(function (e) {
+      efWar.loading = false; efWar.error = "读取战争回响数据失败：" + ((e && e.message) || e); if (state.view === "fun") renderEndfieldFun();
+    });
+  }
+  function efWarHTML() {
+    var logged = !!(window.__SKLAND_BRIDGE__ && window.__SKLAND_BRIDGE__.loggedIn && window.__SKLAND_BRIDGE__.loggedIn());
+    if (!efWar.tried && logged) setTimeout(function () { fetchEndfieldWar(); }, 30);
+    if (efWar.loading) return '<div class="ark-card"><h3 class="home-sec">战争回响</h3><p class="fun-note">正在从森空岛读取你的战争回响战绩…</p></div>';
+    if (efWar.error || !efWar.data) {
+      return '<div class="ark-card"><h3 class="home-sec">战争回响</h3><p class="fun-note">' + esc(efWar.error || "登录并同步森空岛后，可查看你的战争回响赛季与轮换战绩。") + '</p><div class="ark-toolbar"><button class="btn-ghost" type="button" data-efwar-refresh="1">' + (logged ? "重新读取" : "登录后刷新") + '</button>' + (logged ? '' : '<button class="btn-ghost" type="button" data-skland-action="start">登录 / 同步森空岛</button>') + '</div></div>';
+    }
+    var we = efWar.data.warEchoes || {}; var seasons = we.seasons || [];
+    var season = seasons.find(function (x) { return String(x.id) === String(efWar.seasonId); }) || seasons[seasons.length - 1] || null;
+    var weeks = (season && season.weeks) || [];
+    var week = weeks.find(function (x) { return String(x.id) === String(efWar.weekId); });
+    if (!week && weeks.length) { var now = Date.now(); week = weeks.find(function (x) { var st = Number(x.startTs), en = Number(x.endTs); if (st < 1e12) st *= 1000; if (en < 1e12) en *= 1000; return st <= now && now <= en; }) || weeks[weeks.length - 1]; efWar.weekId = String(week.id || ""); }
+    var seasonSel = '<select data-efwar-season>' + seasons.map(function (s) { return '<option value="' + esc(String(s.id || "")) + '"' + (season && String(s.id) === String(season.id) ? " selected" : "") + '>' + esc(s.name || s.id) + '</option>'; }).join("") + '</select>';
+    var weekSel = '<select data-efwar-week>' + weeks.map(function (w) { return '<option value="' + esc(String(w.id || "")) + '"' + (week && String(w.id) === String(week.id) ? " selected" : "") + '>' + esc(w.name || w.id) + '</option>'; }).join("") + '</select>';
+    function teamHTML(rec) {
+      var arr = (rec && rec.chars) || [];
+      if (!arr.length) return '<span class="fun-note">暂无编队记录</span>';
+      return '<div class="fun-ops">' + arr.map(function (c) {
+        var name = c.name || c.charName || c.charId || "";
+        return '<span class="fun-op" title="' + esc((c.evolvePhase != null ? "精英" + c.evolvePhase + " " : "") + (c.potentialLevel != null ? "潜能" + c.potentialLevel : "")) + '">' + (c.avatarUrl ? '<img class="fun-op-ava" src="' + esc(c.avatarUrl) + '" alt="" loading="lazy" onerror="this.remove()">' : '') + '<span>' + esc(name) + (c.level != null ? " Lv." + esc(c.level) : "") + '</span></span>';
+      }).join("") + '</div>';
+    }
+    function dungeonLine(label, d) {
+      if (!d) return "";
+      var stateTxt = d.isPass ? '<span class="fun-tag" style="border-color:var(--accent);color:var(--accent)">已通关</span>' : '<span class="fun-tag">未通关</span>';
+      return '<div class="fun-war-diff"><div class="fun-war-diff-head"><b>' + esc(label) + '</b>' + stateTxt + (d.plusTask ? ' <span class="fun-tag">增辉</span>' : '') + '</div>' + (d.isPass && d.bestRecord ? teamHTML(d.bestRecord) : '') + (d.firstPassTs ? '<span class="fun-note">首通：' + esc(efWarTime(d.firstPassTs)) + '</span>' : '') + '</div>';
+    }
+    var groups = (week && week.dungeonGroups) || [];
+    var groupsHtml = groups.map(function (g) {
+      return '<details class="fun-card" open><summary><span class="fun-card-main"><b>' + esc(g.name || "关卡组") + '</b><em>星级 ' + esc(g.star != null ? g.star : "—") + (g.plusTask ? ' · 增辉' : '') + '</em></span></summary><div class="fun-card-body">' + dungeonLine("普通", g.normalDungeon) + dungeonLine("困难", g.hardDungeon) + dungeonLine("残酷", g.cruelDungeon) + '</div></details>';
+    }).join("");
+    var ach = (we.achieves || []).map(function (a) { return '<span class="fun-tag">' + esc(a.name || "") + (a.star != null ? " ★" + esc(a.star) : "") + '</span>'; }).join("");
+    return '<div class="ark-card"><h3 class="home-sec">战争回响</h3><div class="ark-toolbar"><label>赛季' + seasonSel + '</label><label>轮换' + weekSel + '</label><button class="btn-ghost" type="button" data-efwar-refresh="1">刷新</button></div>' +
+      (season ? '<div class="fun-kv-grid"><span class="fun-kv"><em>当前赛季</em><b>' + esc(season.name || season.id) + '</b></span><span class="fun-kv"><em>周期</em><b>' + esc(efWarTime(season.startTs)) + ' → ' + esc(efWarTime(season.endTs)) + '</b></span><span class="fun-kv"><em>赛季评级</em><b>' + esc(efWarRating(season.stars, season.allPlusTasks)) + '</b></span><span class="fun-kv"><em>星级</em><b>' + esc(season.stars != null ? season.stars : "—") + (season.allPlusTasks ? ' · 增辉全通' : '') + '</b></span></div>' : '<p class="fun-note">暂无赛季数据</p>') +
+      (week ? '<div class="fun-kv-grid" style="margin-top:6px"><span class="fun-kv"><em>当前轮换</em><b>' + esc(week.name || week.id) + '</b></span><span class="fun-kv"><em>轮换周期</em><b>' + esc(efWarTime(week.startTs)) + ' → ' + esc(efWarTime(week.endTs)) + '</b></span><span class="fun-kv"><em>轮换评级</em><b>' + esc(efWarRating(week.stars, week.allPlusTasks)) + '</b></span></div>' : '') +
+      (ach ? '<div class="fun-block"><h4>荣誉</h4><div class="fun-tags">' + ach + '</div></div>' : '') +
+      '<div class="fun-war-groups">' + (groupsHtml || '<p class="fun-note">该轮换暂无通关记录或数据</p>') + '</div>' +
+      '<details class="fun-raw"><summary>查看战争回响原始 JSON</summary><pre>' + funSafe(JSON.stringify(we, null, 2)) + '</pre></details>' +
+      (efWar.roleName ? '<p class="fun-note">角色：' + esc(efWar.roleName) + (efWar.roleId ? " · " + esc(efWar.roleId) : "") + '</p>' : '') + '</div>';
+  }
   function renderEndfieldFun() {
     var root = document.getElementById("fun-root"); if (!root) return;
     var d = state.data || {}; var chars = d.characters || []; var weapons = d.weapons || {}; var archs = d.archetypes || []; var els = d.elements || {};
@@ -11302,7 +11385,7 @@
         '<li>收录蓝图最多的 UP 主是 <b>' + esc(topAuthor.k) + '</b>（' + topAuthor.v + ' 张）。</li>' +
         '<li>蓝图数量最多的地图是 <b>' + esc(topMap.k) + '</b>（' + topMap.v + ' 张）。</li>' +
         '<li>武器基质刷取地点出现最多的是 <b>' + esc(topLoc.k) + '</b>（' + topLoc.v + ' 把武器可刷）。</li>' +
-      '</ul></div></div><p class="ark-note">以上数据由本站内置终末地数据（干员/武器/配队/蓝图）本地统计得出，不包含未经公开验证的猜测数据。</p>';
+      '</ul></div></div>' + efWarHTML() + '<p class="ark-note">以上数据由本站内置终末地数据（干员/武器/配队/蓝图）本地统计得出；战争回响战绩来自森空岛同步，不含未经公开验证的猜测数据。</p>';
   }
   function renderGacha() {
     var root = document.getElementById("gacha-root");
@@ -11976,6 +12059,7 @@
     if (gsItem) { runGlobalSearchAction(gsItem.getAttribute("data-gs-type"), gsItem.getAttribute("data-gs-id"), gsItem.getAttribute("data-gs-label")); return; }
     if (t.closest("[data-skland-refresh]")) { sklandHomeRefreshTried = true; sklandRefreshHomeInfo(); return; }
     if (t.closest("[data-gacha-refresh]")) { renderGacha(); return; }
+    if (t.closest("[data-efwar-refresh]")) { efWar.tried = false; fetchEndfieldWar(); return; }
     var gameBtn = t.closest(".game-btn[data-game]");
     if (gameBtn) { setGame(gameBtn.getAttribute("data-game")); return; }
     if (t.closest("#nav-toggle")) {
@@ -12168,6 +12252,8 @@
       handleBoxFile(t.files && t.files[0]);
       return;
     }
+    if (t.matches && t.matches("[data-efwar-season]")) { efWar.seasonId = t.value; efWar.weekId = ""; efWar.tried = false; fetchEndfieldWar(); return; }
+    if (t.matches && t.matches("[data-efwar-week]")) { efWar.weekId = t.value; renderEndfieldFun(); return; }
     if (t.id === "follow-filter-author") { followFilters.author = t.value; renderFollowLists(); return; }
     if (t.id === "follow-filter-category") { followFilters.category = t.value; renderFollowLists(); return; }
     if (t.id === "follow-sort") { followFilters.sort = t.value; renderFollowLists(); return; }
