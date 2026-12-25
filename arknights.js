@@ -729,6 +729,42 @@
         (rows.length ? table(["材料", "阶级", "最优关卡", "掉率", "参考理智价值", "样本数"], rows) : '<div class="ark-card">没有匹配材料</div>') +
         '<p class="ark-note">参考理智价值 = 该材料在常驻关卡中的最低期望理智（单次理智 ÷ 单件掉率），不是官方定价；未收录掉率统计的材料标待补。</p>';
     }
+    if (A.matTab === "pack") {
+      if (!window.__ARK_PACKS__) { loadArkPacksData(); return head + '<div class="ark-card">正在加载礼包数据…</div>'; }
+      if (!A.packStore && !A.packStoreLoading && !A.packStoreTried) setTimeout(fetchPackStore, 0);
+      var P = window.__ARK_PACKS__ || {}; var values = P.values || {};
+      var all = (A.packStore && A.packStore.length) ? A.packStore : (P.packs || []);
+      var now = Date.now();
+      function isActive(p) { return Number(p.end || 0) > now; }
+      var scope = A.packScope || "active";
+      var q = (A.packQ || "").trim().toLowerCase();
+      var list = all.filter(function (p) {
+        if (Number(p.price) <= 0) return false;
+        if (scope === "active" && !isActive(p)) return false;
+        if (q && ((p.displayName || "") + " " + (p.officialName || "") + " " + (p.tags || "") + " " + (p.packContent || []).map(function (x) { return x.itemName || ""; }).join(" ")).toLowerCase().indexOf(q) < 0) return false;
+        return true;
+      }).map(function (p) { var c = packCalc(p, values); return { p: p, c: c }; }).sort(function (a, b) { return (b.c.ratio || 0) - (a.c.ratio || 0); });
+      var rows = list.map(function (x) {
+        var p = x.p, c = x.c;
+        var contentHtml = c.contents.map(function (it) {
+          var ico = it.name ? itemIconHTML(it.name, "ark-item-icon") : "";
+          return '<span class="ark-mat-inline">' + ico + '<span>' + esc(it.name) + ' ×' + esc(String(it.qty)) + '</span></span>';
+        }).join("");
+        var status = isActive(p) ? (Number(p.start || 0) > now ? "即将上架" : "在售") : "已结束";
+        var tags = String(p.tags || "").split(",").map(function (t) { return t.trim(); }).filter(function (t) { return t && t !== "activity" && t !== "event"; }).slice(0, 3).map(function (t) { return '<span class="fun-tag">' + esc(t) + '</span>'; }).join("");
+        return '<tr><td><b>' + esc(p.displayName || p.officialName || "") + '</b><div class="ark-muted">' + tags + '</div><div class="ark-note" style="margin:2px 0 0">' + status + '</div></td>' +
+          '<td>¥' + c.price.toFixed(c.price % 1 ? 1 : 0) + '</td><td>' + contentHtml + '</td>' +
+          '<td>' + (c.missing ? '≥ ' : '') + (Math.round(c.total * 10) / 10) + ' 理智' + (c.missing ? '<div class="ark-note">含 ' + c.missing + ' 件待补</div>' : '') + '</td>' +
+          '<td>' + (c.perYuan == null ? '—' : (Math.round(c.perYuan * 10) / 10) + ' 理智/元') + '</td>' +
+          '<td><b>' + (c.ratio == null ? '—' : (Math.round(c.ratio) + '%')) + '</b></td></tr>';
+      }).join("");
+      var activeN = all.filter(isActive).length;
+      return head + '<div class="ark-toolbar"><input type="search" data-ark-pack-search placeholder="搜索礼包名 / 内容 / 标签" value="' + esc(A.packQ || "") + '"><select data-ark-pack-scope><option value="active"' + (scope === "active" ? " selected" : "") + '>当前在售（' + activeN + '）</option><option value="all"' + (scope === "all" ? " selected" : "") + '>全部礼包（' + all.length + '）</option></select><button class="btn-ghost" type="button" data-ark-act="pack-refresh">刷新最新礼包</button></div>' +
+        '<p class="ark-note">数据源：一图流公开礼包库（' + esc(A.packStoreUpdated || P.generated || "") + '）；按参考理智价值排序。综合性价比基准：648 元源石包（185 至纯源石）。</p>' +
+        '<div class="ark-table-wrap"><table class="ark-table ark-pack-table"><thead><tr><th>礼包</th><th>售价</th><th>内容</th><th>参考价值</th><th>每元理智</th><th>综合性价比</th></tr></thead><tbody>' + (rows || '<tr><td colspan="6">没有匹配的礼包</td></tr>') + '</tbody></table></div>' +
+        '<p class="ark-note">参考价值 = 内容物品按一图流物品价值表折算成理智；特权券、头像、主题等未定价物品标「待补」，此时总值仅计可估价部分。礼包会从一图流礼包库自动同步最新上架内容，购买请以游戏内为准。</p>';
+    }
+
     // cost
     var kind = A.matCostKind || "精二"; var kinds = ["精一", "精二", "专一", "专二", "专三"];
     var starFilter = A.matCostStar || "all"; var stars = [["all", "全部星级"], ["4", "4★"], ["5", "5★"], ["6", "6★"]];
@@ -786,41 +822,6 @@
         return '<div class="ark-cost-layout"><div class="ark-cost-rank"><h3 class="home-sec">' + esc((starFilter === "all" ? "" : starFilter + "★ ")) + esc(kind) + ' 材料参考花费排行（前 12）</h3>' + table(["干员", "材料件数", "参考理智花费"], rankRows) + '</div><div class="ark-cost-side">' + side + '</div></div>' +
           '<p class="ark-note">参考花费 = 各材料参考理智价值 × 数量之和；不含龙门币、经验、技能 1–7 级与强度收益，高花费不等于弱，仅作培养成本参考。</p>';
       })();
-    if (A.matTab === "pack") {
-      if (!window.__ARK_PACKS__) { loadArkPacksData(); return head + '<div class="ark-card">正在加载礼包数据…</div>'; }
-      if (!A.packStore && !A.packStoreLoading && !A.packStoreTried) setTimeout(fetchPackStore, 0);
-      var P = window.__ARK_PACKS__ || {}; var values = P.values || {};
-      var all = (A.packStore && A.packStore.length) ? A.packStore : (P.packs || []);
-      var now = Date.now();
-      function isActive(p) { return Number(p.end || 0) > now; }
-      var scope = A.packScope || "active";
-      var q = (A.packQ || "").trim().toLowerCase();
-      var list = all.filter(function (p) {
-        if (Number(p.price) <= 0) return false;
-        if (scope === "active" && !isActive(p)) return false;
-        if (q && ((p.displayName || "") + " " + (p.officialName || "") + " " + (p.tags || "") + " " + (p.packContent || []).map(function (x) { return x.itemName || ""; }).join(" ")).toLowerCase().indexOf(q) < 0) return false;
-        return true;
-      }).map(function (p) { var c = packCalc(p, values); return { p: p, c: c }; }).sort(function (a, b) { return (b.c.ratio || 0) - (a.c.ratio || 0); });
-      var rows = list.map(function (x) {
-        var p = x.p, c = x.c;
-        var contentHtml = c.contents.map(function (it) {
-          var ico = it.name ? itemIconHTML(it.name, "ark-item-icon") : "";
-          return '<span class="ark-mat-inline">' + ico + '<span>' + esc(it.name) + ' ×' + esc(String(it.qty)) + '</span></span>';
-        }).join("");
-        var status = isActive(p) ? (Number(p.start || 0) > now ? "即将上架" : "在售") : "已结束";
-        var tags = String(p.tags || "").split(",").map(function (t) { return t.trim(); }).filter(function (t) { return t && t !== "activity" && t !== "event"; }).slice(0, 3).map(function (t) { return '<span class="fun-tag">' + esc(t) + '</span>'; }).join("");
-        return '<tr><td><b>' + esc(p.displayName || p.officialName || "") + '</b><div class="ark-muted">' + tags + '</div><div class="ark-note" style="margin:2px 0 0">' + status + '</div></td>' +
-          '<td>¥' + c.price.toFixed(c.price % 1 ? 1 : 0) + '</td><td>' + contentHtml + '</td>' +
-          '<td>' + (c.missing ? '≥ ' : '') + (Math.round(c.total * 10) / 10) + ' 理智' + (c.missing ? '<div class="ark-note">含 ' + c.missing + ' 件待补</div>' : '') + '</td>' +
-          '<td>' + (c.perYuan == null ? '—' : (Math.round(c.perYuan * 10) / 10) + ' 理智/元') + '</td>' +
-          '<td><b>' + (c.ratio == null ? '—' : (Math.round(c.ratio) + '%')) + '</b></td></tr>';
-      }).join("");
-      var activeN = all.filter(isActive).length;
-      return head + '<div class="ark-toolbar"><input type="search" data-ark-pack-search placeholder="搜索礼包名 / 内容 / 标签" value="' + esc(A.packQ || "") + '"><select data-ark-pack-scope><option value="active"' + (scope === "active" ? " selected" : "") + '>当前在售（' + activeN + '）</option><option value="all"' + (scope === "all" ? " selected" : "") + '>全部礼包（' + all.length + '）</option></select><button class="btn-ghost" type="button" data-ark-act="pack-refresh">刷新最新礼包</button></div>' +
-        '<p class="ark-note">数据源：一图流公开礼包库（' + esc(A.packStoreUpdated || P.generated || "") + '）；按参考理智价值排序。综合性价比基准：648 元源石包（185 至纯源石）。</p>' +
-        '<div class="ark-table-wrap"><table class="ark-table ark-pack-table"><thead><tr><th>礼包</th><th>售价</th><th>内容</th><th>参考价值</th><th>每元理智</th><th>综合性价比</th></tr></thead><tbody>' + (rows || '<tr><td colspan="6">没有匹配的礼包</td></tr>') + '</tbody></table></div>' +
-        '<p class="ark-note">参考价值 = 内容物品按一图流物品价值表折算成理智；特权券、头像、主题等未定价物品标「待补」，此时总值仅计可估价部分。礼包会从一图流礼包库自动同步最新上架内容，购买请以游戏内为准。</p>';
-    }
   };
   R.pull = function () {
     var v = A.pull || {};
