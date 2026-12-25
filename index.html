@@ -10550,6 +10550,27 @@
     { bv: "BV1Dxc6zDE9Y", title: "终末地天王坪援建点预警终端等级三 干员介入与自动防御摆法", author: "细雨ヽ烟尘", area: "天王坪援建点", level: "3 级", mode: "intervene", modeLabel: "干员介入 / 自动防御", duration: "03:20", note: "等级三 干员介入与自动防御通用摆法。" }
   ];
   var bpDefenseFilter = "all";
+  var bpZipOnly = false;
+  var ENDFIELD_ZIP_GUIDES = [
+    { area: "四号谷地", modeLabel: "全图收菜", title: "【终末地】滑索毕业作业！一条龙直接全图收菜：四号谷地篇！", author: "终末协约攻略组", bv: "BV1KBz7BZEbW", date: "2026-01-21", note: "四号谷地全图滑索毕业作业，一条龙收菜路线参考。" },
+    { area: "四号谷地", modeLabel: "送货 / 资源点", title: "【终末地】四号谷地滑索送货/材料资源点点位攻略 简单好抄", author: "萧然Q", bv: "BV12L6FBCEkd", date: "2026-01-29", note: "枢纽区/谷地通道/源石研究园/采石场/矿脉源区/供能高地等送货与材料点位。" },
+    { area: "武陵", modeLabel: "送货 / 资源点", title: "【终末地】武陵滑索送货/材料资源点滑索点位攻略 简单好抄", author: "萧然Q", bv: "BV1hW6kBME9U", date: "2026-01-31", note: "武陵城/景玉谷滑索点位，适合照着摆放。" },
+    { area: "四号谷地", modeLabel: "美观 / 毕业", title: "【终末地】全网最美观实用 四号谷地毕业滑索攻略 全资源点/送货点（含拉电线）", author: "浅予Asai", bv: "BV1XV64BfE3G", date: "2026-02-01", note: "全资源点与送货点覆盖，包含拉电线部分。" },
+    { area: "供能高地", modeLabel: "最优滑索", title: "【终末地】供能高地最优滑索", author: "青空Hyaline", bv: "BV1Nr6HBKETZ", date: "2026-02-01", note: "供能高地滑索摆放优化。" },
+    { area: "枢纽区", modeLabel: "全点位覆盖", title: "【终末地】全点位覆盖最优滑索(枢纽区)", author: "青空Hyaline", bv: "BV1DsfZBtEsg", date: "2026-02-04", note: "枢纽区全点位覆盖滑索方案。" },
+    { area: "供能高地", modeLabel: "送货索道", title: "【终末地物流】可能是供能高地送货索道的最优解", author: "涂山周周", bv: "BV1XT6iBREm1", date: "2026-01-30", note: "供能高地送货索道摆放思路。" },
+    { area: "枢纽区", modeLabel: "美观 / 无穿模", title: "【无穿模】全网最美观的 枢纽区 滑索攻略 片叶不沾身 全程带拉 放置简单", author: "时空旅鼠", bv: "BV1VoQdBVEXn", date: "2026-03-23", note: "枢纽区美观无穿模滑索摆放，全程带拉。" }
+  ];
+  function zipGuideHTML() {
+    var cards = ENDFIELD_ZIP_GUIDES.map(function (x) {
+      return '<div class="defense-card"><div class="defense-meta"><span>' + esc(x.area) + '</span><span>' + esc(x.modeLabel) + '</span><span>' + esc(x.date) + '</span></div>' +
+        '<h4>' + esc(x.title) + '</h4><p class="defense-note">' + esc(x.note) + '</p>' +
+        '<div class="defense-foot"><span>UP：' + esc(x.author) + '</span><a class="btn-ghost" href="https://www.bilibili.com/video/' + esc(x.bv) + '/" target="_blank" rel="noopener">在 Bilibili 观看 ↗</a></div></div>';
+    }).join("");
+    return '<div class="defense-sec"><h3 class="home-sec">滑索摆放攻略</h3><p class="plan-note">收录实机滑索点位/路线攻略视频；滑索摆放没有通用蓝图码，按视频点位在游戏中摆放即可。</p>' +
+      '<div class="ark-toolbar"><a class="btn-ghost" href="https://search.bilibili.com/all?keyword=' + encodeURIComponent("终末地 滑索摆放") + '" target="_blank" rel="noopener">更多 B 站滑索攻略搜索 ↗</a></div>' +
+      '<div class="defense-grid">' + cards + '</div></div>';
+  }
   var bpDefenseOnly = false;
   function defenseGuideHTML() {
     var tabs = [["all", "全部"], ["auto", "自动防御"], ["intervene", "干员介入"]];
@@ -10566,9 +10587,10 @@
   function renderBlueprints() {
     var view = document.getElementById("view-blueprints");
     if (!view) return;
-    var quick = [["all", "全部"], ["newbie", "新手先用"], ["wuling", "武陵"], ["rebuild", "重建禁区"], ["valley", "四号谷地"], ["defense", "据点防守"]];
+    var quick = [["all", "全部"], ["newbie", "新手先用"], ["wuling", "武陵"], ["rebuild", "重建禁区"], ["valley", "四号谷地"], ["defense", "据点防守"], ["zip", "滑索摆放"]];
     var qActive = "all";
     if (bpDefenseOnly) qActive = "defense";
+    else if (bpZipOnly) qActive = "zip";
     else if (bpFilters.query) qActive = "";
     else if (bpFilters.category === "新手蓝图") qActive = "newbie";
     else if (bpFilters.category === "重建禁区阶段") qActive = "rebuild";
@@ -10579,6 +10601,10 @@
       '<div class="bp-quick-row"><span class="bp-quick-label">我想找：</span>' + quick.map(function (q) { return '<button class="bp-quick-btn' + (q[0] === qActive ? " is-active" : "") + '" type="button" data-bp-quick="' + q[0] + '">' + q[1] + '</button>'; }).join("") + '</div>';
     if (bpDefenseOnly) {
       view.innerHTML = headHtml + '<div id="bp-defense-guide" class="defense-sec">' + defenseGuideHTML() + '</div>';
+      return;
+    }
+    if (bpZipOnly) {
+      view.innerHTML = headHtml + '<div id="bp-zip-guide">' + zipGuideHTML() + '</div>';
       return;
     }
     view.innerHTML = headHtml +
@@ -12157,7 +12183,7 @@
       return;
     }
     var qbtn = t.closest("[data-bp-quick]");
-    if (qbtn) { var qv = qbtn.getAttribute("data-bp-quick") || "all"; if (qv === "defense") { bpDefenseOnly = true; if (state.view === "blueprints") renderBlueprints(); return; } bpDefenseOnly = false; bpFilters.query = ""; bpFilters.author = "all"; bpFilters.status = "all"; if (qv === "newbie") { bpFilters.category = "新手蓝图"; bpFilters.map = "all"; } else if (qv === "wuling") { bpFilters.category = "all"; bpFilters.map = "武陵"; } else if (qv === "rebuild") { bpFilters.category = "重建禁区阶段"; bpFilters.map = "all"; } else if (qv === "valley") { bpFilters.category = "all"; bpFilters.map = "四号谷地"; } else { bpFilters.category = "all"; bpFilters.map = "all"; } if (state.view === "blueprints") renderBlueprints(); return; }
+    if (qbtn) { var qv = qbtn.getAttribute("data-bp-quick") || "all"; if (qv === "defense") { bpDefenseOnly = true; bpZipOnly = false; if (state.view === "blueprints") renderBlueprints(); return; } if (qv === "zip") { bpZipOnly = true; bpDefenseOnly = false; if (state.view === "blueprints") renderBlueprints(); return; } bpDefenseOnly = false; bpZipOnly = false; bpFilters.query = ""; bpFilters.author = "all"; bpFilters.status = "all"; if (qv === "newbie") { bpFilters.category = "新手蓝图"; bpFilters.map = "all"; } else if (qv === "wuling") { bpFilters.category = "all"; bpFilters.map = "武陵"; } else if (qv === "rebuild") { bpFilters.category = "重建禁区阶段"; bpFilters.map = "all"; } else if (qv === "valley") { bpFilters.category = "all"; bpFilters.map = "四号谷地"; } else { bpFilters.category = "all"; bpFilters.map = "all"; } if (state.view === "blueprints") renderBlueprints(); return; }
     var ubtn = t.closest("[data-bp-up]");
     if (ubtn) { var uv = ubtn.getAttribute("data-bp-up") || "all"; bpFilters.author = uv; bpFilters.category = "all"; bpFilters.map = "all"; bpFilters.query = ""; if (state.view === "blueprints") renderBlueprints(); return; }
     var dfBtn = t.closest("[data-bp-defense-filter]"); if (dfBtn) { bpDefenseFilter = dfBtn.getAttribute("data-bp-defense-filter") || "all"; if (state.view === "blueprints") renderBlueprints(); return; }
