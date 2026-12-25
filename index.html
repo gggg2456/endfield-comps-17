@@ -730,7 +730,7 @@
   .ev-flow-note{font-size:11px;color:var(--dim);margin-top:10px;line-height:1.7}
   /* ---------- 管理员侧边栏 ---------- */
   body{padding-left:210px}
-  .admin-sidebar{position:fixed;left:0;top:0;bottom:0;width:210px;z-index:60;background:var(--input-bg);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:16px 12px;box-sizing:border-box;overflow-y:auto}
+  .admin-sidebar{position:fixed;left:0;top:0;bottom:0;width:210px;z-index:60;background:var(--input-bg);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:16px 12px 96px;box-sizing:border-box;overflow-y:auto}
   .admin-sidebar .site-nav{display:flex;flex-direction:column;align-items:stretch;gap:4px;margin:0;padding:0;border:0;max-width:none;overflow:visible}
   .admin-sidebar .nav-item{width:100%;text-align:left;white-space:normal;line-height:1.4}
   .side-more{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}
@@ -1584,17 +1584,19 @@
   @media (max-width:679px){.music-list{grid-template-columns:1fr}}
 
 
-  .bgm-ctl{position:fixed;left:14px;bottom:14px;z-index:210;display:flex;align-items:center;gap:4px;max-width:calc(100vw - 28px);background:var(--panel);border:1px solid var(--accent);padding:4px;box-shadow:0 4px 18px rgba(0,0,0,.35)}
+  .bgm-ctl{position:fixed;left:8px;bottom:8px;z-index:210;display:flex;align-items:center;flex-wrap:wrap;gap:4px;width:194px;max-width:194px;box-sizing:border-box;background:var(--panel);border:1px solid var(--accent);padding:5px;box-shadow:0 4px 18px rgba(0,0,0,.35)}
   .bgm-ctl[hidden]{display:none!important}
   .bgm-ctl button,.bgm-ctl select,.bgm-import-btn{font:10px var(--mono);background:transparent;color:var(--accent);border:1px solid var(--line);padding:4px 6px;cursor:pointer}
   .bgm-ctl button{white-space:nowrap}
   .bgm-ctl select{max-width:150px;color:var(--text);background:var(--panel2)}
+  .bgm-ctl #bgm-select{order:3;flex:1 0 100%;width:100%;max-width:none}
+  .bgm-ctl button,.bgm-import-btn{flex:1 1 0;justify-content:center;text-align:center}
   .bgm-import-btn{display:inline-flex;align-items:center;white-space:nowrap}
   .bgm-import-btn:hover,.bgm-ctl button:hover{border-color:var(--accent)}
   body.portal-home{padding-left:0!important}
   body.portal-home #admin-sidebar{display:none!important}
   body.portal-home #nav-toggle,body.portal-home #nav-overlay{display:none!important}
-  @media (max-width:679px){.bgm-ctl{left:8px;bottom:8px;gap:3px}.bgm-ctl select{max-width:95px;font-size:9px}.bgm-ctl button,.bgm-import-btn{font-size:9px;padding:3px 5px}}
+  @media (max-width:679px){.bgm-ctl{left:8px;bottom:8px;width:calc(100vw - 16px);max-width:244px;gap:3px}.bgm-ctl select{max-width:none;font-size:9px}.bgm-ctl button,.bgm-import-btn{font-size:9px;padding:3px 5px}}
 
   /* ---------- reduced motion ---------- */
   @media (prefers-reduced-motion:reduce){
