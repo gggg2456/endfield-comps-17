@@ -1,6 +1,7 @@
 // Netlify Functions v2 入口：普通接口复用 server/skland-core.mjs；
 // 扫码流程使用 Netlify Blobs 持久化中间会话，并拆成短请求：
 // create -> check(1 次上游) -> exchange(3 次) -> box/fetch(2 次)，避免单请求超时与跨实例丢内存。
+import crypto from "node:crypto";
 import { createSklandCore } from "../../server/skland-core.mjs";
 import { createClient, STORAGE_CREDENTIAL_KEY, STORAGE_OAUTH_TOKEN_KEY, STORAGE_DID_KEY, STORAGE_USER_ID_KEY } from "skland-kit";
 import { getStore } from "@netlify/blobs";
@@ -137,6 +138,63 @@ async function fetchEndfieldGacha(webToken, roleId, serverId) {
   }
   return records;
 }
+async function skSignedGet(rem, path, queryObj) {
+  const query = new URLSearchParams(queryObj || {}).toString();
+  const ts = String(Math.floor(Date.now() / 1000) - 2);
+  const did = rem.did || "";
+  if (!did) throw new Error("missing did");
+  const hdr = { platform: "3", timestamp: ts, dId: did, vName: "1.0.0" };
+  const raw = path + query + ts + JSON.stringify(hdr);
+  const hmac = crypto.createHmac("sha256", String(rem.token || "")).update(raw).digest("hex");
+  const sign = crypto.createHash("md5").update(hmac).digest("hex");
+  const headers = {
+    "User-Agent": "Mozilla/5.0 (Linux; Android 12; SM-A5560 Build/V417IR; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/101.0.4951.61 Safari/537.36; SKLand/1.52.1",
+    "Accept": "application/json", "X-Requested-With": "com.hypergryph.skland",
+    "platform": hdr.platform, "timestamp": ts, "dId": did, "vName": hdr.vName,
+    "sign": sign, "cred": String(rem.cred || "")
+  };
+  const r = await fetch("https://zonai.skland.com" + path + (query ? "?" + query : ""), { headers });
+  const j = await r.json().catch(function () { return {}; });
+  return j;
+}
+function decodeB64Json(s) {
+  try { return JSON.parse(Buffer.from(String(s || ""), "base64").toString("utf8")); } catch (e) { return null; }
+}
+function arkRolesFromBinding(binding) {
+  const out = [], seen = new Set();
+  const walk = (x) => {
+    if (!x || typeof x !== "object") return;
+    if (Array.isArray(x)) { x.forEach(walk); return; }
+    if (/^\d{1,24}$/.test(String(x.uid || "")) && (x.nickName || x.nickname || x.name || x.channelName || x.roleName)) {
+      const uid = String(x.uid);
+      if (!seen.has(uid)) { seen.add(uid); out.push({ uid, name: x.nickName || x.nickname || x.name || x.roleName || "", channel: x.channelName || "", isDefault: !!x.isDefault }); }
+    }
+    Object.values(x).forEach(walk);
+  };
+  walk(binding);
+  return out;
+}
+async function garrisonPayload(rem, body) {
+  const seasonId = String(body.seasonId || "act3autochess");
+  let uid = String(body.uid || "").trim();
+  let name = "";
+  let roles = [];
+  const binding = await skSignedGet(rem, "/api/v1/game/player/binding", {});
+  if (binding.code !== 0) throw new Error("binding " + (binding.message || binding.code));
+  roles = arkRolesFromBinding((binding.data || {}).list || binding.data || {});
+  if (uid) { const hit = roles.find(function (r) { return r.uid === uid; }); if (hit) name = hit.name; }
+  else if (roles.length) { const pick = roles.find(function (r) { return r.isDefault; }) || roles[0]; uid = pick.uid; name = pick.name; }
+  if (!uid) throw new Error("NO_ARK_ROLE");
+  const careerRaw = await skSignedGet(rem, "/api/ms/game/arknights/garrison/info", { uid, activityId: seasonId });
+  if (careerRaw.code !== 0) throw new Error("career " + (careerRaw.message || careerRaw.code));
+  let careerData = careerRaw.data || {};
+  if (typeof careerData.content === "string") { const decoded = decodeB64Json(careerData.content); if (decoded) careerData = decoded; }
+  const career = careerData.career || careerData;
+  const histRaw = await skSignedGet(rem, "/api/v1/game/garrison/guide/history-log", { uid, seasonId });
+  if (histRaw.code !== 0) throw new Error("history " + (histRaw.message || histRaw.code));
+  const records = ((histRaw.data || {}).records || []).filter(function (r) { return r && String(r.activityId || seasonId) === seasonId; });
+  return { ok: true, uid, name, roles, seasonId, career, records };
+}
 async function handleQr(request, url, path, origin) {
   if (request.method === "OPTIONS") {
     const h = { "Access-Control-Allow-Origin": allowOrigin(origin), "Access-Control-Allow-Headers": "Content-Type, Accept, X-Session-Id", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Max-Age": "600" };
@@ -265,6 +323,20 @@ async function handleQr(request, url, path, origin) {
       const summary = summarizeGacha(records);
       return json(200, { ok: true, game: game, summary: summary, recordCount: records.length }, origin);
     } catch (e) { return json(502, { error: "拉取抽卡记录失败，请稍后重试", code: "GACHA_FAILED" }, origin); }
+  }
+  if (path === "/api/skland/ark-garrison" && request.method === "POST") {
+    const body = await readBody(request);
+    if (body === null) return json(400, { error: "请求体不是合法 JSON" }, origin);
+    const rem = await getRemember(String(body.token || ""));
+    if (!rem) return json(401, { error: "请先登录账户", code: "LOGIN_REQUIRED" }, origin);
+    try {
+      const payload = await garrisonPayload(rem, body);
+      return json(200, payload, origin);
+    } catch (e) {
+      const msg = String(e && e.message || "");
+      if (msg === "NO_ARK_ROLE") return json(404, { error: "该森空岛账号未绑定明日方舟角色", code: "NO_ROLE" }, origin);
+      return json(502, { error: "获取卫戍协议数据失败：" + msg.slice(0, 80) }, origin);
+    }
   }
   if (path === "/api/skland/ark-info" && request.method === "POST") {
     const body = await readBody(request);

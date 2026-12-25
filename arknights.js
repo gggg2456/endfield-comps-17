@@ -14,7 +14,7 @@
     schedule: null, manual: { rooms: {} }, plan: [], stock: {}, chat: "", krooster: "", gacha: null,
     calcRooms: null, calcSlot: null, pickQ: "", calcCleared: false, arkOps: null, arkOpsLoading: false, arkOpsTried: false,
     matTab: "stage", matItem: "30012", matCostOp: "", matCostKind: "精二", matCostStar: "all", matQ: "", shopPrice: "", shopQty: "1",
-    masteryTarget: "", masteryBonus: 0, riicView: "grid", riicSearch: "", funTab: "chars", funQ: "", funProf: "all", funBondType: "all", actStore: (ECON.activityStore || []), actStoreUpdated: "", actStoreLoading: false, actStoreFetched: false,
+    masteryTarget: "", masteryBonus: 0, riicView: "grid", riicSearch: "", funTab: "chars", funQ: "", funProf: "all", funBondType: "all", funPersonal: null, funPersonalLoading: false, funPersonalError: "", funPersonalTried: false, funUid: "", funPersonalName: "", actStore: (ECON.activityStore || []), actStoreUpdated: "", actStoreLoading: false, actStoreFetched: false,
     pull: { jade: 0, originite: 0, single: 0, ten: 0, weekly: 0, weeks: 0, pity: 0 }
   };
   var LAYOUTS = { "243": { mfg: 2, trade: 4, power: 3 }, "153": { mfg: 1, trade: 5, power: 3 }, "252": { mfg: 2, trade: 5, power: 2 }, "333": { mfg: 3, trade: 3, power: 3 }, "342": { mfg: 3, trade: 4, power: 2 }, "423": { mfg: 4, trade: 2, power: 3 } };
@@ -788,10 +788,87 @@
     return '<img class="' + (cls || "fun-ico") + '" src="' + funSafe(url) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">';
   }
   function funSectionDesc(text) { return text ? '<div class="fun-desc">' + funSafe(funText(text)).replace(/\n/g, "<br>") + '</div>' : ""; }
+  function funTime(v) {
+    var n = Number(v); if (!isFinite(n) || n <= 0) return "";
+    var d = new Date(n < 1e12 ? n * 1000 : n);
+    try { return d.toLocaleString("zh-CN", { hour12: false, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }); } catch (e) { return d.toISOString().slice(0, 16).replace("T", " "); }
+  }
+  var FUN_TITLE_KEYS = [["COIN", "资金管理"], ["KILL", "补救能力"], ["DAMAGE", "领袖挑战"], ["BOND", "盟约理解"], ["CHAR", "人力调度"], ["EQUIP", "装备活用"]];
+  function fetchFunPersonal(force) {
+    if (A.funPersonalLoading) return;
+    var br = window.__SKLAND_BRIDGE__;
+    if (!br || !br.loggedIn || !br.loggedIn() || !br.rememberToken || !br.rememberToken()) {
+      A.funPersonalError = "请先登录森空岛账号并同步，登录后这里会显示你自己的卫戍协议生涯与对战记录。"; A.funPersonalTried = true; if (A.view === "fun") render(A.view); return;
+    }
+    A.funPersonalLoading = true; A.funPersonalError = ""; A.funPersonalTried = true;
+    if (A.view === "fun") render(A.view);
+    var body = { token: br.rememberToken(), uid: A.funUid || "", seasonId: "act3autochess" };
+    fetch(br.apiBase() + "/ark-garrison", { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json", "X-Session-Id": arkGachaSid() }, body: JSON.stringify(body) }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || j.ok === false) throw new Error(j.error || ("HTTP " + r.status)); return j; });
+    }).then(function (j) {
+      A.funPersonal = j; A.funPersonalLoading = false; A.funUid = j.uid || A.funUid; A.funPersonalName = j.name || j.uid || "";
+      if (A.view === "fun") render(A.view);
+    }).catch(function (e) {
+      A.funPersonalLoading = false; A.funPersonalError = "读取个人卫戍数据失败：" + ((e && e.message) || e); if (A.view === "fun") render(A.view);
+    });
+  }
+  function funPersonalHTML(F) {
+    var p = A.funPersonal;
+    var logged = !!(window.__SKLAND_BRIDGE__ && window.__SKLAND_BRIDGE__.loggedIn && window.__SKLAND_BRIDGE__.loggedIn());
+    if (A.funPersonalLoading) return '<div class="fun-personal"><div class="ark-card">正在从森空岛读取你的卫戍协议数据…</div></div>';
+    if (A.funPersonalError || !p) {
+      return '<div class="fun-personal"><div class="ark-card"><b>我的对战数据</b><p class="ark-note" style="margin:6px 0">' + esc(A.funPersonalError || "登录森空岛后读取你自己的卫戍协议生涯与对战记录。") + '</p><div class="ark-toolbar">' + (logged ? '<button class="btn-ghost" type="button" data-ark-act="fun-personal-refresh">重新读取</button>' : '<button class="btn-ghost" type="button" data-ark-login="1">登录森空岛</button><button class="btn-ghost" type="button" data-ark-act="fun-personal-refresh">登录后刷新数据</button>') + '</div></div></div>';
+    }
+    var career = p.career || {}; var recs = p.records || [];
+    var success = recs.filter(function (r) { return r.completeState === true || r.completeState === 1; }).length;
+    var trophies = recs.map(function (r) { return Number(r.trophyAfter != null ? r.trophyAfter : r.trophyBefore); }).filter(function (n) { return isFinite(n); });
+    var bestT = trophies.length ? Math.max.apply(null, trophies) : null;
+    var kills = recs.reduce(function (n, r) { return n + (Number(r.killCnt) || 0); }, 0);
+    var stratMap = {}, bondMap = {}, charMap = {}, itemMap = {};
+    (F.strategies || []).forEach(function (x) { stratMap[x.strategyId] = x; });
+    (F.bonds || []).forEach(function (x) { bondMap[x.bondId] = x; });
+    (F.chars || []).forEach(function (x) { charMap[x.charId] = x; });
+    (F.items || []).forEach(function (x) { itemMap[x.itemId] = x; });
+    var badges = (career.bandBadges || []).map(function (b) { var st = stratMap[b.id] || {}; return '<span class="fun-personal-badge">' + funImg(st.iconUrl || b.badgeUrl, "fun-badge-ico") + '<span>' + funSafe(st.name || b.id) + (b.masterVictor ? ' · 大师' : '') + '</span></span>'; }).join("");
+    var tc = career.titleTypeCnt || {}; var titleStats = FUN_TITLE_KEYS.map(function (x) { var v = Number(tc[x[0]] || 0); return '<div class="fun-title-row"><span>' + x[1] + '</span><b>' + v + '</b></div>'; }).join("");
+    var titlesHtml = ["normalTitles", "specialTitles"].map(function (k) {
+      var arr = career[k]; if (!Array.isArray(arr) || !arr.length) return "";
+      return '<div class="fun-block"><h4>' + (k === "normalTitles" ? "称号" : "趣味称号") + '</h4><div class="fun-tags">' + arr.map(function (t) { return '<span class="fun-tag">' + funSafe(t.name) + (t.count != null ? " ×" + funSafe(t.count) : "") + '</span>'; }).join("") + '</div></div>';
+    }).join("");
+    var scalar = Object.keys(career).filter(function (k) { var v = career[k]; return (typeof v === "number" || typeof v === "string") && v !== "" && v !== null && !/^(name|uid|season|activity)$/i.test(k); }).map(function (k) { return '<span class="fun-kv"><em>' + funSafe(k) + '</em><b>' + funSafe(career[k]) + '</b></span>'; }).join("");
+    var cards = recs.map(function (r, idx) {
+      var ok = r.completeState === true || r.completeState === 1; var unknown = r.completeState == null;
+      var st = stratMap[r.bandId] || {};
+      var squad = (r.chessSquad || []).map(function (op) {
+        var c = charMap[op.charId] || {}; var sk = (c.skills || []).find(function (s) { return s.skillId === op.skillId; }) || {};
+        var md = (c.modules || []).find(function (m) { return m.moduleId === op.moduleId; }) || {};
+        var eq = (op.equips || []).map(function (e) { var it = itemMap[e.itemId || e.equipId || e] || {}; return funSafe(it.name || e.itemId || e.equipId || ""); }).filter(Boolean).join("、");
+        return '<span class="fun-op" title="' + funSafe((sk.name || "") + " " + (md.name || "") + (eq ? " · " + eq : "")) + '">' + funImg(c.avatarUrl || op.avatarUrl, "fun-op-ava") + '<span>' + funSafe(c.name || op.charId) + '</span></span>';
+      }).join("");
+      var bonds = (r.bondInfo || []).map(function (b) { var bd = bondMap[b.bondId] || {}; return '<span class="fun-tag">' + funSafe(bd.name || b.bondId) + (b.layer != null ? " 层" + funSafe(b.layer) : "") + (b.activate ? " · 激活" : "") + '</span>'; }).join("");
+      return '<details class="fun-card fun-record"><summary>' + (st.iconUrl ? funImg(st.iconUrl, "fun-strategy-ico") : '') +
+        '<span class="fun-card-main"><b>' + (unknown ? "结果未知" : ok ? "模拟成功" : "模拟中断") + ' · ' + funSafe(r.modeType || "模式") + ' / ' + funSafe(r.modeDifficulty || "难度") + '</b>' +
+        '<em>' + funSafe(funTime(r.gameEndTs) || "时间未知") + (r.passRound != null ? " · 回合 " + funSafe(r.passRound) : "") + ' · 击杀 ' + funSafe(r.killCnt != null ? r.killCnt : "—") + ' · 奖杯 ' + funSafe(r.trophyBefore != null ? r.trophyBefore : "—") + '→' + funSafe(r.trophyAfter != null ? r.trophyAfter : "—") + '</em></span></summary>' +
+        '<div class="fun-card-body"><div class="fun-block"><h4>策略</h4><div class="fun-tags">' + (st.name ? '<span class="fun-tag">' + funSafe(st.name) + '</span>' : '<span class="fun-note">未记录</span>') + '</div></div>' +
+        '<div class="fun-block"><h4>干员（' + (r.chessSquad || []).length + '）</h4><div class="fun-ops">' + (squad || '<span class="fun-note">无</span>') + '</div></div>' +
+        (bonds ? '<div class="fun-block"><h4>盟约</h4><div class="fun-tags">' + bonds + '</div></div>' : '') +
+        '<div class="fun-block"><h4>其他</h4><div class="fun-kv-grid"><span class="fun-kv"><em>消耗金币</em><b>' + funSafe(r.coinCost != null ? r.coinCost : "—") + '</b></span><span class="fun-kv"><em>同步次数</em><b>' + funSafe(r.syncCnt != null ? r.syncCnt : "—") + '</b></span><span class="fun-kv"><em>版本</em><b>' + funSafe(r.versionId || "—") + '</b></span><span class="fun-kv"><em>赛季</em><b>' + funSafe(r.activityId || p.seasonId || "—") + '</b></span></div></div>' +
+        '<details class="fun-raw"><summary>查看本条原始 JSON</summary><pre>' + funSafe(JSON.stringify(r, null, 2)) + '</pre></details></div></details>';
+    }).join("");
+    return '<div class="fun-personal"><div class="ark-card fun-personal-head"><div><b>我的卫戍协议数据</b><span>' + funSafe(p.name || p.uid || "") + ' · UID ' + funSafe(p.uid || "") + ' · 赛季 ' + funSafe(p.seasonId || "act3autochess") + '</span></div><div class="ark-toolbar"><button class="btn-ghost" type="button" data-ark-act="fun-personal-refresh">刷新</button></div></div>' +
+      '<div class="ark-mastery-summary"><div class="ark-card"><span>对战记录</span><b>' + recs.length + ' 场</b><em>成功 ' + success + ' · 中断 ' + (recs.length - success) + '</em></div>' +
+      '<div class="ark-card"><span>最高奖杯</span><b>' + (bestT == null ? "—" : bestT) + '</b><em>奖杯按最新战绩统计</em></div>' +
+      '<div class="ark-card"><span>累计击杀</span><b>' + kills + '</b><em>记录内合计</em></div>' +
+      '<div class="ark-card"><span>称号 / 徽章</span><b>' + (Array.isArray(career.normalTitles) ? career.normalTitles.length : 0) + ' / ' + (career.bandBadges || []).length + '</b><em>来自森空岛生涯数据</em></div></div>' +
+      '<div class="fun-personal-grid"><div class="ark-card"><h3 class="home-sec">生涯徽章</h3><div class="fun-personal-badges">' + (badges || '<span class="fun-note">暂无徽章数据</span>') + '</div><div class="fun-title-stats">' + titleStats + '</div>' + titlesHtml + '</div>' +
+      '<div class="ark-card"><h3 class="home-sec">生涯其他字段</h3><div class="fun-kv-grid">' + (scalar || '<span class="fun-note">暂无</span>') + '</div><details class="fun-raw"><summary>查看生涯原始 JSON</summary><pre>' + funSafe(JSON.stringify(career, null, 2)) + '</pre></details></div></div>' +
+      '<h3 class="home-sec">对战记录（' + recs.length + '）</h3>' + (cards || '<div class="ark-card">暂无对战记录</div>') + '</div>';
+  }
   R.fun = function () {
     var F = window.__ARK_FUN__;
     if (!F || !F.chars) return '<div class="ark-head"><h2>趣味数据</h2><span class="arch-en">FUN STATS</span></div><div class="ark-card">暂无可用的森空岛趣味数据，请先运行数据抓取脚本。</div>';
     var season = (F.season || [])[0] || {}; var vi = F.versionInfo || {};
+    var funBr = window.__SKLAND_BRIDGE__; if (funBr && funBr.loggedIn && funBr.loggedIn() && !A.funPersonal && !A.funPersonalLoading && !A.funPersonalTried) setTimeout(function () { fetchFunPersonal(false); }, 30);
     var tab = A.funTab || "chars";
     var tabs = [["chars", "干员", F.chars.length], ["items", "道具", F.items.length], ["strategies", "策略", F.strategies.length], ["bonds", "盟约", F.bonds.length]];
     var q = (A.funQ || "").trim().toLowerCase();
@@ -840,6 +917,7 @@
     }
     return '<div class="ark-head"><h2>趣味数据</h2><span class="arch-en">森空岛 · 卫戍协议</span></div>' +
       '<div class="ark-mastery-summary"><div class="ark-card"><span>收录内容</span><b>卫戍协议完整资料</b><em>干员 / 道具 / 策略 / 盟约</em></div><div class="ark-card"><span>赛季 / 版本</span><b>' + funSafe(season.name || season.seasonId || "—") + '</b><em>' + funSafe(vi.phaseName || "") + ' · ' + funSafe(vi.versionId || "") + '</em></div><div class="ark-card"><span>干员</span><b>' + F.chars.length + '</b><em>道具 ' + F.items.length + ' · 策略 ' + F.strategies.length + ' · 盟约 ' + F.bonds.length + '</em></div></div>' +
+      funPersonalHTML(F) +
       '<div class="ark-riic-tabs fun-tabs">' + tabs.map(function (t) { return '<button class="btn-ghost' + (tab === t[0] ? " is-active" : "") + '" type="button" data-ark-fun-tab="' + t[0] + '">' + t[1] + '（' + t[2] + '）</button>'; }).join("") + '</div>' +
       '<div class="ark-toolbar"><input type="search" data-ark-fun-search placeholder="搜索' + (tab === "chars" ? "干员名 / 职业 / 技能 / 盟约" : tab === "items" ? "道具名 / 效果" : tab === "strategies" ? "策略名 / 发起人 / 效果" : "盟约名 / 效果 / 干员") + '" value="' + funSafe(A.funQ || "") + '"></div>' + body +
       '<p class="ark-note">数据来源：森空岛公开资料接口（' + funSafe(F.generated || "") + ' 抓取），展示卫戍协议全部干员/道具/策略/盟约数据；点击卡片可展开完整效果与成员。</p>';
@@ -955,6 +1033,7 @@
     if (a === "calc-recommend") { if (!calcRecommend()) { showToast("请先导入或勾选本地 Box"); } render("calc"); return; }
     if (a === "calc-clear") { A.calcRooms = {}; A.calcCleared = true; try { localStorage.removeItem("ark_calc_rooms_v1"); } catch (e) {} A.calcSlot = null; render("calc"); return; }
     if (a === "calc-picker-close") { A.calcSlot = null; render(A.view); return; }
+    if (a === "fun-personal-refresh") { A.funPersonalTried = false; fetchFunPersonal(true); return; }
     if (a === "ark-info-load") { loadArkInfo(); return; }
     if (a === "cost-refresh") { A.arkOpsTried = false; fetchArkOps(); return; }
     if (a === "act-store-refresh") { fetchActivityStore(true); if (A.view === "mat" && A.matTab === "shop") render("mat"); return; }
