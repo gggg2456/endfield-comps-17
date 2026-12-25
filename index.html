@@ -12108,7 +12108,7 @@
       var act2 = ric2.getAttribute("data-ric2");
       if (act2 === "solve") { riic2RunSolve(false); return; }
       if (act2 === "demo") { riic2Demo = true; riic2Note = "已切换示例 Box（全部 36 名干员）"; riic2RunSolve(false); return; }
-      if (act2 === "reschedule") { riic2Edit = false; riic2RunSolve(false); return; }
+      if (act2 === "reschedule") { riic2Edit = false; riic2RunSolve(false, true); return; }
       if (act2 === "edit") { riic2Edit = !riic2Edit; renderRiic(); return; }
       if (act2 === "apply-edit") { riic2RunSolve(true); return; }
       if (act2 === "export") { if (riic2Mode === "manual") riic2ManualExport(); else riic2ExportJson(); return; }
@@ -12616,7 +12616,7 @@
   function riic2DefaultOptions() {
     return { mfg: "1干员1武器", levels: { center: 5, mfg1: 3, mfg2: 3, grow: 3, guest: 3 },
       priority: ["线索", "干员经验", "武器经验", "培养"], priorityMode: "default",
-      elite: "auto", grow: { 晶植: 9, 菌类: 0, 矿物: 0 }, assist: false, budget: 200000, time: 5000 };
+      elite: "auto", grow: { 晶植: 9, 菌类: 0, 矿物: 0 }, assist: false, budget: 30000, time: 1500 };
   }
   function riic2LoadOptions() {
     if (riic2Options) return riic2Options;
@@ -12750,7 +12750,8 @@
     }
     riic2Solve(manual ? "manual" : "solve", input, assignments).then(function (res) {
       riic2Busy = false; riic2Input = input; riic2Result = res; riic2Edit = false;
-      riic2Note = manual ? "微调方案已重新校验" : "推荐排班已生成（求解器结果，非手填时间表）";
+      if (!manual) { try { var cmap2 = JSON.parse(localStorage.getItem(RIIC2_CACHE_KEY) || "{}"); cmap2[ck] = res; var keys = Object.keys(cmap2); if (keys.length > 4) delete cmap2[keys[0]]; localStorage.setItem(RIIC2_CACHE_KEY, JSON.stringify(cmap2)); } catch (e) {} }
+      riic2Note = manual ? "微调方案已重新校验" : "推荐排班已生成（按房间技能优先匹配 + 最优搜索，结果仅供参考）";
       renderRiic();
     }).catch(function (err) {
       riic2Busy = false; riic2Error = "求解失败：" + ((err && err.message) || "未知错误"); riic2Note = "";
@@ -12889,7 +12890,7 @@
       return out + '</select></label>';
     };
     var html = '<div class="riic-head"><h2>自动排班</h2><span class="arch-en">终末地 · 帝江号基建</span></div>' +
-      '<p class="riic-note">自动排班读取名单（我的 Box 或示例 Box）并调用 RIIC-Web 求解器，结果按「控制中枢 / 制造舱 / 培养舱 / 会客室」等房间分卡展示；右侧可查看名单与生产配比。</p>' +
+      '<p class="riic-note">自动排班会优先按设施技能匹配名单中的干员，再用 RIIC-Web 求解器做最优搜索；同一配置会缓存结果快速展示，点「重新计算」可重新搜索。</p>' +
       '<div class="riic-toolbar" role="tablist" aria-label="排班方式"><button class="btn-ghost' + (riic2Mode === "auto" ? " is-active" : "") + '" type="button" role="tab" aria-selected="' + (riic2Mode === "auto" ? "true" : "false") + '" data-ric2-mode="auto">自动排班</button><button class="btn-ghost' + (riic2Mode === "manual" ? " is-active" : "") + '" type="button" role="tab" aria-selected="' + (riic2Mode === "manual" ? "true" : "false") + '" data-ric2-mode="manual">手动排班</button></div>';
     if (riic2Mode === "manual") {
       html += '<p class="riic-note">手动排班：自行选择各设施 A/B 班干员（每班最多 2 人），保存在本机；不会调用求解器计算效率。</p>' +
