@@ -14,7 +14,7 @@
     schedule: null, manual: { rooms: {} }, plan: [], stock: {}, chat: "", krooster: "", gacha: null,
     calcRooms: null, calcSlot: null, pickQ: "", calcCleared: false, arkOps: null, arkOpsLoading: false, arkOpsTried: false,
     matTab: "stage", matItem: "30012", galleryGroup: "all", galleryQ: "", galleryLimit: 48, galleryOpen: null, packStore: null, packStoreLoading: false, packStoreTried: false, packScope: "active", packQ: "", matCostOp: "", matCostKind: "精二", matCostStar: "all", matQ: "", shopPrice: "", shopQty: "1",
-    masteryTarget: "", masteryBonus: 0, riicView: "grid", riicSearch: "", funTab: "chars", funQ: "", funProf: "all", funBondType: "all", funTier: "all", funStratType: "general", funPersonal: null, funPersonalLoading: false, funPersonalError: "", funPersonalTried: false, funUid: "", funPersonalName: "", actStore: (ECON.activityStore || []), actStoreUpdated: "", actStoreLoading: false, actStoreFetched: false,
+    masteryTarget: "", masteryBonus: 0, masteryProf: "all", masteryRar: "all", riicView: "grid", riicSearch: "", funTab: "chars", funQ: "", funProf: "all", funBondType: "all", funTier: "all", funStratType: "general", funPersonal: null, funPersonalLoading: false, funPersonalError: "", funPersonalTried: false, funUid: "", funPersonalName: "", actStore: (ECON.activityStore || []), actStoreUpdated: "", actStoreLoading: false, actStoreFetched: false,
     pull: { jade: 0, originite: 0, single: 0, ten: 0, weekly: 0, weeks: 0, pity: 0 }
   };
   var LAYOUTS = { "243": { mfg: 2, trade: 4, power: 3 }, "153": { mfg: 1, trade: 5, power: 3 }, "252": { mfg: 2, trade: 5, power: 2 }, "333": { mfg: 3, trade: 3, power: 3 }, "342": { mfg: 3, trade: 4, power: 2 }, "423": { mfg: 4, trade: 2, power: 3 } };
@@ -509,8 +509,12 @@
     if (logged && !A.arkOpsTried && !A.arkOpsLoading) fetchArkOps();
     var syncedByName = {}; if (synced) synced.forEach(function (x) { syncedByName[x.name] = x; });
     var owned = synced ? synced.map(function (x) { return BY[x.name]; }).filter(Boolean) : [];
-    var b = owned.length ? owned : OPS.filter(function (o) { return o.rarity >= 4; });
-    if (!b.length) b = OPS.filter(function (o) { return o.rarity >= 5; }).slice(0, 60);
+    var basePool = owned.length ? owned : OPS.filter(function (o) { return o.rarity >= 4; });
+    if (!basePool.length) basePool = OPS.filter(function (o) { return o.rarity >= 5; }).slice(0, 60);
+    var mr = A.masteryRar || "all", mp = A.masteryProf || "all";
+    var profs = (D.professions || []).slice();
+    OPS.forEach(function (x) { if (x.profession && profs.indexOf(x.profession) < 0) profs.push(x.profession); });
+    var b = basePool.filter(function (o) { if (mr !== "all" && String(o.rarity) !== String(mr)) return false; if (mp !== "all" && o.profession !== mp) return false; return true; });
     if (!A.masteryOp || !BY[A.masteryOp] || !b.some(function (x) { return x.name === A.masteryOp; })) A.masteryOp = (b[0] && b[0].name) || "";
     var cur = A.masteryOp || ""; var o = BY[cur]; var skIdx = Number(A.masterySkill || 0);
     if (o && o.skills && skIdx >= o.skills.length) skIdx = 0;
@@ -551,7 +555,8 @@
     ];
     return '<div class="ark-head"><h2>专精规划</h2><span class="arch-en">MASTERY PLAN</span></div><p class="plan-note">选择干员、技能和目标专精等级；已登录森空岛时自动读取当前专精并只计算剩余等级与材料；时间基于 PRTS 专精基础时间和你填写的加速比例。</p>' +
       '<div class="ark-card">' + esc(stateLine) + '</div>' +
-      '<div class="ark-toolbar"><select data-ark-mastery-op>' + b.map(function (x) { var sx = stFor(x.name, syncedByName); return '<option value="' + esc(x.name) + '"' + (x.name === cur ? " selected" : "") + '>' + esc(x.name) + ' ' + x.rarity + '★' + (sx ? ' · 精' + (Number(sx.elite) || 0) + ' Lv.' + sx.level : '') + '</option>'; }).join("") + '</select><select data-ark-mastery-skill>' + ((o && o.skills) || []).map(function (s, i) { return '<option value="' + i + '"' + (i === skIdx ? " selected" : "") + '>' + esc(s.name) + '</option>'; }).join("") + '</select><select data-ark-mastery-target>' + targetLabels.map(function (t) { return '<option value="' + t + '"' + (t === target ? " selected" : "") + '>' + t + '</option>'; }).join("") + '</select><label class="ark-pull-field">训练室/训练员加速（%）<input type="number" min="0" step="1" data-ark-mastery-bonus value="' + esc(String(bonus)) + '"></label>' + (logged && !synced && !A.arkOpsLoading ? '<button class="btn-ghost" type="button" data-ark-act="cost-refresh">读取森空岛干员</button>' : '') + '</div>' +
+      '<div class="ark-toolbar"><select data-ark-mastery-rar><option value="all">全部星级</option>' + [6,5,4,3,2,1].map(function (n) { return '<option value="' + n + '"' + (String(mr) === String(n) ? " selected" : "") + '>' + n + '★</option>'; }).join("") + '</select><select data-ark-mastery-prof><option value="all">全部职业</option>' + profs.map(function (p) { return '<option value="' + esc(p) + '"' + (mp === p ? " selected" : "") + '>' + esc(p) + '</option>'; }).join("") + '</select><select data-ark-mastery-op>' + b.map(function (x) { var sx = stFor(x.name, syncedByName); return '<option value="' + esc(x.name) + '"' + (x.name === cur ? " selected" : "") + '>' + esc(x.name) + ' ' + x.rarity + '★' + (sx ? ' · 精' + (Number(sx.elite) || 0) + ' Lv.' + sx.level : '') + '</option>'; }).join("") + '</select><select data-ark-mastery-skill>' + ((o && o.skills) || []).map(function (s, i) { return '<option value="' + i + '"' + (i === skIdx ? " selected" : "") + '>' + esc(s.name) + '</option>'; }).join("") + '</select><select data-ark-mastery-target>' + targetLabels.map(function (t) { return '<option value="' + t + '"' + (t === target ? " selected" : "") + '>' + t + '</option>'; }).join("") + '</select><label class="ark-pull-field">训练室/训练员加速（%）<input type="number" min="0" step="1" data-ark-mastery-bonus value="' + esc(String(bonus)) + '"></label>' + (logged && !synced && !A.arkOpsLoading ? '<button class="btn-ghost" type="button" data-ark-act="cost-refresh">读取森空岛干员</button>' : '') + '</div>' +
+      (!b.length ? '<div class="ark-card">当前星级/职业筛选下没有可规划干员，请调整筛选。</div>' : '') +
       (o && sk ? '<div class="ark-mastery-summary"><div class="ark-card"><span>当前 → 目标</span><b>' + curSpec + ' → ' + targetN + '</b><em>' + (levels.length ? esc(levels.join(" → ")) : "已达成") + '</em></div><div class="ark-card"><span>PRTS 基础时间</span><b>' + (baseTime ? fmtH(baseTime) : "0 小时") + '</b><em>按加速 ' + bonus + '%：' + fmtH(est) + '</em></div><div class="ark-card"><span>剩余材料</span><b>' + Object.keys(totals).length + ' 种 / ' + costQty(totals) + ' 件</b><em>' + (missQty ? missQty + ' 件价值待补' : '参考 ' + (Math.round(totalSanity * 10) / 10) + ' 理智') + '</em></div></div>' : '<p class="ark-card">技能数据待补</p>') +
       '<h3 class="home-sec">省操作 / 极速方案</h3>' + table(["方案", "训练员", "换人时机", "预计时间", "说明"], rows) +
       '<h3 class="home-sec">剩余等级安排</h3>' + (levelRows.length ? table(["等级", "PRTS 基础时间", "预计时间", "需要材料（带图标）", "参考花费"], levelRows) : '<div class="ark-card">目标已达成，无需训练。</div>') +
@@ -1500,6 +1505,8 @@
     if (t.matches && t.matches("[data-ark-cost-target]")) { A.costTarget = t.value; render(A.view); return; }
     if (t.matches && t.matches("[data-ark-cost-skill]")) { A.costSkill = t.value; render(A.view); return; }
     if (t.matches && t.matches("[data-ark-stock]")) { A.stock[t.getAttribute("data-ark-stock")] = Math.max(0, Number(t.value) || 0); save("ark_stock_v1", A.stock); render(A.view); return; }
+    if (t.matches && t.matches("[data-ark-mastery-rar]")) { A.masteryRar = t.value || "all"; A.masteryOp = ""; A.masterySkill = 0; render(A.view); return; }
+    if (t.matches && t.matches("[data-ark-mastery-prof]")) { A.masteryProf = t.value || "all"; A.masteryOp = ""; A.masterySkill = 0; render(A.view); return; }
     if (t.matches && t.matches("[data-ark-mastery-op]")) { A.masteryOp = t.value; A.masterySkill = 0; render(A.view); return; }
     if (t.matches && t.matches("[data-ark-mastery-skill]")) { A.masterySkill = t.value; render(A.view); return; }
     if (t.matches && t.matches("[data-ark-mastery-target]")) { A.masteryTarget = t.value; render(A.view); return; }
