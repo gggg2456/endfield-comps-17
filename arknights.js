@@ -13,7 +13,7 @@
     levels: { mfg: 3, trade: 3, power: 3, control: 5 },
     schedule: null, manual: { rooms: {} }, plan: [], stock: {}, chat: "", krooster: "", gacha: null,
     calcRooms: null, calcSlot: null, pickQ: "", calcCleared: false, arkOps: null, arkOpsLoading: false, arkOpsTried: false,
-    matTab: "stage", matItem: "30012", packStore: null, packStoreLoading: false, packStoreTried: false, packScope: "active", packQ: "", matCostOp: "", matCostKind: "精二", matCostStar: "all", matQ: "", shopPrice: "", shopQty: "1",
+    matTab: "stage", matItem: "30012", galleryGroup: "all", galleryQ: "", galleryLimit: 48, galleryOpen: null, packStore: null, packStoreLoading: false, packStoreTried: false, packScope: "active", packQ: "", matCostOp: "", matCostKind: "精二", matCostStar: "all", matQ: "", shopPrice: "", shopQty: "1",
     masteryTarget: "", masteryBonus: 0, riicView: "grid", riicSearch: "", funTab: "chars", funQ: "", funProf: "all", funBondType: "all", funTier: "all", funStratType: "general", funPersonal: null, funPersonalLoading: false, funPersonalError: "", funPersonalTried: false, funUid: "", funPersonalName: "", actStore: (ECON.activityStore || []), actStoreUpdated: "", actStoreLoading: false, actStoreFetched: false,
     pull: { jade: 0, originite: 0, single: 0, ten: 0, weekly: 0, weeks: 0, pity: 0 }
   };
@@ -1201,6 +1201,38 @@
       return '<span class="fun-char-bond">' + (ico ? funImg(ico, "fun-bond-mini") : '') + '<span>' + funSafe(name) + '</span></span>';
     }).join("");
   }
+  var arkGalleryLoading = false;
+  function loadArkGalleryData(cb) {
+    if (window.__ARK_GALLERY__) { if (cb) cb(); return; }
+    if (arkGalleryLoading) return; arkGalleryLoading = true;
+    var sc = document.createElement("script"); sc.src = "arknights-gallery-data.js?v=20261225g";
+    sc.onload = function () { arkGalleryLoading = false; if (A.view === "gallery") render("gallery"); };
+    sc.onerror = function () { arkGalleryLoading = false; if (A.view === "gallery") render("gallery"); };
+    document.body.appendChild(sc);
+  }
+  function arkGalleryFlat() {
+    var G = window.__ARK_GALLERY__; if (!G) return [];
+    var out = [];
+    (G.groups || []).forEach(function (g, gi) { (g.items || []).forEach(function (it, ii) { out.push({ group: g.name, gi: gi, ii: ii, alt: it.a || "", thumb: it.t || "", full: it.f || it.t || "" }); }); });
+    return out;
+  }
+  R.gallery = function () {
+    if (!window.__ARK_GALLERY__) { loadArkGalleryData(); return '<div class="ark-head"><h2>插图册</h2><span class="arch-en">EVENT GALLERY</span></div><div class="ark-card">正在加载活动插图数据…</div>'; }
+    var G = window.__ARK_GALLERY__; var groups = G.groups || [];
+    var all = arkGalleryFlat();
+    var q = (A.galleryQ || "").trim().toLowerCase();
+    var grp = A.galleryGroup || "all";
+    var list = all.filter(function (x) { if (grp !== "all" && x.group !== grp) return false; if (q && (x.group + " " + x.alt).toLowerCase().indexOf(q) < 0) return false; return true; });
+    var limit = Number(A.galleryLimit) || 48; var shown = list.slice(0, limit);
+    var opts = '<option value="all"' + (grp === "all" ? " selected" : "") + '>全部活动（' + all.length + ' 张）</option>' + groups.map(function (g) { return '<option value="' + esc(g.name) + '"' + (grp === g.name ? " selected" : "") + '>' + esc(g.name) + '（' + g.items.length + '）</option>'; }).join("");
+    var cards = shown.map(function (x) { return '<button class="gallery-item" type="button" data-ark-gallery-img="' + x.gi + "|" + x.ii + '" title="' + esc(x.group) + '"><img loading="lazy" src="' + esc(x.thumb) + '" alt="' + esc(x.alt) + '"><span>' + esc(x.group) + '</span></button>'; }).join("");
+    return '<div class="ark-head"><h2>插图册</h2><span class="arch-en">EVENT GALLERY</span></div>' +
+      '<p class="plan-note">收录明日方舟活动剧情插图（主线 / SideStory / 故事集 / 特别行动等），图像外链自 BWIKI「回忆画集」，点击可查看大图。共 ' + all.length + ' 张 · ' + groups.length + ' 个活动分组。</p>' +
+      '<div class="ark-toolbar"><select data-ark-gallery-group>' + opts + '</select><input type="search" data-ark-gallery-q placeholder="搜索活动名…" value="' + esc(A.galleryQ || '') + '"><span class="ark-muted">显示 ' + Math.min(limit, list.length) + ' / ' + list.length + '</span></div>' +
+      '<div class="gallery-grid">' + (cards || '<div class="ark-card">没有匹配的插图</div>') + '</div>' +
+      (list.length > limit ? '<div class="ark-toolbar"><button class="btn-ghost" type="button" data-ark-gallery-more="1">加载更多（剩余 ' + (list.length - limit) + ' 张）</button></div>' : '') +
+      '<p class="ark-note">来源：' + esc(G.source || "BWIKI 回忆画集") + ' · 更新 ' + esc(G.generated || "") + '；图片版权归鹰角网络所有，本站仅作索引外链展示。</p>';
+  };
   var ARK_MUSIC_ITEMS = [
     { title: "《明日方舟》EP - December Will Shine", bv: "BV1T6S4zeEfK", date: "2026-12-24", tag: "官方 EP" },
     { title: "《明日方舟》EP - 午夜钟敲十三下", bv: "BV16f1izBEZq", date: "2026-12-02", tag: "官方 EP" },
@@ -1313,7 +1345,7 @@
   var VIEWS = [
     ["home", "首页"], ["riic", "基建排班"],
     ["check", "账号体检"], ["cost", "养成计算"], ["mastery", "专精规划"],
-    ["recruit", "公招计算"], ["wiki", "技能Wiki"], ["mat", "材料收益"], ["pull", "攒抽计算器"], ["data", "数据工具"], ["gacha", "抽卡分析"], ["fun", "趣味数据"], ["music", "音乐"]
+    ["recruit", "公招计算"], ["wiki", "技能Wiki"], ["mat", "材料收益"], ["pull", "攒抽计算器"], ["data", "数据工具"], ["gacha", "抽卡分析"], ["fun", "趣味数据"], ["music", "音乐"], ["gallery", "插图册"]
   ];
   function ensure() {
     var main = document.getElementById("main"); if (!main) return;
@@ -1322,7 +1354,7 @@
       nav = document.createElement("nav"); nav.id = "ark-nav"; nav.className = "site-nav ark-nav"; nav.hidden = true; nav.setAttribute("aria-label", "明日方舟导航");
       nav.innerHTML = '<button class="nav-item" type="button" data-ark-view="home">首页</button><div class="ark-nav-group">基建</div>' + ["riic"].map(function (k) { return '<button class="nav-item" type="button" data-ark-view="' + k + '">' + labelOf(k) + '</button>'; }).join("") +
         '<div class="ark-nav-group">养成</div>' + ["check", "cost", "mastery"].map(function (k) { return '<button class="nav-item" type="button" data-ark-view="' + k + '">' + labelOf(k) + '</button>'; }).join("") +
-        '<div class="ark-nav-group">工具</div>' + ["recruit", "wiki", "mat", "pull", "data", "gacha", "fun", "music"].map(function (k) { return '<button class="nav-item" type="button" data-ark-view="' + k + '">' + labelOf(k) + '</button>'; }).join("");
+        '<div class="ark-nav-group">工具</div>' + ["recruit", "wiki", "mat", "pull", "data", "gacha", "fun", "music", "gallery"].map(function (k) { return '<button class="nav-item" type="button" data-ark-view="' + k + '">' + labelOf(k) + '</button>'; }).join("");
       var siteNav = document.getElementById("site-nav"); if (siteNav && siteNav.parentNode) siteNav.parentNode.insertBefore(nav, siteNav.nextSibling); else (document.getElementById("admin-sidebar") || document.body).appendChild(nav);
     }
     VIEWS.forEach(function (v) {
@@ -1377,6 +1409,16 @@
     if (t.closest('[data-ark-act="ark-home-refresh"]')) { loadArkHomeInfo(); return; }
     var q = t.closest("[data-ark-quick]"); if (q) { A.chatQ = q.getAttribute("data-ark-quick"); A.chat = assistantReply(A.chatQ, "assistant"); render(A.view); return; }
     var kq = t.closest("[data-ark-krooster-quick]"); if (kq) { A.kroosterQ = kq.getAttribute("data-ark-krooster-quick"); A.krooster = assistantReply(A.kroosterQ, "krooster"); render(A.view); return; }
+    var gitem = t.closest("[data-ark-gallery-img]");
+    if (gitem) {
+      var gv = String(gitem.getAttribute("data-ark-gallery-img") || "").split("|"); var gi = Number(gv[0]) || 0, ii = Number(gv[1]) || 0;
+      var gg = (window.__ARK_GALLERY__ && window.__ARK_GALLERY__.groups || [])[gi]; if (!gg || !gg.items[ii]) return;
+      var it = gg.items[ii]; var gm = document.getElementById("ark-gallery-modal"); if (!gm) { gm = document.createElement("div"); gm.id = "ark-gallery-modal"; gm.className = "modal"; gm.hidden = true; document.body.appendChild(gm); }
+      gm.innerHTML = '<div class="modal-box gallery-modal-box"><button class="modal-close" type="button" data-ark-gallery-close="1">关闭</button><h3>' + esc(gg.name) + '</h3><div class="gallery-big"><img src="' + esc(it.f || it.t) + '" alt="' + esc(it.a || "") + '" onerror="this.src=\'' + esc(it.t || "") + '\'"></div><div class="ark-toolbar"><a class="btn-ghost" href="' + esc(it.f || it.t) + '" target="_blank" rel="noopener noreferrer">打开原图 ↗</a><a class="btn-ghost" href="https://wiki.biligame.com/arknights/%E5%9B%9E%E5%BF%86%E7%94%BB%E9%9B%86" target="_blank" rel="noopener noreferrer">来源：BWIKI 回忆画集 ↗</a></div></div>';
+      gm.hidden = false; return;
+    }
+    if (t.closest("[data-ark-gallery-close]")) { var gm2 = document.getElementById("ark-gallery-modal"); if (gm2) gm2.hidden = true; return; }
+    if (t.closest("[data-ark-gallery-more]")) { A.galleryLimit = (Number(A.galleryLimit) || 48) + 48; render("gallery"); return; }
     var amusic = t.closest("[data-ark-music-idx]"); if (amusic) { A.musicIdx = Number(amusic.getAttribute("data-ark-music-idx")) || 0; render("music"); return; }
     if (t.closest("[data-ark-fun-char]")) { openFunChar(t.closest("[data-ark-fun-char]").getAttribute("data-ark-fun-char")); return; }
     var fdetail = t.closest("[data-ark-fun-detail]");
@@ -1449,6 +1491,8 @@
       render(A.view); return;
     }
     if (t.matches && t.matches("[data-ark-cost-op]")) { A.costOp = t.value; render(A.view); return; }
+    if (t.matches && t.matches("[data-ark-gallery-group]")) { A.galleryGroup = t.value || "all"; A.galleryLimit = 48; render("gallery"); return; }
+    if (t.matches && t.matches("[data-ark-gallery-q]")) { clearTimeout(A.galleryT); var gq = t.value; A.galleryT = setTimeout(function () { A.galleryQ = gq; A.galleryLimit = 48; render("gallery"); }, 220); return; }
     if (t.matches && t.matches("[data-ark-mat-item]")) { A.matItem = t.value; render(A.view); return; }
     if (t.matches && t.matches("[data-ark-mat-cost-op]")) { A.matCostOp = t.value; render(A.view); return; }
     if (t.matches && t.matches("[data-ark-mat-cost-kind]")) { A.matCostKind = t.value; render(A.view); return; }

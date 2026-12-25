@@ -1617,6 +1617,17 @@
   body.portal-home .greet-box{bottom:16px;right:16px}
   @media (max-width:679px){.greet-box{left:8px;right:8px;bottom:8px;max-width:none;padding:10px;gap:8px}.greet-avatar{flex:0 0 56px;width:56px;height:56px}.greet-bubble{font-size:13px}}
 
+
+  .gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;margin:8px 0}
+  .gallery-item{border:1px solid var(--line);background:var(--panel);padding:0;cursor:pointer;overflow:hidden;display:flex;flex-direction:column;text-align:left;color:var(--text)}
+  .gallery-item:hover{border-color:var(--accent)}
+  .gallery-item img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:var(--panel2)}
+  .gallery-item span{font:10px var(--mono);color:var(--dim);padding:4px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .gallery-modal-box{max-width:min(1200px,96vw)!important;width:96vw;max-height:92vh;overflow:auto}
+  .gallery-big{background:#000;border:1px solid var(--line);display:flex;justify-content:center;align-items:center;max-height:72vh;overflow:auto}
+  .gallery-big img{max-width:100%;height:auto;display:block}
+  @media (max-width:679px){.gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}}
+
   /* ---------- reduced motion ---------- */
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.001ms !important;animation-delay:0ms !important;transition-duration:.001ms !important}
@@ -10533,7 +10544,7 @@
     if (cb) efArkCbs.push(cb);
     if (efArkLoading) return;
     efArkLoading = true;
-    loadEfScript("arknights-data.js?v=20261225f").then(function () { return loadEfScript("arknights.js?v=20261225f"); }).then(function () {
+    loadEfScript("arknights-data.js?v=20261225f").then(function () { return loadEfScript("arknights.js?v=20261225g"); }).then(function () {
       efArkLoading = false; var cbs = efArkCbs.slice(); efArkCbs = [];
       cbs.forEach(function (f) { try { f(); } catch (e) {} });
     }).catch(function () {
