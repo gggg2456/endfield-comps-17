@@ -894,6 +894,30 @@
     m.innerHTML = funCharModalHTML(c); m.hidden = false;
   }
   function closeFunChar() { var m = document.getElementById("ark-fun-char-modal"); if (m) m.hidden = true; }
+  function openFunDetail(kind, id) {
+    var F = window.__ARK_FUN__; if (!F) return;
+    var m = document.getElementById("ark-fun-char-modal"); if (!m) return;
+    var title = "", ico = "", meta = "", body = "", raw = null;
+    if (kind === "item") {
+      var it = (F.items || []).find(function (x) { return String(x.itemId) === String(id); }); if (!it) return;
+      title = it.name || "道具"; ico = it.iconLocal || it.iconUrl; meta = "商店 " + (it.shopLevel != null ? it.shopLevel : "—") + " 级 · 价格 " + (it.purchasePrice != null ? it.purchasePrice : "—") + (it.cannotPurchase ? " · 不可购买" : ""); body = funSectionDesc(it.effectDesc); raw = it;
+    } else if (kind === "strategy") {
+      var st = (F.strategies || []).find(function (x) { return String(x.strategyId) === String(id); }); if (!st) return;
+      title = st.name || "策略"; ico = st.iconLocal || st.iconUrl; meta = "发起人：" + (st.initiatorName || "—") + " · 生命 " + (st.hp != null ? st.hp : "—"); body = funSectionDesc(st.effect); raw = st;
+    } else if (kind === "bond") {
+      var b = (F.bonds || []).find(function (x) { return String(x.bondId) === String(id); }); if (!b) return;
+      title = b.name || "盟约"; ico = b.iconLocal || b.iconUrl; meta = (b.bondType === 1 ? "盟约" : b.bondType === 2 ? "特殊" : "羁绊") + " · 激活 " + (b.activeCount != null ? b.activeCount : "—") + " 人";
+      var cmap = {}; (F.chars || []).forEach(function (x) { cmap[x.charId] = x; });
+      var members = (b.chars || []).map(function (c) { var name = c.name || (BY[c.charId] || {}).name || c.charId || ""; var ch = cmap[c.charId] || {}; return '<span class="fun-op">' + funImg(ch.avatarLocal || c.avatarUrl, "fun-op-ava") + '<span>' + funSafe(name) + '</span></span>'; }).join("");
+      body = funSectionDesc(b.effect) + (members ? '<div class="fun-block"><h4>相关干员（' + (b.chars || []).length + '）</h4><div class="fun-ops">' + members + '</div></div>' : ""); raw = b;
+    } else return;
+    m.innerHTML = '<div class="modal-box fun-char-modal-box"><button class="modal-close" type="button" data-ark-fun-char-close="1" aria-label="关闭">关闭</button>' +
+      '<div class="fun-detail-top">' + (ico ? funImg(ico, "fun-detail-ico") : '') + '<div><h3>' + funSafe(title) + '</h3><p class="fun-note">' + funSafe(meta) + '</p></div></div>' +
+      '<div class="fun-card-body fun-detail-body">' + body + '</div>' +
+      (raw ? '<details class="fun-raw"><summary>查看原始 JSON</summary><pre>' + funSafe(JSON.stringify(raw, null, 2)) + '</pre></details>' : '') + '</div>';
+    m.hidden = false;
+  }
+
   R.fun = function () {
     var F = window.__ARK_FUN__;
     if (!F || !F.chars) return '<div class="ark-head"><h2>趣味数据</h2><span class="arch-en">FUN STATS</span></div><div class="ark-card">暂无可用的森空岛趣味数据，请先运行数据抓取脚本。</div>';
@@ -921,13 +945,13 @@
         }).join("") + '</div>';
     } else if (tab === "items") {
       var items = F.items.filter(function (it) { return hit([it.name, it.effectDesc]); });
-      body = '<div class="ark-muted" style="margin:4px 0">共 ' + items.length + ' / ' + F.items.length + ' 件道具；点击展开效果</div><div class="fun-grid">' + items.map(function (it) {
-        return '<details class="fun-card"><summary>' + funImg(it.iconLocal || it.iconUrl, "fun-item-ico") + '<span class="fun-card-main"><b>' + funSafe(it.name) + '</b><em>商店 ' + funSafe(it.shopLevel) + ' 级 · 价格 ' + funSafe(it.purchasePrice) + (it.cannotPurchase ? " · 不可购买" : "") + '</em></span></summary><div class="fun-card-body">' + funSectionDesc(it.effectDesc) + '</div></details>';
+      body = '<div class="ark-muted" style="margin:4px 0">共 ' + items.length + ' / ' + F.items.length + ' 件道具；点击卡片查看完整效果</div><div class="fun-grid">' + items.map(function (it) {
+        return '<article class="fun-card fun-card-click"><button type="button" class="fun-card-open" data-ark-fun-detail="item|' + funSafe(it.itemId) + '">' + funImg(it.iconLocal || it.iconUrl, "fun-item-ico") + '<span class="fun-card-main"><b>' + funSafe(it.name) + '</b><em>商店 ' + funSafe(it.shopLevel) + ' 级 · 价格 ' + funSafe(it.purchasePrice) + (it.cannotPurchase ? " · 不可购买" : "") + '</em></span><span class="fun-char-arrow">查看 ›</span></button></article>';
       }).join("") + '</div>';
     } else if (tab === "strategies") {
       var sts = F.strategies.filter(function (x) { return hit([x.name, x.initiatorName, x.effect]); });
-      body = '<div class="ark-muted" style="margin:4px 0">共 ' + sts.length + ' / ' + F.strategies.length + ' 个策略；点击展开效果</div><div class="fun-grid">' + sts.map(function (x) {
-        return '<details class="fun-card"><summary>' + funImg(x.iconLocal || x.iconUrl, "fun-strategy-ico") + '<span class="fun-card-main"><b>' + funSafe(x.name) + '</b><em>发起人：' + funSafe(x.initiatorName || "—") + ' · 生命 ' + funSafe(x.hp) + '</em></span></summary><div class="fun-card-body">' + funSectionDesc(x.effect) + '</div></details>';
+      body = '<div class="ark-muted" style="margin:4px 0">共 ' + sts.length + ' / ' + F.strategies.length + ' 个策略；点击卡片查看完整效果</div><div class="fun-grid">' + sts.map(function (x) {
+        return '<article class="fun-card fun-card-click"><button type="button" class="fun-card-open" data-ark-fun-detail="strategy|' + funSafe(x.strategyId) + '">' + funImg(x.iconLocal || x.iconUrl, "fun-strategy-ico") + '<span class="fun-card-main"><b>' + funSafe(x.name) + '</b><em>发起人：' + funSafe(x.initiatorName || "—") + ' · 生命 ' + funSafe(x.hp) + '</em></span><span class="fun-char-arrow">查看 ›</span></button></article>';
       }).join("") + '</div>';
     } else {
       var types = [["all", "全部盟约"], ["1", "盟约"], ["2", "特殊"]];
@@ -936,9 +960,8 @@
         var names = (b.chars || []).map(function (c) { return c.name || (BY[c.charId] || {}).name || ""; }).join(" ");
         return hit([b.name, b.effect, names]);
       });
-      body = '<div class="ark-toolbar fun-filter"><select data-ark-fun-bond-type>' + types.map(function (x) { return '<option value="' + x[0] + '"' + (A.funBondType === x[0] ? " selected" : "") + '>' + x[1] + '</option>'; }).join("") + '</select><span class="ark-muted">共 ' + bonds.length + ' / ' + F.bonds.length + ' 个盟约</span></div><div class="fun-grid">' + bonds.map(function (b) {
-        var members = (b.chars || []).map(function (c) { var name = c.name || (BY[c.charId] || {}).name || c.charId || ""; return '<span class="fun-op">' + funImg(c.avatarLocal || c.avatarUrl, "fun-op-ava") + '<span>' + funSafe(name) + '</span></span>'; }).join("");
-        return '<details class="fun-card"><summary>' + funImg(b.iconLocal || b.iconUrl, "fun-bond-ico") + '<span class="fun-card-main"><b>' + funSafe(b.name) + '</b><em>' + (b.bondType === 1 ? "盟约" : b.bondType === 2 ? "特殊" : "羁绊") + ' · 激活 ' + funSafe(b.activeCount) + ' 人</em></span></summary><div class="fun-card-body">' + funSectionDesc(b.effect) + (members ? '<div class="fun-block"><h4>相关干员（' + (b.chars || []).length + '）</h4><div class="fun-ops">' + members + '</div></div>' : '') + '</div></details>';
+      body = '<div class="ark-toolbar fun-filter"><select data-ark-fun-bond-type>' + types.map(function (x) { return '<option value="' + x[0] + '"' + (A.funBondType === x[0] ? " selected" : "") + '>' + x[1] + '</option>'; }).join("") + '</select><span class="ark-muted">共 ' + bonds.length + ' / ' + F.bonds.length + ' 个盟约；点击卡片查看完整效果</span></div><div class="fun-grid">' + bonds.map(function (b) {
+        return '<article class="fun-card fun-card-click"><button type="button" class="fun-card-open" data-ark-fun-detail="bond|' + funSafe(b.bondId) + '">' + funImg(b.iconLocal || b.iconUrl, "fun-bond-ico") + '<span class="fun-card-main"><b>' + funSafe(b.name) + '</b><em>' + (b.bondType === 1 ? "盟约" : b.bondType === 2 ? "特殊" : "羁绊") + ' · 激活 ' + funSafe(b.activeCount) + ' 人</em></span><span class="fun-char-arrow">查看 ›</span></button></article>';
       }).join("") + '</div>';
     }
     return '<div class="ark-head"><h2>趣味数据</h2><span class="arch-en">森空岛 · 卫戍协议</span></div>' +
@@ -946,7 +969,7 @@
       funPersonalHTML(F) +
       '<div class="ark-riic-tabs fun-tabs">' + tabs.map(function (t) { return '<button class="btn-ghost' + (tab === t[0] ? " is-active" : "") + '" type="button" data-ark-fun-tab="' + t[0] + '">' + t[1] + '（' + t[2] + '）</button>'; }).join("") + '</div>' +
       '<div class="ark-toolbar"><input type="search" data-ark-fun-search placeholder="搜索' + (tab === "chars" ? "干员名 / 职业 / 技能 / 盟约" : tab === "items" ? "道具名 / 效果" : tab === "strategies" ? "策略名 / 发起人 / 效果" : "盟约名 / 效果 / 干员") + '" value="' + funSafe(A.funQ || "") + '"></div>' + body +
-      '<p class="ark-note">数据来源：森空岛公开资料接口（' + funSafe(F.generated || "") + ' 抓取），展示卫戍协议全部干员/道具/策略/盟约数据；点击卡片可展开完整效果与成员。</p>';
+      '<p class="ark-note">数据来源：森空岛公开资料接口（' + funSafe(F.generated || "") + ' 抓取），展示卫戍协议全部干员/道具/策略/盟约数据；点击卡片在弹窗查看完整效果与成员，列表卡片固定高度不撑开同行。</p>';
   };
   R.gacha = function () {
     var br = window.__SKLAND_BRIDGE__; var logged = !!(br && br.loggedIn());
@@ -1045,6 +1068,8 @@
     var q = t.closest("[data-ark-quick]"); if (q) { A.chatQ = q.getAttribute("data-ark-quick"); A.chat = assistantReply(A.chatQ, "assistant"); render(A.view); return; }
     var kq = t.closest("[data-ark-krooster-quick]"); if (kq) { A.kroosterQ = kq.getAttribute("data-ark-krooster-quick"); A.krooster = assistantReply(A.kroosterQ, "krooster"); render(A.view); return; }
     if (t.closest("[data-ark-fun-char]")) { openFunChar(t.closest("[data-ark-fun-char]").getAttribute("data-ark-fun-char")); return; }
+    var fdetail = t.closest("[data-ark-fun-detail]");
+    if (fdetail) { var fv = String(fdetail.getAttribute("data-ark-fun-detail") || "").split("|"); openFunDetail(fv[0], fv[1]); return; }
     if (t.closest("[data-ark-fun-char-close]")) { closeFunChar(); return; }
     var funtab = t.closest("[data-ark-fun-tab]"); if (funtab) { A.funTab = funtab.getAttribute("data-ark-fun-tab") || "chars"; A.funQ = ""; A.funProf = "all"; A.funBondType = "all"; render(A.view); return; }
     var riicv = t.closest("[data-ark-riic-view]"); if (riicv) { A.riicView = riicv.getAttribute("data-ark-riic-view") || "grid"; render(A.view); return; }
