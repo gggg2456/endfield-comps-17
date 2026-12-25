@@ -1311,6 +1311,20 @@
   .fun-raw pre{margin:6px 0 0;max-height:260px;overflow:auto;font:10px var(--mono);color:var(--text2);white-space:pre-wrap;word-break:break-all}
   @media (max-width:679px){.fun-personal-grid{grid-template-columns:1fr}}
 
+
+  .fun-end-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;margin:8px 0}
+  .fun-end-grid .ark-card{min-width:0}
+  .fun-bar-row{display:grid;grid-template-columns:88px 1fr 34px;align-items:center;gap:6px;margin:4px 0;font:10px var(--mono);color:var(--text2)}
+  .fun-bar-row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .fun-bar-row b{text-align:right;color:var(--text)}
+  .fun-bar-track{height:8px;background:var(--panel2);border:1px solid var(--line);overflow:hidden}
+  .fun-bar-track i{display:block;height:100%;background:var(--accent)}
+  .fun-end-ops{display:flex;flex-wrap:wrap;gap:5px}
+  .fun-end-mine{margin:4px 0}
+  .fun-facts{margin:6px 0 0;padding-left:16px;list-style:disc;font-size:12px;color:var(--text2);line-height:1.8}
+  .fun-facts b{color:var(--text)}
+  @media (max-width:679px){.fun-end-grid{grid-template-columns:1fr}}
+
   /* ---------- reduced motion ---------- */
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.001ms !important;animation-delay:0ms !important;transition-duration:.001ms !important}
@@ -1340,6 +1354,7 @@
     <button class="nav-item" type="button" data-nav="blueprints" data-view="blueprints">基建蓝图库</button>
     <button class="nav-item" type="button" data-nav="inventory" data-view="inventory">BOX &amp; 库存</button>
     <button class="nav-item" type="button" data-nav="gacha" data-view="gacha">抽卡分析</button>
+    <button class="nav-item" type="button" data-nav="fun" data-view="fun">趣味数据</button>
   </nav>
   <button id="feedback-open" class="nav-item feedback-open" type="button" data-feedback-open>反馈中心</button>
   <div id="sidebar-account" class="side-account"></div>
@@ -1415,6 +1430,9 @@
   <p id="status" class="sr-only" aria-live="polite"></p>
   <section id="view-gacha" class="view" aria-label="抽卡分析" hidden>
     <div id="gacha-root"></div>
+  </section>
+  <section id="view-fun" class="view" aria-label="终末地趣味数据" hidden>
+    <div id="fun-root"></div>
   </section>
 </main>
 
@@ -10036,11 +10054,11 @@
     }
   }
 
-  var NAV_VIEWS = ["home", "comps", "arch", "chars", "wiki", "blueprints", "inventory", "riic", "riic-report", "gacha"];
+  var NAV_VIEWS = ["home", "comps", "arch", "chars", "wiki", "blueprints", "inventory", "riic", "riic-report", "gacha", "fun"];
   var NAV_FOR_VIEW = { home: "home", comps: "comps", arch: "comps", chars: "comps", wiki: "wiki", blueprints: "blueprints",
-    inventory: "inventory", riic: "riic", riicreport: "riic", gacha: "gacha" };
+    inventory: "inventory", riic: "riic", riicreport: "riic", gacha: "gacha", fun: "fun" };
   var NAV_DOC_TITLES = { home: TITLE, comps: "配队 · 终末地", wiki: "技能 Wiki · 终末地", blueprints: "基建蓝图库 · 终末地",
- inventory: "BOX & 库存 · 终末地", riic: "基建排班 · 终末地", riicreport: "排班报告 · 终末地", gacha: "抽卡分析 · 终末地" };
+ inventory: "BOX & 库存 · 终末地", riic: "基建排班 · 终末地", riicreport: "排班报告 · 终末地", gacha: "抽卡分析 · 终末地", fun: "趣味数据 · 终末地" };
   var currentNav = null;
   function updateNav(key) {
     currentNav = key || "home";
@@ -10162,6 +10180,7 @@
       if (target === "wiki") renderWiki();
       if (target === "blueprints") renderBlueprints();
       if (target === "gacha") renderGacha();
+      if (target === "fun") renderEndfieldFun();
     }, key);
   }
 
@@ -11235,6 +11254,56 @@
     }
   }
 
+  function renderEndfieldFun() {
+    var root = document.getElementById("fun-root"); if (!root) return;
+    var d = state.data || {}; var chars = d.characters || []; var weapons = d.weapons || {}; var archs = d.archetypes || []; var els = d.elements || {};
+    var weaponsList = Array.isArray(weapons) ? weapons : Object.keys(weapons).map(function (k) { var w = weapons[k] || {}; if (!w.name) w.name = k; return w; });
+    var bps = (typeof BLUEPRINT_LIST !== "undefined" && BLUEPRINT_LIST) ? BLUEPRINT_LIST : [];
+    var charByName = {}; chars.forEach(function (c) { charByName[c.name] = c; });
+    function tally(list, fn) { var m = {}; list.forEach(function (x) { var k = fn(x); if (k === null || k === undefined || k === "") return; m[k] = (m[k] || 0) + 1; }); return Object.keys(m).map(function (k) { return { k: k, v: m[k] }; }).sort(function (a, b) { return b.v - a.v; }); }
+    function bars(rows, colorFn) { if (!rows.length) return '<div class="fun-note">暂无</div>'; var max = rows[0].v || 1; return rows.map(function (r) { return '<div class="fun-bar-row"><span>' + esc(r.k) + '</span><div class="fun-bar-track"><i style="width:' + Math.max(4, Math.round(r.v / max * 100)) + '%' + (colorFn ? ';background:' + colorFn(r.k) : '') + '"></i></div><b>' + r.v + '</b></div>'; }).join(""); }
+    var rar = tally(chars, function (c) { return (c.rarity || "?") + "★"; }).sort(function (a, b) { return parseInt(b.k) - parseInt(a.k); });
+    var cls = tally(chars, function (c) { return c.class || "其他"; });
+    var el = tally(chars, function (c) { return c.element || "其他"; }).map(function (r) { var e = els[r.k] || {}; return { k: e.label || r.k, v: r.v, color: e.color || "" }; });
+    var allComps = []; archs.forEach(function (a) { [a.mainComp].concat(a.subComps || []).forEach(function (c) { if (c) allComps.push(c); }); });
+    var opCount = {}; allComps.forEach(function (c) { (c.ops || []).forEach(function (o) { var n = o && (o.ref || o.name || o); if (n) opCount[n] = (opCount[n] || 0) + 1; }); });
+    var topOps = Object.keys(opCount).map(function (k) { return { k: k, v: opCount[k] }; }).sort(function (a, b) { return b.v - a.v; }).slice(0, 10);
+    var bpAuthors = tally(bps, function (b) { return b.up || b.sourceAuthor || "未知"; }).slice(0, 10);
+    var bpMaps = tally(bps, function (b) { return b.map || b.mapType || "未知"; });
+    var bpCats = tally(bps, function (b) { return b.category || "未分类"; });
+    var bpCodes = {}; bps.forEach(function (b) { (b.shareCodes || b.blueprintCodes || (b.code ? [b.code] : [])).forEach(function (c) { if (c) bpCodes[c] = 1; }); });
+    var wpLocs = []; weaponsList.forEach(function (w) { (w.farmLocations || []).forEach(function (l) { wpLocs.push(l); }); });
+    var locTop = tally(wpLocs, function (x) { return x; }).slice(0, 10);
+    var topClass = cls[0] || { k: "—", v: 0 }, topEl = el[0] || { k: "—", v: 0 }, topAuthor = bpAuthors[0] || { k: "—", v: 0 }, topMap = bpMaps[0] || { k: "—", v: 0 }, topOp = topOps[0] || { k: "—", v: 0 }, topLoc = locTop[0] || { k: "—", v: 0 };
+    var acc = (typeof sklandState !== "undefined" && sklandState.account) ? sklandState.account : null;
+    var myHtml;
+    if (acc) {
+      var myChars = (sklandState.chars || []).length, myWeapons = (sklandState.weapons || []).length;
+      myHtml = '<div class="fun-end-mine"><div class="fun-kv-grid"><span class="fun-kv"><em>账号</em><b>' + esc(acc.nickname || acc.nickName || "已同步") + '</b></span><span class="fun-kv"><em>等级</em><b>' + esc(acc.level != null ? acc.level : "—") + '</b></span><span class="fun-kv"><em>已同步干员</em><b>' + myChars + ' / ' + chars.length + '</b></span><span class="fun-kv"><em>已同步武器</em><b>' + myWeapons + ' / ' + weaponsList.length + '</b></span></div><p class="fun-note">来自森空岛同步数据；可在首页刷新同步。</p></div>';
+    } else {
+      myHtml = '<div class="fun-end-mine"><p class="fun-note">登录并同步森空岛后，这里会显示你的干员/武器收集进度。</p><div class="ark-toolbar" style="margin-top:6px"><button class="btn-ghost" type="button" data-skland-action="start">登录 / 同步森空岛</button></div></div>';
+    }
+    root.innerHTML = '<div class="ark-head"><h2>趣味数据</h2><span class="arch-en">ENDFIELD · FUN STATS</span></div>' +
+      '<div class="ark-mastery-summary"><div class="ark-card"><span>干员</span><b>' + chars.length + ' 名</b><em>' + rar.map(function (x) { return x.k + ' ×' + x.v; }).join(' · ') + '</em></div>' +
+      '<div class="ark-card"><span>武器</span><b>' + weaponsList.length + ' 把</b><em>刷取地点 ' + Object.keys(tally(wpLocs, function (x) { return x; })).length + ' 个</em></div>' +
+      '<div class="ark-card"><span>配队流派</span><b>' + archs.length + ' 个</b><em>主/副方案共 ' + allComps.length + ' 套</em></div>' +
+      '<div class="ark-card"><span>基建蓝图</span><b>' + bps.length + ' 张</b><em>去重蓝图码 ' + Object.keys(bpCodes).length + ' 个</em></div></div>' +
+      '<div class="fun-end-grid"><div class="ark-card"><h3 class="home-sec">干员星级分布</h3>' + bars(rar) + '</div>' +
+      '<div class="ark-card"><h3 class="home-sec">干员职业分布</h3>' + bars(cls) + '</div>' +
+      '<div class="ark-card"><h3 class="home-sec">干员元素分布</h3>' + bars(el, function (k) { var hit = el.find(function (x) { return x.k === k; }); return hit ? hit.color : ""; }) + '</div>' +
+      '<div class="ark-card"><h3 class="home-sec">配队最常用干员（Top 8）</h3><div class="fun-end-ops">' + topOps.slice(0, 8).map(function (x) { var c = charByName[x.k] || {}; return '<span class="fun-op">' + (c.avatarLocal || c.avatar ? '<img class="fun-op-ava" src="' + esc(c.avatarLocal || c.avatar) + '" alt="" loading="lazy" onerror="this.remove()">' : '') + '<span>' + esc(x.k) + ' ×' + x.v + '</span></span>'; }).join("") + '</div></div>' +
+      '<div class="ark-card"><h3 class="home-sec">蓝图作者（Top 8）</h3>' + bars(bpAuthors.slice(0, 8)) + '<h3 class="home-sec" style="margin-top:8px">蓝图地图分布</h3>' + bars(bpMaps) + '</div>' +
+      '<div class="ark-card"><h3 class="home-sec">蓝图分类</h3>' + bars(bpCats) + '<h3 class="home-sec" style="margin-top:8px">武器刷取地点（Top 8）</h3>' + bars(locTop.slice(0, 8)) + '</div>' +
+      '<div class="ark-card"><h3 class="home-sec">我的森空岛数据</h3>' + myHtml + '</div>' +
+      '<div class="ark-card"><h3 class="home-sec">冷知识</h3><ul class="fun-facts">' +
+        '<li>干员最多的职业是 <b>' + esc(topClass.k) + '</b>（' + topClass.v + ' 名）。</li>' +
+        '<li>干员最多的元素是 <b>' + esc(topEl.k) + '</b>（' + topEl.v + ' 名）。</li>' +
+        '<li>配队里最常出现的干员是 <b>' + esc(topOp.k) + '</b>，共出现在 ' + topOp.v + ' 套方案中。</li>' +
+        '<li>收录蓝图最多的 UP 主是 <b>' + esc(topAuthor.k) + '</b>（' + topAuthor.v + ' 张）。</li>' +
+        '<li>蓝图数量最多的地图是 <b>' + esc(topMap.k) + '</b>（' + topMap.v + ' 张）。</li>' +
+        '<li>武器基质刷取地点出现最多的是 <b>' + esc(topLoc.k) + '</b>（' + topLoc.v + ' 把武器可刷）。</li>' +
+      '</ul></div></div><p class="ark-note">以上数据由本站内置终末地数据（干员/武器/配队/蓝图）本地统计得出，不包含未经公开验证的猜测数据。</p>';
+  }
   function renderGacha() {
     var root = document.getElementById("gacha-root");
     if (!root) return;
