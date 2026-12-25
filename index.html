@@ -1495,6 +1495,24 @@
   @keyframes ubPulse{0%,100%{box-shadow:0 0 0 0 rgba(232,255,89,.4)}50%{box-shadow:0 0 0 5px rgba(232,255,89,0)}}
   @media (max-width:679px){.update-banner{top:6px;max-width:96vw;width:96vw;padding:5px 6px;gap:5px}.update-banner .ub-track{width:auto;flex:1 1 auto}.update-banner .ub-msg{font-size:10px}}
 
+
+  .map-source-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+  .map-source-btn{display:flex;flex-direction:column;align-items:flex-start;gap:3px;border:1px solid var(--line-strong);background:var(--panel);color:var(--text);padding:12px;cursor:pointer;text-align:left}
+  .map-source-btn:hover{border-color:var(--accent)}
+  .map-source-btn.is-active{border-color:var(--accent);background:var(--panel2);box-shadow:inset 3px 0 0 var(--accent)}
+  .map-source-btn b{font:600 14px var(--sans)}
+  .map-source-btn em{font:10px var(--mono);color:var(--dim);font-style:normal}
+  .map-source-badge{display:inline-block;background:var(--accent);color:#0C0D0F;font:700 10px var(--mono);padding:2px 6px;border-radius:2px}
+  html[data-theme="light"] .map-source-badge{color:#fff}
+  .map-open-card{border:1px solid var(--line);background:var(--panel);padding:16px;display:flex;flex-direction:column;gap:8px}
+  .map-open-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .map-open-head h3{margin:0;font-size:18px}
+  .map-open-host{margin-left:auto;font:10px var(--mono);color:var(--dim)}
+  .map-open-url{font:11px var(--mono);color:var(--text2);background:var(--panel2);border:1px solid var(--line);padding:7px 9px;word-break:break-all}
+  .map-open-btn{display:inline-flex;align-items:center;gap:6px;background:var(--accent);color:#0C0D0F;border:1px solid var(--accent);font:700 12px var(--mono);padding:8px 12px;text-decoration:none}
+  html[data-theme="light"] .map-open-btn{color:#fff}
+  @media (max-width:679px){.map-source-row{grid-template-columns:1fr}}
+
   /* ---------- reduced motion ---------- */
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.001ms !important;animation-delay:0ms !important;transition-duration:.001ms !important}
@@ -1521,6 +1539,7 @@
     <button class="nav-item is-active" type="button" data-nav="home" data-view="home" aria-current="page">首页</button>
     <button class="nav-item" type="button" data-nav="comps" data-view="comps">配队</button>
     <button class="nav-item" type="button" data-nav="riic" data-view="riic">基建排班（帝江号）</button>
+    <button class="nav-item" type="button" data-nav="map" data-view="map">地图</button>
     <button class="nav-item" type="button" data-nav="wiki" data-view="wiki">技能 Wiki</button>
     <button class="nav-item" type="button" data-nav="blueprints" data-view="blueprints">基建蓝图库</button>
     <button class="nav-item" type="button" data-nav="inventory" data-view="inventory">BOX &amp; 库存</button>
@@ -1579,6 +1598,9 @@
 
   <section id="view-chars" class="view" aria-label="全部角色" hidden></section>
 
+  <section id="view-map" class="view" aria-label="终末地地图" hidden>
+    <div id="map-root"></div>
+  </section>
   <section id="view-blueprints" class="view" aria-label="基建蓝图库" hidden>
     <p class="view-placeholder">功能开发中</p>
   </section>
@@ -10226,11 +10248,11 @@
     }
   }
 
-  var NAV_VIEWS = ["home", "comps", "arch", "chars", "wiki", "blueprints", "inventory", "riic", "riic-report", "gacha", "fun"];
+  var NAV_VIEWS = ["home", "comps", "arch", "chars", "wiki", "blueprints", "inventory", "riic", "riic-report", "gacha", "fun", "map"];
   var NAV_FOR_VIEW = { home: "home", comps: "comps", arch: "comps", chars: "comps", wiki: "wiki", blueprints: "blueprints",
-    inventory: "inventory", riic: "riic", riicreport: "riic", gacha: "gacha", fun: "fun" };
+    inventory: "inventory", riic: "riic", riicreport: "riic", gacha: "gacha", fun: "fun", map: "map" };
   var NAV_DOC_TITLES = { home: TITLE, comps: "配队 · 终末地", wiki: "技能 Wiki · 终末地", blueprints: "基建蓝图库 · 终末地",
- inventory: "BOX & 库存 · 终末地", riic: "基建排班 · 终末地", riicreport: "排班报告 · 终末地", gacha: "抽卡分析 · 终末地", fun: "趣味数据 · 终末地" };
+ inventory: "BOX & 库存 · 终末地", riic: "基建排班 · 终末地", riicreport: "排班报告 · 终末地", gacha: "抽卡分析 · 终末地", fun: "趣味数据 · 终末地", map: "地图 · 终末地" };
   var currentNav = null;
   function updateNav(key) {
     currentNav = key || "home";
@@ -10375,6 +10397,7 @@
       if (target === "blueprints") renderBlueprints();
       if (target === "gacha") renderGacha();
       if (target === "fun") renderEndfieldFun();
+      if (target === "map") renderMapView();
     }, key);
   }
 
@@ -11582,6 +11605,28 @@
       '<div class="fun-war-groups">' + (groupsHtml || '<p class="fun-note">该轮换暂无通关记录或数据</p>') + '</div>' +
       '<details class="fun-raw"><summary>查看战争回响原始 JSON</summary><pre>' + funSafe(JSON.stringify(we, null, 2)) + '</pre></details>' +
       (efWar.roleName ? '<p class="fun-note">角色：' + esc(efWar.roleName) + (efWar.roleId ? " · " + esc(efWar.roleId) : "") + '</p>' : '') + '</div>';
+  }
+  var EF_MAP_SOURCES = {
+    official: { key: "official", badge: "官方", title: "森空岛 · 终末地地图工具", host: "game.skland.com", url: "https://game.skland.com/map/endfield?header=0", desc: "官方地图工具：整合游戏地图中的资源设施位置信息，支持按资源查询、筛选和定位。" },
+    third: { key: "third", badge: "第三方", title: "ZMDMAP · 终末地地图", host: "zmdmap.com", url: "https://www.zmdmap.com/", desc: "第三方互动地图：查询宝箱、醚质、调查点、修复点、故障机器人等收集点位与资源位置。" }
+  };
+  function renderMapView() {
+    var root = document.getElementById("map-root"); if (!root) return;
+    var cur = state.mapSource || ""; if (!cur) { try { cur = localStorage.getItem("ef_map_source") || ""; } catch (er) {} }
+    if (!EF_MAP_SOURCES[cur]) cur = "official"; state.mapSource = cur;
+    var m = EF_MAP_SOURCES[cur];
+    var srcBtns = Object.keys(EF_MAP_SOURCES).map(function (k) {
+      var x = EF_MAP_SOURCES[k];
+      return '<button type="button" class="map-source-btn' + (cur === k ? " is-active" : "") + '" data-map-source="' + k + '"><span class="map-source-badge">' + esc(x.badge) + '</span><b>' + esc(x.title) + '</b><em>' + esc(x.host) + '</em></button>';
+    }).join("");
+    root.innerHTML = '<div class="ark-head"><h2>地图</h2><span class="arch-en">ENDFIELD · MAP LINKS</span></div>' +
+      '<p class="plan-note">选择地图来源（官方 / 第三方，<b>一次只能选一个</b>）；下方只显示所选来源的入口链接，切换会替换当前来源。</p>' +
+      '<div class="map-source-row">' + srcBtns + '</div>' +
+      '<div class="map-open-card"><div class="map-open-head"><span class="map-source-badge">' + esc(m.badge) + '</span><h3>' + esc(m.title) + '</h3><span class="map-open-host">' + esc(m.host) + '</span></div>' +
+      '<p class="plan-note">' + esc(m.desc) + '</p>' +
+      '<div class="map-open-url">' + esc(m.url) + '</div>' +
+      '<div class="ark-toolbar"><a class="btn map-open-btn" href="' + esc(m.url) + '" target="_blank" rel="noopener noreferrer">打开所选地图 ↗</a><button class="btn-ghost" type="button" data-map-copy="1">复制地图链接</button></div>' +
+      '<p class="ark-note">当前仅显示「' + esc(m.badge) + '」来源；外部地图网站由对应方独立运营，打开后请遵守其使用规则，位置信息以游戏内实际为准。</p></div>';
   }
   function renderEndfieldFun() {
     var root = document.getElementById("fun-root"); if (!root) return;
@@ -13320,6 +13365,13 @@
     });
   }
   function fxSchedule() { if (fxEnhancedTimer) clearTimeout(fxEnhancedTimer); fxEnhancedTimer = setTimeout(fxEnhance, 30); }
+  document.addEventListener("click", function (e) {
+    var t = e.target; if (!t || !t.closest) return;
+    var ms = t.closest("[data-map-source]");
+    if (ms) { state.mapSource = ms.getAttribute("data-map-source") || "official"; try { localStorage.setItem("ef_map_source", state.mapSource); } catch (er) {} renderMapView(); return; }
+    var mc = t.closest("[data-map-copy]");
+    if (mc) { var cur = state.mapSource || "official"; var u = (EF_MAP_SOURCES[cur] || EF_MAP_SOURCES.official).url; try { navigator.clipboard.writeText(u).then(function () { showToast("已复制地图链接"); }, function () { showToast("复制失败，请手动复制链接"); }); } catch (er) { showToast("复制失败，请手动复制链接"); } return; }
+  });
   document.addEventListener("keydown", function (e) { if (e.target && e.target.id === "ai-input" && e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); aiSend(); } });
   document.addEventListener("pointermove", function (e) {
     var spot = e.target && e.target.closest && e.target.closest(".fx-spot");
