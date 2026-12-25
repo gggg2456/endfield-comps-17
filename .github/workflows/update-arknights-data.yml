@@ -2,7 +2,7 @@ name: Update Arknights data
 
 on:
   schedule:
-    - cron: "23 */2 * * *"
+    - cron: "23 */12 * * *"
   workflow_dispatch:
 
 permissions:
