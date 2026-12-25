@@ -1583,6 +1583,13 @@
   .music-item em{font:10px var(--mono);color:var(--dim);font-style:normal}
   @media (max-width:679px){.music-list{grid-template-columns:1fr}}
 
+
+  .ark-bgm-ctl{position:fixed;left:14px;bottom:14px;z-index:210;background:var(--panel);border:1px solid var(--accent);color:var(--accent);font:11px var(--mono);padding:6px 10px;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.35);max-width:calc(100vw - 28px)}
+  .ark-bgm-ctl.is-playing{background:var(--accent);color:#0C0D0F}
+  html[data-theme="light"] .ark-bgm-ctl.is-playing{color:#fff}
+  body[data-game="endfield"] .ark-bgm-ctl{display:none!important}
+  @media (max-width:679px){.ark-bgm-ctl{left:8px;bottom:8px;font-size:10px;padding:5px 8px}}
+
   /* ---------- reduced motion ---------- */
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.001ms !important;animation-delay:0ms !important;transition-duration:.001ms !important}
@@ -1593,6 +1600,8 @@
 </head>
 <body>
 <a class="skip" href="#main">跳到主要内容</a>
+<audio id="ark-bgm" src="https://res01.hycdn.cn/d813b48bab391fbc484d605bfd45aa6a/6B2EB326/siren/audio/20210323/46dfbba04213a8df54cb21c7a4cc8ac8.mp3" loop preload="metadata"></audio>
+<button id="ark-bgm-ctl" class="ark-bgm-ctl" type="button" hidden title="明日方舟界面背景音乐：生命流">♪ 生命流 · 点击播放</button>
 <div id="update-banner" class="update-banner" role="status" hidden><span class="ub-badge">动态播报</span><div class="ub-track"><span id="update-msg" class="ub-msg"></span></div><button id="update-now" class="ub-go" type="button">立即更新</button><button id="update-dismiss" class="ub-close" type="button" aria-label="关闭播报">×</button></div>
 
 <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="admin-sidebar">☰ 导航</button>
@@ -10491,6 +10500,31 @@
       if (root) root.innerHTML = '<div class="ark-card">明日方舟数据加载失败，请刷新页面重试。</div>';
     });
   }
+  var arkBgmPausedByUser = false;
+  function arkBgmEl() { return document.getElementById("ark-bgm"); }
+  function arkBgmUpdateUI() {
+    var a = arkBgmEl(); var b = document.getElementById("ark-bgm-ctl"); if (!b) return;
+    if (currentGame !== "arknights") { b.hidden = true; return; }
+    b.hidden = false;
+    var playing = !!(a && !a.paused && !a.ended);
+    b.textContent = playing ? "♪ 生命流 · 播放中（点击暂停）" : (a && a.error ? "♪ 生命流 · 加载失败（点击重试）" : "♪ 生命流 · 点击播放");
+    b.classList.toggle("is-playing", playing);
+  }
+  function arkBgmPlay() {
+    if (currentGame !== "arknights" || arkBgmPausedByUser) { arkBgmUpdateUI(); return; }
+    var a = arkBgmEl(); if (!a) return;
+    try { a.volume = 0.42; } catch (e) {}
+    var pr = a.play();
+    if (pr && pr.catch) pr.catch(function () { arkBgmUpdateUI(); });
+    arkBgmUpdateUI();
+    setTimeout(arkBgmUpdateUI, 120);
+  }
+  function arkBgmPause() { var a = arkBgmEl(); if (a) { try { a.pause(); } catch (e) {} } arkBgmUpdateUI(); }
+  function arkBgmToggle() {
+    var a = arkBgmEl(); if (!a) return;
+    if (!a.paused) { arkBgmPausedByUser = true; arkBgmPause(); return; }
+    arkBgmPausedByUser = false; arkBgmPlay();
+  }
   function setGame(game) {
     if (game === "arknights") {
       captureEndfieldShell();
@@ -10501,6 +10535,9 @@
       renderSidebarAccount();
       if (window.__ARK_APP__) window.__ARK_APP__.show(); else ensureArkLoaded(function () { if (currentGame === "arknights" && window.__ARK_APP__) window.__ARK_APP__.show(); });
       setTimeout(checkArkDataUpdate, 300);
+      arkBgmPausedByUser = false;
+      arkBgmPlay();
+      arkBgmUpdateUI();
       updateNav("home");
       document.title = "明日方舟 · 工具";
     } else {
@@ -10508,6 +10545,7 @@
       document.body.dataset.game = "endfield";
       sklandRestoreProfile();
       if (window.__ARK_APP__) window.__ARK_APP__.hide();
+      arkBgmPause();
       restoreEndfieldShell();
       var a2 = document.getElementById("view-arknights"); if (a2) { a2.hidden = true; a2.classList.remove("is-active"); }
       var target = state.view || "home"; if (target === "arknights" || target === "portal") target = "home";
@@ -13644,6 +13682,10 @@
     var car = t.closest("[data-fx-carousel]");
     if (car) { var dir = car.getAttribute("data-fx-carousel") === "prev" ? -1 : 1; fxCarouselIndex += dir; fxUpdateCarousel(); return; }
   });
+  (function () {
+    var a = document.getElementById("ark-bgm"); if (!a) return;
+    a.addEventListener("play", arkBgmUpdateUI); a.addEventListener("pause", arkBgmUpdateUI); a.addEventListener("error", arkBgmUpdateUI);
+  })();
   if (typeof MutationObserver !== "undefined") {
     var fxMO = new MutationObserver(function () { if (document.body && !document.body.dataset.fxPaused) fxSchedule(); });
     document.addEventListener("DOMContentLoaded", function () { fxMO.observe(document.body, { childList: true, subtree: true }); fxSchedule(); });
