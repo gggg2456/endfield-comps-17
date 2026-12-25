@@ -10511,9 +10511,12 @@
     });
   }
   var BGM_BUILTIN = [
-    { id: "sisheng", name: "生命流（默认 · 塞壬唱片）", url: "https://res01.hycdn.cn/d813b48bab391fbc484d605bfd45aa6a/6B2EB326/siren/audio/20210323/46dfbba04213a8df54cb21c7a4cc8ac8.mp3" },
-    { id: "alive", name: "ALIVE（塞壬唱片）", url: "https://res01.hycdn.cn/414ec0a70180b99a54a7807cc5eb8cd1/6B2EB404/siren/audio/20210323/a8e582eb0e91108465cd329071ecdf61.mp3" },
-    { id: "chunxian", name: "春弦（塞壬唱片）", url: "https://res01.hycdn.cn/7d905710322fc55c0c2dfebab56ee3e1/6B2EB408/siren/audio/20210323/969830fd0359e067473b8df8259d1b0a.mp3" }
+    { id: "sisheng", game: "arknights", name: "生命流（明日方舟 · 塞壬唱片）", url: "https://res01.hycdn.cn/d813b48bab391fbc484d605bfd45aa6a/6B2EB326/siren/audio/20210323/46dfbba04213a8df54cb21c7a4cc8ac8.mp3" },
+    { id: "xieyi", game: "endfield", name: "协议流（终末地 · 铁痕电台）", url: "https://music.163.com/song/media/outer/url?id=3349368519.mp3" },
+    { id: "chunjing", game: "endfield", name: "春景故人来（终末地 OST）", url: "https://music.163.com/song/media/outer/url?id=3349390502.mp3" },
+    { id: "tindar", game: "endfield", name: "丁达尔现象（终末地 OST）", url: "https://music.163.com/song/media/outer/url?id=3465938917.mp3" },
+    { id: "alive", game: "arknights", name: "ALIVE（明日方舟 · 塞壬唱片）", url: "https://res01.hycdn.cn/414ec0a70180b99a54a7807cc5eb8cd1/6B2EB404/siren/audio/20210323/a8e582eb0e91108465cd329071ecdf61.mp3" },
+    { id: "chunxian", game: "arknights", name: "春弦（明日方舟 · 塞壬唱片）", url: "https://res01.hycdn.cn/7d905710322fc55c0c2dfebab56ee3e1/6B2EB408/siren/audio/20210323/969830fd0359e067473b8df8259d1b0a.mp3" }
   ];
   var bgmUserTracks = [], bgmDBPromise = null, arkBgmPausedByUser = false;
   function bgmOpenDB() {
@@ -10540,12 +10543,19 @@
     }).catch(function () {}).then(function () { bgmRefreshUI(); });
   }
   function bgmAllTracks() { return BGM_BUILTIN.concat(bgmUserTracks); }
-  function bgmGameKey() { return currentGame === "arknights" ? "ef_bgm_sel_ark" : "ef_bgm_sel_endfield"; }
-  function bgmDefaultId() { return "sisheng"; }
-  function bgmSelectedId() { var v = ""; try { v = localStorage.getItem(bgmGameKey()) || ""; } catch (e) {} return v || bgmDefaultId(); }
+  function bgmGameKey() { return currentGame === "arknights" ? "ef_bgm_sel_ark_v2" : "ef_bgm_sel_endfield_v2"; }
+  function bgmDefaultId() { return currentGame === "arknights" ? "sisheng" : "xieyi"; }
+  function bgmSelectedId() {
+    var v = ""; try { v = localStorage.getItem(bgmGameKey()) || ""; } catch (e) {}
+    var all = bgmAllTracks(), want = v || bgmDefaultId();
+    for (var i = 0; i < all.length; i++) if (all[i].id === want) return want;
+    return bgmDefaultId();
+  }
   function bgmCurrentTrack() {
     var all = bgmAllTracks(), id = bgmSelectedId();
     for (var i = 0; i < all.length; i++) if (all[i].id === id) return all[i];
+    var def = bgmDefaultId();
+    for (var j = 0; j < all.length; j++) if (all[j].id === def) return all[j];
     return BGM_BUILTIN[0];
   }
   function arkBgmEl() { return document.getElementById("ark-bgm"); }
