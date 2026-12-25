@@ -18,14 +18,16 @@ jobs:
           python-version: "3.11"
       - name: Fetch latest PRTS / yituliu data
         run: python tools/update_arknights_data.py
+      - name: Fetch latest gift packs
+        run: python tools/update_arknights_packs.py
       - name: Commit if changed
         run: |
-          if git diff --quiet -- arknights-data.js; then
+          if git diff --quiet -- arknights-data.js arknights-packs-data.js; then
             echo "No data changes"
           else
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add arknights-data.js
-            git commit -m "chore: auto-update Arknights data (PRTS + yituliu)"
+            git add arknights-data.js arknights-packs-data.js
+            git commit -m "chore: auto-update Arknights data (PRTS + yituliu + gift packs)"
             git push
           fi

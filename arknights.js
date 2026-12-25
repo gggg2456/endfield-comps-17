@@ -13,7 +13,7 @@
     levels: { mfg: 3, trade: 3, power: 3, control: 5 },
     schedule: null, manual: { rooms: {} }, plan: [], stock: {}, chat: "", krooster: "", gacha: null,
     calcRooms: null, calcSlot: null, pickQ: "", calcCleared: false, arkOps: null, arkOpsLoading: false, arkOpsTried: false,
-    matTab: "stage", matItem: "30012", matCostOp: "", matCostKind: "精二", matCostStar: "all", matQ: "", shopPrice: "", shopQty: "1",
+    matTab: "stage", matItem: "30012", packStore: null, packStoreLoading: false, packStoreTried: false, packScope: "active", packQ: "", matCostOp: "", matCostKind: "精二", matCostStar: "all", matQ: "", shopPrice: "", shopQty: "1",
     masteryTarget: "", masteryBonus: 0, riicView: "grid", riicSearch: "", funTab: "chars", funQ: "", funProf: "all", funBondType: "all", funTier: "all", funStratType: "general", funPersonal: null, funPersonalLoading: false, funPersonalError: "", funPersonalTried: false, funUid: "", funPersonalName: "", actStore: (ECON.activityStore || []), actStoreUpdated: "", actStoreLoading: false, actStoreFetched: false,
     pull: { jade: 0, originite: 0, single: 0, ten: 0, weekly: 0, weeks: 0, pity: 0 }
   };
@@ -610,8 +610,46 @@
       bars + '<text x="' + padL + '" y="14" fill="#8B98A8" font-size="9" font-family="ui-monospace,monospace">期望理智</text></svg>' +
       '<p class="ark-note">绿色为当前最优关卡；柱高表示单件期望理智（单次理智 ÷ 单件掉率），越低越省理智。</p></div>';
   }
+  var arkPacksLoading = false;
+  function loadArkPacksData() {
+    if (window.__ARK_PACKS__ || arkPacksLoading) return;
+    arkPacksLoading = true;
+    var sc = document.createElement("script");
+    sc.src = "arknights-packs-data.js?v=20261225d";
+    sc.onload = function () { arkPacksLoading = false; if (A.view === "mat" && A.matTab === "pack") render("mat"); };
+    sc.onerror = function () { arkPacksLoading = false; };
+    document.body.appendChild(sc);
+  }
+  function fetchPackStore() {
+    if (A.packStoreLoading) return;
+    A.packStoreLoading = true; A.packStoreTried = true;
+    if (A.view === "mat" && A.matTab === "pack") render("mat");
+    fetch("https://backend.yituliu.cn/item/v5/store/pack", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (j) {
+      A.packStoreLoading = false;
+      if (j && j.code === 200 && Array.isArray(j.data) && j.data.length) { A.packStore = j.data; A.packStoreUpdated = new Date().toLocaleString("zh-CN"); }
+      if (A.view === "mat" && A.matTab === "pack") render("mat");
+    }).catch(function () { A.packStoreLoading = false; if (A.view === "mat" && A.matTab === "pack") render("mat"); });
+  }
+  function packItemValue(id, values) {
+    if (values && values[id] && values[id].value != null) return Number(values[id].value);
+    var v = matValueOf(id); return v == null ? null : v;
+  }
+  function packContents(p) {
+    var out = [], seen = {};
+    (p.packContent || []).forEach(function (c) { var id = String(c.itemId || ""); if (!id) return; var qty = Number(c.quantity) || 0; if (qty <= 0) return; if (seen[id]) { seen[id].qty += qty; return; } var x = { id: id, name: c.itemName || id, qty: qty }; seen[id] = x; out.push(x); });
+    [["orig", "4002", "至纯源石", Number(p.originium) || 0], ["oru", "4003", "合成玉", Number(p.orundum) || 0], ["tkt", "7003", "寻访凭证", Number(p.gachaTicket) || 0], ["tkt10", "7004", "十连寻访凭证", Number(p.tenGachaTicket) || 0]].forEach(function (x) {
+      if (x[3] <= 0 || seen[x[1]]) return; var o = { id: x[1], name: x[2], qty: x[3] }; seen[x[1]] = o; out.push(o);
+    });
+    return out;
+  }
+  function packCalc(p, values) {
+    var cs = packContents(p); var total = 0, missing = 0;
+    cs.forEach(function (c) { var v = packItemValue(c.id, values); if (v == null) missing += c.qty; else total += v * c.qty; c.value = v; c.subtotal = v == null ? null : v * c.qty; });
+    var price = Number(p.price) || 0; var baseline = (185 * 135) / 648;
+    return { contents: cs, price: price, total: total, missing: missing, perYuan: price > 0 ? total / price : null, ratio: (price > 0 && baseline) ? (total / price) / baseline * 100 : null };
+  }
   R.mat = function () {
-    var tabs = [["stage", "关卡推荐"], ["shop", "商店性价比"], ["value", "物品价值表"], ["cost", "精英化与专精性价比"]];
+    var tabs = [["stage", "关卡推荐"], ["shop", "商店性价比"], ["value", "物品价值表"], ["cost", "精英化与专精性价比"], ["pack", "礼包性价比"]];
     var head = '<div class="ark-head"><h2>材料收益</h2><span class="arch-en">MATERIALS</span></div><p class="plan-note">参考一图流掉落统计与 PRTS 关卡数据：期望理智 = 单次理智 ÷ 单件掉率；仅统计常驻关卡，结果为参考值，不提供外部跳转。</p>' +
       '<div class="ark-toolbar">' + tabs.map(function (t) { return '<button type="button" class="btn-ghost' + (A.matTab === t[0] ? " is-active" : "") + '" data-ark-mat-tab="' + t[0] + '">' + t[1] + '</button>'; }).join("") + '</div>';
     var recs = ECON.stageRecs || [];
@@ -723,6 +761,41 @@
         return '<div class="ark-cost-layout"><div class="ark-cost-rank"><h3 class="home-sec">' + esc((starFilter === "all" ? "" : starFilter + "★ ")) + esc(kind) + ' 材料参考花费排行（前 12）</h3>' + table(["干员", "材料件数", "参考理智花费"], rankRows) + '</div><div class="ark-cost-side">' + side + '</div></div>' +
           '<p class="ark-note">参考花费 = 各材料参考理智价值 × 数量之和；不含龙门币、经验、技能 1–7 级与强度收益，高花费不等于弱，仅作培养成本参考。</p>';
       })();
+    if (A.matTab === "pack") {
+      if (!window.__ARK_PACKS__) { loadArkPacksData(); return head + '<div class="ark-card">正在加载礼包数据…</div>'; }
+      if (!A.packStore && !A.packStoreLoading && !A.packStoreTried) setTimeout(fetchPackStore, 0);
+      var P = window.__ARK_PACKS__ || {}; var values = P.values || {};
+      var all = (A.packStore && A.packStore.length) ? A.packStore : (P.packs || []);
+      var now = Date.now();
+      function isActive(p) { return Number(p.end || 0) > now; }
+      var scope = A.packScope || "active";
+      var q = (A.packQ || "").trim().toLowerCase();
+      var list = all.filter(function (p) {
+        if (Number(p.price) <= 0) return false;
+        if (scope === "active" && !isActive(p)) return false;
+        if (q && ((p.displayName || "") + " " + (p.officialName || "") + " " + (p.tags || "") + " " + (p.packContent || []).map(function (x) { return x.itemName || ""; }).join(" ")).toLowerCase().indexOf(q) < 0) return false;
+        return true;
+      }).map(function (p) { var c = packCalc(p, values); return { p: p, c: c }; }).sort(function (a, b) { return (b.c.ratio || 0) - (a.c.ratio || 0); });
+      var rows = list.map(function (x) {
+        var p = x.p, c = x.c;
+        var contentHtml = c.contents.map(function (it) {
+          var ico = it.name ? itemIconHTML(it.name, "ark-item-icon") : "";
+          return '<span class="ark-mat-inline">' + ico + '<span>' + esc(it.name) + ' ×' + esc(String(it.qty)) + '</span></span>';
+        }).join("");
+        var status = isActive(p) ? (Number(p.start || 0) > now ? "即将上架" : "在售") : "已结束";
+        var tags = String(p.tags || "").split(",").map(function (t) { return t.trim(); }).filter(function (t) { return t && t !== "activity" && t !== "event"; }).slice(0, 3).map(function (t) { return '<span class="fun-tag">' + esc(t) + '</span>'; }).join("");
+        return '<tr><td><b>' + esc(p.displayName || p.officialName || "") + '</b><div class="ark-muted">' + tags + '</div><div class="ark-note" style="margin:2px 0 0">' + status + '</div></td>' +
+          '<td>¥' + c.price.toFixed(c.price % 1 ? 1 : 0) + '</td><td>' + contentHtml + '</td>' +
+          '<td>' + (c.missing ? '≥ ' : '') + (Math.round(c.total * 10) / 10) + ' 理智' + (c.missing ? '<div class="ark-note">含 ' + c.missing + ' 件待补</div>' : '') + '</td>' +
+          '<td>' + (c.perYuan == null ? '—' : (Math.round(c.perYuan * 10) / 10) + ' 理智/元') + '</td>' +
+          '<td><b>' + (c.ratio == null ? '—' : (Math.round(c.ratio) + '%')) + '</b></td></tr>';
+      }).join("");
+      var activeN = all.filter(isActive).length;
+      return head + '<div class="ark-toolbar"><input type="search" data-ark-pack-search placeholder="搜索礼包名 / 内容 / 标签" value="' + esc(A.packQ || "") + '"><select data-ark-pack-scope><option value="active"' + (scope === "active" ? " selected" : "") + '>当前在售（' + activeN + '）</option><option value="all"' + (scope === "all" ? " selected" : "") + '>全部礼包（' + all.length + '）</option></select><button class="btn-ghost" type="button" data-ark-act="pack-refresh">刷新最新礼包</button></div>' +
+        '<p class="ark-note">数据源：一图流公开礼包库（' + esc(A.packStoreUpdated || P.generated || "") + '）；按参考理智价值排序。综合性价比基准：648 元源石包（185 至纯源石）。</p>' +
+        '<div class="ark-table-wrap"><table class="ark-table ark-pack-table"><thead><tr><th>礼包</th><th>售价</th><th>内容</th><th>参考价值</th><th>每元理智</th><th>综合性价比</th></tr></thead><tbody>' + (rows || '<tr><td colspan="6">没有匹配的礼包</td></tr>') + '</tbody></table></div>' +
+        '<p class="ark-note">参考价值 = 内容物品按一图流物品价值表折算成理智；特权券、头像、主题等未定价物品标「待补」，此时总值仅计可估价部分。礼包会从一图流礼包库自动同步最新上架内容，购买请以游戏内为准。</p>';
+    }
   };
   R.pull = function () {
     var v = A.pull || {};
@@ -1151,6 +1224,7 @@
     if (a === "ark-info-load") { loadArkInfo(); return; }
     if (a === "cost-refresh") { A.arkOpsTried = false; fetchArkOps(); return; }
     if (a === "act-store-refresh") { fetchActivityStore(true); if (A.view === "mat" && A.matTab === "shop") render("mat"); return; }
+    if (a === "pack-refresh") { A.packStoreTried = false; A.packStore = null; fetchPackStore(); return; }
     if (a === "mat-shop-calc") { var sp = document.querySelector('[data-ark-shop-price]'), sq = document.querySelector('[data-ark-shop-qty]'); A.shopPrice = sp ? sp.value : ""; A.shopQty = sq ? sq.value : "1"; render("mat"); return; }
     if (a === "pull-calc") { render("pull"); return; }
     if (a === "box-clear") { A.box = []; save("ark_box_v1", A.box); if (A.view === "riic" || A.view === "calc") { A.calcRooms = {}; A.calcCleared = false; calcRecommend(); } render(A.view); return; }
@@ -1187,6 +1261,7 @@
     if (t.matches && t.matches("[data-ark-manual]")) { var p = String(t.getAttribute("data-ark-manual")).split("|"); setManual(p[0], p[1], t.value); return; }
     if (t.matches && t.matches("[data-ark-fun-prof]")) { A.funProf = t.value; render(A.view); return; }
     if (t.matches && t.matches("[data-ark-fun-bond-type]")) { A.funBondType = t.value; render(A.view); return; }
+    if (t.matches && t.matches("[data-ark-pack-scope]")) { A.packScope = t.value === "all" ? "all" : "active"; render("mat"); return; }
     if (t.matches && t.matches("[data-ark-select]")) {
       var k = t.getAttribute("data-ark-select");
       if (k === "layout") { A.layout = t.value; save("ark_layout_v1", A.layout); A.schedule = null; }
@@ -1210,6 +1285,7 @@
   });
   document.addEventListener("input", function (ev) {
     var t = ev.target; if (!t) return;
+    if (t.matches && t.matches("[data-ark-pack-search]")) { clearTimeout(A.packT); var pq = t.value; A.packT = setTimeout(function () { A.packQ = pq; render("mat"); }, 220); return; }
     if (t.matches && t.matches("[data-ark-mat-q]")) { clearTimeout(A.matT); A.matT = setTimeout(function () { A.matQ = t.value; render("mat"); }, 250); return; }
     if (t.matches && t.matches("[data-ark-pull]")) {
       var k = t.getAttribute("data-ark-pull"); A.pull[k] = t.value;
