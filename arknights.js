@@ -127,7 +127,7 @@
     var head = '<div class="ark-head"><h2>明日方舟 · 首页</h2><span class="arch-en">ARKNIGHTS HOME</span></div><p class="plan-note">森空岛同步账号的理智信息与基建信息（来自 player.getInfo）；下方为常用模块入口。</p>';
     var carousel = '<div id="ark-carousel" class="fx-carousel ark-carousel" aria-label="明日方舟模块透视轮播"><div class="fx-carousel-bg"></div><div class="fx-carousel-stage"></div><div class="fx-carousel-tabs"></div><div class="fx-carousel-nav"><button type="button" data-ark-carousel="prev">‹</button><button type="button" data-ark-carousel="next">›</button></div></div>';
     var info = logged ? '<div class="ark-toolbar"><button class="btn-ghost" type="button" data-ark-act="ark-home-refresh">刷新森空岛信息</button></div><div id="ark-home-info" class="ark-card">正在从森空岛读取理智与基建信息…</div>' : '<div class="ark-card">请先登录账户</div><div class="ark-toolbar"><button class="btn-ghost" type="button" data-ark-login>账号登录 / 森空岛同步</button></div>';
-    var mods = '<h3 class="home-sec">常用模块</h3><div class="home-quick">' + [["riic", "基建排班"], ["calc", "基建计算器"], ["cost", "养成计算"], ["recruit", "公招计算"], ["wiki", "技能Wiki"]].map(function (x) { return '<button class="home-quick-card" type="button" data-ark-view="' + x[0] + '"><b>' + x[1] + '</b><span>点击进入</span></button>'; }).join("") + '</div>';
+    var mods = '<h3 class="home-sec">常用模块</h3><div class="home-quick">' + [["riic", "基建排班"], ["cost", "养成计算"], ["check", "账号体检"], ["recruit", "公招计算"], ["wiki", "技能Wiki"]].map(function (x) { return '<button class="home-quick-card" type="button" data-ark-view="' + x[0] + '"><b>' + x[1] + '</b><span>点击进入</span></button>'; }).join("") + '</div>';
     if (logged) setTimeout(loadArkHomeInfo, 0);
     var live = (window.__LIVE_WIDGET__ && window.__LIVE_WIDGET__.html) ? window.__LIVE_WIDGET__.html("arknights") : "";
     return head + '<div id="ark-live">' + live + '</div>' + carousel + info + mods;
@@ -214,35 +214,6 @@
         '<label>制造站等级<select data-ark-select="level:mfg">' + [1,2,3].map(function (n) { return '<option value="' + n + '"' + (Number(A.levels.mfg) === n ? " selected" : "") + '>' + n + ' 级</option>'; }).join("") + '</select></label><label>贸易站等级<select data-ark-select="level:trade">' + [1,2,3].map(function (n) { return '<option value="' + n + '"' + (Number(A.levels.trade) === n ? " selected" : "") + '>' + n + ' 级</option>'; }).join("") + '</select></label><label>发电站等级<select data-ark-select="level:power">' + [1,2,3].map(function (n) { return '<option value="' + n + '"' + (Number(A.levels.power) === n ? " selected" : "") + '>' + n + ' 级</option>'; }).join("") + '</select></label></div></details>' +
       '<p class="ark-note">结果为规则预设参考：本地 Box 优先，缺员自动用全干员补位；点击干员头像/名字可手动更换，清空后重新点自动排班。</p>';
   };
-  R.calc = function () {
-    if (!A.calcCleared) {
-      var anyAssigned = false; if (A.calcRooms) Object.keys(A.calcRooms).forEach(function (k) { if (Array.isArray(A.calcRooms[k]) && A.calcRooms[k].some(Boolean)) anyAssigned = true; });
-      if (!anyAssigned) calcRecommend();
-    }
-    var m = calcEnsureRooms(); var rooms = calcRoomList(); var sc = generateSchedule();
-    var L = LAYOUTS[A.layout] || LAYOUTS["243"];
-    var layoutBtns = Object.keys(LAYOUTS).map(function (k) { return '<button type="button" class="btn-ghost' + (k === A.layout ? " is-active" : "") + '" data-ark-act="calc-layout" data-ark-layout="' + k + '">' + k + '</button>'; }).join("");
-    var levels = '<label>制造站等级<select data-ark-select="level:mfg">' + [1,2,3].map(function (n) { return '<option value="' + n + '"' + (Number(A.levels.mfg) === n ? " selected" : "") + '>' + n + ' 级</option>'; }).join("") + '</select></label><label>贸易站等级<select data-ark-select="level:trade">' + [1,2,3].map(function (n) { return '<option value="' + n + '"' + (Number(A.levels.trade) === n ? " selected" : "") + '>' + n + ' 级</option>'; }).join("") + '</select></label><label>发电站等级<select data-ark-select="level:power">' + [1,2,3].map(function (n) { return '<option value="' + n + '"' + (Number(A.levels.power) === n ? " selected" : "") + '>' + n + ' 级</option>'; }).join("") + '</select></label>';
-    var roomHtml = rooms.map(function (r) {
-      var def = ROOM_DEFS[r.group]; var arr = (m[r.key] || []).slice(); while (arr.length < def.slots) arr.push("");
-      var filled = arr.filter(Boolean).length;
-      return '<div class="ark-room" data-room="' + esc(r.key) + '"><div class="ark-room-head"><b>' + esc(calcRoomName(r)) + '</b><span>' + filled + '/' + def.slots + '</span></div><div class="ark-slots">' + arr.map(function (n, idx) { return '<button type="button" class="ark-slot' + (n ? " is-filled" : "") + '" data-ark-slot="' + esc(r.key) + '|' + idx + '">' + (n ? esc(n) : "+") + '</button>'; }).join("") + '</div></div>';
-    }).join("");
-    var activeRoom = null; if (A.calcSlot) { var parts = String(A.calcSlot).split("|"); rooms.forEach(function (r) { if (r.key === parts[0]) activeRoom = r; }); }
-    var conflicts = calcConflicts();
-    var boxOpsCount = boxOps().length;
-    var presetRows = sc.map(function (r) { return [esc(r.name), "A：" + (r.a.join("、") || "待补") + "<br>B：" + (r.b.join("、") || "待补")]; });
-    var html = '<div class="ark-head"><h2>基建计算器</h2><span class="arch-en">ARKNIGHTS BASE CALC</span></div><p class="plan-note">选择基建布局与设施等级，读取本地 Box（手动勾选 / 文件导入）；可在下方房间卡片里逐岗位选择干员，或点击「一键推荐」按基建技能规则填充（<b>预设参考</b>）。</p>' +
-      '<div class="ark-toolbar"><span class="ark-muted">布局：</span>' + layoutBtns + levels + '</div>' +
-      '<div class="ark-card">' + (boxOpsCount ? ('本地 Box 已选 ' + boxOpsCount + ' 名：排班优先用你的 Box，缺对应技能时用全干员补位参考。') : '本地 Box 为空：当前使用<b>全干员预设参考</b>（不是你的账号）；可在下方勾选干员或导入 Box 后按你的 Box 重新推荐。') + '</div>' +
-      '<div class="ark-toolbar"><label class="btn-ghost ark-file">导入 Box<input type="file" data-ark-file="box" accept=".json,.txt,.csv"></label><button class="btn-ghost" type="button" data-ark-act="calc-recommend">一键推荐（预设参考）</button><button class="btn-ghost" type="button" data-ark-act="calc-clear">清空排班</button><span class="ark-muted">本地 Box：' + boxOpsCount + ' 名</span></div>' +
-      (conflicts.length ? '<p class="ark-err">冲突：' + esc(conflicts.join("；")) + '</p>' : '') +
-      (activeRoom ? calcPickerHTML(activeRoom) : '') +
-      '<div class="ark-room-grid">' + roomHtml + '</div>' +
-      '<h3 class="home-sec">预设参考排班表（' + esc(A.layout) + '，制造' + L.mfg + '/贸易' + L.trade + '/发电' + L.power + '）</h3>' + table(["设施", "预设参考排班（A/B 班）"], presetRows) +
-      '<p class="ark-note">房间卡片内的操作只保存到本机 `ark_calc_rooms_v1`；完整求解器未接入，结果为规则预设参考；只有对应房间完全没有可用干员时才显示待补。</p>';
-    return html;
-  };
   R.manual = function () {
     var rooms = roomNeeds(); var m = A.manual.rooms || {};
     var rows = [];
@@ -271,7 +242,7 @@
       return [o.rarity + "★ " + esc(o.name), esc(o.profession), pr, reason];
     });
     return '<div class="ark-head"><h2>练卡建议</h2><span class="arch-en">TRAINING ADVICE</span></div><p class="plan-note">仅基于本地 Box 的静态规则：按稀有度与已收录基建技能推荐优先培养干员、理由与优先级；理由与优先级来自本地 Box。</p>' + boxSummary() +
-      (rows.length ? table(["干员", "职业", "优先级", "理由（基建技能）"], rows) : '<div class="ark-card">尚未设置本地 Box：请到「基建排班 / 基建计算器」手动勾选或文件导入干员。</div>') + '<h3 class="home-sec">编辑 Box</h3>' + boxEditor(80);
+      (rows.length ? table(["干员", "职业", "优先级", "理由（基建技能）"], rows) : '<div class="ark-card">尚未设置本地 Box：请到「基建排班」手动勾选或文件导入干员。</div>') + '<h3 class="home-sec">编辑 Box</h3>' + boxEditor(80);
   };
   R.check = function () {
     var b = boxOps(); var cnt = {}; b.forEach(function (o) { cnt[o.rarity] = (cnt[o.rarity] || 0) + 1; });
@@ -436,10 +407,10 @@
   function assistantReply(q, style) {
     var s = String(q || "").trim();
     if (!s) return "请输入问题，例如「243 怎么排」「高资怎么选」「技能 制造站」。";
-    if (/243|153|252|333|342/.test(s)) { var k = (s.match(/243|153|252|333|342/) || ["243"])[0]; var r = []; var old = A.layout; A.layout = k; var sc = generateSchedule(); A.layout = old; sc.slice(0, 6).forEach(function (x) { r.push(x.name + "：" + (x.a.join("、") || "待补") + " / " + (x.b.join("、") || "待补")); }); return "布局 " + k + " 预设参考（按本地 Box 规则推荐，非求解器）：\n" + r.join("\n") + "\n完整表见「基建计算器」。"; }
+    if (/243|153|252|333|342/.test(s)) { var k = (s.match(/243|153|252|333|342/) || ["243"])[0]; var r = []; var old = A.layout; A.layout = k; var sc = generateSchedule(); A.layout = old; sc.slice(0, 6).forEach(function (x) { r.push(x.name + "：" + (x.a.join("、") || "待补") + " / " + (x.b.join("、") || "待补")); }); return "布局 " + k + " 预设参考（按本地 Box 规则推荐，非求解器）：\n" + r.join("\n") + "\n完整表见「基建排班」。"; }
     if (/高资|高级资深/.test(s)) { var six = REC.filter(function (o) { return o.rarity === 6; }).slice(0, 18).map(function (o) { return o.name; }); return "6★ 公招候选（需 9 小时；本地库 " + REC.length + " 名 5★/6★）：" + (six.join("、") || "待补"); }
     if (/公招|标签/.test(s)) return "公招：先选高资/资深，再选 2–3 个标签；本地库仅收录 5★/6★ 标签组合，4★及以下待补。详见「公招计算」。";
-    if (/练|培养/.test(s)) { var b = boxOps().sort(function (a, c) { return (c.rarity - a.rarity) || (c.base.length - a.base.length); }); return b.length ? "按 Box 规则优先：" + b.slice(0, 8).map(function (o) { return o.name + "(" + o.rarity + "★)"; }).join("、") + "；理由见「练卡建议」。" : "尚未设置本地 Box，请先在「基建计算器」勾选干员。"; }
+    if (/练|培养/.test(s)) { var b = boxOps().sort(function (a, c) { return (c.rarity - a.rarity) || (c.base.length - a.base.length); }); return b.length ? "按 Box 规则优先：" + b.slice(0, 8).map(function (o) { return o.name + "(" + o.rarity + "★)"; }).join("、") + "；理由见「练卡建议」。" : "尚未设置本地 Box，请先在「基建排班」勾选干员。"; }
     if (/技能|制造|贸易|发电|控制中枢/.test(s)) { var kws = s.split(/\s+/); var hits = []; OPS.forEach(function (o) { (o.base || []).forEach(function (b) { if (kws.some(function (w) { return w && (o.name.indexOf(w) >= 0 || b.name.indexOf(w) >= 0 || b.room.indexOf(w) >= 0 || b.desc.indexOf(w) >= 0); }) && hits.length < 12) hits.push(o.name + "：" + b.name + "（" + b.room + "）"); }); }); return hits.length ? "本地技能匹配：\n" + hits.join("\n") : "本地数据未找到匹配；可到「技能 Wiki」筛选，缺失项标待补。"; }
     var byName = BY[s] || OPS.filter(function (o) { return o.name.indexOf(s) >= 0; })[0];
     if (byName) return byName.name + " " + byName.rarity + "★ " + byName.profession + "：\n" + (byName.base.length ? byName.base.map(function (b) { return "- " + b.name + "（" + b.room + " / " + b.unlock + "）：" + b.desc; }).join("\n") : "基建技能待补");
@@ -1110,7 +1081,7 @@
     setTimeout(loadArkGacha, 0);
     return head + '<div class="ark-toolbar"><button class="btn-ghost" type="button" data-ark-act="gacha-refresh">刷新抽卡数据</button></div><div id="ark-gacha-result" class="ark-card">正在从森空岛读取抽卡记录…</div>';
   };
-  var ARK_SLIDES = [["riic", "基建排班"], ["calc", "基建计算器"], ["mastery", "专精规划"], ["cost", "养成计算"], ["recruit", "公招计算"], ["wiki", "技能Wiki"]];
+  var ARK_SLIDES = [["riic", "基建排班"], ["check", "账号体检"], ["mastery", "专精规划"], ["cost", "养成计算"], ["recruit", "公招计算"], ["wiki", "技能Wiki"]];
   var arkCarIdx = 0, arkCarTimer = null;
   function arkCarUpdate() {
     var root = document.getElementById("ark-carousel"); if (!root) return;
@@ -1132,7 +1103,7 @@
     arkCarTimer = setInterval(function () { if (document.getElementById("ark-carousel") && !document.getElementById("view-ark-home").hidden) { arkCarIdx++; arkCarUpdate(); } }, 4200);
   }
   var VIEWS = [
-    ["home", "首页"], ["riic", "基建排班"], ["calc", "基建计算器"],
+    ["home", "首页"], ["riic", "基建排班"],
     ["check", "账号体检"], ["cost", "养成计算"], ["mastery", "专精规划"],
     ["recruit", "公招计算"], ["wiki", "技能Wiki"], ["mat", "材料收益"], ["pull", "攒抽计算器"], ["data", "数据工具"], ["gacha", "抽卡分析"], ["fun", "趣味数据"]
   ];
@@ -1141,7 +1112,7 @@
     var nav = document.getElementById("ark-nav");
     if (!nav) {
       nav = document.createElement("nav"); nav.id = "ark-nav"; nav.className = "site-nav ark-nav"; nav.hidden = true; nav.setAttribute("aria-label", "明日方舟导航");
-      nav.innerHTML = '<button class="nav-item" type="button" data-ark-view="home">首页</button><div class="ark-nav-group">基建</div>' + ["riic", "calc"].map(function (k) { return '<button class="nav-item" type="button" data-ark-view="' + k + '">' + labelOf(k) + '</button>'; }).join("") +
+      nav.innerHTML = '<button class="nav-item" type="button" data-ark-view="home">首页</button><div class="ark-nav-group">基建</div>' + ["riic"].map(function (k) { return '<button class="nav-item" type="button" data-ark-view="' + k + '">' + labelOf(k) + '</button>'; }).join("") +
         '<div class="ark-nav-group">养成</div>' + ["check", "cost", "mastery"].map(function (k) { return '<button class="nav-item" type="button" data-ark-view="' + k + '">' + labelOf(k) + '</button>'; }).join("") +
         '<div class="ark-nav-group">工具</div>' + ["recruit", "wiki", "mat", "pull", "data", "gacha", "fun"].map(function (k) { return '<button class="nav-item" type="button" data-ark-view="' + k + '">' + labelOf(k) + '</button>'; }).join("");
       var siteNav = document.getElementById("site-nav"); if (siteNav && siteNav.parentNode) siteNav.parentNode.insertBefore(nav, siteNav.nextSibling); else (document.getElementById("admin-sidebar") || document.body).appendChild(nav);
