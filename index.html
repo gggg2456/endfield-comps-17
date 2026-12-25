@@ -1427,8 +1427,26 @@
   .fun-detail-ico{width:64px;height:64px;object-fit:contain;background:var(--panel2);border:1px solid var(--line);flex:0 0 64px}
   .fun-detail-top h3{margin:0 0 3px;font-size:17px}
   .fun-detail-body{padding:6px 0 0;font-size:13px;line-height:1.8}
-  .fun-char-open{height:64px}
+  .fun-char-open{height:98px}
   @media (max-width:679px){.fun-card-click{height:72px}.fun-char-open{height:64px}}
+
+
+  .fun-tier-row{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:8px 0 4px}
+  .fun-tier-label{font:10px var(--mono);color:var(--dim);margin-right:2px}
+  .fun-tier-row .btn-ghost{padding:4px 8px;font-size:10px}
+  .fun-tier-row .btn-ghost.is-active{border-color:var(--accent);color:var(--accent);background:rgba(255,106,26,.10)}
+
+
+  .fun-op-btn{cursor:pointer;font:inherit;color:inherit}
+  .fun-op-btn:hover{border-color:var(--accent);color:var(--accent)}
+
+
+  .fun-char-bond{display:inline-flex;align-items:center;gap:3px;border:1px solid var(--line);background:var(--panel2);padding:1px 5px 1px 2px;font:9px var(--mono);color:var(--text2);border-radius:2px}
+  .fun-bond-mini{width:16px;height:16px;object-fit:contain;display:block}
+  .fun-char-bonds{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px}
+  .fun-char-bonds-modal{align-items:center;margin:4px 0 6px}
+  .fun-op-btn{cursor:pointer;font:inherit;color:inherit}
+  .fun-op-btn:hover{border-color:var(--accent);color:var(--accent)}
 
   /* ---------- reduced motion ---------- */
   @media (prefers-reduced-motion:reduce){
@@ -10233,6 +10251,27 @@
     var an1 = document.getElementById("ark-nav"); if (an1) an1.hidden = true;
     Object.keys(navOriginals).forEach(function (k) { var b = document.querySelector('#site-nav .nav-item[data-nav="' + k + '"]'); if (b) { b.textContent = navOriginals[k]; b.style.display = ""; } });
   }
+  var efArkLoading = false, efArkCbs = [];
+  function loadEfScript(src) {
+    return new Promise(function (resolve, reject) {
+      var sc = document.createElement("script"); sc.src = src; sc.onload = function () { resolve(); }; sc.onerror = function () { reject(new Error("加载失败：" + src)); };
+      document.body.appendChild(sc);
+    });
+  }
+  function ensureArkLoaded(cb) {
+    if (window.__ARK_APP__) { if (cb) cb(); return; }
+    if (cb) efArkCbs.push(cb);
+    if (efArkLoading) return;
+    efArkLoading = true;
+    loadEfScript("arknights-data.js").then(function () { return loadEfScript("arknights.js"); }).then(function () {
+      efArkLoading = false; var cbs = efArkCbs.slice(); efArkCbs = [];
+      cbs.forEach(function (f) { try { f(); } catch (e) {} });
+    }).catch(function () {
+      efArkLoading = false; efArkCbs = [];
+      var root = document.getElementById("ark-root-home");
+      if (root) root.innerHTML = '<div class="ark-card">明日方舟数据加载失败，请刷新页面重试。</div>';
+    });
+  }
   function setGame(game) {
     if (game === "arknights") {
       captureEndfieldShell();
@@ -10240,7 +10279,7 @@
       document.body.dataset.game = "arknights";
       applyArknightsShell();
       renderSidebarAccount();
-      if (window.__ARK_APP__) window.__ARK_APP__.show();
+      if (window.__ARK_APP__) window.__ARK_APP__.show(); else ensureArkLoaded(function () { if (currentGame === "arknights" && window.__ARK_APP__) window.__ARK_APP__.show(); });
       updateNav("home");
       document.title = "明日方舟 · 工具";
     } else {
@@ -13557,8 +13596,6 @@
 <button id="ai-fab" class="ai-fab" type="button" aria-label="打开 AI 助理" data-ai-open="1"><img id="ai-fab-img" src="images/assistant/perlica.png" alt=""><span>AI 助理</span></button>
 <div id="ai-modal" class="modal" hidden></div>
 <script src="live-events.js"></script>
-<script src="arknights-data.js"></script>
-<script src="arknights-fun-data.js"></script>
-<script src="arknights.js"></script>
+
 </body>
 </html>

@@ -14,7 +14,7 @@
     schedule: null, manual: { rooms: {} }, plan: [], stock: {}, chat: "", krooster: "", gacha: null,
     calcRooms: null, calcSlot: null, pickQ: "", calcCleared: false, arkOps: null, arkOpsLoading: false, arkOpsTried: false,
     matTab: "stage", matItem: "30012", matCostOp: "", matCostKind: "精二", matCostStar: "all", matQ: "", shopPrice: "", shopQty: "1",
-    masteryTarget: "", masteryBonus: 0, riicView: "grid", riicSearch: "", funTab: "chars", funQ: "", funProf: "all", funBondType: "all", funPersonal: null, funPersonalLoading: false, funPersonalError: "", funPersonalTried: false, funUid: "", funPersonalName: "", actStore: (ECON.activityStore || []), actStoreUpdated: "", actStoreLoading: false, actStoreFetched: false,
+    masteryTarget: "", masteryBonus: 0, riicView: "grid", riicSearch: "", funTab: "chars", funQ: "", funProf: "all", funBondType: "all", funTier: "all", funStratType: "general", funPersonal: null, funPersonalLoading: false, funPersonalError: "", funPersonalTried: false, funUid: "", funPersonalName: "", actStore: (ECON.activityStore || []), actStoreUpdated: "", actStoreLoading: false, actStoreFetched: false,
     pull: { jade: 0, originite: 0, single: 0, ten: 0, weekly: 0, weeks: 0, pity: 0 }
   };
   var LAYOUTS = { "243": { mfg: 2, trade: 4, power: 3 }, "153": { mfg: 1, trade: 5, power: 3 }, "252": { mfg: 2, trade: 5, power: 2 }, "333": { mfg: 3, trade: 3, power: 3 }, "342": { mfg: 3, trade: 4, power: 2 }, "423": { mfg: 4, trade: 2, power: 3 } };
@@ -873,17 +873,17 @@
   function funCharModalHTML(c) {
     var pn = FUN_PROF[c.charProfession] || c.charProfession || "—";
     var photo = c.halfBodyLocal || c.halfBodyUrl || c.avatarLocal || c.avatarUrl || "";
+    var F0 = window.__ARK_FUN__ || {}; var bondById = {}; (F0.bonds || []).forEach(function (b) { bondById[b.bondId] = b; });
+    var bondRow = '<div class="fun-char-bonds fun-char-bonds-modal"><span class="fun-note">盟约：</span>' + funBondChips(c.bonds, bondById) + '</div>';
     var traits = (c.traits || []).slice().sort(function (a, b) { return Number(a.mergeLevel || 0) - Number(b.mergeLevel || 0); });
     var adv = traits.length ? traits.map(function (t) {
       var lv = Number(t.mergeLevel || 0);
-      var stage = lv <= 0 ? "进阶 0" : "进阶 " + lv;
-      var meta = [];
-      if (t.evolvePhase != null) meta.push("精英阶段 " + t.evolvePhase);
-      if (t.level != null) meta.push("等级 " + t.level);
-      return '<div class="fun-adv-tier"><div class="fun-adv-head"><b>' + funSafe(stage) + '</b>' + (t.traitType ? '<span class="fun-tag">' + funSafe(t.traitType) + '</span>' : '') + (meta.length ? '<em>' + funSafe(meta.join(" · ")) + '</em>' : '') + '</div>' + funSectionDesc(t.traitDesc) + '</div>';
+      var stage = lv <= 0 ? "不进阶" : (lv === 1 ? "进阶" : "进阶 " + lv);
+      return '<div class="fun-adv-tier"><div class="fun-adv-head"><b>' + funSafe(stage) + '</b></div>' + funSectionDesc(t.traitDesc) + '</div>';
     }).join("") : '<p class="fun-note">暂无进阶效果数据</p>';
     return '<div class="modal-box fun-char-modal-box"><button class="modal-close" type="button" data-ark-fun-char-close="1" aria-label="关闭">关闭</button>' +
       '<div class="fun-char-detail-head"><h3>' + funSafe(c.name) + '</h3><p class="fun-note">' + funSafe(pn) + ' · 商店 ' + funSafe(c.shopLevel) + ' 级 · 售价 ' + funSafe(c.purchasePrice) + '</p></div>' +
+      bondRow +
       '<div class="fun-char-photo-wrap">' + funImg(photo, "fun-char-photo") + '</div>' +
       '<h4 class="fun-detail-h">进阶</h4><div class="fun-adv-list">' + adv + '</div></div>';
   }
@@ -906,10 +906,11 @@
       title = st.name || "策略"; ico = st.iconLocal || st.iconUrl; meta = "发起人：" + (st.initiatorName || "—") + " · 生命 " + (st.hp != null ? st.hp : "—"); body = funSectionDesc(st.effect); raw = st;
     } else if (kind === "bond") {
       var b = (F.bonds || []).find(function (x) { return String(x.bondId) === String(id); }); if (!b) return;
-      title = b.name || "盟约"; ico = b.iconLocal || b.iconUrl; meta = (b.bondType === 1 ? "盟约" : b.bondType === 2 ? "特殊" : "羁绊") + " · 激活 " + (b.activeCount != null ? b.activeCount : "—") + " 人";
+      title = b.name || "盟约"; ico = b.iconLocal || b.iconUrl; meta = (b.bondType === 1 ? "核心盟约" : b.bondType === 2 ? "附加盟约" : "羁绊") + " · 激活 " + (b.activeCount != null ? b.activeCount : "—") + " 人";
       var cmap = {}; (F.chars || []).forEach(function (x) { cmap[x.charId] = x; });
-      var members = (b.chars || []).map(function (c) { var name = c.name || (BY[c.charId] || {}).name || c.charId || ""; var ch = cmap[c.charId] || {}; return '<span class="fun-op">' + funImg(ch.avatarLocal || c.avatarUrl, "fun-op-ava") + '<span>' + funSafe(name) + '</span></span>'; }).join("");
-      body = funSectionDesc(b.effect) + (members ? '<div class="fun-block"><h4>相关干员（' + (b.chars || []).length + '）</h4><div class="fun-ops">' + members + '</div></div>' : ""); raw = b;
+      var bc = funBondMembers(b);
+      var members = bc.map(function (c) { var name = c.name || (BY[c.charId] || {}).name || c.charId || ""; var ch = cmap[c.charId] || {}; return '<button type="button" class="fun-op fun-op-btn" data-ark-fun-jump-char="' + funSafe(c.charId) + '">' + funImg(ch.avatarLocal || c.avatarLocal || c.avatarUrl, "fun-op-ava") + '<span>' + funSafe(name) + '</span></button>'; }).join("");
+      body = funSectionDesc(b.effect) + (members ? '<div class="fun-block"><h4>相关干员（' + bc.length + '）· 点击干员查看</h4><div class="fun-ops">' + members + '</div></div>' : ""); raw = b;
     } else return;
     m.innerHTML = '<div class="modal-box fun-char-modal-box"><button class="modal-close" type="button" data-ark-fun-char-close="1" aria-label="关闭">关闭</button>' +
       '<div class="fun-detail-top">' + (ico ? funImg(ico, "fun-detail-ico") : '') + '<div><h3>' + funSafe(title) + '</h3><p class="fun-note">' + funSafe(meta) + '</p></div></div>' +
@@ -918,9 +919,45 @@
     m.hidden = false;
   }
 
+  function funTierHTML(kind, max) {
+    var F = window.__ARK_FUN__ || {}; var arr = kind === "chars" ? (F.chars || []) : (F.items || []);
+    var counts = {}; arr.forEach(function (x) { var t = Number(x.shopLevel); if (t) counts[t] = (counts[t] || 0) + 1; });
+    var total = arr.length;
+    var btns = '<button class="btn-ghost' + (A.funTier === "all" ? " is-active" : "") + '" type="button" data-ark-fun-tier="all">全部 ' + total + '</button>';
+    for (var i = 1; i <= max; i++) btns += '<button class="btn-ghost' + (String(A.funTier) === String(i) ? " is-active" : "") + '" type="button" data-ark-fun-tier="' + i + '">' + i + ' 阶 ' + (counts[i] || 0) + '</button>';
+    return '<div class="fun-tier-row"><span class="fun-tier-label">阶层分布</span>' + btns + '</div>';
+  }
+  var arkFunDataLoading = false;
+  function loadArkFunData() {
+    if (window.__ARK_FUN__ || arkFunDataLoading) return;
+    arkFunDataLoading = true;
+    var sc = document.createElement("script");
+    sc.src = "arknights-fun-data.js";
+    sc.onload = function () { arkFunDataLoading = false; if (A.view === "fun") render("fun"); };
+    sc.onerror = function () { arkFunDataLoading = false; var root = document.getElementById("ark-root-fun"); if (root) root.innerHTML = '<div class="ark-head"><h2>趣味数据</h2><span class="arch-en">森空岛 · 卫戍协议</span></div><div class="ark-card">趣味数据加载失败，请刷新重试。</div>'; };
+    document.body.appendChild(sc);
+  }
+  function funStrategyType(x) {
+    var F = window.__ARK_FUN__ || {}; var txt = String((x && x.effect) || "");
+    return (F.bonds || []).some(function (b) { return b.name && txt.indexOf("【" + b.name + "】") >= 0; }) ? "bond" : "general";
+  }
+  function funBondMembers(b) {
+    var F = window.__ARK_FUN__ || {}; var out = [], seen = {};
+    (b.chars || []).forEach(function (c) { if (c && c.charId && !seen[c.charId]) { seen[c.charId] = 1; out.push(c); } });
+    (F.chars || []).forEach(function (c) { if (!seen[c.charId] && (c.bonds || []).some(function (x) { return String(x.bondId) === String(b.bondId); })) { seen[c.charId] = 1; out.push({ charId: c.charId, name: c.name, avatarLocal: c.avatarLocal, avatarUrl: c.avatarUrl }); } });
+    return out;
+  }
+  function funBondChips(bonds, bondById) {
+    var arr = bonds || []; if (!arr.length) return '<span class="fun-note">无盟约</span>';
+    return arr.map(function (b) {
+      var info = bondById[b.bondId] || {}; var name = b.name || info.name || b.bondId || "";
+      var ico = info.iconLocal || info.iconUrl || b.iconUrl || "";
+      return '<span class="fun-char-bond">' + (ico ? funImg(ico, "fun-bond-mini") : '') + '<span>' + funSafe(name) + '</span></span>';
+    }).join("");
+  }
   R.fun = function () {
     var F = window.__ARK_FUN__;
-    if (!F || !F.chars) return '<div class="ark-head"><h2>趣味数据</h2><span class="arch-en">FUN STATS</span></div><div class="ark-card">暂无可用的森空岛趣味数据，请先运行数据抓取脚本。</div>';
+    if (!F || !F.chars) { loadArkFunData(); return '<div class="ark-head"><h2>趣味数据</h2><span class="arch-en">森空岛 · 卫戍协议</span></div><div class="ark-card">正在加载卫戍协议资料与图片…</div>'; }
     var season = (F.season || [])[0] || {}; var vi = F.versionInfo || {};
     var funBr = window.__SKLAND_BRIDGE__; if (funBr && funBr.loggedIn && funBr.loggedIn() && !A.funPersonal && !A.funPersonalLoading && !A.funPersonalTried) setTimeout(function () { fetchFunPersonal(false); }, 30);
     var tab = A.funTab || "chars";
@@ -934,34 +971,40 @@
       var list = F.chars.filter(function (c) {
         var pn = FUN_PROF[c.charProfession] || c.charProfession || "";
         if (A.funProf !== "all" && pn !== A.funProf) return false;
+        if (A.funTier !== "all" && Number(c.shopLevel) !== Number(A.funTier)) return false;
         var bonds = (c.bonds || []).map(function (b) { return b.name || ""; }).join(" ");
         var skills = (c.skills || []).map(function (x) { return x.name || ""; }).join(" ");
         return hit([c.name, pn, c.charSubProfession || "", bonds, skills]);
       });
-      body = '<div class="ark-toolbar fun-filter"><select data-ark-fun-prof><option value="all">全部职业</option>' + Object.keys(profs).map(function (p) { return '<option value="' + funSafe(p) + '"' + (A.funProf === p ? " selected" : "") + '>' + funSafe(p) + '</option>'; }).join("") + '</select><span class="ark-muted">共 ' + list.length + ' / ' + F.chars.length + ' 名干员</span></div>' +
+      var bondById = {}; (F.bonds || []).forEach(function (b) { bondById[b.bondId] = b; });
+      body = funTierHTML("chars", 5) + '<div class="ark-toolbar fun-filter"><select data-ark-fun-prof><option value="all">全部职业</option>' + Object.keys(profs).map(function (p) { return '<option value="' + funSafe(p) + '"' + (A.funProf === p ? " selected" : "") + '>' + funSafe(p) + '</option>'; }).join("") + '</select><span class="ark-muted">共 ' + list.length + ' / ' + F.chars.length + ' 名干员</span></div>' +
         '<div class="fun-grid fun-grid-char">' + list.map(function (c) {
           var pn = FUN_PROF[c.charProfession] || c.charProfession || "—";
-          return '<article class="fun-card fun-char-card"><button type="button" class="fun-char-open" data-ark-fun-char="' + funSafe(c.charId) + '">' + funImg(c.avatarLocal || c.avatarUrl, "fun-char-ava") + '<span class="fun-card-main"><b>' + funSafe(c.name) + '</b><em>' + funSafe(pn) + ' · 商店' + funSafe(c.shopLevel) + '级 · 售价 ' + funSafe(c.purchasePrice) + '</em></span><span class="fun-char-arrow">查看 ›</span></button></article>';
+          return '<article class="fun-card fun-char-card"><button type="button" class="fun-char-open" data-ark-fun-char="' + funSafe(c.charId) + '">' + funImg(c.avatarLocal || c.avatarUrl, "fun-char-ava") + '<span class="fun-card-main"><b>' + funSafe(c.name) + '</b><em>' + funSafe(pn) + ' · 商店' + funSafe(c.shopLevel) + '级 · 售价 ' + funSafe(c.purchasePrice) + '</em><span class="fun-char-bonds">' + funBondChips(c.bonds, bondById) + '</span></span><span class="fun-char-arrow">查看 ›</span></button></article>';
         }).join("") + '</div>';
     } else if (tab === "items") {
-      var items = F.items.filter(function (it) { return hit([it.name, it.effectDesc]); });
-      body = '<div class="ark-muted" style="margin:4px 0">共 ' + items.length + ' / ' + F.items.length + ' 件道具；点击卡片查看完整效果</div><div class="fun-grid">' + items.map(function (it) {
+      var items = F.items.filter(function (it) { return (A.funTier === "all" || Number(it.shopLevel) === Number(A.funTier)) && hit([it.name, it.effectDesc]); });
+      body = funTierHTML("items", 6) + '<div class="ark-muted" style="margin:4px 0">共 ' + items.length + ' / ' + F.items.length + ' 件道具；点击卡片查看完整效果</div><div class="fun-grid">' + items.map(function (it) {
         return '<article class="fun-card fun-card-click"><button type="button" class="fun-card-open" data-ark-fun-detail="item|' + funSafe(it.itemId) + '">' + funImg(it.iconLocal || it.iconUrl, "fun-item-ico") + '<span class="fun-card-main"><b>' + funSafe(it.name) + '</b><em>商店 ' + funSafe(it.shopLevel) + ' 级 · 价格 ' + funSafe(it.purchasePrice) + (it.cannotPurchase ? " · 不可购买" : "") + '</em></span><span class="fun-char-arrow">查看 ›</span></button></article>';
       }).join("") + '</div>';
     } else if (tab === "strategies") {
-      var sts = F.strategies.filter(function (x) { return hit([x.name, x.initiatorName, x.effect]); });
-      body = '<div class="ark-muted" style="margin:4px 0">共 ' + sts.length + ' / ' + F.strategies.length + ' 个策略；点击卡片查看完整效果</div><div class="fun-grid">' + sts.map(function (x) {
+      var stAll = F.strategies || []; var stType = A.funStratType || "general";
+      var genN = stAll.filter(function (x) { return funStrategyType(x) === "general"; }).length;
+      var bondN = stAll.filter(function (x) { return funStrategyType(x) === "bond"; }).length;
+      var sts = stAll.filter(function (x) { return funStrategyType(x) === stType && hit([x.name, x.initiatorName, x.effect]); });
+      body = '<div class="fun-tier-row"><span class="fun-tier-label">策略类型</span><button class="btn-ghost' + (stType === "general" ? " is-active" : "") + '" type="button" data-ark-fun-strat-type="general">泛用性策略 ' + genN + '</button><button class="btn-ghost' + (stType === "bond" ? " is-active" : "") + '" type="button" data-ark-fun-strat-type="bond">盟约型策略 ' + bondN + '</button></div>' +
+        '<div class="ark-muted" style="margin:4px 0">共 ' + sts.length + ' / ' + stAll.length + ' 个策略；点击卡片查看完整效果</div><div class="fun-grid">' + sts.map(function (x) {
         return '<article class="fun-card fun-card-click"><button type="button" class="fun-card-open" data-ark-fun-detail="strategy|' + funSafe(x.strategyId) + '">' + funImg(x.iconLocal || x.iconUrl, "fun-strategy-ico") + '<span class="fun-card-main"><b>' + funSafe(x.name) + '</b><em>发起人：' + funSafe(x.initiatorName || "—") + ' · 生命 ' + funSafe(x.hp) + '</em></span><span class="fun-char-arrow">查看 ›</span></button></article>';
       }).join("") + '</div>';
     } else {
-      var types = [["all", "全部盟约"], ["1", "盟约"], ["2", "特殊"]];
+      var types = [["all", "全部盟约"], ["1", "核心盟约"], ["2", "附加盟约"]];
       var bonds = F.bonds.filter(function (b) {
         if (A.funBondType !== "all" && String(b.bondType) !== String(A.funBondType)) return false;
         var names = (b.chars || []).map(function (c) { return c.name || (BY[c.charId] || {}).name || ""; }).join(" ");
         return hit([b.name, b.effect, names]);
       });
       body = '<div class="ark-toolbar fun-filter"><select data-ark-fun-bond-type>' + types.map(function (x) { return '<option value="' + x[0] + '"' + (A.funBondType === x[0] ? " selected" : "") + '>' + x[1] + '</option>'; }).join("") + '</select><span class="ark-muted">共 ' + bonds.length + ' / ' + F.bonds.length + ' 个盟约；点击卡片查看完整效果</span></div><div class="fun-grid">' + bonds.map(function (b) {
-        return '<article class="fun-card fun-card-click"><button type="button" class="fun-card-open" data-ark-fun-detail="bond|' + funSafe(b.bondId) + '">' + funImg(b.iconLocal || b.iconUrl, "fun-bond-ico") + '<span class="fun-card-main"><b>' + funSafe(b.name) + '</b><em>' + (b.bondType === 1 ? "盟约" : b.bondType === 2 ? "特殊" : "羁绊") + ' · 激活 ' + funSafe(b.activeCount) + ' 人</em></span><span class="fun-char-arrow">查看 ›</span></button></article>';
+        return '<article class="fun-card fun-card-click"><button type="button" class="fun-card-open" data-ark-fun-detail="bond|' + funSafe(b.bondId) + '">' + funImg(b.iconLocal || b.iconUrl, "fun-bond-ico") + '<span class="fun-card-main"><b>' + funSafe(b.name) + '</b><em>' + (b.bondType === 1 ? "核心盟约" : b.bondType === 2 ? "附加盟约" : "羁绊") + ' · 激活 ' + funSafe(b.activeCount) + ' 人</em></span><span class="fun-char-arrow">查看 ›</span></button></article>';
       }).join("") + '</div>';
     }
     return '<div class="ark-head"><h2>趣味数据</h2><span class="arch-en">森空岛 · 卫戍协议</span></div>' +
@@ -1071,7 +1114,10 @@
     var fdetail = t.closest("[data-ark-fun-detail]");
     if (fdetail) { var fv = String(fdetail.getAttribute("data-ark-fun-detail") || "").split("|"); openFunDetail(fv[0], fv[1]); return; }
     if (t.closest("[data-ark-fun-char-close]")) { closeFunChar(); return; }
-    var funtab = t.closest("[data-ark-fun-tab]"); if (funtab) { A.funTab = funtab.getAttribute("data-ark-fun-tab") || "chars"; A.funQ = ""; A.funProf = "all"; A.funBondType = "all"; render(A.view); return; }
+    var funtab = t.closest("[data-ark-fun-tab]"); if (funtab) { A.funTab = funtab.getAttribute("data-ark-fun-tab") || "chars"; A.funQ = ""; A.funProf = "all"; A.funBondType = "all"; A.funTier = "all"; A.funStratType = "general"; render(A.view); return; }
+    var funtier = t.closest("[data-ark-fun-tier]"); if (funtier) { A.funTier = funtier.getAttribute("data-ark-fun-tier") || "all"; render(A.view); return; }
+    var funst = t.closest("[data-ark-fun-strat-type]"); if (funst) { A.funStratType = funst.getAttribute("data-ark-fun-strat-type") || "general"; render(A.view); return; }
+    var funjump = t.closest("[data-ark-fun-jump-char]"); if (funjump) { var jcid = funjump.getAttribute("data-ark-fun-jump-char"); closeFunChar(); A.funTab = "chars"; A.funQ = ""; A.funProf = "all"; A.funTier = "all"; render(A.view); openFunChar(jcid); return; }
     var riicv = t.closest("[data-ark-riic-view]"); if (riicv) { A.riicView = riicv.getAttribute("data-ark-riic-view") || "grid"; render(A.view); return; }
     var mtab = t.closest("[data-ark-mat-tab]"); if (mtab) { A.matTab = mtab.getAttribute("data-ark-mat-tab") || "stage"; render("mat"); return; }
     var mgo = t.closest("[data-ark-mat-go]"); if (mgo) { A.matTab = "stage"; A.matItem = mgo.getAttribute("data-ark-mat-go"); render("mat"); return; }
