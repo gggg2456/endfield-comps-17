@@ -1349,6 +1349,63 @@
   .fun-tag-img img{width:18px;height:18px;object-fit:contain;display:inline-block}
   @media (max-width:679px){.fun-char-detail-ava{width:80px;height:110px;flex-basis:80px}.fun-gallery{grid-template-columns:repeat(auto-fill,minmax(80px,1fr))}}
 
+
+  /* ================= 游戏专属外观：终末地 / 明日方舟（只改外观，不改内容） ================= */
+  html[data-theme="dark"] body[data-game="endfield"]{
+    --bg:#090D10;--panel:#11171B;--panel2:#171E23;--input-bg:#0C1215;--text2:#C9D5D0;
+    --line:#253039;--line-strong:#3B4A55;--text:#F1F5F2;--muted:#8B9AA0;--dim:#6B7A80;--accent:#D9FF43;
+    --sans:"Bahnschrift","DIN Alternate","Inter","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  }
+  html[data-theme="light"] body[data-game="endfield"]{
+    --bg:#F1F5F1;--panel:#FFFFFF;--panel2:#EAF0EB;--input-bg:#FFFFFF;--text2:#34423B;
+    --line:#D2DDD6;--line-strong:#A8B7AE;--text:#101913;--muted:#506159;--dim:#6F8178;--accent:#3F6F00;
+    --sans:"Bahnschrift","DIN Alternate","Inter","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    color-scheme:light;
+  }
+  body[data-game="endfield"]{
+    background-image:linear-gradient(rgba(217,255,67,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(217,255,67,.035) 1px,transparent 1px);
+    background-size:30px 30px;
+  }
+  html[data-theme="light"] body[data-game="endfield"]{
+    background-image:linear-gradient(rgba(16,25,19,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(16,25,19,.04) 1px,transparent 1px);
+  }
+  body[data-game="endfield"] .admin-sidebar{background:linear-gradient(180deg,var(--panel),var(--bg));border-right:1px solid var(--line)}
+  body[data-game="endfield"] .side-brand{border-bottom:1px solid var(--line);padding-bottom:9px}
+  body[data-game="endfield"] .brand-mark{border-radius:2px;box-shadow:0 0 0 1px var(--accent),0 0 16px rgba(217,255,67,.22)}
+  body[data-game="endfield"] .site-head h1{font-weight:800;letter-spacing:.02em}
+  body[data-game="endfield"] .ark-head,body[data-game="endfield"] .riic-head{position:relative;border-bottom:1px solid var(--line);padding-bottom:9px}
+  body[data-game="endfield"] .ark-head h2::after,body[data-game="endfield"] .riic-head h2::after{content:"";display:block;width:74px;height:3px;background:var(--accent);margin-top:6px;clip-path:polygon(0 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+  body[data-game="endfield"] .nav-item.is-active{background:rgba(217,255,67,.10);border-left:2px solid var(--accent);color:var(--accent)}
+  body[data-game="endfield"] .btn-ghost:hover,body[data-game="endfield"] .btn-ghost.is-active{border-color:var(--accent);color:var(--accent)}
+  body[data-game="endfield"] .ark-card,body[data-game="endfield"] .card,body[data-game="endfield"] .panel{border-radius:0}
+  body[data-game="endfield"] .ark-en,body[data-game="endfield"] .arch-en,body[data-game="endfield"] .brand-en{letter-spacing:.18em}
+  body[data-game="endfield"] .tab.is-active,body[data-game="endfield"] .ark-riic-tabs .is-active{background:rgba(217,255,67,.12);border-color:var(--accent);color:var(--accent)}
+
+  html[data-theme="dark"] body[data-game="arknights"]{
+    --bg:#0B0A0E;--panel:#141318;--panel2:#1C1A21;--input-bg:#0E0D12;--text2:#D3C9BC;
+    --line:#2E2A35;--line-strong:#4A4353;--text:#F6F0E7;--muted:#AAA092;--dim:#807669;--accent:#FF6A1A;
+    --sans:"Bahnschrift","DIN Alternate","Inter","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  }
+  html[data-theme="light"] body[data-game="arknights"]{
+    --bg:#F5F0E8;--panel:#FFFFFF;--panel2:#F1E9DD;--input-bg:#FFFFFF;--text2:#3B3229;
+    --line:#DDD2C3;--line-strong:#BCAE9B;--text:#1C1712;--muted:#62584D;--dim:#8A7D6E;--accent:#C24E00;
+    --sans:"Bahnschrift","DIN Alternate","Inter","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    color-scheme:light;
+  }
+  body[data-game="arknights"]{background-image:repeating-linear-gradient(135deg,rgba(255,106,26,.025) 0 2px,transparent 2px 14px)}
+  html[data-theme="light"] body[data-game="arknights"]{background-image:repeating-linear-gradient(135deg,rgba(120,70,20,.035) 0 2px,transparent 2px 14px)}
+  body[data-game="arknights"] .admin-sidebar{background:linear-gradient(180deg,var(--panel),var(--bg));border-right:2px solid var(--accent)}
+  body[data-game="arknights"] .side-brand{border-bottom:2px solid var(--accent);padding-bottom:9px}
+  body[data-game="arknights"] .brand-mark{filter:drop-shadow(0 0 7px rgba(255,106,26,.5))}
+  body[data-game="arknights"] .site-head h1{font-weight:700;border-left:4px solid var(--accent);padding-left:10px}
+  body[data-game="arknights"] .ark-head,body[data-game="arknights"] .riic-head{position:relative;border-bottom:1px solid var(--line);padding-bottom:9px}
+  body[data-game="arknights"] .ark-head h2::before,body[data-game="arknights"] .riic-head h2::before{content:"";display:inline-block;width:8px;height:20px;background:var(--accent);margin-right:8px;vertical-align:-2px;clip-path:polygon(25% 0,100% 0,75% 100%,0 100%)}
+  body[data-game="arknights"] .nav-item.is-active{border-left:3px solid var(--accent);background:rgba(255,106,26,.12);color:var(--accent)}
+  body[data-game="arknights"] .ark-card,body[data-game="arknights"] .riic-report-sec,body[data-game="arknights"] .panel{border-left:3px solid var(--accent)}
+  body[data-game="arknights"] .btn-ghost:hover,body[data-game="arknights"] .btn-ghost.is-active{border-color:var(--accent);color:var(--accent)}
+  body[data-game="arknights"] .ark-en,body[data-game="arknights"] .arch-en,body[data-game="arknights"] .brand-en{letter-spacing:.16em}
+  body[data-game="arknights"] .ark-riic-tabs .is-active,body[data-game="arknights"] .fun-tabs .is-active{background:rgba(255,106,26,.12);border-color:var(--accent);color:var(--accent)}
+
   /* ---------- reduced motion ---------- */
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.001ms !important;animation-delay:0ms !important;transition-duration:.001ms !important}
