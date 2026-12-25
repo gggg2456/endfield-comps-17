@@ -10691,6 +10691,8 @@
     var a = document.getElementById("ark-bgm"); if (a) { a.addEventListener("play", bgmRefreshUI); a.addEventListener("pause", bgmRefreshUI); a.addEventListener("ended", bgmRefreshUI); a.addEventListener("error", bgmRefreshUI); }
     var sel = document.getElementById("bgm-select");
     if (sel) sel.addEventListener("change", function () { try { localStorage.setItem(bgmGameKey(), sel.value); } catch (e) {} arkBgmPausedByUser = false; bgmApplyTrack(true); });
+    var bbtn = document.getElementById("ark-bgm-ctl");
+    if (bbtn) bbtn.addEventListener("click", function (e) { e.preventDefault(); arkBgmToggle(); });
     var fi = document.getElementById("bgm-file");
     if (fi) fi.addEventListener("change", function () { bgmImportFiles(fi.files); fi.value = ""; });
     bgmLoadUserTracks();
