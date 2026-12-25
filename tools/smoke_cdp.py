@@ -1934,6 +1934,9 @@ def run_checks(env, only):
     do("P0-66", "「更新」按钮：拉取失败回退内嵌快照并提示", p0_66)
 
     def _ensure_home():
+        if cdp.ev("!document.getElementById('view-portal').hidden") is True:
+            cdp.js("var b=document.querySelector('[data-portal-game=\"endfield\"]'); if (b) b.click(); return 1;")
+            cdp.wait_for("!document.getElementById('view-home').hidden", 8)
         if cdp.ev("!document.getElementById('view-home').hidden") is not True:
             cdp.js("var b=document.querySelector('#view-arch .back') || document.querySelector('#view-chars .back'); if (b) b.click(); return 1;")
             cdp.wait_for("!document.getElementById('view-home').hidden", 8)

@@ -1584,11 +1584,17 @@
   @media (max-width:679px){.music-list{grid-template-columns:1fr}}
 
 
-  .ark-bgm-ctl{position:fixed;left:14px;bottom:14px;z-index:210;background:var(--panel);border:1px solid var(--accent);color:var(--accent);font:11px var(--mono);padding:6px 10px;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.35);max-width:calc(100vw - 28px)}
-  .ark-bgm-ctl.is-playing{background:var(--accent);color:#0C0D0F}
-  html[data-theme="light"] .ark-bgm-ctl.is-playing{color:#fff}
-  body[data-game="endfield"] .ark-bgm-ctl{display:none!important}
-  @media (max-width:679px){.ark-bgm-ctl{left:8px;bottom:8px;font-size:10px;padding:5px 8px}}
+  .bgm-ctl{position:fixed;left:14px;bottom:14px;z-index:210;display:flex;align-items:center;gap:4px;max-width:calc(100vw - 28px);background:var(--panel);border:1px solid var(--accent);padding:4px;box-shadow:0 4px 18px rgba(0,0,0,.35)}
+  .bgm-ctl[hidden]{display:none!important}
+  .bgm-ctl button,.bgm-ctl select,.bgm-import-btn{font:10px var(--mono);background:transparent;color:var(--accent);border:1px solid var(--line);padding:4px 6px;cursor:pointer}
+  .bgm-ctl button{white-space:nowrap}
+  .bgm-ctl select{max-width:150px;color:var(--text);background:var(--panel2)}
+  .bgm-import-btn{display:inline-flex;align-items:center;white-space:nowrap}
+  .bgm-import-btn:hover,.bgm-ctl button:hover{border-color:var(--accent)}
+  body.portal-home{padding-left:0!important}
+  body.portal-home #admin-sidebar{display:none!important}
+  body.portal-home #nav-toggle,body.portal-home #nav-overlay{display:none!important}
+  @media (max-width:679px){.bgm-ctl{left:8px;bottom:8px;gap:3px}.bgm-ctl select{max-width:95px;font-size:9px}.bgm-ctl button,.bgm-import-btn{font-size:9px;padding:3px 5px}}
 
   /* ---------- reduced motion ---------- */
   @media (prefers-reduced-motion:reduce){
@@ -1601,7 +1607,11 @@
 <body>
 <a class="skip" href="#main">跳到主要内容</a>
 <audio id="ark-bgm" src="https://res01.hycdn.cn/d813b48bab391fbc484d605bfd45aa6a/6B2EB326/siren/audio/20210323/46dfbba04213a8df54cb21c7a4cc8ac8.mp3" loop preload="metadata"></audio>
-<button id="ark-bgm-ctl" class="ark-bgm-ctl" type="button" hidden title="明日方舟界面背景音乐：生命流">♪ 生命流 · 点击播放</button>
+<div id="bgm-ctl" class="bgm-ctl" hidden>
+  <button id="ark-bgm-ctl" type="button" title="播放 / 暂停背景音乐">♪ 播放</button>
+  <select id="bgm-select" title="切换音乐"></select>
+  <label class="bgm-import-btn" title="导入本地音乐文件">导入音乐<input id="bgm-file" type="file" accept="audio/*" multiple hidden></label>
+</div>
 <div id="update-banner" class="update-banner" role="status" hidden><span class="ub-badge">动态播报</span><div class="ub-track"><span id="update-msg" class="ub-msg"></span></div><button id="update-now" class="ub-go" type="button">立即更新</button><button id="update-dismiss" class="ub-close" type="button" aria-label="关闭播报">×</button></div>
 
 <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="admin-sidebar">☰ 导航</button>
@@ -10500,52 +10510,147 @@
       if (root) root.innerHTML = '<div class="ark-card">明日方舟数据加载失败，请刷新页面重试。</div>';
     });
   }
-  var arkBgmPausedByUser = false;
+  var BGM_BUILTIN = [
+    { id: "sisheng", name: "生命流（默认 · 塞壬唱片）", url: "https://res01.hycdn.cn/d813b48bab391fbc484d605bfd45aa6a/6B2EB326/siren/audio/20210323/46dfbba04213a8df54cb21c7a4cc8ac8.mp3" },
+    { id: "alive", name: "ALIVE（塞壬唱片）", url: "https://res01.hycdn.cn/414ec0a70180b99a54a7807cc5eb8cd1/6B2EB404/siren/audio/20210323/a8e582eb0e91108465cd329071ecdf61.mp3" },
+    { id: "chunxian", name: "春弦（塞壬唱片）", url: "https://res01.hycdn.cn/7d905710322fc55c0c2dfebab56ee3e1/6B2EB408/siren/audio/20210323/969830fd0359e067473b8df8259d1b0a.mp3" }
+  ];
+  var bgmUserTracks = [], bgmDBPromise = null, arkBgmPausedByUser = false;
+  function bgmOpenDB() {
+    if (bgmDBPromise) return bgmDBPromise;
+    bgmDBPromise = new Promise(function (resolve, reject) {
+      if (!window.indexedDB) { reject(new Error("no indexedDB")); return; }
+      var req = indexedDB.open("ef_music_db", 1);
+      req.onupgradeneeded = function () { var db = req.result; if (!db.objectStoreNames.contains("songs")) db.createObjectStore("songs", { keyPath: "id" }); };
+      req.onsuccess = function () { resolve(req.result); };
+      req.onerror = function () { reject(req.error || new Error("db error")); };
+    });
+    return bgmDBPromise;
+  }
+  function bgmLoadUserTracks() {
+    return bgmOpenDB().then(function (db) {
+      return new Promise(function (resolve) {
+        var tx = db.transaction("songs", "readonly"), st = tx.objectStore("songs"), rq = st.getAll();
+        rq.onsuccess = function () {
+          bgmUserTracks = (rq.result || []).map(function (x) { var url = ""; try { url = URL.createObjectURL(x.blob); } catch (e) {} return { id: x.id, name: x.name, url: url, custom: true, size: x.size || 0 }; }).filter(function (x) { return x.url; });
+          resolve();
+        };
+        rq.onerror = function () { resolve(); };
+      });
+    }).catch(function () {}).then(function () { bgmRefreshUI(); });
+  }
+  function bgmAllTracks() { return BGM_BUILTIN.concat(bgmUserTracks); }
+  function bgmGameKey() { return currentGame === "arknights" ? "ef_bgm_sel_ark" : "ef_bgm_sel_endfield"; }
+  function bgmDefaultId() { return "sisheng"; }
+  function bgmSelectedId() { var v = ""; try { v = localStorage.getItem(bgmGameKey()) || ""; } catch (e) {} return v || bgmDefaultId(); }
+  function bgmCurrentTrack() {
+    var all = bgmAllTracks(), id = bgmSelectedId();
+    for (var i = 0; i < all.length; i++) if (all[i].id === id) return all[i];
+    return BGM_BUILTIN[0];
+  }
   function arkBgmEl() { return document.getElementById("ark-bgm"); }
-  function arkBgmUpdateUI() {
-    var a = arkBgmEl(); var b = document.getElementById("ark-bgm-ctl"); if (!b) return;
-    if (currentGame !== "arknights") { b.hidden = true; return; }
-    b.hidden = false;
-    var playing = !!(a && !a.paused && !a.ended);
-    b.textContent = playing ? "♪ 生命流 · 播放中（点击暂停）" : (a && a.error ? "♪ 生命流 · 加载失败（点击重试）" : "♪ 生命流 · 点击播放");
-    b.classList.toggle("is-playing", playing);
+  function bgmRefreshUI() {
+    var box = document.getElementById("bgm-ctl"), sel = document.getElementById("bgm-select"), btn = document.getElementById("ark-bgm-ctl");
+    if (!box) return;
+    var inGame = currentGame === "arknights" || currentGame === "endfield";
+    if (state.view === "portal") inGame = false;
+    box.hidden = !inGame;
+    if (!inGame) return;
+    if (sel) {
+      var cur = bgmSelectedId(), all = bgmAllTracks();
+      sel.innerHTML = all.map(function (t) { return '<option value="' + esc(t.id) + '"' + (t.id === cur ? " selected" : "") + '>' + esc(t.name) + '</option>'; }).join("");
+      if (!all.some(function (t) { return t.id === cur; })) sel.value = bgmDefaultId();
+    }
+    var a = arkBgmEl(); var playing = !!(a && !a.paused && !a.ended);
+    if (btn) btn.textContent = playing ? "❚❚ 暂停" : "▶ 播放";
+  }
+  function arkBgmUpdateUI() { bgmRefreshUI(); }
+  function bgmApplyTrack(autoplay) {
+    var a = arkBgmEl(); if (!a) return;
+    var t = bgmCurrentTrack(); var src = t.url || "";
+    if (a.getAttribute("data-track") !== t.id || a.src !== src) {
+      try { a.pause(); } catch (e) {}
+      a.setAttribute("data-track", t.id);
+      a.src = src;
+      try { a.load(); } catch (e) {}
+    }
+    bgmRefreshUI();
+    if (autoplay && !arkBgmPausedByUser) {
+      try { a.volume = 0.42; } catch (e) {}
+      var pr = a.play();
+      if (pr && pr.catch) pr.catch(function () { bgmRefreshUI(); });
+      setTimeout(bgmRefreshUI, 120);
+    }
   }
   function arkBgmPlay() {
-    if (currentGame !== "arknights" || arkBgmPausedByUser) { arkBgmUpdateUI(); return; }
+    if (currentGame !== "arknights" && currentGame !== "endfield" || state.view === "portal" || arkBgmPausedByUser) { bgmRefreshUI(); return; }
     var a = arkBgmEl(); if (!a) return;
+    var t = bgmCurrentTrack();
+    if (!a.getAttribute("data-track") || a.getAttribute("data-track") !== t.id) { bgmApplyTrack(true); return; }
     try { a.volume = 0.42; } catch (e) {}
-    var pr = a.play();
-    if (pr && pr.catch) pr.catch(function () { arkBgmUpdateUI(); });
-    arkBgmUpdateUI();
-    setTimeout(arkBgmUpdateUI, 120);
+    var pr = a.play(); if (pr && pr.catch) pr.catch(function () { bgmRefreshUI(); });
+    bgmRefreshUI(); setTimeout(bgmRefreshUI, 120);
   }
-  function arkBgmPause() { var a = arkBgmEl(); if (a) { try { a.pause(); } catch (e) {} } arkBgmUpdateUI(); }
+  function arkBgmPause() { var a = arkBgmEl(); if (a) { try { a.pause(); } catch (e) {} } bgmRefreshUI(); }
   function arkBgmToggle() {
     var a = arkBgmEl(); if (!a) return;
     if (!a.paused) { arkBgmPausedByUser = true; arkBgmPause(); return; }
     arkBgmPausedByUser = false; arkBgmPlay();
   }
+  function bgmEnterGame() {
+    arkBgmPausedByUser = false;
+    bgmApplyTrack(true);
+    bgmRefreshUI();
+  }
+  function bgmImportFiles(files) {
+    var arr = Array.prototype.slice.call(files || []); if (!arr.length) return;
+    var ok = 0, fail = 0, firstId = "";
+    bgmOpenDB().then(function (db) {
+      arr.forEach(function (f, i) {
+        if (!/^audio\//i.test(f.type) && !/\.(mp3|m4a|aac|ogg|wav|flac|webm)$/i.test(f.name)) { fail++; return; }
+        var id = "u_" + Date.now().toString(36) + "_" + i + "_" + Math.random().toString(36).slice(2, 6);
+        var name = f.name.replace(/\.[^.]+$/, "");
+        var tx = db.transaction("songs", "readwrite");
+        tx.objectStore("songs").put({ id: id, name: name, blob: f, size: f.size || 0, added: Date.now() });
+        tx.oncomplete = function () { ok++; if (!firstId) firstId = id; };
+        tx.onerror = function () { fail++; };
+      });
+      setTimeout(function () {
+        bgmLoadUserTracks().then(function () {
+          if (firstId) { try { localStorage.setItem(bgmGameKey(), firstId); } catch (e) {} arkBgmPausedByUser = false; bgmApplyTrack(true); }
+          showToast(ok ? ("已导入 " + ok + " 首音乐" + (fail ? "（" + fail + " 个失败）" : "")) : "导入失败：请检查音频文件");
+        });
+      }, 300);
+    }).catch(function () { showToast("当前浏览器不支持本地音乐存储"); });
+  }
+  (function () {
+    var a = document.getElementById("ark-bgm"); if (a) { a.addEventListener("play", bgmRefreshUI); a.addEventListener("pause", bgmRefreshUI); a.addEventListener("ended", bgmRefreshUI); a.addEventListener("error", bgmRefreshUI); }
+    var sel = document.getElementById("bgm-select");
+    if (sel) sel.addEventListener("change", function () { try { localStorage.setItem(bgmGameKey(), sel.value); } catch (e) {} arkBgmPausedByUser = false; bgmApplyTrack(true); });
+    var fi = document.getElementById("bgm-file");
+    if (fi) fi.addEventListener("change", function () { bgmImportFiles(fi.files); fi.value = ""; });
+    bgmLoadUserTracks();
+  })();
   function setGame(game) {
     if (game === "arknights") {
       captureEndfieldShell();
       currentGame = "arknights";
       document.body.dataset.game = "arknights";
+      document.body.classList.remove("portal-home");
       sklandRestoreProfile();
       applyArknightsShell();
       renderSidebarAccount();
       if (window.__ARK_APP__) window.__ARK_APP__.show(); else ensureArkLoaded(function () { if (currentGame === "arknights" && window.__ARK_APP__) window.__ARK_APP__.show(); });
       setTimeout(checkArkDataUpdate, 300);
-      arkBgmPausedByUser = false;
-      arkBgmPlay();
-      arkBgmUpdateUI();
+      bgmEnterGame();
       updateNav("home");
       document.title = "明日方舟 · 工具";
     } else {
       currentGame = "endfield";
       document.body.dataset.game = "endfield";
+      document.body.classList.remove("portal-home");
       sklandRestoreProfile();
       if (window.__ARK_APP__) window.__ARK_APP__.hide();
-      arkBgmPause();
       restoreEndfieldShell();
       var a2 = document.getElementById("view-arknights"); if (a2) { a2.hidden = true; a2.classList.remove("is-active"); }
       var target = state.view || "home"; if (target === "arknights" || target === "portal") target = "home";
@@ -10554,6 +10659,7 @@
       $$("#main > .view").forEach(function (x) { if (x.id === "view-arknights") return; var on = x === v2; x.hidden = !on; x.classList.toggle("is-active", on); });
       updateNav(NAV_FOR_VIEW[target] || target || "home");
       renderSidebarAccount();
+      bgmEnterGame();
       document.title = TITLE;
       window.scrollTo(0, 0);
     }
@@ -10598,6 +10704,7 @@
 
   function switchView(next, after, navKey) {
     if (NAV_VIEWS.indexOf(next) < 0) return;
+    if (next !== "portal") document.body.classList.remove("portal-home"); else document.body.classList.add("portal-home");
     if (state.view === next) { updateNav(navKey || NAV_FOR_VIEW[next] || "home"); if (after) after(); return; }
     var cur = document.getElementById("view-" + state.view);
     var nxt = document.getElementById("view-" + next);
@@ -11873,6 +11980,8 @@
       '<p class="ark-note">视频嵌入自 Bilibili 官方账号；若嵌入播放受限，可点「在 B 站打开」观看。官方音乐版权归鹰角网络 / 塞壬唱片所有。</p>';
   }
   function renderPortal() {
+    document.body.classList.add("portal-home");
+    bgmRefreshUI();
     var root = document.getElementById("portal-root"); if (!root) return;
     root.innerHTML = '<div class="portal-hero"><span class="portal-kicker">ARKNIGHTS · ENDFIELD TOOLBOX</span><h1>明日方舟 × 明日方舟：终末地</h1><p>社区工具合集：终末地配队、基建排班、蓝图库、地图与战争回响；明日方舟基建排班、养成计算、公招、技能 Wiki、材料收益与趣味数据。</p></div>' +
       '<div class="portal-games">' +
