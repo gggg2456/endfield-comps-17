@@ -55,16 +55,129 @@
     return out;
   }
   function calcRoomForOp(o, roomLabel) { return (o.base || []).some(function (b) { return b.room === roomLabel; }); }
+  var CALC_SCORE_CACHE = null, CALC_SCORE_FOR = null;
+  function calcSkillPct(text) {
+    var m = String(text || "").match(/\+(\d+(?:\.\d+)?)%/g);
+    if (!m) return 0;
+    var max = 0; m.forEach(function (x) { var v = parseFloat(x.replace(/[+%]/g, "")); if (isFinite(v) && v > max) max = v; });
+    return max;
+  }
+  function calcOpScores() {
+    if (CALC_SCORE_CACHE && CALC_SCORE_FOR === D.operators) return CALC_SCORE_CACHE;
+    var map = {};
+    OPS.forEach(function (o) {
+      var sc = { mfg_record: 0, mfg_gold: 0, mfg_shard: 0, trade: 0, power: 0, control: 0, meeting: 0, training: 0, recycle: 0, dorm: 0, office: 0, workshop: 0 };
+      var any = {};
+      (o.base || []).forEach(function (b) {
+        var room = String(b.room || ""), text = String((b.name || "") + " " + (b.desc || ""));
+        var pct = calcSkillPct(text);
+        if (pct <= 0) return;
+        if (room === "制造站") {
+          var specific = false;
+          if (/作战记录/.test(text)) { sc.mfg_record = Math.max(sc.mfg_record, pct); specific = true; }
+          if (/贵金属|金属工艺|再生能源/.test(text)) { sc.mfg_gold = Math.max(sc.mfg_gold, pct); specific = true; }
+          if (/源石类|源石工艺|地质学/.test(text)) { sc.mfg_shard = Math.max(sc.mfg_shard, pct); specific = true; }
+          if (!specific && /生产力/.test(text)) { sc.mfg_record = Math.max(sc.mfg_record, pct); sc.mfg_gold = Math.max(sc.mfg_gold, pct); sc.mfg_shard = Math.max(sc.mfg_shard, pct); }
+        } else if (room === "贸易站" && /订单获取效率/.test(text)) sc.trade = Math.max(sc.trade, pct);
+        else if (room === "发电站") sc.power = Math.max(sc.power, pct);
+        else if (room === "控制中枢") sc.control = Math.max(sc.control, pct);
+        else if (room === "会客室") sc.meeting = Math.max(sc.meeting, pct);
+        else if (room === "训练室") sc.training = Math.max(sc.training, pct);
+        else if (room === "回收站") sc.recycle = Math.max(sc.recycle, pct);
+        else if (room === "宿舍") sc.dorm = Math.max(sc.dorm, pct);
+        else if (room === "办公室") sc.office = Math.max(sc.office, pct);
+        else if (room === "加工站") sc.workshop = Math.max(sc.workshop, pct);
+      });
+      map[o.name] = sc;
+    });
+    CALC_SCORE_CACHE = map; CALC_SCORE_FOR = D.operators; return map;
+  }
   function calcRecommend() {
-    var m = calcEnsureRooms(); var used = {}; var b = boxOps(); var hasBox = b.length > 0; if (!b.length) b = OPS;
-    calcRoomList().forEach(function (r) {
-      var def = ROOM_DEFS[r.group]; var arr = m[r.key] || [];
-      for (var i = 0; i < arr.length; i++) {
-        var bs = boxSet();
-        var cand = b.filter(function (o) { return !used[o.name] && calcRoomForOp(o, def.room); }).sort(function (a, c) { var ab = bs[a.name] ? 0 : 1, cb = bs[c.name] ? 0 : 1; if (ab !== cb) return ab - cb; return (c.rarity - a.rarity) || (c.base.length - a.base.length); });
-        var pick = cand[0] || null;
-        if (!pick) pick = b.filter(function (o) { return !used[o.name]; }).sort(function (a, c) { var ab = bs[a.name] ? 0 : 1, cb = bs[c.name] ? 0 : 1; if (ab !== cb) return ab - cb; return c.rarity - a.rarity; })[0] || OPS.filter(function (o) { return !used[o.name]; }).sort(function (a, c) { return c.rarity - a.rarity; })[0] || null;
+    var m = calcEnsureRooms(); var used = {}; var scores = calcOpScores(); var box = boxSet(); var hasBox = boxOps().length > 0;
+    var allOps = OPS.slice();
+    function roomKey(group) { return group === "mfg" ? "制造站" : group === "trade" ? "贸易站" : group === "power" ? "发电站" : group === "control" ? "控制中枢" : group === "meeting" ? "会客室" : group === "training" ? "训练室" : group === "recycle" ? "回收站" : group === "dorm" ? "宿舍" : group === "office" ? "办公室" : group === "workshop" ? "加工站" : ""; }
+    function hasRoom(o, room) { return (o.base || []).some(function (b) { return b.room === room; }); }
+    function candPool(room, key) {
+      var list = allOps.filter(function (o) { return !used[o.name] && hasRoom(o, room); });
+      list.sort(function (a, b) {
+        var sa = (scores[a.name] && scores[a.name][key]) || 0, sb = (scores[b.name] && scores[b.name][key]) || 0;
+        if (sb !== sa) return sb - sa;
+        var ba = box[a.name] ? 0 : 1, bb = box[b.name] ? 0 : 1; if (ba !== bb) return ba - bb;
+        return (b.rarity - a.rarity) || (b.base.length - a.base.length);
+      });
+      return list;
+    }
+    function takeBest(room, key, preferBox) {
+      var pool = candPool(room, key);
+      if (!pool.length) return null;
+      if (preferBox && hasBox) { var b = pool.filter(function (o) { return box[o.name]; }); if (b.length) pool = b; }
+      return pool[0];
+    }
+    var rooms = calcRoomList();
+    // 1) 制造站：先决定每个站产物，再取该产物得分最高的干员（Box 优先，Box 不足用全干员）
+    var mfgRooms = rooms.filter(function (r) { return r.group === "mfg"; });
+    var mfgProds = [["作战记录", "mfg_record"], ["赤金", "mfg_gold"], ["源石碎片", "mfg_shard"]];
+    mfgRooms.forEach(function (r) {
+      var def = ROOM_DEFS[r.group]; var arr = m[r.key] || []; while (arr.length < def.slots) arr.push("");
+      var bestProd = null, bestNames = null, bestScore = -1;
+      mfgProds.forEach(function (pr) {
+        var tmpUsed = {}; var names = []; var total = 0;
+        for (var i = 0; i < def.slots; i++) {
+          var pool = allOps.filter(function (o) { return !used[o.name] && !tmpUsed[o.name] && hasRoom(o, "制造站"); });
+          var sb = [], so = [];
+          pool.forEach(function (o) { (((box[o.name] && hasBox) ? sb : so)).push(o); });
+          function sortBy(p) { p.sort(function (a, b) { var sa = (scores[a.name] && scores[a.name][pr[1]]) || 0, sb2 = (scores[b.name] && scores[b.name][pr[1]]) || 0; if (sb2 !== sa) return sb2 - sa; return (b.rarity - a.rarity) || (b.base.length - a.base.length); }); return p; }
+          var pick = sortBy(sb)[0] || sortBy(so)[0] || null;
+          if (!pick) break;
+          var sv = (scores[pick.name] && scores[pick.name][pr[1]]) || 0;
+          if (sv <= 0 && pr[0] !== "作战记录") continue;
+          tmpUsed[pick.name] = 1; names.push(pick.name); total += sv;
+        }
+        if (names.length > bestScore) { bestScore = total + names.length * 0.001; bestProd = pr; bestNames = names; }
+        else if (names.length === 0 && !bestProd) { bestProd = pr; bestNames = []; }
+      });
+      if (bestProd) {
+        var names = bestNames || [];
+        for (var i = 0; i < def.slots; i++) {
+          var nm = names[i]; if (!nm) {
+            var pool2 = allOps.filter(function (o) { return !used[o.name] && hasRoom(o, "制造站"); });
+            pool2.sort(function (a, b) { var ba = box[a.name] ? 0 : 1, bb = box[b.name] ? 0 : 1; if (ba !== bb) return ba - bb; return (b.rarity - a.rarity); });
+            nm = pool2[0] ? pool2[0].name : "";
+          }
+          arr[i] = nm; if (nm) used[nm] = 1;
+        }
+      }
+      m[r.key] = arr;
+    });
+    // 2) 贸易站
+    rooms.filter(function (r) { return r.group === "trade"; }).forEach(function (r) {
+      var def = ROOM_DEFS[r.group]; var arr = m[r.key] || []; while (arr.length < def.slots) arr.push("");
+      for (var i = 0; i < def.slots; i++) {
+        var pick = takeBest("贸易站", "trade", true);
+        if (!pick) { var anyB = allOps.filter(function (o) { return !used[o.name]; }).sort(function (a, b) { var ba = box[a.name] ? 0 : 1, bb = box[b.name] ? 0 : 1; if (ba !== bb) return ba - bb; return b.rarity - a.rarity; })[0]; pick = anyB || null; }
         arr[i] = pick ? pick.name : ""; if (pick) used[pick.name] = 1;
+      }
+      m[r.key] = arr;
+    });
+    // 3) 其他房间：优先对应房间技能，其次补位
+    rooms.forEach(function (r) {
+      if (r.group === "mfg" || r.group === "trade") return;
+      var def = ROOM_DEFS[r.group]; var arr = m[r.key] || []; while (arr.length < def.slots) arr.push("");
+      var room = roomKey(r.group), key = r.group;
+      for (var i = 0; i < def.slots; i++) {
+        var pick = takeBest(room, key, true);
+        if (!pick) { var anyB2 = allOps.filter(function (o) { return !used[o.name]; }).sort(function (a, b) { var ba = box[a.name] ? 0 : 1, bb = box[b.name] ? 0 : 1; if (ba !== bb) return ba - bb; return b.rarity - a.rarity; })[0]; pick = anyB2 || null; }
+        arr[i] = pick ? pick.name : ""; if (pick) used[pick.name] = 1;
+      }
+      m[r.key] = arr;
+    });
+    // 4) 仍有空位时，用剩余干员兜底填满（优先 Box）
+    rooms.forEach(function (r) {
+      var def = ROOM_DEFS[r.group]; var arr = m[r.key] || []; while (arr.length < def.slots) arr.push("");
+      for (var i = 0; i < def.slots; i++) {
+        if (arr[i]) continue;
+        var rest = allOps.filter(function (o) { return !used[o.name]; }).sort(function (a, b) { var ba = box[a.name] ? 0 : 1, bb = box[b.name] ? 0 : 1; if (ba !== bb) return ba - bb; return (b.rarity - a.rarity) || (b.base.length - a.base.length); });
+        if (rest[0]) { arr[i] = rest[0].name; used[rest[0].name] = 1; }
       }
       m[r.key] = arr;
     });
