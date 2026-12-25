@@ -783,9 +783,15 @@
       .trim();
   }
   function funSafe(v) { return esc(v == null ? "" : String(v)); }
+  function funSrc(url) {
+    var u = String(url || "").trim(); if (!u) return "";
+    if (/^data:/i.test(u) || /^images\//i.test(u)) return u;
+    if (/^https?:\/\//i.test(u)) return "https://wsrv.nl/?url=" + encodeURIComponent(u.replace(/^https?:\/\//i, ""));
+    return u;
+  }
   function funImg(url, cls) {
     if (!url) return "";
-    return '<img class="' + (cls || "fun-ico") + '" src="' + funSafe(url) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">';
+    return '<img class="' + (cls || "fun-ico") + '" src="' + funSafe(funSrc(url)) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">';
   }
   function funSectionDesc(text) { return text ? '<div class="fun-desc">' + funSafe(funText(text)).replace(/\n/g, "<br>") + '</div>' : ""; }
   function funTime(v) {
@@ -884,12 +890,12 @@
     var pn = FUN_PROF[c.charProfession] || c.charProfession || "—";
     var imgs = funCharImages(c);
     var gallery = '<div class="fun-gallery">' + imgs.map(function (im) {
-      return '<a class="fun-gallery-item" href="' + funSafe(im.url) + '" target="_blank" rel="noopener"><img src="' + funSafe(im.url) + '" alt="' + funSafe(im.label) + '" loading="lazy" onerror="this.parentNode.style.display=\'none\'"><span>' + funSafe(im.label) + '</span></a>';
+      return '<a class="fun-gallery-item" href="' + funSafe(funSrc(im.url)) + '" target="_blank" rel="noopener"><img src="' + funSafe(funSrc(im.url)) + '" alt="' + funSafe(im.label) + '" loading="lazy" onerror="this.parentNode.style.display=\'none\'"><span>' + funSafe(im.label) + '</span></a>';
     }).join("") + '</div>';
     var traits = (c.traits || []).map(function (t) { return '<div class="fun-trait"><b>' + funSafe(t.traitType || "") + '</b> ' + funSectionDesc(t.traitDesc) + '</div>'; }).join("");
-    var skills = (c.skills || []).map(function (sk) { return '<span class="fun-tag fun-tag-img">' + (sk.iconUrl ? '<img src="' + funSafe(sk.iconUrl) + '" alt="" loading="lazy" onerror="this.remove()">' : '') + funSafe(sk.name || sk.skillId || "") + '</span>'; }).join("");
-    var mods = (c.modules || []).map(function (md) { return '<span class="fun-tag fun-tag-img">' + (md.icon && md.icon.type ? '<img src="' + funSafe(md.icon.type) + '" alt="" loading="lazy" onerror="this.remove()">' : '') + funSafe(md.name || md.moduleId || "") + '</span>'; }).join("");
-    var bonds = (c.bonds || []).map(function (b) { return '<span class="fun-tag fun-tag-img">' + (b.iconUrl ? '<img src="' + funSafe(b.iconUrl) + '" alt="" loading="lazy" onerror="this.remove()">' : '') + funSafe(b.name || b.bondId || "") + '</span>'; }).join("");
+    var skills = (c.skills || []).map(function (sk) { return '<span class="fun-tag fun-tag-img">' + (sk.iconUrl ? '<img src="' + funSafe(funSrc(sk.iconUrl)) + '" alt="" loading="lazy" onerror="this.remove()">' : '') + funSafe(sk.name || sk.skillId || "") + '</span>'; }).join("");
+    var mods = (c.modules || []).map(function (md) { return '<span class="fun-tag fun-tag-img">' + (md.icon && md.icon.type ? '<img src="' + funSafe(funSrc(md.icon.type)) + '" alt="" loading="lazy" onerror="this.remove()">' : '') + funSafe(md.name || md.moduleId || "") + '</span>'; }).join("");
+    var bonds = (c.bonds || []).map(function (b) { return '<span class="fun-tag fun-tag-img">' + (b.iconUrl ? '<img src="' + funSafe(funSrc(b.iconUrl)) + '" alt="" loading="lazy" onerror="this.remove()">' : '') + funSafe(b.name || b.bondId || "") + '</span>'; }).join("");
     return '<div class="modal-box fun-char-modal-box"><button class="modal-close" type="button" data-ark-fun-char-close="1" aria-label="关闭">关闭</button>' +
       '<div class="fun-char-detail-head">' + funImg(c.halfBodyUrl || c.avatarUrl, "fun-char-detail-ava") + '<div><h3>' + funSafe(c.name) + '</h3><p class="fun-note">' + funSafe(pn) + ' · ' + funSafe(c.charId || '') + ' · 商店 ' + funSafe(c.shopLevel) + ' 级 · 售价 ' + funSafe(c.purchasePrice) + '</p></div></div>' +
       '<h4 class="fun-detail-h">图片（' + imgs.length + '）</h4>' + (gallery || '<p class="fun-note">暂无图片</p>') +
