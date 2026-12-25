@@ -835,7 +835,7 @@
     (F.bonds || []).forEach(function (x) { bondMap[x.bondId] = x; });
     (F.chars || []).forEach(function (x) { charMap[x.charId] = x; });
     (F.items || []).forEach(function (x) { itemMap[x.itemId] = x; });
-    var badges = (career.bandBadges || []).map(function (b) { var st = stratMap[b.id] || {}; return '<span class="fun-personal-badge">' + funImg(st.iconUrl || b.badgeUrl, "fun-badge-ico") + '<span>' + funSafe(st.name || b.id) + (b.masterVictor ? ' · 大师' : '') + '</span></span>'; }).join("");
+    var badges = (career.bandBadges || []).map(function (b) { var st = stratMap[b.id] || {}; return '<span class="fun-personal-badge">' + funImg(st.iconLocal || st.iconUrl || b.badgeUrl, "fun-badge-ico") + '<span>' + funSafe(st.name || b.id) + (b.masterVictor ? ' · 大师' : '') + '</span></span>'; }).join("");
     var tc = career.titleTypeCnt || {}; var titleStats = FUN_TITLE_KEYS.map(function (x) { var v = Number(tc[x[0]] || 0); return '<div class="fun-title-row"><span>' + x[1] + '</span><b>' + v + '</b></div>'; }).join("");
     var titlesHtml = ["normalTitles", "specialTitles"].map(function (k) {
       var arr = career[k]; if (!Array.isArray(arr) || !arr.length) return "";
@@ -849,10 +849,10 @@
         var c = charMap[op.charId] || {}; var sk = (c.skills || []).find(function (s) { return s.skillId === op.skillId; }) || {};
         var md = (c.modules || []).find(function (m) { return m.moduleId === op.moduleId; }) || {};
         var eq = (op.equips || []).map(function (e) { var it = itemMap[e.itemId || e.equipId || e] || {}; return funSafe(it.name || e.itemId || e.equipId || ""); }).filter(Boolean).join("、");
-        return '<span class="fun-op" title="' + funSafe((sk.name || "") + " " + (md.name || "") + (eq ? " · " + eq : "")) + '">' + funImg(c.avatarUrl || op.avatarUrl, "fun-op-ava") + '<span>' + funSafe(c.name || op.charId) + '</span></span>';
+        return '<span class="fun-op" title="' + funSafe((sk.name || "") + " " + (md.name || "") + (eq ? " · " + eq : "")) + '">' + funImg(c.avatarLocal || c.avatarUrl || op.avatarUrl, "fun-op-ava") + '<span>' + funSafe(c.name || op.charId) + '</span></span>';
       }).join("");
       var bonds = (r.bondInfo || []).map(function (b) { var bd = bondMap[b.bondId] || {}; return '<span class="fun-tag">' + funSafe(bd.name || b.bondId) + (b.layer != null ? " 层" + funSafe(b.layer) : "") + (b.activate ? " · 激活" : "") + '</span>'; }).join("");
-      return '<details class="fun-card fun-record"><summary>' + (st.iconUrl ? funImg(st.iconUrl, "fun-strategy-ico") : '') +
+      return '<details class="fun-card fun-record"><summary>' + ((st.iconLocal || st.iconUrl) ? funImg(st.iconLocal || st.iconUrl, "fun-strategy-ico") : '') +
         '<span class="fun-card-main"><b>' + (unknown ? "结果未知" : ok ? "模拟成功" : "模拟中断") + ' · ' + funSafe(r.modeType || "模式") + ' / ' + funSafe(r.modeDifficulty || "难度") + '</b>' +
         '<em>' + funSafe(funTime(r.gameEndTs) || "时间未知") + (r.passRound != null ? " · 回合 " + funSafe(r.passRound) : "") + ' · 击杀 ' + funSafe(r.killCnt != null ? r.killCnt : "—") + ' · 奖杯 ' + funSafe(r.trophyBefore != null ? r.trophyBefore : "—") + '→' + funSafe(r.trophyAfter != null ? r.trophyAfter : "—") + '</em></span></summary>' +
         '<div class="fun-card-body"><div class="fun-block"><h4>策略</h4><div class="fun-tags">' + (st.name ? '<span class="fun-tag">' + funSafe(st.name) + '</span>' : '<span class="fun-note">未记录</span>') + '</div></div>' +
@@ -870,40 +870,22 @@
       '<div class="ark-card"><h3 class="home-sec">生涯其他字段</h3><div class="fun-kv-grid">' + (scalar || '<span class="fun-note">暂无</span>') + '</div><details class="fun-raw"><summary>查看生涯原始 JSON</summary><pre>' + funSafe(JSON.stringify(career, null, 2)) + '</pre></details></div></div>' +
       '<h3 class="home-sec">对战记录（' + recs.length + '）</h3>' + (cards || '<div class="ark-card">暂无对战记录</div>') + '</div>';
   }
-  function funCharImages(c) {
-    var list = [];
-    function add(url, label) { if (url) list.push({ url: url, label: label || "图片" }); }
-    add(c.halfBodyUrl, "半身像");
-    add(c.avatarUrl, "头像");
-    add(c.professionIconUrl, "职业图标");
-    add(c.subProfessionIconUrl, "分支图标");
-    (c.bonds || []).forEach(function (b) { add(b.iconUrl, "盟约 · " + (b.name || b.bondId || "")); });
-    (c.skills || []).forEach(function (sk) { add(sk.iconUrl, "技能 · " + (sk.name || sk.skillId || "")); });
-    (c.modules || []).forEach(function (md) {
-      if (md.icon && md.icon.type) add(md.icon.type, "模组 · " + (md.name || md.moduleId || ""));
-      if (md.icon && md.icon.shiningColor) add(md.icon.shiningColor, "模组发光 · " + (md.name || md.moduleId || ""));
-    });
-    (c.traits || []).forEach(function (t) { add(t.traitIconUrl, "特性 · " + (t.traitType || "")); });
-    var seen = {}; return list.filter(function (x) { if (seen[x.url]) return false; seen[x.url] = 1; return true; });
-  }
   function funCharModalHTML(c) {
     var pn = FUN_PROF[c.charProfession] || c.charProfession || "—";
-    var imgs = funCharImages(c);
-    var gallery = '<div class="fun-gallery">' + imgs.map(function (im) {
-      return '<a class="fun-gallery-item" href="' + funSafe(funSrc(im.url)) + '" target="_blank" rel="noopener"><img src="' + funSafe(funSrc(im.url)) + '" alt="' + funSafe(im.label) + '" loading="lazy" onerror="this.parentNode.style.display=\'none\'"><span>' + funSafe(im.label) + '</span></a>';
-    }).join("") + '</div>';
-    var traits = (c.traits || []).map(function (t) { return '<div class="fun-trait"><b>' + funSafe(t.traitType || "") + '</b> ' + funSectionDesc(t.traitDesc) + '</div>'; }).join("");
-    var skills = (c.skills || []).map(function (sk) { return '<span class="fun-tag fun-tag-img">' + (sk.iconUrl ? '<img src="' + funSafe(funSrc(sk.iconUrl)) + '" alt="" loading="lazy" onerror="this.remove()">' : '') + funSafe(sk.name || sk.skillId || "") + '</span>'; }).join("");
-    var mods = (c.modules || []).map(function (md) { return '<span class="fun-tag fun-tag-img">' + (md.icon && md.icon.type ? '<img src="' + funSafe(funSrc(md.icon.type)) + '" alt="" loading="lazy" onerror="this.remove()">' : '') + funSafe(md.name || md.moduleId || "") + '</span>'; }).join("");
-    var bonds = (c.bonds || []).map(function (b) { return '<span class="fun-tag fun-tag-img">' + (b.iconUrl ? '<img src="' + funSafe(funSrc(b.iconUrl)) + '" alt="" loading="lazy" onerror="this.remove()">' : '') + funSafe(b.name || b.bondId || "") + '</span>'; }).join("");
+    var photo = c.halfBodyLocal || c.halfBodyUrl || c.avatarLocal || c.avatarUrl || "";
+    var traits = (c.traits || []).slice().sort(function (a, b) { return Number(a.mergeLevel || 0) - Number(b.mergeLevel || 0); });
+    var adv = traits.length ? traits.map(function (t) {
+      var lv = Number(t.mergeLevel || 0);
+      var stage = lv <= 0 ? "进阶 0" : "进阶 " + lv;
+      var meta = [];
+      if (t.evolvePhase != null) meta.push("精英阶段 " + t.evolvePhase);
+      if (t.level != null) meta.push("等级 " + t.level);
+      return '<div class="fun-adv-tier"><div class="fun-adv-head"><b>' + funSafe(stage) + '</b>' + (t.traitType ? '<span class="fun-tag">' + funSafe(t.traitType) + '</span>' : '') + (meta.length ? '<em>' + funSafe(meta.join(" · ")) + '</em>' : '') + '</div>' + funSectionDesc(t.traitDesc) + '</div>';
+    }).join("") : '<p class="fun-note">暂无进阶效果数据</p>';
     return '<div class="modal-box fun-char-modal-box"><button class="modal-close" type="button" data-ark-fun-char-close="1" aria-label="关闭">关闭</button>' +
-      '<div class="fun-char-detail-head">' + funImg(c.halfBodyUrl || c.avatarUrl, "fun-char-detail-ava") + '<div><h3>' + funSafe(c.name) + '</h3><p class="fun-note">' + funSafe(pn) + ' · ' + funSafe(c.charId || '') + ' · 商店 ' + funSafe(c.shopLevel) + ' 级 · 售价 ' + funSafe(c.purchasePrice) + '</p></div></div>' +
-      '<h4 class="fun-detail-h">图片（' + imgs.length + '）</h4>' + (gallery || '<p class="fun-note">暂无图片</p>') +
-      (traits ? '<div class="fun-block"><h4>特性 / 效果</h4>' + traits + '</div>' : '') +
-      (skills ? '<div class="fun-block"><h4>技能</h4><div class="fun-tags">' + skills + '</div></div>' : '') +
-      (mods ? '<div class="fun-block"><h4>模组</h4><div class="fun-tags">' + mods + '</div></div>' : '') +
-      (bonds ? '<div class="fun-block"><h4>盟约</h4><div class="fun-tags">' + bonds + '</div></div>' : '') +
-      '<details class="fun-raw"><summary>查看干员原始 JSON</summary><pre>' + funSafe(JSON.stringify(c, null, 2)) + '</pre></details></div>';
+      '<div class="fun-char-detail-head"><h3>' + funSafe(c.name) + '</h3><p class="fun-note">' + funSafe(pn) + ' · 商店 ' + funSafe(c.shopLevel) + ' 级 · 售价 ' + funSafe(c.purchasePrice) + '</p></div>' +
+      '<div class="fun-char-photo-wrap">' + funImg(photo, "fun-char-photo") + '</div>' +
+      '<h4 class="fun-detail-h">进阶</h4><div class="fun-adv-list">' + adv + '</div></div>';
   }
   function openFunChar(charId) {
     var F = window.__ARK_FUN__; if (!F) return;
@@ -918,6 +900,7 @@
     var season = (F.season || [])[0] || {}; var vi = F.versionInfo || {};
     var funBr = window.__SKLAND_BRIDGE__; if (funBr && funBr.loggedIn && funBr.loggedIn() && !A.funPersonal && !A.funPersonalLoading && !A.funPersonalTried) setTimeout(function () { fetchFunPersonal(false); }, 30);
     var tab = A.funTab || "chars";
+    var funCharsByCid = {}; (F.chars || []).forEach(function (x) { funCharsByCid[x.charId] = x; });
     var tabs = [["chars", "干员", F.chars.length], ["items", "道具", F.items.length], ["strategies", "策略", F.strategies.length], ["bonds", "盟约", F.bonds.length]];
     var q = (A.funQ || "").trim().toLowerCase();
     function hit(arr) { if (!q) return true; return arr.join(" ").toLowerCase().indexOf(q) >= 0; }
@@ -934,21 +917,17 @@
       body = '<div class="ark-toolbar fun-filter"><select data-ark-fun-prof><option value="all">全部职业</option>' + Object.keys(profs).map(function (p) { return '<option value="' + funSafe(p) + '"' + (A.funProf === p ? " selected" : "") + '>' + funSafe(p) + '</option>'; }).join("") + '</select><span class="ark-muted">共 ' + list.length + ' / ' + F.chars.length + ' 名干员</span></div>' +
         '<div class="fun-grid fun-grid-char">' + list.map(function (c) {
           var pn = FUN_PROF[c.charProfession] || c.charProfession || "—";
-          var bondNames = (c.bonds || []).map(function (b) { return b.name || ""; }).filter(Boolean).join("、");
-          var traits = (c.traits || []).map(function (t) { return '<div class="fun-trait"><b>' + funSafe(t.traitType || "") + '</b> ' + funSectionDesc(t.traitDesc) + '</div>'; }).join("");
-          var skills = (c.skills || []).map(function (x) { return '<span class="fun-tag">' + funSafe(x.name || "") + '</span>'; }).join("");
-          var mods = (c.modules || []).map(function (m) { return '<span class="fun-tag">' + funSafe(m.name || "") + '</span>'; }).join("");
-          return '<article class="fun-card fun-char-card"><button type="button" class="fun-char-open" data-ark-fun-char="' + funSafe(c.charId) + '">' + funImg(c.avatarUrl, "fun-char-ava") + '<span class="fun-card-main"><b>' + funSafe(c.name) + '</b><em>' + funSafe(pn) + ' · 商店' + funSafe(c.shopLevel) + '级 · 售价 ' + funSafe(c.purchasePrice) + '</em><span class="fun-card-sub">' + funSafe(bondNames || "无盟约") + '</span></span><span class="fun-char-arrow">查看 ›</span></button></article>';
+          return '<article class="fun-card fun-char-card"><button type="button" class="fun-char-open" data-ark-fun-char="' + funSafe(c.charId) + '">' + funImg(c.avatarLocal || c.avatarUrl, "fun-char-ava") + '<span class="fun-card-main"><b>' + funSafe(c.name) + '</b><em>' + funSafe(pn) + ' · 商店' + funSafe(c.shopLevel) + '级 · 售价 ' + funSafe(c.purchasePrice) + '</em></span><span class="fun-char-arrow">查看 ›</span></button></article>';
         }).join("") + '</div>';
     } else if (tab === "items") {
       var items = F.items.filter(function (it) { return hit([it.name, it.effectDesc]); });
       body = '<div class="ark-muted" style="margin:4px 0">共 ' + items.length + ' / ' + F.items.length + ' 件道具；点击展开效果</div><div class="fun-grid">' + items.map(function (it) {
-        return '<details class="fun-card"><summary>' + funImg(it.iconUrl, "fun-item-ico") + '<span class="fun-card-main"><b>' + funSafe(it.name) + '</b><em>商店 ' + funSafe(it.shopLevel) + ' 级 · 价格 ' + funSafe(it.purchasePrice) + (it.cannotPurchase ? " · 不可购买" : "") + '</em></span></summary><div class="fun-card-body">' + funSectionDesc(it.effectDesc) + '</div></details>';
+        return '<details class="fun-card"><summary>' + funImg(it.iconLocal || it.iconUrl, "fun-item-ico") + '<span class="fun-card-main"><b>' + funSafe(it.name) + '</b><em>商店 ' + funSafe(it.shopLevel) + ' 级 · 价格 ' + funSafe(it.purchasePrice) + (it.cannotPurchase ? " · 不可购买" : "") + '</em></span></summary><div class="fun-card-body">' + funSectionDesc(it.effectDesc) + '</div></details>';
       }).join("") + '</div>';
     } else if (tab === "strategies") {
       var sts = F.strategies.filter(function (x) { return hit([x.name, x.initiatorName, x.effect]); });
       body = '<div class="ark-muted" style="margin:4px 0">共 ' + sts.length + ' / ' + F.strategies.length + ' 个策略；点击展开效果</div><div class="fun-grid">' + sts.map(function (x) {
-        return '<details class="fun-card"><summary>' + funImg(x.iconUrl, "fun-strategy-ico") + '<span class="fun-card-main"><b>' + funSafe(x.name) + '</b><em>发起人：' + funSafe(x.initiatorName || "—") + ' · 生命 ' + funSafe(x.hp) + '</em></span></summary><div class="fun-card-body">' + funSectionDesc(x.effect) + '</div></details>';
+        return '<details class="fun-card"><summary>' + funImg(x.iconLocal || x.iconUrl, "fun-strategy-ico") + '<span class="fun-card-main"><b>' + funSafe(x.name) + '</b><em>发起人：' + funSafe(x.initiatorName || "—") + ' · 生命 ' + funSafe(x.hp) + '</em></span></summary><div class="fun-card-body">' + funSectionDesc(x.effect) + '</div></details>';
       }).join("") + '</div>';
     } else {
       var types = [["all", "全部盟约"], ["1", "盟约"], ["2", "特殊"]];
@@ -958,8 +937,8 @@
         return hit([b.name, b.effect, names]);
       });
       body = '<div class="ark-toolbar fun-filter"><select data-ark-fun-bond-type>' + types.map(function (x) { return '<option value="' + x[0] + '"' + (A.funBondType === x[0] ? " selected" : "") + '>' + x[1] + '</option>'; }).join("") + '</select><span class="ark-muted">共 ' + bonds.length + ' / ' + F.bonds.length + ' 个盟约</span></div><div class="fun-grid">' + bonds.map(function (b) {
-        var members = (b.chars || []).map(function (c) { var name = c.name || (BY[c.charId] || {}).name || c.charId || ""; return '<span class="fun-op">' + funImg(c.avatarUrl, "fun-op-ava") + '<span>' + funSafe(name) + '</span></span>'; }).join("");
-        return '<details class="fun-card"><summary>' + funImg(b.iconUrl, "fun-bond-ico") + '<span class="fun-card-main"><b>' + funSafe(b.name) + '</b><em>' + (b.bondType === 1 ? "盟约" : b.bondType === 2 ? "特殊" : "羁绊") + ' · 激活 ' + funSafe(b.activeCount) + ' 人</em></span></summary><div class="fun-card-body">' + funSectionDesc(b.effect) + (members ? '<div class="fun-block"><h4>相关干员（' + (b.chars || []).length + '）</h4><div class="fun-ops">' + members + '</div></div>' : '') + '</div></details>';
+        var members = (b.chars || []).map(function (c) { var name = c.name || (BY[c.charId] || {}).name || c.charId || ""; return '<span class="fun-op">' + funImg(c.avatarLocal || c.avatarUrl, "fun-op-ava") + '<span>' + funSafe(name) + '</span></span>'; }).join("");
+        return '<details class="fun-card"><summary>' + funImg(b.iconLocal || b.iconUrl, "fun-bond-ico") + '<span class="fun-card-main"><b>' + funSafe(b.name) + '</b><em>' + (b.bondType === 1 ? "盟约" : b.bondType === 2 ? "特殊" : "羁绊") + ' · 激活 ' + funSafe(b.activeCount) + ' 人</em></span></summary><div class="fun-card-body">' + funSectionDesc(b.effect) + (members ? '<div class="fun-block"><h4>相关干员（' + (b.chars || []).length + '）</h4><div class="fun-ops">' + members + '</div></div>' : '') + '</div></details>';
       }).join("") + '</div>';
     }
     return '<div class="ark-head"><h2>趣味数据</h2><span class="arch-en">森空岛 · 卫戍协议</span></div>' +
