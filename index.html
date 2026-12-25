@@ -10263,7 +10263,7 @@
     if (cb) efArkCbs.push(cb);
     if (efArkLoading) return;
     efArkLoading = true;
-    loadEfScript("arknights-data.js").then(function () { return loadEfScript("arknights.js"); }).then(function () {
+    loadEfScript("arknights-data.js?v=20261225b").then(function () { return loadEfScript("arknights.js?v=20261225b"); }).then(function () {
       efArkLoading = false; var cbs = efArkCbs.slice(); efArkCbs = [];
       cbs.forEach(function (f) { try { f(); } catch (e) {} });
     }).catch(function () {

@@ -932,7 +932,7 @@
     if (window.__ARK_FUN__ || arkFunDataLoading) return;
     arkFunDataLoading = true;
     var sc = document.createElement("script");
-    sc.src = "arknights-fun-data.js";
+    sc.src = "arknights-fun-data.js?v=20261225b";
     sc.onload = function () { arkFunDataLoading = false; if (A.view === "fun") render("fun"); };
     sc.onerror = function () { arkFunDataLoading = false; var root = document.getElementById("ark-root-fun"); if (root) root.innerHTML = '<div class="ark-head"><h2>趣味数据</h2><span class="arch-en">森空岛 · 卫戍协议</span></div><div class="ark-card">趣味数据加载失败，请刷新重试。</div>'; };
     document.body.appendChild(sc);
