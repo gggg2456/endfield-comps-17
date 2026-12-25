@@ -1513,6 +1513,32 @@
   html[data-theme="light"] .map-open-btn{color:#fff}
   @media (max-width:679px){.map-source-row{grid-template-columns:1fr}}
 
+
+  .comps-mode-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+  .comps-mode-tabs .btn-ghost.is-active{border-color:var(--accent);color:var(--accent);background:rgba(124,196,255,.10)}
+  .comps-box-similar{margin:4px 0 16px}
+  .sim-top{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:4px 0 10px;font:11px var(--mono);color:var(--dim)}
+  .sim-top b{color:var(--text);font-size:13px}
+  .sim-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+  .sim-card{border:1px solid var(--line);background:var(--panel);padding:12px;display:flex;flex-direction:column;gap:8px}
+  .sim-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+  .sim-head>div:first-child{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .sim-style{font:10px var(--mono);color:var(--accent)}
+  .sim-head b{font-size:14px;color:var(--text)}
+  .sim-head em{font:10px var(--mono);color:var(--dim);font-style:normal}
+  .sim-bar{width:64px;flex:0 0 64px;height:7px;background:var(--panel2);border:1px solid var(--line);overflow:hidden;margin-top:4px}
+  .sim-bar i{display:block;height:100%;background:var(--accent)}
+  .sim-ops{display:flex;flex-wrap:wrap;gap:5px}
+  .sim-op{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);background:var(--panel2);padding:2px 6px 2px 2px;font:10px var(--mono);color:var(--text2)}
+  .sim-op img{width:24px;height:24px;border-radius:50%;object-fit:cover;background:#0E1012}
+  .sim-op.is-miss{opacity:.5;border-style:dashed}
+  .sim-op.is-miss em{color:#F0CE8A;font-style:normal}
+  .sim-op.is-flex{border-style:dashed;color:var(--dim)}
+  .sim-miss{font:11px var(--mono);color:#F0CE8A;margin:0}
+  .sim-ok{font:11px var(--mono);color:var(--accent);margin:0}
+  .sim-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:6px;border-top:1px solid var(--line);font:10px var(--mono);color:var(--dim)}
+  @media (max-width:679px){.sim-grid{grid-template-columns:1fr}}
+
   /* ---------- reduced motion ---------- */
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.001ms !important;animation-delay:0ms !important;transition-duration:.001ms !important}
@@ -1579,7 +1605,12 @@
 
   <section id="view-comps" class="view" aria-label="配队" hidden>
     <div id="box-bar-home" class="boxbar"></div>
+    <div class="comps-mode-tabs" role="tablist" aria-label="配队模式">
+      <button class="btn-ghost is-active" type="button" role="tab" aria-selected="true" data-comps-mode="main">主流配队</button>
+      <button class="btn-ghost" type="button" role="tab" aria-selected="false" data-comps-mode="box">按我的 Box 找相似配队</button>
+    </div>
     <p id="comps-style-filter" class="plan-note" hidden></p>
+    <div id="comps-box-similar" class="comps-box-similar" hidden></div>
     <div class="grid" id="grid">
       <p class="loading">正在读取 comps.json…</p>
     </div>
@@ -10005,9 +10036,28 @@
 
   /* ---------- 配队页（view-comps） ---------- */
   var compsStyle = "all";
+  var compsMode = "main";
   function renderComps() {
     var grid = $("#grid");
     if (!grid) return;
+    var modeBtns = document.querySelectorAll("[data-comps-mode]");
+    Array.prototype.forEach.call(modeBtns, function (b) { var on = b.getAttribute("data-comps-mode") === compsMode; b.classList.toggle("is-active", on); b.setAttribute("aria-selected", on ? "true" : "false"); });
+    var boxWrap = $("#comps-box-similar");
+    var charsEntry = $("#open-chars");
+    var roster = $("#roster-block");
+    var styleBar = $("#comps-style-filter");
+    if (compsMode === "box") {
+      grid.hidden = true;
+      if (charsEntry) charsEntry.hidden = true;
+      if (roster) roster.hidden = true;
+      if (styleBar) styleBar.hidden = true;
+      if (boxWrap) { boxWrap.hidden = false; renderBoxSimilar(); }
+      return;
+    }
+    grid.hidden = false;
+    if (charsEntry) charsEntry.hidden = false;
+    if (roster) roster.hidden = false;
+    if (boxWrap) boxWrap.hidden = true;
     var list = ((state.data && state.data.archetypes) || []).filter(function (a) { return verifyOK(a.mainComp && a.mainComp.verification); });
     grid.innerHTML = list.map(function (a, i) {
       var n = (a.subComps || []).length;
@@ -10025,6 +10075,51 @@
       btn.addEventListener("click", function () { openArch(btn.dataset.arch); });
     });
     applyCompsStyleFilter();
+  }
+  function renderBoxSimilar() {
+    var wrap = $("#comps-box-similar"); if (!wrap) return;
+    var ownedNames = {};
+    ownedFiles.forEach(function (f) {
+      var c = ((state.data && state.data.characters) || []).filter(function (x) { return x.file === f; })[0];
+      if (c) ownedNames[c.name] = 1; else ownedNames[f] = 1;
+    });
+    var ownCount = Object.keys(ownedNames).length;
+    if (!ownCount) {
+      wrap.innerHTML = '<div class="ark-card"><h3 class="home-sec">按我的 Box 找相似配队</h3><p class="plan-note">还没有勾选 Box。请先到「BOX & 库存」勾选你拥有的干员（或导入/森空岛同步），再回来查看与你 Box 最接近的主流配队。</p><div class="ark-toolbar"><button class="btn-ghost" type="button" data-comps-goto-box="1">去 BOX &amp; 库存勾选干员</button></div></div>';
+      return;
+    }
+    var chars = ((state.data && state.data.characters) || []);
+    var byName = {}; chars.forEach(function (c) { byName[c.name] = c; });
+    var rows = [];
+    ((state.data && state.data.archetypes) || []).forEach(function (a) {
+      if (!verifyOK(a.mainComp && a.mainComp.verification)) return;
+      var comps = [{ comp: a.mainComp, label: "主方案" }].concat((a.subComps || []).map(function (c) { return { comp: c, label: "副方案" }; }));
+      comps.forEach(function (x) {
+        var c = x.comp; if (!c) return;
+        var ops = (c.ops || []).filter(function (o) { return o && o.kind !== "flex"; }).map(function (o) { return o.ref || (resolveOp(o) || {}).name || o.name || ""; }).filter(Boolean);
+        var flex = (c.ops || []).filter(function (o) { return o && o.kind === "flex"; }).map(function (o) { return o.name || "自由位"; });
+        if (!ops.length) return;
+        var have = ops.filter(function (n) { return ownedNames[n]; });
+        var miss = ops.filter(function (n) { return !ownedNames[n]; });
+        var ratio = have.length / ops.length;
+        rows.push({ style: a, comp: c, label: x.label, ops: ops, flex: flex, have: have, miss: miss, ratio: ratio });
+      });
+    });
+    rows.sort(function (x, y) { return (y.ratio - x.ratio) || (y.have.length - x.have.length) || x.miss.length - y.miss.length; });
+    var cards = rows.map(function (r) {
+      var opsHtml = r.ops.map(function (n) {
+        var c = byName[n] || {}; var own = !!ownedNames[n];
+        return '<span class="sim-op' + (own ? " is-own" : " is-miss") + '"><img src="' + esc(relSrc(c.avatarLocal || c.avatar || "")) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'"><span>' + esc(n) + '</span>' + (own ? '' : '<em>缺</em>') + '</span>';
+      }).join("");
+      if (r.flex.length) opsHtml += r.flex.map(function (n) { return '<span class="sim-op is-flex"><span>' + esc(n) + '</span></span>'; }).join("");
+      var pct = Math.round(r.ratio * 100);
+      return '<article class="sim-card"><div class="sim-head"><div><span class="sim-style">' + esc(r.style.name) + '</span><b>' + esc(r.comp.name || r.label) + '</b><em>' + esc(r.label) + ' · 匹配 ' + r.have.length + '/' + r.ops.length + '（' + pct + '%）</em></div><div class="sim-bar"><i style="width:' + pct + '%"></i></div></div>' +
+        '<div class="sim-ops">' + opsHtml + '</div>' +
+        (r.miss.length ? '<p class="sim-miss">缺少：' + esc(r.miss.join("、")) + '</p>' : '<p class="sim-ok">Box 干员齐全，可直接参考该方案</p>') +
+        '<div class="sim-foot"><span>匹配仅按干员是否拥有，不含练度/武器</span><button class="btn-ghost" type="button" data-comps-open-arch="' + esc(r.style.id) + '">查看配队详情 →</button></div></article>';
+    }).join("");
+    wrap.innerHTML = '<div class="sim-top"><b>我的 Box：' + ownCount + ' 名干员</b><span>按现有 Box 与主流配队的干员重合度从高到低排序</span></div>' + (cards ? '<div class="sim-grid">' + cards + '</div>' : '<div class="ark-card">暂无可匹配的配队数据</div>') +
+      '<p class="ark-note">匹配度 = 你的 Box 中已拥有该方案干员数 / 该方案需求干员数；自由位不计入。相似配队仅作参考，实际强度还与练度、武器、装备和敌人机制有关。</p>';
   }
   function applyCompsStyleFilter() {
     var grid = $("#grid");
@@ -12375,6 +12470,9 @@
       if (navBtn) openNavItem(navBtn);
       return;
     }
+    var cmode = t.closest("[data-comps-mode]"); if (cmode) { compsMode = cmode.getAttribute("data-comps-mode") === "box" ? "box" : "main"; renderComps(); return; }
+    var cbox = t.closest("[data-comps-goto-box]"); if (cbox) { switchView("inventory", function () { renderInventory(); document.title = "BOX & 库存 · 终末地"; }, "inventory"); return; }
+    var carch = t.closest("[data-comps-open-arch]"); if (carch) { openArch(carch.getAttribute("data-comps-open-arch")); return; }
     if (t.closest("[data-comps-clear-style]")) { compsStyle = "all"; if (location.hash.indexOf("#comps") === 0) { try { history.replaceState(null, "", "#comps"); } catch (e) {} } renderComps(); return; }
     var sklandAct = t.closest("[data-skland-action]");
     if (sklandAct) {
