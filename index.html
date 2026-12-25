@@ -1331,6 +1331,24 @@
   .fun-war-diff-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font:11px var(--mono);color:var(--text2);margin-bottom:4px}
   .fun-war-diff-head b{color:var(--text)}
 
+
+  .fun-char-open{display:flex;align-items:center;gap:8px;padding:8px 10px;width:100%;background:transparent;border:0;color:inherit;text-align:left;cursor:pointer;min-height:56px}
+  .fun-char-open:hover{background:var(--panel2)}
+  .fun-char-open .fun-card-main{flex:1}
+  .fun-char-arrow{font:10px var(--mono);color:var(--accent);flex:0 0 auto}
+  .fun-char-modal-box{max-width:720px;width:min(94vw,720px);max-height:88vh;overflow:auto}
+  .fun-char-detail-head{display:flex;align-items:flex-end;gap:12px;margin:4px 0 8px}
+  .fun-char-detail-ava{width:110px;height:150px;object-fit:contain;background:var(--panel2);border:1px solid var(--line);flex:0 0 110px}
+  .fun-char-detail-head h3{margin:0 0 4px;font-size:18px}
+  .fun-detail-h{margin:8px 0 4px;font:10px var(--mono);color:var(--dim);font-weight:400}
+  .fun-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;margin:4px 0 8px}
+  .fun-gallery-item{display:flex;flex-direction:column;align-items:center;gap:3px;border:1px solid var(--line);background:var(--panel2);padding:5px;text-decoration:none;color:var(--text2);min-width:0}
+  .fun-gallery-item img{width:100%;height:74px;object-fit:contain;display:block;background:var(--panel)}
+  .fun-gallery-item span{font:9px var(--mono);color:var(--dim);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .fun-tag-img{display:inline-flex;align-items:center;gap:4px}
+  .fun-tag-img img{width:18px;height:18px;object-fit:contain;display:inline-block}
+  @media (max-width:679px){.fun-char-detail-ava{width:80px;height:110px;flex-basis:80px}.fun-gallery{grid-template-columns:repeat(auto-fill,minmax(80px,1fr))}}
+
   /* ---------- reduced motion ---------- */
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.001ms !important;animation-delay:0ms !important;transition-duration:.001ms !important}
@@ -1446,6 +1464,7 @@
 <div class="modal" id="weapon-modal" role="dialog" aria-modal="true" aria-labelledby="weapon-title" hidden></div>
 <div class="modal" id="box-modal" role="dialog" aria-modal="true" aria-labelledby="box-modal-title" hidden></div>
 <div class="modal" id="plan-modal" role="dialog" aria-modal="true" aria-labelledby="plan-modal-title" hidden></div>
+<div class="modal" id="ark-fun-char-modal" role="dialog" aria-modal="true" aria-label="干员详情" hidden></div>
 <div class="modal" id="skland-modal" role="dialog" aria-modal="true" aria-labelledby="skland-title" hidden></div>
 <div class="modal" id="help-modal" role="dialog" aria-modal="true" aria-labelledby="help-title" hidden></div>
 <div class="modal" id="skland-legal-modal" role="dialog" aria-modal="true" aria-labelledby="skland-legal-title" hidden></div>
