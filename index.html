@@ -1628,6 +1628,16 @@
   .gallery-big img{max-width:100%;height:auto;display:block}
   @media (max-width:679px){.gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}}
 
+  .greet-voice-state{font:10px var(--mono);color:#F0CE8A;min-height:12px}
+
+
+  .gallery-count{font:11px var(--mono);color:var(--dim);margin-left:6px}
+  .gallery-stage{position:relative;display:flex;align-items:center;justify-content:center}
+  .gallery-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:42px;height:60px;border:1px solid var(--line-strong);background:rgba(12,13,15,.72);color:#fff;font:30px/1 var(--mono);cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .gallery-nav:hover{border-color:var(--accent);color:var(--accent)}
+  .gallery-prev{left:6px}.gallery-next{right:6px}
+  @media (max-width:679px){.gallery-nav{width:36px;height:52px;font-size:26px}.gallery-prev{left:2px}.gallery-next{right:2px}}
+
   /* ---------- reduced motion ---------- */
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.001ms !important;animation-delay:0ms !important;transition-duration:.001ms !important}
@@ -1650,6 +1660,7 @@
   <div class="greet-body">
     <div class="greet-name" id="greet-name"></div>
     <div class="greet-bubble" id="greet-text"></div>
+    <div class="greet-voice-state" id="greet-voice-state"></div>
     <div class="greet-langs"><span>语言</span><span id="greet-lang-btns"></span></div>
     <div class="greet-actions"><button class="btn-ghost" type="button" data-greet-speak>🔊 再听一次</button><button class="btn-ghost" type="button" data-greet-close>知道了</button></div>
   </div>
@@ -10544,7 +10555,7 @@
     if (cb) efArkCbs.push(cb);
     if (efArkLoading) return;
     efArkLoading = true;
-    loadEfScript("arknights-data.js?v=20261225f").then(function () { return loadEfScript("arknights.js?v=20261225g"); }).then(function () {
+    loadEfScript("arknights-data.js?v=20261225f").then(function () { return loadEfScript("arknights.js?v=20261225h"); }).then(function () {
       efArkLoading = false; var cbs = efArkCbs.slice(); efArkCbs = [];
       cbs.forEach(function (f) { try { f(); } catch (e) {} });
     }).catch(function () {
@@ -10693,22 +10704,42 @@
   var greetSeenMem = {}, greetHideTimer = null, greetGame = "arknights";
   function greetLang() { try { var v = localStorage.getItem("ef_greet_lang") || "zh"; return GREETINGS.arknights.lines[v] ? v : "zh"; } catch (e) { return "zh"; } }
   function greetLangButtons(active) { return GREET_LANGS.map(function (x) { return '<button type="button" class="greet-lang-btn' + (x[0] === active ? " is-active" : "") + '" data-greet-lang="' + x[0] + '">' + x[1] + '</button>'; }).join(""); }
-  var greetAudio = null;
-  function stopGreetAudio() { if (greetAudio) { try { greetAudio.pause(); greetAudio.currentTime = 0; } catch (e) {} } }
+  var greetAudio = null, greetUnlocked = false, greetPlaying = false;
+  function greetSetState(txt) { var el = document.getElementById("greet-voice-state"); if (el) el.textContent = txt || ""; }
+  function unlockGreetAudio() {
+    if (greetUnlocked) return; greetUnlocked = true;
+    try { var a = new Audio("audio/greet/amiya-zh.mp3"); a.muted = true; var p = a.play(); if (p && p.then) p.then(function () { try { a.pause(); } catch (e) {} }).catch(function () {}); } catch (e) {}
+  }
+  document.addEventListener("pointerdown", function (ev) {
+    unlockGreetAudio();
+    var box = document.getElementById("greet-box");
+    if (box && !box.hidden && !greetPlaying) speakGreeting();
+  }, true);
+  document.addEventListener("keydown", function () {
+    unlockGreetAudio();
+    var box = document.getElementById("greet-box");
+    if (box && !box.hidden && !greetPlaying) speakGreeting();
+  }, true);
+  function stopGreetAudio() { greetPlaying = false; if (greetAudio) { try { greetAudio.pause(); greetAudio.currentTime = 0; } catch (e) {} } greetSetState(""); }
   function speakGreeting() {
     var d = GREETINGS[greetGame] || GREETINGS.arknights; var lang = greetLang();
     var src = (d.voices && d.voices[lang]) || "";
-    stopGreetAudio();
-    if (!src) return;
+    if (!src) { greetSetState("该语种暂无官方语音"); return; }
+    try { if (greetAudio) { greetAudio.pause(); greetAudio.currentTime = 0; } } catch (e) {}
     try {
       if (!greetAudio) { greetAudio = new Audio(); greetAudio.preload = "auto"; }
-      greetAudio.onended = null; greetAudio.ontimeupdate = null;
+      greetAudio.onended = function () { greetPlaying = false; greetSetState(""); };
+      greetAudio.onerror = function () { greetPlaying = false; greetSetState("语音加载失败，点「再听一次」重试"); };
+      greetAudio.ontimeupdate = null;
       if (greetGame === "endfield") {
-        greetAudio.ontimeupdate = function () { if (greetAudio.currentTime >= 6) { try { greetAudio.pause(); greetAudio.currentTime = 0; } catch (e) {} greetAudio.ontimeupdate = null; } };
+        greetAudio.ontimeupdate = function () { if (greetAudio.currentTime >= 6) { try { greetAudio.pause(); greetAudio.currentTime = 0; } catch (e) {} greetPlaying = false; greetSetState(""); greetAudio.ontimeupdate = null; } };
       }
       greetAudio.src = src; greetAudio.currentTime = 0; greetAudio.volume = 0.9;
-      var pr = greetAudio.play(); if (pr && pr.catch) pr.catch(function () {});
-    } catch (e) {}
+      greetSetState("正在播放官方语音…");
+      var pr = greetAudio.play();
+      if (pr && pr.then) pr.then(function () { greetPlaying = true; greetSetState(""); }).catch(function () { greetPlaying = false; greetSetState("浏览器拦截了自动播放：点页面任意处或「再听一次」播放"); });
+      else { greetPlaying = true; }
+    } catch (e) { greetPlaying = false; greetSetState("点击「再听一次」播放语音"); }
   }
   function refreshGreetUI() {
     var box = document.getElementById("greet-box"); if (!box) return;
@@ -12107,6 +12138,7 @@
       '<div class="portal-login-note"><b>账户说明：</b>支持「分开登录」：明日方舟与终末地各用不同森空岛账号，互不覆盖；也支持「结合共用」：两个游戏共用同一账号。可在侧栏账户区或登录弹窗里随时切换。</div>' +
       '<div class="portal-greet-lang" id="portal-greet-lang"></div>';
     refreshGreetUI();
+    showCurrentBroadcastSoon();
   }
   var EF_MAP_SOURCES = {
     official: { key: "official", badge: "官方", title: "森空岛 · 终末地地图工具", host: "game.skland.com", url: "https://game.skland.com/map/endfield?header=0", desc: "官方地图工具：整合游戏地图中的资源设施位置信息，支持按资源查询、筛选和定位。" },
@@ -14067,6 +14099,7 @@
     $("#meta-count").textContent = mains + " 个流派 · " + mains + " 套主方案 · " + subs + " 套副方案";
     $("#meta-updated").textContent = "数据更新 " + ((data.lastUpdated || data.updated) || "—") + " · 版本 " + (data.version || "—");
     markCurrentRelease(data);
+    showCurrentBroadcastSoon();
     $("#meta-source").textContent = source === "snapshot"
       ? "内置快照（file:// 直开；改数据请用本地服务器或跑 tools/inline_data.py）"
       : "来源 comps.json";
@@ -14155,28 +14188,30 @@
     b.hidden = false;
     var ub = document.getElementById("update-btn"); if (ub) ub.classList.add("has-update");
   }
-  function hideUpdateBanner() {
-    var b = document.getElementById("update-banner"); if (b) b.hidden = true;
-    var ub = document.getElementById("update-btn"); if (ub) ub.classList.remove("has-update");
+  function showBroadcast(d, isNew) {
+    if (!d) return;
+    var latest = (d.changelog && d.changelog[0] && d.changelog[0].date) ? ("最新变更 " + d.changelog[0].date) : "";
+    var msg = (isNew ? "新版本已发布 · " : "动态播报 · 当前版本 ") + (d.version || "—") + " · 数据更新 " + (d.lastUpdated || d.updated || "—") + (latest ? " · " + latest : "") + (isNew ? " · 点击「立即更新」获取最新内容" : " · 点击「立即更新」检查更新");
+    showUpdateBanner(msg);
+    var ub = document.getElementById("update-btn"); if (ub) ub.classList.toggle("has-update", !!isNew);
   }
+  function hideUpdateBanner() { var b = document.getElementById("update-banner"); if (b) b.hidden = true; var ub = document.getElementById("update-btn"); if (ub) ub.classList.remove("has-update"); }
   function markCurrentRelease(d) { try { if (d) localStorage.setItem(UPDATE_SEEN_KEY, updateReleaseKey(d)); } catch (e) {} }
   function checkRemoteUpdate() {
     fetch("./comps.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (next) {
-      if (!next || !Array.isArray(next.archetypes)) return;
+      if (!next || !Array.isArray(next.archetypes)) { showBroadcast(state.data || {}, false); return; }
       var cur = state.data || {}; var key = updateReleaseKey(next); var seen = "";
       try { seen = localStorage.getItem(UPDATE_SEEN_KEY) || ""; } catch (e) {}
-      var curKey = updateReleaseKey(cur);
-      if (dataSignature(next) !== dataSignature(cur) || (seen && seen !== key)) {
-        if (seen === key && dataSignature(next) === dataSignature(cur)) { hideUpdateBanner(); return; }
-        var latest = (next.changelog && next.changelog[0] && next.changelog[0].date) ? ("最新变更 " + next.changelog[0].date) : "";
-        showUpdateBanner("项目已更新 · 版本 " + (next.version || "—") + " · " + (next.lastUpdated || next.updated || "—") + (latest ? " · " + latest : "") + " · 点击「立即更新」获取最新内容");
-      } else if (!seen) {
-        markCurrentRelease(next); hideUpdateBanner();
+      var differs = dataSignature(next) !== dataSignature(cur) || (!!seen && seen !== key);
+      if (differs) {
+        if (seen === key && dataSignature(next) === dataSignature(cur)) { showBroadcast(next, false); return; }
+        showBroadcast(next, true);
       } else {
-        hideUpdateBanner();
+        showBroadcast(next, false);
       }
-    }).catch(function () {});
+    }).catch(function () { showBroadcast(state.data || {}, false); });
   }
+  function showCurrentBroadcastSoon() { setTimeout(function () { showBroadcast(state.data || {}, false); checkRemoteUpdate(); }, 120); }
   function checkArkDataUpdate() {
     var d = window.__ARK_DATA__; if (!d) return;
     var key = String(d.generated || d.source || ""); if (!key) return;

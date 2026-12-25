@@ -13,7 +13,7 @@
     levels: { mfg: 3, trade: 3, power: 3, control: 5 },
     schedule: null, manual: { rooms: {} }, plan: [], stock: {}, chat: "", krooster: "", gacha: null,
     calcRooms: null, calcSlot: null, pickQ: "", calcCleared: false, arkOps: null, arkOpsLoading: false, arkOpsTried: false,
-    matTab: "stage", matItem: "30012", galleryGroup: "all", galleryQ: "", galleryLimit: 48, galleryOpen: null, packStore: null, packStoreLoading: false, packStoreTried: false, packScope: "active", packQ: "", matCostOp: "", matCostKind: "精二", matCostStar: "all", matQ: "", shopPrice: "", shopQty: "1",
+    matTab: "stage", matItem: "30012", galleryGroup: "all", galleryType: "all", galleryLiveTried: false, galleryLiveMsg: "", galleryQ: "", galleryLimit: 48, galleryOpen: null, packStore: null, packStoreLoading: false, packStoreTried: false, packScope: "active", packQ: "", matCostOp: "", matCostKind: "精二", matCostStar: "all", matQ: "", shopPrice: "", shopQty: "1",
     masteryTarget: "", masteryBonus: 0, masteryProf: "all", masteryRar: "all", riicView: "grid", riicSearch: "", funTab: "chars", funQ: "", funProf: "all", funBondType: "all", funTier: "all", funStratType: "general", funPersonal: null, funPersonalLoading: false, funPersonalError: "", funPersonalTried: false, funUid: "", funPersonalName: "", actStore: (ECON.activityStore || []), actStoreUpdated: "", actStoreLoading: false, actStoreFetched: false,
     pull: { jade: 0, originite: 0, single: 0, ten: 0, weekly: 0, weeks: 0, pity: 0 }
   };
@@ -1207,10 +1207,10 @@
     }).join("");
   }
   var arkGalleryLoading = false;
-  function loadArkGalleryData(cb) {
-    if (window.__ARK_GALLERY__) { if (cb) cb(); return; }
+  function loadArkGalleryData(cb, force) {
+    if (window.__ARK_GALLERY__ && !force) { if (cb) cb(); return; }
     if (arkGalleryLoading) return; arkGalleryLoading = true;
-    var sc = document.createElement("script"); sc.src = "arknights-gallery-data.js?v=20261225g";
+    var sc = document.createElement("script"); sc.src = "arknights-gallery-data.js?v=20261225g" + (force ? "&t=" + Date.now() : "");
     sc.onload = function () { arkGalleryLoading = false; if (A.view === "gallery") render("gallery"); };
     sc.onerror = function () { arkGalleryLoading = false; if (A.view === "gallery") render("gallery"); };
     document.body.appendChild(sc);
@@ -1218,25 +1218,111 @@
   function arkGalleryFlat() {
     var G = window.__ARK_GALLERY__; if (!G) return [];
     var out = [];
-    (G.groups || []).forEach(function (g, gi) { (g.items || []).forEach(function (it, ii) { out.push({ group: g.name, gi: gi, ii: ii, alt: it.a || "", thumb: it.t || "", full: it.f || it.t || "" }); }); });
+    (G.groups || []).forEach(function (g, gi) { (g.items || []).forEach(function (it, ii) { out.push({ group: g.name, type: g.type || "side", gi: gi, ii: ii, alt: it.a || "", thumb: it.t || "", full: it.f || it.t || "" }); }); });
     return out;
+  }
+  var arkPrtsGalleryLoading = false, arkPrtsSeq = 0;
+  var arkGalleryView = { list: [], idx: 0 };
+  function arkGalleryModalHTML() {
+    var v = arkGalleryView; var x = v.list[v.idx]; if (!x) return "";
+    var gm = document.getElementById("ark-gallery-modal"); if (!gm) return "";
+    gm.innerHTML = '<div class="modal-box gallery-modal-box"><button class="modal-close" type="button" data-ark-gallery-close="1">关闭</button>' +
+      '<h3>' + esc(x.group) + ' <small class="gallery-count">' + (v.idx + 1) + ' / ' + v.list.length + '</small></h3>' +
+      '<div class="gallery-stage"><button class="gallery-nav gallery-prev" type="button" data-ark-gallery-prev="1" aria-label="上一张">‹</button>' +
+      '<div class="gallery-big"><img src="' + esc(x.full || x.thumb) + '" alt="' + esc(x.alt || "") + '" onerror="this.onerror=null;this.src=\'' + esc(x.thumb || "") + '\'"></div>' +
+      '<button class="gallery-nav gallery-next" type="button" data-ark-gallery-next="1" aria-label="下一张">›</button></div>' +
+      '<div class="ark-toolbar"><button class="btn-ghost" type="button" data-ark-gallery-prev="1">‹ 上一张</button><button class="btn-ghost" type="button" data-ark-gallery-next="1">下一张 ›</button><a class="btn-ghost" href="' + esc(x.full || x.thumb) + '" target="_blank" rel="noopener noreferrer">打开原图 ↗</a><a class="btn-ghost" href="https://wiki.biligame.com/arknights/%E5%9B%9E%E5%BF%86%E7%94%BB%E9%9B%86" target="_blank" rel="noopener noreferrer">来源：BWIKI 回忆画集 ↗</a></div></div>';
+    return gm.innerHTML;
+  }
+  function arkGalleryOpenAt(idx) {
+    var v = arkGalleryView; if (!v.list.length) return;
+    v.idx = ((idx % v.list.length) + v.list.length) % v.list.length;
+    var gm = document.getElementById("ark-gallery-modal"); if (!gm) { gm = document.createElement("div"); gm.id = "ark-gallery-modal"; gm.className = "modal"; gm.hidden = true; document.body.appendChild(gm); }
+    arkGalleryModalHTML(); gm.hidden = false;
+  }
+  function arkPrtsClassify(name) { if (/傀影与猩红孤钻|水月与深蓝之树|沙中之火|探索者的银凇止境|萨卡兹的无终奇语|岁的界园志异|沉沦者的黑流树海|集成战略|肉鸽/.test(name)) return ""; return /第.*章|主线|主题曲/.test(name) ? "main" : "side"; }
+  function arkPrtsParseHtml(html) {
+    var doc = null; try { doc = new DOMParser().parseFromString(html, "text/html"); } catch (e) { return null; }
+    if (!doc) return null;
+    var out = [], cur = null;
+    var nodes = doc.querySelectorAll("h1,h2,h3,h4,h5,img");
+    Array.prototype.forEach.call(nodes, function (el) {
+      if (/^H[1-5]$/.test(el.tagName)) {
+        var name = String(el.textContent || "").replace(/\[编辑\]/g, "").trim();
+        if (!name || name === "目录") { cur = null; return; }
+        var typ = arkPrtsClassify(name);
+        if (!typ) { cur = null; return; }
+        cur = { name: name, type: typ, items: [] }; out.push(cur);
+      } else if (cur) {
+        var src = el.getAttribute("data-src") || el.getAttribute("src") || "";
+        if (!src) return;
+        if (src.indexOf("//") === 0) src = "https:" + src;
+        else if (src.charAt(0) === "/") src = "https://prts.wiki" + src;
+        if (!/\.(png|jpg|jpeg|webp)/i.test(src)) return;
+        var full = src.replace(/\/thumb\//, "/").replace(/\/\d+px-[^/]+$/, "");
+        cur.items.push({ a: el.getAttribute("alt") || "", t: src, f: full });
+      }
+    });
+    var groups = out.map(function (g) { var seen = {}, items = []; g.items.forEach(function (it) { var k = it.t; if (seen[k]) return; seen[k] = 1; items.push(it); }); return { name: g.name, type: g.type, items: items }; }).filter(function (g) { return g.items.length; });
+    if (!groups.length) return null;
+    return { source: "PRTS 剧情CG（实时同步）", url: "https://prts.wiki/", generated: new Date().toLocaleString("zh-CN", { hour12: false }), groups: groups, live: true };
+  }
+  function arkPrtsJsonp(title, cb) {
+    var seq = ++arkPrtsSeq; var cbn = "__arkPrtsCb" + seq; var done = false;
+    function finish(res) { if (done) return; done = true; try { delete window[cbn]; } catch (e) {} var sc = document.getElementById("ark-prts-" + seq); if (sc) sc.remove(); cb(res); }
+    window[cbn] = function (j) { finish(j); };
+    var sc = document.createElement("script"); sc.id = "ark-prts-" + seq;
+    sc.src = "https://prts.wiki/api.php?action=parse&page=" + encodeURIComponent(title) + "&prop=text&format=json&formatversion=2&origin=*&callback=" + cbn;
+    sc.onerror = function () { finish(null); };
+    sc.onload = function () { setTimeout(function () { finish(null); }, 1500); };
+    document.body.appendChild(sc);
+    setTimeout(function () { finish(null); }, 8000);
+  }
+  function fetchPrtsGallery(force) {
+    if (arkPrtsGalleryLoading) return;
+    if (A.galleryLiveTried && !force) return;
+    A.galleryLiveTried = true; arkPrtsGalleryLoading = true;
+    var titles = ["剧情CG", "活动CG", "回忆画集", "CG一览"];
+    var i = 0;
+    function next() {
+      if (i >= titles.length) { arkPrtsGalleryLoading = false; A.galleryLiveMsg = "PRTS 实时同步失败（可能被网络拦截），当前显示 BWIKI 快照"; if (A.view === "gallery") render("gallery"); return; }
+      var title = titles[i++];
+      arkPrtsJsonp(title, function (j) {
+        var html = j && j.parse && j.parse.text ? (typeof j.parse.text === "string" ? j.parse.text : j.parse.text["*"]) : "";
+        var parsed = html ? arkPrtsParseHtml(html) : null;
+        if (parsed) {
+          window.__ARK_GALLERY__ = parsed; arkPrtsGalleryLoading = false; A.galleryLiveMsg = "PRTS 实时同步成功：" + parsed.groups.length + " 个活动分组 / " + parsed.groups.reduce(function (n, g) { return n + g.items.length; }, 0) + " 张";
+          A.galleryGroup = "all"; A.galleryLimit = 48; if (A.view === "gallery") render("gallery");
+        } else next();
+      });
+    }
+    next();
   }
   R.gallery = function () {
     if (!window.__ARK_GALLERY__) { loadArkGalleryData(); return '<div class="ark-head"><h2>插图册</h2><span class="arch-en">EVENT GALLERY</span></div><div class="ark-card">正在加载活动插图数据…</div>'; }
+    if (!A.galleryLiveTried) setTimeout(function () { fetchPrtsGallery(false); }, 100);
     var G = window.__ARK_GALLERY__; var groups = G.groups || [];
     var all = arkGalleryFlat();
     var q = (A.galleryQ || "").trim().toLowerCase();
-    var grp = A.galleryGroup || "all";
-    var list = all.filter(function (x) { if (grp !== "all" && x.group !== grp) return false; if (q && (x.group + " " + x.alt).toLowerCase().indexOf(q) < 0) return false; return true; });
+    var grp = A.galleryGroup || "all"; var gt = A.galleryType || "all";
+    var list = all.filter(function (x) {
+      if (gt !== "all" && x.type !== gt) return false;
+      if (grp !== "all" && x.group !== grp) return false;
+      if (q && (x.group + " " + x.alt).toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    });
     var limit = Number(A.galleryLimit) || 48; var shown = list.slice(0, limit);
-    var opts = '<option value="all"' + (grp === "all" ? " selected" : "") + '>全部活动（' + all.length + ' 张）</option>' + groups.map(function (g) { return '<option value="' + esc(g.name) + '"' + (grp === g.name ? " selected" : "") + '>' + esc(g.name) + '（' + g.items.length + '）</option>'; }).join("");
+    var subGroups = groups.filter(function (g) { return gt === "all" || g.type === gt; });
+    var opts = '<option value="all"' + (grp === "all" ? " selected" : "") + '>全部' + (gt === "main" ? "主线" : gt === "side" ? "支线" : "活动") + '（' + list.length + ' 张）</option>' + subGroups.map(function (g) { return '<option value="' + esc(g.name) + '"' + (grp === g.name ? " selected" : "") + '>' + esc(g.name) + '（' + g.items.length + '）</option>'; }).join("");
+    var mainN = all.filter(function (x) { return x.type === "main"; }).length, sideN = all.filter(function (x) { return x.type === "side"; }).length;
     var cards = shown.map(function (x) { return '<button class="gallery-item" type="button" data-ark-gallery-img="' + x.gi + "|" + x.ii + '" title="' + esc(x.group) + '"><img loading="lazy" src="' + esc(x.thumb) + '" alt="' + esc(x.alt) + '"><span>' + esc(x.group) + '</span></button>'; }).join("");
     return '<div class="ark-head"><h2>插图册</h2><span class="arch-en">EVENT GALLERY</span></div>' +
-      '<p class="plan-note">收录明日方舟活动剧情插图（主线 / SideStory / 故事集 / 特别行动等），图像外链自 BWIKI「回忆画集」，点击可查看大图。共 ' + all.length + ' 张 · ' + groups.length + ' 个活动分组。</p>' +
+      '<p class="plan-note">收录明日方舟活动剧情插图，已按 <b>主线 / 支线</b> 区分，并排除集成战略（肉鸽）图片；图像外链自 BWIKI「回忆画集」，点击查看大图。共 ' + all.length + ' 张 · ' + groups.length + ' 个活动分组（主线 ' + mainN + ' 张 / 支线 ' + sideN + ' 张）。</p>' +
+      '<div class="ark-toolbar"><button class="btn-ghost' + (gt === "all" ? " is-active" : "") + '" type="button" data-ark-gallery-type="all">全部</button><button class="btn-ghost' + (gt === "main" ? " is-active" : "") + '" type="button" data-ark-gallery-type="main">主线（' + mainN + '）</button><button class="btn-ghost' + (gt === "side" ? " is-active" : "") + '" type="button" data-ark-gallery-type="side">支线（' + sideN + '）</button><button class="btn-ghost" type="button" data-ark-gallery-refresh="1">刷新插图册</button></div>' +
       '<div class="ark-toolbar"><select data-ark-gallery-group>' + opts + '</select><input type="search" data-ark-gallery-q placeholder="搜索活动名…" value="' + esc(A.galleryQ || '') + '"><span class="ark-muted">显示 ' + Math.min(limit, list.length) + ' / ' + list.length + '</span></div>' +
       '<div class="gallery-grid">' + (cards || '<div class="ark-card">没有匹配的插图</div>') + '</div>' +
       (list.length > limit ? '<div class="ark-toolbar"><button class="btn-ghost" type="button" data-ark-gallery-more="1">加载更多（剩余 ' + (list.length - limit) + ' 张）</button></div>' : '') +
-      '<p class="ark-note">来源：' + esc(G.source || "BWIKI 回忆画集") + ' · 更新 ' + esc(G.generated || "") + '；图片版权归鹰角网络所有，本站仅作索引外链展示。</p>';
+      '<p class="ark-note">来源：' + esc(G.source || "BWIKI 回忆画集") + ' · 更新 ' + esc(G.generated || "") + (A.galleryLiveMsg ? ' · ' + esc(A.galleryLiveMsg) : (arkPrtsGalleryLoading ? ' · 正在尝试从 PRTS 实时同步最新插图…' : '')) + '；图片版权归鹰角网络所有，本站仅作索引外链展示。</p>';
   };
   var ARK_MUSIC_ITEMS = [
     { title: "《明日方舟》EP - December Will Shine", bv: "BV1T6S4zeEfK", date: "2026-12-24", tag: "官方 EP" },
@@ -1417,12 +1503,19 @@
     var gitem = t.closest("[data-ark-gallery-img]");
     if (gitem) {
       var gv = String(gitem.getAttribute("data-ark-gallery-img") || "").split("|"); var gi = Number(gv[0]) || 0, ii = Number(gv[1]) || 0;
-      var gg = (window.__ARK_GALLERY__ && window.__ARK_GALLERY__.groups || [])[gi]; if (!gg || !gg.items[ii]) return;
-      var it = gg.items[ii]; var gm = document.getElementById("ark-gallery-modal"); if (!gm) { gm = document.createElement("div"); gm.id = "ark-gallery-modal"; gm.className = "modal"; gm.hidden = true; document.body.appendChild(gm); }
-      gm.innerHTML = '<div class="modal-box gallery-modal-box"><button class="modal-close" type="button" data-ark-gallery-close="1">关闭</button><h3>' + esc(gg.name) + '</h3><div class="gallery-big"><img src="' + esc(it.f || it.t) + '" alt="' + esc(it.a || "") + '" onerror="this.src=\'' + esc(it.t || "") + '\'"></div><div class="ark-toolbar"><a class="btn-ghost" href="' + esc(it.f || it.t) + '" target="_blank" rel="noopener noreferrer">打开原图 ↗</a><a class="btn-ghost" href="https://wiki.biligame.com/arknights/%E5%9B%9E%E5%BF%86%E7%94%BB%E9%9B%86" target="_blank" rel="noopener noreferrer">来源：BWIKI 回忆画集 ↗</a></div></div>';
-      gm.hidden = false; return;
+      var G = window.__ARK_GALLERY__; var gg = (G && G.groups || [])[gi]; if (!gg || !gg.items[ii]) return;
+      var curList = arkGalleryFlat();
+      var gt = A.galleryType || "all", grp = A.galleryGroup || "all", q = (A.galleryQ || "").trim().toLowerCase();
+      var filtered = curList.filter(function (x) { if (gt !== "all" && x.type !== gt) return false; if (grp !== "all" && x.group !== grp) return false; if (q && (x.group + " " + x.alt).toLowerCase().indexOf(q) < 0) return false; return true; });
+      var targetIdx = -1; for (var k = 0; k < filtered.length; k++) { if (filtered[k].gi === gi && filtered[k].ii === ii) { targetIdx = k; break; } }
+      if (targetIdx < 0) filtered = curList;
+      arkGalleryView.list = filtered; arkGalleryOpenAt(targetIdx < 0 ? 0 : targetIdx); return;
     }
+    if (t.closest("[data-ark-gallery-prev]")) { arkGalleryOpenAt(arkGalleryView.idx - 1); return; }
+    if (t.closest("[data-ark-gallery-next]")) { arkGalleryOpenAt(arkGalleryView.idx + 1); return; }
     if (t.closest("[data-ark-gallery-close]")) { var gm2 = document.getElementById("ark-gallery-modal"); if (gm2) gm2.hidden = true; return; }
+    if (t.closest("[data-ark-gallery-type]")) { A.galleryType = t.closest("[data-ark-gallery-type]").getAttribute("data-ark-gallery-type") || "all"; A.galleryGroup = "all"; A.galleryLimit = 48; render("gallery"); return; }
+    if (t.closest("[data-ark-gallery-refresh]")) { A.galleryLiveMsg = ""; A.galleryLiveTried = false; showToast("正在尝试从 PRTS 实时同步最新插图…"); fetchPrtsGallery(true); loadArkGalleryData(null, true); setTimeout(function () { if (A.view === "gallery") render("gallery"); }, 1200); return; }
     if (t.closest("[data-ark-gallery-more]")) { A.galleryLimit = (Number(A.galleryLimit) || 48) + 48; render("gallery"); return; }
     var amusic = t.closest("[data-ark-music-idx]"); if (amusic) { A.musicIdx = Number(amusic.getAttribute("data-ark-music-idx")) || 0; render("music"); return; }
     if (t.closest("[data-ark-fun-char]")) { openFunChar(t.closest("[data-ark-fun-char]").getAttribute("data-ark-fun-char")); return; }
