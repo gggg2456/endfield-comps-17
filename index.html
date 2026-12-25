@@ -1566,6 +1566,23 @@
   .skland-mode-row .btn-ghost.is-active{border-color:var(--accent);color:var(--accent)}
   .sa-mode-btn{font-size:10px;color:var(--dim)!important}
 
+
+  .music-player-card{border:1px solid var(--line);background:var(--panel);padding:12px;margin:10px 0}
+  .music-now{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;font:11px var(--mono);color:var(--dim)}
+  .music-now b{font:600 14px var(--sans);color:var(--text)}
+  .music-tag{display:inline-block;border:1px solid var(--line-strong);color:var(--accent);font:10px var(--mono);padding:2px 6px}
+  .music-frame{position:relative;width:100%;aspect-ratio:16/9;background:#000;border:1px solid var(--line)}
+  .music-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .music-list-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:12px 0 6px;font:11px var(--mono);color:var(--dim)}
+  .music-list-head b{color:var(--text);font-size:13px}
+  .music-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
+  .music-item{display:flex;flex-direction:column;align-items:flex-start;gap:3px;border:1px solid var(--line);background:var(--panel);color:var(--text);padding:9px 10px;cursor:pointer;text-align:left}
+  .music-item:hover{border-color:var(--accent)}
+  .music-item.is-active{border-color:var(--accent);background:var(--panel2);box-shadow:inset 3px 0 0 var(--accent)}
+  .music-item b{font-size:12px;line-height:1.5}
+  .music-item em{font:10px var(--mono);color:var(--dim);font-style:normal}
+  @media (max-width:679px){.music-list{grid-template-columns:1fr}}
+
   /* ---------- reduced motion ---------- */
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.001ms !important;animation-delay:0ms !important;transition-duration:.001ms !important}
@@ -1593,6 +1610,7 @@
     <button class="nav-item" type="button" data-nav="comps" data-view="comps">配队</button>
     <button class="nav-item" type="button" data-nav="riic" data-view="riic">基建排班（帝江号）</button>
     <button class="nav-item" type="button" data-nav="map" data-view="map">地图</button>
+    <button class="nav-item" type="button" data-nav="music" data-view="music">音乐</button>
     <button class="nav-item" type="button" data-nav="wiki" data-view="wiki">技能 Wiki</button>
     <button class="nav-item" type="button" data-nav="blueprints" data-view="blueprints">基建蓝图库</button>
     <button class="nav-item" type="button" data-nav="inventory" data-view="inventory">BOX &amp; 库存</button>
@@ -1659,6 +1677,9 @@
 
   <section id="view-chars" class="view" aria-label="全部角色" hidden></section>
 
+  <section id="view-music" class="view" aria-label="官方音乐" hidden>
+    <div id="music-root"></div>
+  </section>
   <section id="view-map" class="view" aria-label="终末地地图" hidden>
     <div id="map-root"></div>
   </section>
@@ -10378,9 +10399,9 @@
 
   var NAV_VIEWS = ["portal", "home", "comps", "arch", "chars", "wiki", "blueprints", "inventory", "riic", "riic-report", "gacha", "fun", "map"];
   var NAV_FOR_VIEW = { portal: "portal", home: "home", comps: "comps", arch: "comps", chars: "comps", wiki: "wiki", blueprints: "blueprints",
-    inventory: "inventory", riic: "riic", riicreport: "riic", gacha: "gacha", fun: "fun", map: "map" };
+    inventory: "inventory", riic: "riic", riicreport: "riic", gacha: "gacha", fun: "fun", map: "map", music: "music" };
   var NAV_DOC_TITLES = { home: TITLE, comps: "配队 · 终末地", wiki: "技能 Wiki · 终末地", blueprints: "基建蓝图库 · 终末地",
- inventory: "BOX & 库存 · 终末地", riic: "基建排班 · 终末地", riicreport: "排班报告 · 终末地", gacha: "抽卡分析 · 终末地", fun: "趣味数据 · 终末地", map: "地图 · 终末地", portal: "首页" };
+ inventory: "BOX & 库存 · 终末地", riic: "基建排班 · 终末地", riicreport: "排班报告 · 终末地", gacha: "抽卡分析 · 终末地", fun: "趣味数据 · 终末地", map: "地图 · 终末地", music: "音乐 · 官方", portal: "首页" };
   var currentNav = null;
   function updateNav(key) {
     currentNav = key || "home";
@@ -10461,7 +10482,7 @@
     if (cb) efArkCbs.push(cb);
     if (efArkLoading) return;
     efArkLoading = true;
-    loadEfScript("arknights-data.js?v=20261225b").then(function () { return loadEfScript("arknights.js?v=20261225b"); }).then(function () {
+    loadEfScript("arknights-data.js?v=20261225e").then(function () { return loadEfScript("arknights.js?v=20261225e"); }).then(function () {
       efArkLoading = false; var cbs = efArkCbs.slice(); efArkCbs = [];
       cbs.forEach(function (f) { try { f(); } catch (e) {} });
     }).catch(function () {
@@ -10489,7 +10510,7 @@
       if (window.__ARK_APP__) window.__ARK_APP__.hide();
       restoreEndfieldShell();
       var a2 = document.getElementById("view-arknights"); if (a2) { a2.hidden = true; a2.classList.remove("is-active"); }
-      var target = state.view || "home"; if (target === "arknights") target = "home";
+      var target = state.view || "home"; if (target === "arknights" || target === "portal") target = "home";
       var v2 = document.getElementById("view-" + target);
       if (!v2) { target = "home"; v2 = document.getElementById("view-home"); }
       $$("#main > .view").forEach(function (x) { if (x.id === "view-arknights") return; var on = x === v2; x.hidden = !on; x.classList.toggle("is-active", on); });
@@ -10528,6 +10549,7 @@
       if (target === "gacha") renderGacha();
       if (target === "fun") renderEndfieldFun();
       if (target === "map") renderMapView();
+      if (target === "music") renderMusicView("endfield");
     }, key);
   }
 
@@ -11769,6 +11791,48 @@
       '<div class="fun-war-groups">' + (groupsHtml || '<p class="fun-note">该轮换暂无通关记录或数据</p>') + '</div>' +
       '<details class="fun-raw"><summary>查看战争回响原始 JSON</summary><pre>' + funSafe(JSON.stringify(we, null, 2)) + '</pre></details>' +
       (efWar.roleName ? '<p class="fun-note">角色：' + esc(efWar.roleName) + (efWar.roleId ? " · " + esc(efWar.roleId) : "") + '</p>' : '') + '</div>';
+  }
+  var OFFICIAL_MUSIC = {
+    endfield: {
+      title: "明日方舟：终末地", badge: "官方影像 / BGM", officialName: "明日方舟终末地（官方 B 站账号）", officialUrl: "https://space.bilibili.com/1265652806/video",
+      note: "终末地官方暂未提供可独立播放的纯音频 OST 接口；这里嵌入官方账号公开的 PV / 影像（含官方 BGM），可直接在站内观看收听，也可跳转官方账号。",
+      items: [
+        { title: "《明日方舟：终末地》TGA2026 宣传 PV", bv: "BV1VeCWzJEgS", date: "2026-12-11", tag: "官方 PV" },
+        { title: "《明日方舟：终末地》公测 PV：Back to Endfield", bv: "BV1XTkNB3Er9", date: "2026-01-16", tag: "公测 PV" },
+        { title: "《明日方舟：终末地》干员影像-「群像：信号预联」", bv: "BV1yGyaz8EXM", date: "2026-11-21", tag: "干员影像" },
+        { title: "「2027 终末回响专场演出-镌宇留声」先导预告", bv: "BV1GF17zKEiP", date: "2026-11-27", tag: "演出 / 音乐" }
+      ]
+    },
+    arknights: {
+      title: "明日方舟", badge: "塞壬唱片 / 官方 EP", officialName: "塞壬唱片-MSR 官网", officialUrl: "https://monster-siren.hypergryph.com/",
+      note: "明日方舟官方音乐来自塞壬唱片-MSR；页面嵌入官方 B 站 EP 视频，并提供塞壬唱片官网入口。音频与版权归官方所有，不在本站搬运。",
+      items: [
+        { title: "《明日方舟》EP - December Will Shine", bv: "BV1T6S4zeEfK", date: "2026-12-24", tag: "官方 EP" },
+        { title: "《明日方舟》EP - 午夜钟敲十三下", bv: "BV16f1izBEZq", date: "2026-12-02", tag: "官方 EP" },
+        { title: "《明日方舟》EP - A Necessary Message", bv: "BV16fsf6PEBH", date: "2026-10-29", tag: "官方 EP" },
+        { title: "《明日方舟》EP - Heavenly Me", bv: "BV18JGbzjEn4", date: "2025-05-01", tag: "官方 EP" },
+        { title: "《明日方舟》EP - Mystic Light Quest", bv: "BV1Ky411q7QC", date: "2024-08-01", tag: "官方 EP" },
+        { title: "《明日方舟》EP - 浸春芜", bv: "BV1F7421T7dr", date: "2024-02-01", tag: "官方 EP" }
+      ]
+    }
+  };
+  var musicViewGame = "endfield", musicViewIdx = 0;
+  function renderMusicView(game) {
+    musicViewGame = game === "arknights" ? "arknights" : "endfield";
+    var d = OFFICIAL_MUSIC[musicViewGame];
+    var root = document.getElementById("music-root"); if (!root) return;
+    if (musicViewIdx >= d.items.length) musicViewIdx = 0;
+    var cur = d.items[musicViewIdx];
+    var list = d.items.map(function (x, i) {
+      return '<button type="button" class="music-item' + (i === musicViewIdx ? " is-active" : "") + '" data-music-idx="' + i + '"><span class="music-tag">' + esc(x.tag) + '</span><b>' + esc(x.title) + '</b><em>' + esc(x.date) + '</em></button>';
+    }).join("");
+    root.innerHTML = '<div class="ark-head"><h2>音乐</h2><span class="arch-en">OFFICIAL MUSIC</span></div>' +
+      '<p class="plan-note">' + esc(d.note) + '</p>' +
+      '<div class="music-player-card"><div class="music-now"><span class="music-tag">' + esc(cur.tag) + '</span><b>' + esc(cur.title) + '</b><span>' + esc(cur.date) + '</span></div>' +
+      '<div class="music-frame"><iframe id="music-frame" src="https://player.bilibili.com/player.html?bvid=' + esc(cur.bv) + '&page=1&high_quality=1&danmaku=0" title="' + esc(cur.title) + '" loading="lazy" allowfullscreen></iframe></div>' +
+      '<div class="ark-toolbar"><a class="btn-ghost" href="https://www.bilibili.com/video/' + esc(cur.bv) + '/" target="_blank" rel="noopener noreferrer">在 B 站打开 ↗</a><a class="btn-ghost" href="' + esc(d.officialUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(d.officialName) + ' ↗</a></div></div>' +
+      '<div class="music-list-head"><b>' + esc(d.title) + ' 官方音乐 / 影像</b><span>点击切换曲目</span></div><div class="music-list">' + list + '</div>' +
+      '<p class="ark-note">视频嵌入自 Bilibili 官方账号；若嵌入播放受限，可点「在 B 站打开」观看。官方音乐版权归鹰角网络 / 塞壬唱片所有。</p>';
   }
   function renderPortal() {
     var root = document.getElementById("portal-root"); if (!root) return;
@@ -13559,6 +13623,8 @@
   function fxSchedule() { if (fxEnhancedTimer) clearTimeout(fxEnhancedTimer); fxEnhancedTimer = setTimeout(fxEnhance, 30); }
   document.addEventListener("click", function (e) {
     var t = e.target; if (!t || !t.closest) return;
+    var mi = t.closest("[data-music-idx]");
+    if (mi) { musicViewIdx = Number(mi.getAttribute("data-music-idx")) || 0; renderMusicView(musicViewGame); return; }
     var pg = t.closest("[data-portal-game]");
     if (pg) { var g = pg.getAttribute("data-portal-game"); if (g === "arknights") { setGame("arknights"); } else { setGame("endfield"); state.view = "portal"; switchView("home", function () { renderHome(); document.title = TITLE; }, "home"); } return; }
     var ms = t.closest("[data-map-source]");
@@ -13758,6 +13824,8 @@
       renderEndfieldFun();
     } else if (state.view === "map") {
       renderMapView();
+    } else if (state.view === "music") {
+      renderMusicView("endfield");
     } else if (state.view === "portal") {
       renderPortal();
     }
