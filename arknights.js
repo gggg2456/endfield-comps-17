@@ -63,7 +63,7 @@
         var bs = boxSet();
         var cand = b.filter(function (o) { return !used[o.name] && calcRoomForOp(o, def.room); }).sort(function (a, c) { var ab = bs[a.name] ? 0 : 1, cb = bs[c.name] ? 0 : 1; if (ab !== cb) return ab - cb; return (c.rarity - a.rarity) || (c.base.length - a.base.length); });
         var pick = cand[0] || null;
-        if (!pick && (r.group === "dorm" || r.group === "control" || r.group === "office" || r.group === "workshop")) pick = b.filter(function (o) { return !used[o.name]; }).sort(function (a, c) { var ab = bs[a.name] ? 0 : 1, cb = bs[c.name] ? 0 : 1; if (ab !== cb) return ab - cb; return c.rarity - a.rarity; })[0] || null;
+        if (!pick) pick = b.filter(function (o) { return !used[o.name]; }).sort(function (a, c) { var ab = bs[a.name] ? 0 : 1, cb = bs[c.name] ? 0 : 1; if (ab !== cb) return ab - cb; return c.rarity - a.rarity; })[0] || OPS.filter(function (o) { return !used[o.name]; }).sort(function (a, c) { return c.rarity - a.rarity; })[0] || null;
         arr[i] = pick ? pick.name : ""; if (pick) used[pick.name] = 1;
       }
       m[r.key] = arr;
@@ -151,6 +151,29 @@
       '<div><span>无人机：</span>' + esc(b.labor ? ("当前 " + b.labor.value + " / 上限 " + b.labor.maxValue) : "待补") + '</div>' +
       '<div><span>疲劳干员：</span>' + esc(b.tiredChars == null ? "待补" : String(b.tiredChars) + " 名") + '</div></div>';
   }
+  function riicProductFor(group, names) {
+    var ops = (names || []).map(function (n) { return BY[n]; }).filter(Boolean);
+    var text = ops.map(function (o) { return (o.base || []).filter(function (b) { return b.room === ({mfg:"制造站",trade:"贸易站",recycle:"回收站",power:"发电站",control:"控制中枢",meeting:"会客室",training:"训练室",dorm:"宿舍",office:"办公室",workshop:"加工站"}[group] || ""); }).map(function (b) { return (b.name || "") + " " + (b.desc || ""); }).join(" "); }).join(" ");
+    if (group === "mfg") {
+      var cands = [["作战记录", /作战记录/], ["赤金", /赤金|贵金属/], ["源石碎片", /源石碎片/], ["基建材料", /基建材料/], ["芯片", /芯片/]];
+      for (var i = 0; i < cands.length; i++) if (cands[i][1].test(text)) return { label: "制造产物", name: cands[i][0], icon: cands[i][0] === "作战记录" ? "中级作战记录" : cands[i][0] };
+      return { label: "制造产物", name: "作战记录", icon: "中级作战记录" };
+    }
+    if (group === "trade") {
+      var tc = [["合成玉", /合成玉/], ["源石碎片", /源石碎片/], ["龙门币", /龙门币|贵金属/]];
+      for (var j = 0; j < tc.length; j++) if (tc[j][1].test(text)) return { label: "贸易订单", name: tc[j][0], icon: tc[j][0] };
+      return { label: "贸易订单", name: "龙门币", icon: "龙门币" };
+    }
+    if (group === "recycle") return { label: "回收产物", name: "回收利用", icon: "", glyph: "♻" };
+    var map = { power: ["设施功能", "电力供应", "⚡"], control: ["设施功能", "全局加成", "◈"], meeting: ["设施功能", "线索收集", "🔎"], training: ["设施功能", "技能训练", "🎓"], dorm: ["设施功能", "心情恢复", "💤"], office: ["设施功能", "联络刷新", "📋"], workshop: ["设施功能", "材料加工", "🛠"] };
+    var x = map[group] || ["设施", "", "•"];
+    return { label: x[0], name: x[1], icon: "", glyph: x[2] };
+  }
+  function riicProdHTML(group, names) {
+    var p = riicProductFor(group, names); if (!p) return "";
+    var ico = p.icon ? '<span class="riic-prod-ico"><i>' + esc(p.name.slice(0, 1)) + '</i><img src="' + esc(itemIconURL(p.icon)) + '" alt="" loading="lazy" onerror="this.remove()"></span>' : '<span class="riic-prod-ico is-glyph"><i>' + esc(p.glyph || "•") + '</i></span>';
+    return '<div class="riic-room-prod"><span class="riic-prod-label">' + esc(p.label) + '</span>' + ico + '<b>' + esc(p.name) + '</b></div>';
+  }
   R.riic = function () {
     var L = LAYOUTS[A.layout] || LAYOUTS["423"];
     var m = calcEnsureRooms(); var rooms = calcRoomList();
@@ -173,7 +196,7 @@
         var o = BY[n];
         return '<button type="button" class="riic-base-slot is-filled" data-ark-slot="' + esc(r.key) + '|' + idx + '">' + (o ? '<img src="' + esc(o.avatar) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">' : '') + '<span>' + esc(n) + '</span></button>';
       }).join("") + '</div>';
-      return '<article class="riic-base-room riic-room-' + esc(r.group) + '" data-riic-room="' + esc(r.key) + '" data-riic-name="' + esc(calcRoomName(r)) + '"><div class="riic-base-room-head"><b>' + esc(calcRoomName(r)) + '</b><span>' + names.length + '/' + def.slots + '</span></div>' + body + '</article>';
+      return '<article class="riic-base-room riic-room-' + esc(r.group) + '" data-riic-room="' + esc(r.key) + '" data-riic-name="' + esc(calcRoomName(r)) + '"><div class="riic-base-room-head"><b>' + esc(calcRoomName(r)) + '</b><span>' + names.length + '/' + def.slots + '</span></div>' + riicProdHTML(r.group, names) + body + '</article>';
     }).join("");
     var tableHtml = '<div class="ark-table-wrap"><table class="ark-table"><thead><tr><th>房间</th><th>人数</th><th>干员</th></tr></thead><tbody>' + rooms.map(function (r) {
       if (!visible(r)) return "";
@@ -862,7 +885,7 @@
     if (a === "act-store-refresh") { fetchActivityStore(true); if (A.view === "mat" && A.matTab === "shop") render("mat"); return; }
     if (a === "mat-shop-calc") { var sp = document.querySelector('[data-ark-shop-price]'), sq = document.querySelector('[data-ark-shop-qty]'); A.shopPrice = sp ? sp.value : ""; A.shopQty = sq ? sq.value : "1"; render("mat"); return; }
     if (a === "pull-calc") { render("pull"); return; }
-    if (a === "box-clear") { A.box = []; save("ark_box_v1", A.box); render(A.view); return; }
+    if (a === "box-clear") { A.box = []; save("ark_box_v1", A.box); if (A.view === "riic" || A.view === "calc") { A.calcRooms = {}; A.calcCleared = false; calcRecommend(); } render(A.view); return; }
     if (a === "box-export") { try { var blob = new Blob([JSON.stringify({ game: "arknights", owned: A.box }, null, 2)], { type: "application/json" }); var dl = document.createElement("a"); dl.href = URL.createObjectURL(blob); dl.download = "arknights-box.json"; document.body.appendChild(dl); dl.click(); dl.remove(); } catch (e) {} return; }
     if (a === "riic-generate" || a === "riic-auto") { A.calcCleared = false; calcRecommend(); render(A.view); return; }
     if (a === "riic-config-toggle") { var cp = document.getElementById("riic-config-panel"); if (cp) { cp.open = !cp.open; cp.scrollIntoView({ block: "nearest" }); } return; }
@@ -881,12 +904,12 @@
   });
   document.addEventListener("change", function (ev) {
     var t = ev.target; if (!t) return;
-    if (t.matches && t.matches("[data-ark-box]")) { var n = t.getAttribute("data-ark-box"); if (t.checked) { if (A.box.indexOf(n) < 0) A.box.push(n); } else A.box = A.box.filter(function (x) { return x !== n; }); save("ark_box_v1", A.box); return; }
+    if (t.matches && t.matches("[data-ark-box]")) { var n = t.getAttribute("data-ark-box"); if (t.checked) { if (A.box.indexOf(n) < 0) A.box.push(n); } else A.box = A.box.filter(function (x) { return x !== n; }); save("ark_box_v1", A.box); if (A.view === "riic" || A.view === "calc") { A.calcRooms = {}; A.calcCleared = false; calcRecommend(); render(A.view); } return; }
     if (t.matches && t.matches("[data-ark-file]")) {
       var kind = t.getAttribute("data-ark-file"); var f = t.files && t.files[0]; if (!f) return;
       var rd = new FileReader(); rd.onload = function () {
         try {
-          if (kind === "box") { var j = JSON.parse(rd.result); var arr = Array.isArray(j) ? j : (j.owned || j.operators || j.names || []); A.box = arr.filter(function (n) { return BY[n]; }); save("ark_box_v1", A.box); }
+          if (kind === "box") { var j = JSON.parse(rd.result); var arr = Array.isArray(j) ? j : (j.owned || j.operators || j.names || []); A.box = arr.filter(function (n) { return BY[n]; }); save("ark_box_v1", A.box); if (A.view === "riic" || A.view === "calc") { A.calcRooms = {}; A.calcCleared = false; calcRecommend(); } }
           else if (kind === "manual") { var j2 = JSON.parse(rd.result); if (j2 && j2.rooms) { A.manual = j2; save("ark_manual_v1", A.manual); } }
           else if (kind === "gacha") { var j3 = JSON.parse(rd.result); A.gachaFile = f.name; A.gacha = parseGacha(j3); }
         } catch (e) { showToast("文件解析失败：请检查 JSON 格式"); }

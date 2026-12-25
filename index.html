@@ -1249,6 +1249,14 @@
   .riic-main-panel .riic-room-grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
   @media (max-width:900px){.riic-dashboard{grid-template-columns:1fr}.riic-room-grid{grid-template-columns:1fr}}
 
+
+  .riic-room-prod{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font:10px var(--mono);color:var(--dim);margin:2px 0 4px}
+  .riic-prod-label{color:var(--dim)}
+  .riic-room-prod b{font:11px var(--sans);color:var(--text);font-weight:600}
+  .riic-prod-ico{position:relative;display:inline-flex;width:24px;height:24px;flex:0 0 24px;align-items:center;justify-content:center;background:var(--panel2);border:1px solid var(--line)}
+  .riic-prod-ico i{font-style:normal;font-size:11px;color:var(--muted)}
+  .riic-prod-ico img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--panel)}
+
   /* ---------- reduced motion ---------- */
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.001ms !important;animation-delay:0ms !important;transition-duration:.001ms !important}
