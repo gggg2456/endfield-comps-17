@@ -1560,6 +1560,12 @@
   .portal-login-note b{color:var(--text)}
   @media (max-width:679px){.portal-games{grid-template-columns:1fr}.portal-hero{padding-top:8px}.portal-game-card{padding:14px}}
 
+
+  .skland-mode-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0 8px;font:11px var(--mono);color:var(--text2)}
+  .skland-mode-row b{color:var(--accent)}
+  .skland-mode-row .btn-ghost.is-active{border-color:var(--accent);color:var(--accent)}
+  .sa-mode-btn{font-size:10px;color:var(--dim)!important}
+
   /* ---------- reduced motion ---------- */
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.001ms !important;animation-delay:0ms !important;transition-duration:.001ms !important}
@@ -9292,7 +9298,9 @@
   var SKLAND_REMEMBER_KEY = "ef_remember_session";
   function sklandRememberKey() { return currentGame === "arknights" ? "ef_remember_session_ark" : SKLAND_REMEMBER_KEY; }
   function sklandRememberToken() { try { return localStorage.getItem(sklandRememberKey()) || ""; } catch (e) { return ""; } }
-  function sklandSaveRemember(tok) { try { if (tok) localStorage.setItem(sklandRememberKey(), String(tok)); } catch (e) {} }
+  function sklandSaveRemember(tok) { try { if (tok) { localStorage.setItem(sklandRememberKey(), String(tok)); if (sklandAccountMode() === "shared") localStorage.setItem(currentGame === "arknights" ? SKLAND_REMEMBER_KEY : "ef_remember_session_ark", String(tok)); } } catch (e) {} }
+  function sklandAccountMode() { try { return localStorage.getItem("ef_skland_account_mode") === "shared" ? "shared" : "separate"; } catch (e) { return "separate"; } }
+  function sklandAccountModeLabel() { return sklandAccountMode() === "shared" ? "结合共用同一账号" : "分开登录（两游戏各自账号）"; }
   function sklandTryAutoRestore() {
     var tok = sklandRememberToken();
     if (!tok || !sklandConfigured()) return;
@@ -11216,11 +11224,13 @@
   function renderSidebarAccount() {
     var el = document.getElementById("sidebar-account");
     if (!el) return;
+    var mode = sklandAccountMode();
+    var modeBtn = '<button class="side-account-btn sa-mode-btn" type="button" data-skland-mode="' + (mode === "shared" ? "separate" : "shared") + '">账户模式：' + (mode === "shared" ? "结合共用" : "分开登录") + ' · 点此切换</button>';
     if (currentGame === "arknights") {
       if (sklandState.account) {
-        el.innerHTML = '<div class="sa-state">已同步（终末地/明日方舟共用账号）</div><button class="side-account-btn" type="button" data-skland-action="start">森空岛已同步 · 无需重复同步</button>';
+        el.innerHTML = '<div class="sa-state">已同步（明日方舟 · ' + (mode === "shared" ? "共用" : "独立") + '账号）</div><button class="side-account-btn" type="button" data-skland-action="start">森空岛已同步 · 无需重复同步</button>' + modeBtn;
       } else {
-        el.innerHTML = '<div class="sa-state">未登录</div><button class="side-account-btn" type="button" data-skland-action="start">账号登录 / 森空岛同步（共用账号）</button>';
+        el.innerHTML = '<div class="sa-state">未登录</div><button class="side-account-btn" type="button" data-skland-action="start">账号登录 / 森空岛同步</button>' + modeBtn;
       }
       return;
     }
@@ -11228,9 +11238,9 @@
     var count = 0;
     ownedFiles.forEach(function (f) { if (charByFile[f]) count++; });
     if (synced) {
-      el.innerHTML = '<div class="sa-state">已同步</div><button class="side-account-btn" type="button" data-skland-action="start">森空岛已同步 · 已拥有 ' + count + ' / 36</button>';
+      el.innerHTML = '<div class="sa-state">已同步（终末地 · ' + (mode === "shared" ? "共用" : "独立") + '账号）</div><button class="side-account-btn" type="button" data-skland-action="start">森空岛已同步 · 已拥有 ' + count + ' / 36</button>' + modeBtn;
     } else {
-      el.innerHTML = '<div class="sa-state">未登录</div><button class="side-account-btn" type="button" data-skland-action="start">账号登录 / 森空岛同步</button>';
+      el.innerHTML = '<div class="sa-state">未登录</div><button class="side-account-btn" type="button" data-skland-action="start">账号登录 / 森空岛同步</button>' + modeBtn;
     }
   }
   function sklandPanelHTML() {
@@ -11333,7 +11343,9 @@
     m.innerHTML = '<div class="modal-box skland-modal-box">' +
       '<button class="modal-close" type="button" data-close="skland-modal">关闭</button>' +
       '<h3 id="skland-title">森空岛同步</h3>' +
-      '<p class="plan-note">非官方工具：仅同步账号基础信息、干员与已装备武器；理智、材料、基质与资源库存接口不提供，不在同步范围。凭证仅用于获取当前账号 Box，不在浏览器持久保存。</p>' +
+      '<div class="skland-mode-row"><span>当前账户模式：<b>' + sklandAccountModeLabel() + '</b></span><button class="btn-ghost' + (sklandAccountMode() === "separate" ? " is-active" : "") + '" type="button" data-skland-mode="separate">分开登录</button><button class="btn-ghost' + (sklandAccountMode() === "shared" ? " is-active" : "") + '" type="button" data-skland-mode="shared">结合共用</button></div>' +
+      '<p class="plan-note">分开登录：两个游戏各自保存森空岛账号；结合共用：在任一游戏登录后，另一个游戏也使用同一账号。' +
+      '非官方工具：仅同步账号基础信息、干员与已装备武器；理智、材料、基质与资源库存接口不提供，不在同步范围。凭证仅用于获取当前账号 Box，不在浏览器持久保存。</p>' +
       '<label class="skland-agree"><input type="checkbox" id="skland-agree" autocomplete="off"> 我已阅读并同意 <button type="button" data-skland-legal="terms">《用户协议》</button> 与 <button type="button" data-skland-legal="privacy">《隐私政策》</button></label>' +
       '<p class="box-status" id="skland-status"></p>' +
       '<div class="bp-sec">扫码登录</div>' +
@@ -11571,18 +11583,21 @@
   function sklandSaveProfile() {
     try {
       if (!sklandState.account) return;
-      localStorage.setItem(sklandProfileKey(), JSON.stringify({
+      var profileStr = JSON.stringify({
         account: sklandState.account,
         fields: sklandState.fields || {},
         arknightsRoles: sklandState.arknightsRoles || [],
         savedAt: Date.now()
-      }));
+      });
+      localStorage.setItem(sklandProfileKey(), profileStr);
+      if (sklandAccountMode() === "shared") localStorage.setItem(currentGame === "arknights" ? "ef_saved_profile" : "ef_saved_profile_ark", profileStr);
     } catch (e) {}
   }
   function sklandRestoreProfile() {
     sklandState.account = null; sklandState.fields = {}; sklandState.arknightsRoles = []; sklandState.chars = []; sklandState.weapons = []; sklandState.sessionId = null;
     try {
       var raw = localStorage.getItem(sklandProfileKey());
+      if (!raw && sklandAccountMode() === "shared") raw = localStorage.getItem(currentGame === "arknights" ? "ef_saved_profile" : "ef_saved_profile_ark");
       if (!raw) return;
       var o = JSON.parse(raw);
       if (!o || !o.account || typeof o.account !== "object") return;
@@ -11656,10 +11671,10 @@
     else sklandSetStatus(sklandNeutralConnectMsg(), false);
   }
   function clearSklandSync() {
-    try { localStorage.removeItem(sklandProfileKey()); } catch (e) {}
+    try { localStorage.removeItem(sklandProfileKey()); if (sklandAccountMode() === "shared") localStorage.removeItem(currentGame === "arknights" ? "ef_saved_profile" : "ef_saved_profile_ark"); } catch (e) {}
     var sid = sklandState.sessionId;
     var rt = sklandRememberToken();
-    try { localStorage.removeItem(sklandRememberKey()); } catch (e) {}
+    try { localStorage.removeItem(sklandRememberKey()); if (sklandAccountMode() === "shared") localStorage.removeItem(currentGame === "arknights" ? SKLAND_REMEMBER_KEY : "ef_remember_session_ark"); } catch (e) {}
     if (sid || rt) { try { sklandApi("/clear", { method: "POST", body: { sessionId: sid, rememberToken: rt } }).catch(function () {}); } catch (e) {} }
     if (sklandState.preChars) ownedFiles = sklandState.preChars.slice();
     if (sklandState.preWeapons) ownedWeapons = sklandState.preWeapons.slice();
@@ -11762,7 +11777,7 @@
         '<button class="portal-game-card is-ef" type="button" data-portal-game="endfield"><span class="portal-game-ico"><img src="images/game-endfield.png?v=3" alt="" width="56" height="56"></span><span class="portal-game-main"><em>ENDFIELD</em><b>明日方舟：终末地</b><span>配队 / 基建排班（帝江号）/ 蓝图库 / 滑索摆放 / 地图 / 趣味数据（战争回响）</span><i>进入终末地 →</i></span></button>' +
         '<button class="portal-game-card is-ak" type="button" data-portal-game="arknights"><span class="portal-game-ico"><img src="images/game-arknights.png?v=3" alt="" width="56" height="56"></span><span class="portal-game-main"><em>ARKNIGHTS</em><b>明日方舟</b><span>基建排班 / 账号体检 / 养成计算 / 专精规划 / 公招计算 / 技能 Wiki / 材料收益 / 趣味数据（卫戍协议）</span><i>进入明日方舟 →</i></span></button>' +
       '</div>' +
-      '<div class="portal-login-note"><b>账户说明：</b>明日方舟与终末地支持分别登录不同的森空岛账号；切换到某个游戏后，在该游戏内登录/同步/断开只会影响该游戏保存的账号，不会互相覆盖。</div>';
+      '<div class="portal-login-note"><b>账户说明：</b>支持「分开登录」：明日方舟与终末地各用不同森空岛账号，互不覆盖；也支持「结合共用」：两个游戏共用同一账号。可在侧栏账户区或登录弹窗里随时切换。</div>';
   }
   var EF_MAP_SOURCES = {
     official: { key: "official", badge: "官方", title: "森空岛 · 终末地地图工具", host: "game.skland.com", url: "https://game.skland.com/map/endfield?header=0", desc: "官方地图工具：整合游戏地图中的资源设施位置信息，支持按资源查询、筛选和定位。" },
@@ -12511,6 +12526,22 @@
     var cbox = t.closest("[data-comps-goto-box]"); if (cbox) { switchView("inventory", function () { renderInventory(); document.title = "BOX & 库存 · 终末地"; }, "inventory"); return; }
     var carch = t.closest("[data-comps-open-arch]"); if (carch) { openArch(carch.getAttribute("data-comps-open-arch")); return; }
     if (t.closest("[data-comps-clear-style]")) { compsStyle = "all"; if (location.hash.indexOf("#comps") === 0) { try { history.replaceState(null, "", "#comps"); } catch (e) {} } renderComps(); return; }
+    var sklandModeBtn = t.closest("[data-skland-mode]");
+    if (sklandModeBtn) {
+      var nm = sklandModeBtn.getAttribute("data-skland-mode") === "shared" ? "shared" : "separate";
+      try { localStorage.setItem("ef_skland_account_mode", nm); } catch (e) {}
+      if (nm === "shared") {
+        try {
+          var curTok = sklandRememberToken(); if (curTok) { localStorage.setItem(currentGame === "arknights" ? SKLAND_REMEMBER_KEY : "ef_remember_session_ark", curTok); }
+          var curProf = localStorage.getItem(sklandProfileKey()); if (curProf) localStorage.setItem(currentGame === "arknights" ? "ef_saved_profile" : "ef_saved_profile_ark", curProf);
+        } catch (e) {}
+      }
+      renderSidebarAccount();
+      var modalOpen = document.getElementById("skland-modal"); if (modalOpen && !modalOpen.hidden) openSklandModal();
+      if (currentGame === "arknights" && window.__ARK_APP__) window.__ARK_APP__.render();
+      showToast(nm === "shared" ? "已切换为结合共用：两个游戏共用同一森空岛账号" : "已切换为分开登录：两个游戏分别保存账号");
+      return;
+    }
     var sklandAct = t.closest("[data-skland-action]");
     if (sklandAct) {
       var sa = sklandAct.getAttribute("data-skland-action");
