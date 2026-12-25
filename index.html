@@ -10767,7 +10767,12 @@
     if (game === "arknights" && currentGame !== "arknights") return;
     if (game === "endfield" && (currentGame !== "endfield" || state.view !== "home")) return;
     var key = game === "arknights" ? "ef_greet_seen_ark_v1" : "ef_greet_seen_endfield_v1";
-    try { if (sessionStorage.getItem(key) || greetSeenMem[key]) return; sessionStorage.setItem(key, "1"); } catch (e) { if (greetSeenMem[key]) return; greetSeenMem[key] = 1; }
+    var seen = false;
+    try {
+      if (localStorage.getItem(key) === "1" || sessionStorage.getItem(key) === "1" || greetSeenMem[key]) seen = true;
+      else { localStorage.setItem(key, "1"); sessionStorage.setItem(key, "1"); }
+    } catch (e) { if (greetSeenMem[key]) seen = true; else greetSeenMem[key] = 1; }
+    if (seen) return;
     showGreeting(game);
   }
   window.__EF_GREET__ = maybeGreet;
