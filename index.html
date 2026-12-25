@@ -1460,6 +1460,28 @@
   .riic-room-out b{font:600 11px var(--sans);color:var(--accent)}
   .riic-room-out em{font-style:normal;font:9px var(--mono);color:var(--dim)}
 
+
+  /* clean RIIC grid layout (no absolute overlap) */
+  .riic-layout-canvas{position:static !important;display:grid !important;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;height:auto !important;margin:8px 0 12px}
+  .riic-layout-canvas .riic-base-room{position:static !important;left:auto !important;top:auto !important;width:auto !important;min-height:0 !important}
+  @media (max-width:679px){.riic-layout-canvas{grid-template-columns:1fr}}
+  /* pack cards: 2 per row, larger images */
+  .pack-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:8px 0 12px}
+  .pack-card{border:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;overflow:hidden;border-radius:0}
+  .pack-img{position:relative;width:100%;height:170px;background:var(--panel2);display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .pack-img img{width:100%;height:100%;object-fit:cover;display:block}
+  .pack-status{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.65);color:#fff;font:10px var(--mono);padding:2px 6px}
+  .pack-body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px}
+  .pack-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+  .pack-head b{font:600 14px var(--sans);color:var(--text)}
+  .pack-price{font:700 14px var(--mono);color:var(--accent);white-space:nowrap}
+  .pack-tags{display:flex;flex-wrap:wrap;gap:4px}
+  .pack-contents{display:flex;flex-wrap:wrap;gap:3px 8px}
+  .pack-contents .ark-mat-inline{margin:1px 4px 1px 0}
+  .pack-metrics{display:flex;flex-wrap:wrap;gap:8px;border-top:1px solid var(--line);padding-top:6px;font:10px var(--mono);color:var(--dim)}
+  .pack-metrics b{color:var(--text)}
+  @media (max-width:679px){.pack-grid{grid-template-columns:1fr}.pack-img{height:150px}}
+
   /* ---------- reduced motion ---------- */
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.001ms !important;animation-delay:0ms !important;transition-duration:.001ms !important}

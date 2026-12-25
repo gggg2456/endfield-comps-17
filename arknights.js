@@ -200,6 +200,24 @@
     list.sort(function (a, b) { return b - a; });
     return list.slice(0, 3).reduce(function (a, b) { return a + b; }, 0);
   }
+  function riicIdealText(group, names) {
+    if (group === "power") { var lv = Math.max(1, Math.min(3, Number(A.levels.power) || 3)); return [60, 130, 270][lv - 1] + " 电力"; }
+    if (group !== "mfg" && group !== "trade") return "";
+    var p = riicProductFor(group, names); if (!p) return "";
+    var base = null, unit = "";
+    if (group === "mfg") {
+      if (p.name === "作战记录") { base = 8; unit = "件/日"; }
+      else if (p.name === "赤金") { base = 1440 / 70; unit = "件/日"; }
+      else if (p.name === "源石碎片") { base = 24; unit = "件/日"; }
+      else return "待补";
+    } else {
+      if (p.name === "龙门币") { base = 10265.49; unit = "龙门币/日"; }
+      else return "待补";
+    }
+    var bonus = riicSkillBonus(group === "mfg" ? "制造站" : "贸易站", p.name);
+    var val = base * (1 + bonus / 100);
+    return "约 " + (val >= 1000 ? Math.round(val).toLocaleString("en-US") : (Math.round(val * 10) / 10)) + " " + unit + "（顶配 +" + (Math.round(bonus * 10) / 10) + "%）";
+  }
   function riicIdealHTML(group, names) {
     if (group === "power") {
       var lv = Math.max(1, Math.min(3, Number(A.levels.power) || 3));
@@ -252,10 +270,11 @@
       }).join("") + '</div>';
       return '<article class="riic-base-room riic-room-' + esc(r.group) + '" data-riic-room="' + esc(r.key) + '" data-riic-name="' + esc(calcRoomName(r)) + '"><div class="riic-base-room-head"><b>' + esc(calcRoomName(r)) + '</b><span>' + names.length + '/' + def.slots + '</span></div>' + riicProdHTML(r.group, names) + body + '</article>';
     }).join("");
-    var tableHtml = '<div class="ark-table-wrap"><table class="ark-table"><thead><tr><th>房间</th><th>人数</th><th>干员</th></tr></thead><tbody>' + rooms.map(function (r) {
+    var tableHtml = '<div class="ark-table-wrap"><table class="ark-table"><thead><tr><th>设施</th><th>人数</th><th>产物 / 功能</th><th>理想产出</th><th>干员</th></tr></thead><tbody>' + rooms.map(function (r) {
       if (!visible(r)) return "";
       var def = ROOM_DEFS[r.group]; var names = (m[r.key] || []).filter(Boolean);
-      return '<tr><td>' + esc(calcRoomName(r)) + '</td><td>' + names.length + '/' + def.slots + '</td><td>' + (names.join("、") || '+ 点击排班') + '</td></tr>';
+      var prod = riicProductFor(r.group, names); var ideal = riicIdealText(r.group, names);
+      return '<tr><td>' + esc(calcRoomName(r)) + '</td><td>' + names.length + '/' + def.slots + '</td><td>' + esc(prod ? prod.name : "—") + '</td><td>' + esc(ideal || "—") + '</td><td>' + (names.join("、") || '点击排班') + '</td></tr>';
     }).join("") + '</tbody></table></div>';
     return '<div class="ark-head"><h2>基建排班</h2><span class="arch-en">ARKNIGHTS · AUTO SCHEDULE</span></div>' +
       '<div class="ark-card"><b>布局 ' + esc(A.layout) + '</b> · 已排 <b>' + filled + ' / ' + totalSlots + '</b> 个岗位 · 名单 <b>' + boxN + '</b> 名' + (boxN ? '（本地 Box）' : '（全干员预设参考）') + ' · 点击任意干员可更换</div>' +
@@ -744,25 +763,24 @@
         if (q && ((p.displayName || "") + " " + (p.officialName || "") + " " + (p.tags || "") + " " + (p.packContent || []).map(function (x) { return x.itemName || ""; }).join(" ")).toLowerCase().indexOf(q) < 0) return false;
         return true;
       }).map(function (p) { var c = packCalc(p, values); return { p: p, c: c }; }).sort(function (a, b) { return (b.c.ratio || 0) - (a.c.ratio || 0); });
-      var rows = list.map(function (x) {
+      var cards = list.map(function (x) {
         var p = x.p, c = x.c;
-        var contentHtml = c.contents.map(function (it) {
-          var ico = it.name ? itemIconHTML(it.name, "ark-item-icon") : "";
-          return '<span class="ark-mat-inline">' + ico + '<span>' + esc(it.name) + ' ×' + esc(String(it.qty)) + '</span></span>';
-        }).join("");
+        var img = p.imageLink ? (/^https?:/i.test(p.imageLink) ? p.imageLink : "https://cos.yituliu.cn/" + String(p.imageLink).replace(/^\/+/, "")) : "";
+        var contentHtml = c.contents.map(function (it) { return '<span class="ark-mat-inline">' + (it.name ? itemIconHTML(it.name, "ark-item-icon") : '') + '<span>' + esc(it.name) + ' ×' + esc(String(it.qty)) + '</span></span>'; }).join("");
         var status = isActive(p) ? (Number(p.start || 0) > now ? "即将上架" : "在售") : "已结束";
-        var tags = String(p.tags || "").split(",").map(function (t) { return t.trim(); }).filter(function (t) { return t && t !== "activity" && t !== "event"; }).slice(0, 3).map(function (t) { return '<span class="fun-tag">' + esc(t) + '</span>'; }).join("");
-        return '<tr><td><b>' + esc(p.displayName || p.officialName || "") + '</b><div class="ark-muted">' + tags + '</div><div class="ark-note" style="margin:2px 0 0">' + status + '</div></td>' +
-          '<td>¥' + c.price.toFixed(c.price % 1 ? 1 : 0) + '</td><td>' + contentHtml + '</td>' +
-          '<td>' + (c.missing ? '≥ ' : '') + (Math.round(c.total * 10) / 10) + ' 理智' + (c.missing ? '<div class="ark-note">含 ' + c.missing + ' 件待补</div>' : '') + '</td>' +
-          '<td>' + (c.perYuan == null ? '—' : (Math.round(c.perYuan * 10) / 10) + ' 理智/元') + '</td>' +
-          '<td><b>' + (c.ratio == null ? '—' : (Math.round(c.ratio) + '%')) + '</b></td></tr>';
+        var tags = String(p.tags || "").split(",").map(function (t) { return t.trim(); }).filter(function (t) { return t && t !== "activity" && t !== "event"; }).slice(0, 4).map(function (t) { return '<span class="fun-tag">' + esc(t) + '</span>'; }).join("");
+        return '<article class="pack-card"><div class="pack-img">' + (img ? '<img src="' + esc(img) + '" alt="' + esc(p.displayName || "") + '" loading="lazy" onerror="this.parentNode.style.display=\'none\'">' : '') + '<span class="pack-status">' + esc(status) + '</span></div>' +
+          '<div class="pack-body"><div class="pack-head"><b>' + esc(p.displayName || p.officialName || "") + '</b><span class="pack-price">¥' + c.price.toFixed(c.price % 1 ? 1 : 0) + '</span></div>' +
+          '<div class="pack-tags">' + tags + '</div>' +
+          '<div class="pack-contents">' + contentHtml + '</div>' +
+          '<div class="pack-metrics"><span>参考价值 <b>' + (c.missing ? '≥ ' : '') + (Math.round(c.total * 10) / 10) + ' 理智</b></span><span>每元 <b>' + (c.perYuan == null ? '—' : (Math.round(c.perYuan * 10) / 10) + ' 理智') + '</b></span><span>综合性价比 <b>' + (c.ratio == null ? '—' : (Math.round(c.ratio) + '%')) + '</b></span></div>' +
+          (c.missing ? '<div class="ark-note">含 ' + c.missing + ' 件未定价物品（待补），总值只计可估价部分</div>' : '') + '</div></article>';
       }).join("");
       var activeN = all.filter(isActive).length;
       return head + '<div class="ark-toolbar"><input type="search" data-ark-pack-search placeholder="搜索礼包名 / 内容 / 标签" value="' + esc(A.packQ || "") + '"><select data-ark-pack-scope><option value="active"' + (scope === "active" ? " selected" : "") + '>当前在售（' + activeN + '）</option><option value="all"' + (scope === "all" ? " selected" : "") + '>全部礼包（' + all.length + '）</option></select><button class="btn-ghost" type="button" data-ark-act="pack-refresh">刷新最新礼包</button></div>' +
-        '<p class="ark-note">数据源：一图流公开礼包库（' + esc(A.packStoreUpdated || P.generated || "") + '）；按参考理智价值排序。综合性价比基准：648 元源石包（185 至纯源石）。</p>' +
-        '<div class="ark-table-wrap"><table class="ark-table ark-pack-table"><thead><tr><th>礼包</th><th>售价</th><th>内容</th><th>参考价值</th><th>每元理智</th><th>综合性价比</th></tr></thead><tbody>' + (rows || '<tr><td colspan="6">没有匹配的礼包</td></tr>') + '</tbody></table></div>' +
-        '<p class="ark-note">参考价值 = 内容物品按一图流物品价值表折算成理智；特权券、头像、主题等未定价物品标「待补」，此时总值仅计可估价部分。礼包会从一图流礼包库自动同步最新上架内容，购买请以游戏内为准。</p>';
+        '<p class="ark-note">数据源：一图流公开礼包库（' + esc(A.packStoreUpdated || P.generated || "") + '）；按综合性价比从高到低排序。基准：648 元源石包（185 至纯源石）。</p>' +
+        '<div class="pack-grid">' + (cards || '<div class="ark-card">没有匹配的礼包</div>') + '</div>' +
+        '<p class="ark-note">参考价值 = 内容物品按一图流物品价值表折算成理智；特权券、头像、主题等未定价物品标「待补」，总值只计可估价部分。礼包会从一图流礼包库自动同步最新上架内容，购买请以游戏内为准。</p>';
     }
 
     // cost
