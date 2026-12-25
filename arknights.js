@@ -169,10 +169,64 @@
     var x = map[group] || ["设施", "", "•"];
     return { label: x[0], name: x[1], icon: "", glyph: x[2] };
   }
+  function riicSkillBonus(room, product) {
+    var list = [];
+    OPS.forEach(function (o) {
+      var max = 0;
+      (o.base || []).forEach(function (b) {
+        if (b.room !== room) return;
+        var d = String((b.name || "") + " " + (b.desc || ""));
+        if (room === "制造站") {
+          if (product === "作战记录") {
+            if (!/生产力|作战记录/.test(d)) return;
+            if (/贵金属|金属工艺|源石类|源石工艺|地质学|再生能源/.test(d) && !/作战记录/.test(d)) return;
+          } else if (product === "赤金") {
+            if (!/生产力|贵金属|金属工艺|再生能源/.test(d)) return;
+            if (/作战记录/.test(d) && !/贵金属|金属工艺|再生能源/.test(d)) return;
+            if (/源石类|源石工艺|地质学/.test(d) && !/贵金属|金属工艺/.test(d)) return;
+          } else if (product === "源石碎片") {
+            if (!/源石类|源石工艺/.test(d)) return;
+          } else return;
+        } else if (room === "贸易站") {
+          if (!/订单获取效率/.test(d)) return;
+        } else return;
+        var m = d.match(/生产力[^。；]*?\+(\d+(?:\.\d+)?)%/);
+        if (!m) m = d.match(/订单获取效率[^。；]*?\+(\d+(?:\.\d+)?)%/);
+        if (!m) m = d.match(/\+(\d+(?:\.\d+)?)%/);
+        if (m) { var v = parseFloat(m[1]); if (isFinite(v) && v > 0) max = Math.max(max, v); }
+      });
+      if (max > 0) list.push(max);
+    });
+    list.sort(function (a, b) { return b - a; });
+    return list.slice(0, 3).reduce(function (a, b) { return a + b; }, 0);
+  }
+  function riicIdealHTML(group, names) {
+    if (group === "power") {
+      var lv = Math.max(1, Math.min(3, Number(A.levels.power) || 3));
+      var pwr = [60, 130, 270][lv - 1];
+      return '<div class="riic-room-out">理想产出 <b>' + pwr + ' 电力</b><em>' + lv + ' 级发电站</em></div>';
+    }
+    if (group !== "mfg" && group !== "trade") return "";
+    var p = riicProductFor(group, names); if (!p) return "";
+    var base = null, unit = "";
+    if (group === "mfg") {
+      if (p.name === "作战记录") { base = 1440 / 180; unit = "件/日"; }
+      else if (p.name === "赤金") { base = 1440 / 70; unit = "件/日"; }
+      else if (p.name === "源石碎片") { base = 1440 / 60; unit = "件/日"; }
+      else { return '<div class="riic-room-out">理想产出 <b>待补</b><em>缺少 ' + esc(p.name) + ' 基础产速</em></div>'; }
+    } else {
+      if (p.name === "龙门币") { base = 10265.49; unit = "龙门币/日"; }
+      else { return '<div class="riic-room-out">理想产出 <b>待补</b><em>缺少 ' + esc(p.name) + ' 基础产速</em></div>'; }
+    }
+    var bonus = riicSkillBonus(group === "mfg" ? "制造站" : "贸易站", p.name);
+    var val = base * (1 + bonus / 100);
+    var txt = val >= 1000 ? Math.round(val).toLocaleString("en-US") : (Math.round(val * 10) / 10);
+    return '<div class="riic-room-out">理想产出 <b>约 ' + txt + ' ' + unit + '</b><em>顶配 3 人加成 +' + (Math.round(bonus * 10) / 10) + '%（全干员）</em></div>';
+  }
   function riicProdHTML(group, names) {
     var p = riicProductFor(group, names); if (!p) return "";
     var ico = p.icon ? '<span class="riic-prod-ico"><i>' + esc(p.name.slice(0, 1)) + '</i><img src="' + esc(itemIconURL(p.icon)) + '" alt="" loading="lazy" onerror="this.remove()"></span>' : '<span class="riic-prod-ico is-glyph"><i>' + esc(p.glyph || "•") + '</i></span>';
-    return '<div class="riic-room-prod"><span class="riic-prod-label">' + esc(p.label) + '</span>' + ico + '<b>' + esc(p.name) + '</b></div>';
+    return '<div class="riic-room-prod"><span class="riic-prod-label">' + esc(p.label) + '</span>' + ico + '<b>' + esc(p.name) + '</b></div>' + riicIdealHTML(group, names);
   }
   R.riic = function () {
     var L = LAYOUTS[A.layout] || LAYOUTS["423"];
