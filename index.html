@@ -11873,12 +11873,15 @@
       if (!ft.trim() || !fc.trim()) { if (stEl) stEl.textContent = "请填写标题和详细内容"; return; }
       var rec = { type: fty, title: ft.trim(), content: fc.trim(), contact: fco.trim(), page: feedbackCtx(), time: new Date().toLocaleString("zh-CN") };
       var arr = feedbackRead(); arr.unshift(rec); feedbackWrite(arr);
-      var url = feedbackIssueUrl(rec);
-      if (stEl) stEl.innerHTML = '已保存到本机并尝试打开 GitHub 新建 Issue；若未弹出请 <a href="' + esc(url) + '" target="_blank" rel="noopener">点此打开 GitHub 提交</a>。';
-      try { window.open(url, "_blank", "noopener"); } catch (e) {}
-      var fbt2 = document.getElementById("fb-title"), fbc2 = document.getElementById("fb-content"); if (fbt2) fbt2.value = ""; if (fbc2) fbc2.value = "";
-      var keep = stEl ? stEl.innerHTML : "";
-      setTimeout(function () { feedbackRender(); var s2 = document.getElementById("fb-status"); if (s2) s2.innerHTML = keep; }, 30);
+      if (stEl) stEl.textContent = "正在发送反馈到站长邮箱…";
+      feedbackSend(rec).then(function (msg) {
+        if (stEl) stEl.textContent = msg || "已发送到站长邮箱，感谢反馈。";
+        var fbt2 = document.getElementById("fb-title"), fbc2 = document.getElementById("fb-content"); if (fbt2) fbt2.value = ""; if (fbc2) fbc2.value = "";
+        setTimeout(function () { feedbackRender(); var s2 = document.getElementById("fb-status"); if (s2) s2.textContent = msg || "已发送到站长邮箱，感谢反馈。"; }, 30);
+      }).catch(function (e) {
+        var mail = feedbackMailto(rec);
+        if (stEl) stEl.innerHTML = '发送失败：' + esc((e && e.message) || "网络错误") + '。已保存到本机，可<button class="btn-ghost" type="button" data-feedback-copy>复制反馈文本</button>或 <a href="' + esc(mail) + '">用邮件发送给站长</a>。';
+      });
       return;
     }
     var qbtn = t.closest("[data-bp-quick]");
@@ -13409,30 +13412,48 @@
     var view = currentGame === "arknights" ? (document.querySelector("#ark-nav .nav-item.is-active") || {}).textContent || "" : (document.querySelector("#site-nav .nav-item.is-active") || {}).textContent || "";
     return label + (view ? " / " + view.trim() : "") + " · " + location.href.split("#")[0];
   }
-  function feedbackIssueUrl(rec) {
-    var title = "[" + rec.type + "] " + rec.title;
-    var body = "反馈类型：" + rec.type + "\n页面：" + rec.page + "\n\n" + rec.content + (rec.contact ? "\n\n联系方式：" + rec.contact : "") + "\n\n---\n（由站内反馈中心生成，请确认不含隐私信息）";
-    return "https://github.com/gggg2456/endfield-comps-17/issues/new?title=" + encodeURIComponent(title) + "&body=" + encodeURIComponent(body);
+  var FEEDBACK_EMAIL = "lotspint@outlook.com";
+  function feedbackBody(rec) { return "反馈类型：" + rec.type + "\n标题：" + rec.title + "\n页面：" + rec.page + "\n时间：" + rec.time + "\n\n" + rec.content + (rec.contact ? "\n\n联系方式：" + rec.contact : "") + "\n\n---\n（由站内反馈中心发送，请确认不含隐私信息）"; }
+  function feedbackMailto(rec) { return "mailto:" + FEEDBACK_EMAIL + "?subject=" + encodeURIComponent("[" + rec.type + "] " + rec.title) + "&body=" + encodeURIComponent(feedbackBody(rec)); }
+  function feedbackSend(rec) {
+    return fetch("https://formsubmit.co/ajax/" + FEEDBACK_EMAIL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify({
+        _subject: "[站内反馈] [" + rec.type + "] " + rec.title,
+        _template: "table",
+        _captcha: "false",
+        "反馈类型": rec.type,
+        "标题": rec.title,
+        "页面": rec.page,
+        "时间": rec.time,
+        "详细内容": rec.content,
+        "联系方式": rec.contact || "未填写"
+      })
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok) throw new Error(j.message || ("HTTP " + r.status));
+        if (String(j.success) === "false") {
+          if (/Activation|actived/i.test(String(j.message || ""))) return "激活邮件已发送到站长邮箱，请站长点击激活链接后再提交（本次内容已进入激活邮件）。";
+          throw new Error(j.message || "发送失败");
+        }
+        return j.message || "已发送到站长邮箱，感谢反馈。";
+      });
+    });
   }
   function feedbackRender() {
     var m = document.getElementById("feedback-modal"); if (!m) return;
     var recs = feedbackRead();
     var list = recs.length ? recs.map(function (r, i) { return '<div class="fb-item"><b>' + esc(r.type + " / " + r.title) + '</b><span>' + esc(r.time) + '</span><p>' + esc((r.content || "").slice(0, 160)) + '</p><button class="btn-ghost" type="button" data-feedback-del="' + i + '">删除</button></div>'; }).join("") : '<div class="plan-note">还没有本地反馈记录。</div>';
     m.innerHTML = '<div class="modal-box feedback-box"><button class="modal-close" type="button" data-feedback-close>关闭</button><h3>反馈中心</h3>' +
-      '<p class="plan-note">遇到问题或有建议可在这里反馈：内容会先保存到本机，并打开 GitHub Issue 新建页提交；反馈公开，请勿填写账号凭证等隐私信息。</p>' +
+      '<p class="plan-note">遇到问题或有建议可在这里反馈：内容会先保存到本机，并直接发送到站长邮箱（不写入 GitHub 仓库）。首次使用需要站长在邮箱里点一次 FormSubmit 激活链接。</p>' +
       '<div class="fb-field">反馈类型<select id="fb-type"><option value="功能建议">功能建议</option><option value="内容纠错">内容纠错</option><option value="Bug 反馈">Bug 反馈</option><option value="数据问题">数据问题</option><option value="其他">其他</option></select></div>' +
       '<div class="fb-field">标题<input id="fb-title" type="text" maxlength="80" placeholder="一句话概括问题或建议"></div>' +
       '<div class="fb-field">详细内容<textarea id="fb-content" maxlength="2000" placeholder="请描述复现步骤、涉及页面/干员/蓝图码、期望结果等"></textarea></div>' +
       '<div class="fb-field">联系方式（可选）<input id="fb-contact" type="text" maxlength="100" placeholder="QQ / 邮箱 / B站，方便回复"></div>' +
-      '<div class="ark-toolbar"><button class="btn-ghost" type="button" data-feedback-submit>保存并在 GitHub 提交</button><button class="btn-ghost" type="button" data-feedback-copy>复制反馈文本</button><a class="btn-ghost" href="https://github.com/gggg2456/endfield-comps-17/issues" target="_blank" rel="noopener">查看全部公开反馈 ↗</a></div>' +
-      '<p class="plan-note" id="fb-status"></p><div class="bp-sec">我的本机反馈记录</div><div class="fb-list">' + list + '</div>' +
-      '<div class="bp-sec">近期公开反馈</div><div class="fb-list" id="fb-public">正在读取 GitHub Issues…</div></div>';
+      '<div class="ark-toolbar"><button class="btn-ghost" type="button" data-feedback-submit>提交反馈</button><button class="btn-ghost" type="button" data-feedback-copy>复制反馈文本</button><a class="btn-ghost" href="mailto:' + FEEDBACK_EMAIL + '" target="_blank" rel="noopener">用邮箱发送 ↗</a></div>' +
+      '<p class="plan-note">站长接收邮箱：' + FEEDBACK_EMAIL + '（反馈会以邮件形式到达，不公开到 GitHub）。</p><p class="plan-note" id="fb-status"></p><div class="bp-sec">我的本机反馈记录</div><div class="fb-list">' + list + '</div></div>';
     m.hidden = false;
-    fetch("https://api.github.com/repos/gggg2456/endfield-comps-17/issues?state=all&per_page=8&sort=updated", { headers: { "Accept": "application/vnd.github+json" } }).then(function (r) { return r.ok ? r.json() : []; }).then(function (arr) {
-      var box = document.getElementById("fb-public"); if (!box) return;
-      if (!Array.isArray(arr) || !arr.length) { box.innerHTML = '<div class="plan-note">暂无公开反馈，或 GitHub 接口暂时限流。</div>'; return; }
-      box.innerHTML = arr.map(function (x) { return '<div class="fb-item"><b><a href="' + esc(x.html_url) + '" target="_blank" rel="noopener">' + esc(x.title) + '</a></b><span>' + (x.state === "closed" ? "已关闭" : "开放中") + ' · ' + esc((x.created_at || "").slice(0, 10)) + '</span></div>'; }).join("");
-    }).catch(function () { var box = document.getElementById("fb-public"); if (box) box.textContent = "读取公开反馈失败（可点上方链接前往 GitHub Issues 查看）。"; });
   }
   function openFeedbackModal() {
     var m = document.getElementById("feedback-modal");
