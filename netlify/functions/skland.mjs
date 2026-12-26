@@ -30,7 +30,7 @@ async function getRemember(token) {
 }
 
 function allowOrigin(origin) {
-  if (origin === "https://gggg2456.github.io" || origin === "https://gilded-vacherin-d51c84.netlify.app") return origin;
+  if (origin === "https://gggg2456.github.io" || origin === "https://gilded-vacherin-d51c84.netlify.app" || origin === "https://endfield-comps-17.netlify.app" || origin === "https://endfield-comps-17.netlify.app") return origin;
   if (/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) return origin;
   return "";
 }
