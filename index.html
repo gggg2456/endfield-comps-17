@@ -12283,7 +12283,7 @@
     }
     el.insertAdjacentHTML("afterbegin", siteAccountBarHTML());
   }
-  var SITE_ACCOUNT_ENABLED = false; // 暂关闭站内账号/访客登录（Netlify 额度耗尽），恢复时改为 true
+  var SITE_ACCOUNT_ENABLED = true; // 暂关闭站内账号/访客登录（Netlify 额度耗尽），恢复时改为 true
   var SITE_SESSION_KEY = "ef_site_session_v1";
   var siteAuthPending = null;
   function siteSession() { try { return JSON.parse(localStorage.getItem(SITE_SESSION_KEY) || "null"); } catch (e) { return null; } }
