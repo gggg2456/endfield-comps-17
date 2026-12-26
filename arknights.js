@@ -229,7 +229,7 @@
     var list = OPS.slice(0, limit || 0);
     var bs = boxSet();
     var rows = list.map(function (o) { return '<label class="ark-box-item"><input type="checkbox" data-ark-box="' + esc(o.name) + '"' + (bs[o.name] ? " checked" : "") + '> ' + esc(o.name) + ' <em>' + o.rarity + '★ ' + esc(o.profession) + '</em></label>'; }).join("");
-    return '<div class="ark-box-editor"><div class="ark-toolbar"><input type="search" data-ark-box-filter placeholder="搜索干员名/职业/星级…" aria-label="搜索干员"><label class="btn-ghost ark-file">文件导入 Box<input type="file" data-ark-file="box" accept=".json,.txt,.csv"></label><button class="btn-ghost" type="button" data-ark-act="box-export">导出 Box</button><button class="btn-ghost" type="button" data-ark-act="box-clear">清空 Box</button><span class="ark-muted">已选 ' + A.box.length + ' / ' + OPS.length + '</span></div><div class="ark-box-grid" id="ark-box-grid">' + rows + '</div></div>';
+    return '<div class="ark-box-editor"><div class="ark-toolbar"><input type="search" data-ark-box-filter placeholder="搜索干员名/职业/星级…" aria-label="搜索干员"><label class="btn-ghost ark-file">文件导入 Box（支持 MAA 干员识别 JSON）<input type="file" data-ark-file="box" accept=".json,.txt,.csv"></label><button class="btn-ghost" type="button" data-ark-act="box-export">导出 Box</button><button class="btn-ghost" type="button" data-ark-act="box-clear">清空 Box</button><span class="ark-muted">已选 ' + A.box.length + ' / ' + OPS.length + '</span></div><div class="ark-box-grid" id="ark-box-grid">' + rows + '</div></div>';
   }
   function table(head, rows) { return '<div class="riic-table-wrap ark-table-wrap"><table class="ark-table"><thead><tr>' + head.map(function (x) { return "<th>" + x + "</th>"; }).join("") + "</tr></thead><tbody>" + rows.map(function (r) { return "<tr>" + r.map(function (x) { return "<td>" + x + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table></div>"; }
   function boxSummary() { var b = boxOps(); return '<div class="ark-card"><b>本地 Box</b><span>已选 ' + b.length + ' 名干员' + (b.length ? '：' + esc(b.slice(0, 12).map(function (o) { return o.name; }).join("、")) + (b.length > 12 ? "…" : "") : "（尚未选择；排班将使用全干员预设参考，可勾选或文件导入你的 Box）") + '</span></div>'; }
@@ -1757,7 +1757,21 @@
       var kind = t.getAttribute("data-ark-file"); var f = t.files && t.files[0]; if (!f) return;
       var rd = new FileReader(); rd.onload = function () {
         try {
-          if (kind === "box") { var j = JSON.parse(rd.result); var arr = Array.isArray(j) ? j : (j.owned || j.operators || j.names || []); A.box = arr.filter(function (n) { return BY[n]; }); save("ark_box_v1", A.box); if (A.view === "riic" || A.view === "calc") { A.calcRooms = {}; A.calcCleared = false; calcRecommend(); } }
+          if (kind === "box") {
+          var j = JSON.parse(rd.result);
+          var raw = Array.isArray(j) ? j : (j.chars || j.operators || j.owned || j.names || []);
+          var idToName = {}; OPS.forEach(function (o) { if (o.id) idToName[o.id] = o.name; });
+          var picks = [];
+          raw.forEach(function (x) {
+            if (typeof x === "string") { if (BY[x]) picks.push(x); return; }
+            if (!x || x.own === false) return;
+            var nm = x.name || idToName[x.id] || idToName[x.charId] || "";
+            if (nm && BY[nm]) picks.push(nm);
+          });
+          A.box = picks.filter(function (n, i) { return picks.indexOf(n) === i; });
+          save("ark_box_v1", A.box);
+          if (A.view === "riic" || A.view === "calc") { A.calcRooms = {}; A.calcCleared = false; calcRecommend(); }
+        }
           else if (kind === "manual") { var j2 = JSON.parse(rd.result); if (j2 && j2.rooms) { A.manual = j2; save("ark_manual_v1", A.manual); } }
           else if (kind === "gacha") { var j3 = JSON.parse(rd.result); A.gachaFile = f.name; A.gacha = parseGacha(j3); }
         } catch (e) { showToast("文件解析失败：请检查 JSON 格式"); }
