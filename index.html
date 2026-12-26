@@ -10805,7 +10805,7 @@
     if (cb) efArkCbs.push(cb);
     if (efArkLoading) return;
     efArkLoading = true;
-    loadEfScript("arknights-data.js?v=20261225f").then(function () { return loadEfScript("arknights.js?v=20261226k"); }).then(function () {
+    loadEfScript("arknights-data.js?v=20261225f").then(function () { return loadEfScript("arknights.js?v=20261226l"); }).then(function () {
       efArkLoading = false; var cbs = efArkCbs.slice(); efArkCbs = [];
       cbs.forEach(function (f) { try { f(); } catch (e) {} });
     }).catch(function () {
@@ -11102,6 +11102,7 @@
     { key: "ark", title: "切换到明日方舟", desc: "点击左侧「明日方舟」切换游戏，进入明日方舟首页。", check: function () { return currentGame === "arknights"; } },
     { key: "docs", title: "阅读使用文档", desc: "点击左下角「使用文档」，了解各模块与森空岛同步方法。", check: function () { return !!onboardState.docsRead; } }
   ];
+  if (!SITE_ACCOUNT_ENABLED) ONBOARD_STEPS = ONBOARD_STEPS.filter(function (st) { return st.key !== "account"; });
   var onboardState = (function () { try { var v = JSON.parse(localStorage.getItem(ONBOARD_KEY) || "{}") || {}; return { done: v.done || {}, dismissed: !!v.dismissed, docsRead: !!v.docsRead, current: Number(v.current) || 0 }; } catch (e) { return { done: {}, dismissed: false, docsRead: false, current: 0 }; } })();
   function onboardSave() { try { localStorage.setItem(ONBOARD_KEY, JSON.stringify(onboardState)); } catch (e) {} }
   function onboardCurrentIndex() { for (var i = 0; i < ONBOARD_STEPS.length; i++) if (!onboardState.done[ONBOARD_STEPS[i].key]) return i; return ONBOARD_STEPS.length; }
@@ -12038,6 +12039,7 @@
     }
     el.insertAdjacentHTML("afterbegin", siteAccountBarHTML());
   }
+  var SITE_ACCOUNT_ENABLED = false; // 暂关闭站内账号/访客登录（Netlify 额度耗尽），恢复时改为 true
   var SITE_SESSION_KEY = "ef_site_session_v1";
   var siteAuthPending = null;
   function siteSession() { try { return JSON.parse(localStorage.getItem(SITE_SESSION_KEY) || "null"); } catch (e) { return null; } }
@@ -12050,11 +12052,13 @@
     return fetch(sklandProxyBase() + "/api/auth" + path, { method: opts.method || "POST", headers: headers, body: opts.body ? JSON.stringify(opts.body) : undefined }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, status: r.status, j: j || {} }; }); });
   }
   function siteAccountBarHTML() {
+    if (!SITE_ACCOUNT_ENABLED) return "";
     var acc = siteCurrentAccount();
     if (acc) return '<div class="sa-site"><div class="sa-state">站内账号：' + esc(acc.nick || acc.email) + (acc.emailVerified ? ' · 已验证' : '') + '</div><div class="sa-site-btns"><button class="side-account-btn" type="button" data-site-auth-open="logout">退出登录</button></div></div>';
     return '<div class="sa-site"><div class="sa-state">访客模式 · 仅可查看部分内容</div><div class="sa-site-btns"><button class="side-account-btn" type="button" data-site-auth-open="register">注册账号</button><button class="side-account-btn" type="button" data-site-auth-open="login">登录</button></div></div>';
   }
   function openSiteAuth(mode) {
+    if (!SITE_ACCOUNT_ENABLED) { return; }
     if (mode === "logout") { var s0 = siteSession(); siteApi("/api/auth/logout", { method: "POST", body: {} }).catch(function () {}); siteClearSession(); renderSidebarAccount(); applyGuestGate(); showToast("已退出站内账号"); return; }
     var m = document.getElementById("site-auth-modal"); if (!m) { m = document.createElement("div"); m.id = "site-auth-modal"; m.className = "modal"; document.body.appendChild(m); }
     var tab = mode === "login" ? "login" : "register"; var pending = siteAuthPending;
@@ -12107,6 +12111,10 @@
   function siteRefreshMe() { if (!siteLoggedIn()) return; siteApi("/api/auth/me", { method: "GET" }).then(function (r) { if (r.ok && r.j.account) { var s = siteSession(); siteSaveSession(s.token, r.j.account); renderSidebarAccount(); applyGuestGate(); } else if (r.status === 401) { siteClearSession(); renderSidebarAccount(); applyGuestGate(); } }).catch(function () {}); }
   var GUEST_RESTRICTED = ["comps","riic","riicreport","blueprints","inventory","gacha","fun","charskills","encyclopedia","outpost","map","wiki","chars","arch","healthcheck"];
   function applyGuestGate() {
+    if (!SITE_ACCOUNT_ENABLED) {
+      var vs0 = document.querySelectorAll("#main > .view"); for (var j0 = 0; j0 < vs0.length; j0++) { var v0 = vs0[j0]; var o0 = v0.querySelector(":scope > .guest-gate"); if (o0) o0.parentNode.removeChild(o0); v0.classList.remove("guest-lock"); }
+      return;
+    }
     var logged = siteLoggedIn();
     var views = document.querySelectorAll("#main > .view");
     for (var i = 0; i < views.length; i++) {
@@ -12122,6 +12130,7 @@
   window.__EF_APPLY_GUEST_GATE__ = applyGuestGate;
   window.__EF_OPEN_SITE_AUTH__ = openSiteAuth;
   window.__EF_SITE_LOGGED_IN__ = siteLoggedIn;
+  window.__EF_SITE_ACCOUNT_ENABLED__ = SITE_ACCOUNT_ENABLED;
   setInterval(function () { try { applyGuestGate(); } catch (e) {} try { onboardCheck(); } catch (e) {} }, 1200);
   function sklandPanelHTML() {
     var a = sklandState.account;
@@ -12365,7 +12374,7 @@
     if (el) el.textContent = "";
   }
   function sklandStartQr() {
-    if (!siteLoggedIn()) { openSiteAuth("register"); showToast("请先注册并登录站内账号，再同步森空岛"); return; }
+    if (SITE_ACCOUNT_ENABLED && !siteLoggedIn()) { openSiteAuth("register"); showToast("请先注册并登录站内账号，再同步森空岛"); return; }
     if (!sklandRequireAgree()) return;
     if (!sklandConfigured()) { sklandSetStatus(sklandNeutralConnectMsg(), false); var w0 = document.getElementById("skland-qr-wrap"); if (w0) w0.textContent = sklandNeutralConnectMsg(); return; }
     sklandNewFlowSid();
@@ -13661,8 +13670,8 @@
     }
 
     var sklandAct = t.closest("[data-skland-action]");
-    if (sklandAct && !/^(clear|forget)$/.test(sklandAct.getAttribute("data-skland-action") || "") && !siteLoggedIn()) { openSiteAuth("register"); showToast("请先注册并登录站内账号，再同步森空岛"); return; }
-    if (t.closest("[data-ark-login]") && !siteLoggedIn()) { openSiteAuth("register"); showToast("请先注册并登录站内账号，再同步森空岛"); return; }
+    if (SITE_ACCOUNT_ENABLED && sklandAct && !/^(clear|forget)$/.test(sklandAct.getAttribute("data-skland-action") || "") && !siteLoggedIn()) { openSiteAuth("register"); showToast("请先注册并登录站内账号，再同步森空岛"); return; }
+    if (SITE_ACCOUNT_ENABLED && t.closest("[data-ark-login]") && !siteLoggedIn()) { openSiteAuth("register"); showToast("请先注册并登录站内账号，再同步森空岛"); return; }
     if (sklandAct) {
       var sa = sklandAct.getAttribute("data-skland-action");
       if (sa === "start" || sa === "resync" || sa === "login") { openSklandModal(); return; }
