@@ -1686,6 +1686,26 @@
   @media (max-width:800px){.outpost-grid{grid-template-columns:1fr}.outpost-summary{grid-template-columns:1fr}}
 
 
+
+  .guide-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+  .guide-tabs .btn-ghost.is-active{border-color:var(--accent);color:var(--accent);background:rgba(124,196,255,.10)}
+  .act-progress{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;border:1px solid var(--line);background:var(--panel2);padding:8px 10px;margin:8px 0;font:11px var(--mono);color:var(--dim)}
+  .act-progress b{color:var(--accent);font-size:12px}
+  .act-map-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .act-map-card{border:1px solid var(--line);background:var(--panel);padding:12px;display:flex;flex-direction:column;gap:10px}
+  .act-map-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .act-map-region{font:10px var(--mono);color:var(--accent)}
+  .act-map-card h3{margin:3px 0;font-size:16px}
+  .act-map-head p{margin:0;font-size:11px;color:var(--muted);line-height:1.6}
+  .act-map-checks{display:flex;flex-direction:column;gap:4px}
+  .act-check{display:inline-flex;align-items:center;gap:4px;font:10px var(--mono);color:var(--text2);cursor:pointer}
+  .act-check.is-done{color:#7BE08F}
+  .act-map-links{display:grid;grid-template-columns:1fr;gap:6px;border-top:1px solid var(--line);padding-top:8px}
+  .act-link-group{display:flex;align-items:center;flex-wrap:wrap;gap:5px}
+  .act-link-group b{font:10px var(--mono);color:var(--dim);min-width:64px}
+  .act-link-group .btn-ghost{font-size:10px;padding:4px 7px;text-decoration:none}
+  @media (max-width:800px){.act-map-grid{grid-template-columns:1fr}}
+
   /* ---------- reduced motion ---------- */
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.001ms !important;animation-delay:0ms !important;transition-duration:.001ms !important}
@@ -10836,6 +10856,11 @@
     showGreeting(game);
   }
   window.__EF_GREET__ = maybeGreet;
+  document.addEventListener("change", function (e) {
+    var t = e.target; if (!t || !t.matches || !t.matches("[data-act-collect]")) return;
+    var col = actLoadCollected(); var key = t.getAttribute("data-act-collect"); if (t.checked) col[key] = 1; else delete col[key]; actSaveCollected();
+    if (state.view === "blueprints" && bpGuideTab === "activity") renderBlueprints();
+  });
   document.addEventListener("click", function (e) {
     var t = e.target; if (!t || !t.closest) return;
     var gl = t.closest("[data-greet-lang]");
@@ -11020,7 +11045,7 @@
   var BLUEPRINT_CATEGORIES = ["新手蓝图", "新手开荒", "武陵完整体", "四号谷地完整体", "重建禁区阶段", "单品 / 模块蓝图", "优化 / 衍生", "历史版本"];
   var BLUEPRINT_LIST = (window.__BUILD_STATIC__ && Array.isArray(window.__BUILD_STATIC__.blueprints)) ? window.__BUILD_STATIC__.blueprints : [];
   var BP_STATUS = { pending: { label: "待核验", cls: "pending" }, partial: { label: "部分核验", cls: "partial" }, complete: { label: "已核验", cls: "complete" } };
-  var bpView = "card";
+  var bpView = "card", bpGuideTab = "blueprint", actCollected = null;
   var bpFilters = { category: "all", map: "all", version: "all", author: "all", status: "all", query: "" };
   function bpStatus(s) { return BP_STATUS[s] || { label: s || "待核验", cls: "pending" }; }
   function bpUnique(key) {
@@ -11099,6 +11124,31 @@
       '<div class="ark-toolbar">' + tabs.map(function (t) { return '<button class="btn-ghost' + (bpDefenseFilter === t[0] ? " is-active" : "") + '" type="button" data-bp-defense-filter="' + t[0] + '">' + t[1] + '</button>'; }).join("") + '<a class="btn-ghost" href="https://search.bilibili.com/all?keyword=' + encodeURIComponent("终末地 据点防守 预警终端") + '" target="_blank" rel="noopener">更多 B 站搜索 ↗</a></div>' +
       '<div class="defense-grid">' + cards + '</div>';
   }
+  var ACTIVITY_MAPS = [
+    { name: "四号谷地", alias: "四号谷地", note: "矿脉源区 / 供能高地 / 谷地通道 / 采石场等区域" },
+    { name: "武陵", alias: "武陵", note: "武陵城 / 景玉谷 / 旧水坝 / 应龙关等区域" },
+    { name: "应龙关", alias: "应龙关", note: "应龙关及周边地图" },
+    { name: "北部禁区", alias: "北部禁区", note: "北部禁区 / 重建禁区相关地图" }
+  ];
+  function actLoadCollected() { if (actCollected) return actCollected; try { actCollected = JSON.parse(localStorage.getItem("ef_activity_collected_v1") || "{}") || {}; } catch (e) { actCollected = {}; } return actCollected; }
+  function actSaveCollected() { try { localStorage.setItem("ef_activity_collected_v1", JSON.stringify(actCollected || {})); } catch (e) {} }
+  function activityGuideHTML() {
+    var col = actLoadCollected();
+    var maps = ACTIVITY_MAPS.map(function (m) {
+      var k1 = m.alias + "|ether", k2 = m.alias + "|chest";
+      var eQ = encodeURIComponent("终末地 " + m.alias + " 醚质 位置"), cQ = encodeURIComponent("终末地 " + m.alias + " 宝箱 全收集"), aQ = encodeURIComponent("终末地 " + m.alias + " 全收集 攻略");
+      return '<article class="act-map-card"><div class="act-map-head"><div><span class="act-map-region">地图收集资料库</span><h3>' + esc(m.name) + '</h3><p>' + esc(m.note) + '</p></div><div class="act-map-checks"><label class="act-check' + (col[k1] ? " is-done" : "") + '"><input type="checkbox" data-act-collect="' + esc(k1) + '"' + (col[k1] ? " checked" : "") + '> 醚质已收集</label><label class="act-check' + (col[k2] ? " is-done" : "") + '"><input type="checkbox" data-act-collect="' + esc(k2) + '"' + (col[k2] ? " checked" : "") + '> 宝箱已收集</label></div></div>' +
+        '<div class="act-map-links"><div class="act-link-group"><b>醚质点位</b><a class="btn-ghost" href="https://game.skland.com/map/endfield?header=0" target="_blank" rel="noopener noreferrer">官方地图 ↗</a><a class="btn-ghost" href="https://search.bilibili.com/all?keyword=' + eQ + '" target="_blank" rel="noopener noreferrer">B 站醚质攻略 ↗</a></div>' +
+        '<div class="act-link-group"><b>宝箱点位</b><a class="btn-ghost" href="https://www.zmdmap.com/" target="_blank" rel="noopener noreferrer">ZMDMAP 互动地图 ↗</a><a class="btn-ghost" href="https://search.bilibili.com/all?keyword=' + cQ + '" target="_blank" rel="noopener noreferrer">B 站宝箱攻略 ↗</a></div>' +
+        '<div class="act-link-group"><b>全收集</b><a class="btn-ghost" href="https://opendfieldmap.cn/" target="_blank" rel="noopener noreferrer">OpenEndfieldMap ↗</a><a class="btn-ghost" href="https://search.bilibili.com/all?keyword=' + aQ + '" target="_blank" rel="noopener noreferrer">B 站全收集搜索 ↗</a></div></div></article>';
+    }).join("");
+    var done = 0, total = ACTIVITY_MAPS.length * 2;
+    ACTIVITY_MAPS.forEach(function (m) { if (col[m.alias + "|ether"]) done++; if (col[m.alias + "|chest"]) done++; });
+    return '<div class="act-guide"><p class="plan-note">资料库按地图收集 <b>醚质（谜质）</b> 与 <b>宝箱</b> 点位入口：可在地图工具中按资源筛选定位，也可直接看对应地图的 B 站收集攻略。当前覆盖四号谷地 / 武陵 / 应龙关 / 北部禁区；不编造点位数量，具体以地图工具与游戏内为准。</p>' +
+      '<div class="act-progress"><b>我的收集打卡：' + done + ' / ' + total + '</b><span>仅保存在本机浏览器，勾选不代表游戏内真实进度</span></div>' +
+      '<div class="act-map-grid">' + maps + '</div>' +
+      '<p class="ark-note">地图工具：官方森空岛地图、ZMDMAP、OpenEndfieldMap；攻略搜索跳转 Bilibili。若某地图暂未收录独立点位页，可先用地图工具筛选“醚质/宝箱”查看。</p></div>';
+  }
   function renderBlueprints() {
     var view = document.getElementById("view-blueprints");
     if (!view) return;
@@ -11112,8 +11162,10 @@
     else if (bpFilters.map === "武陵") qActive = "wuling";
     else if (bpFilters.map === "四号谷地") qActive = "valley";
     var ups = ["魔法ZC目录", "流星飞", "萧然Q", "金乌___", "Bio-Hazard", "夏后曦和"];
-    var headHtml = '<div class="inv-head"><h2>基建蓝图库</h2><span class="arch-en">BLUEPRINTS</span></div>' +
-      '<div class="bp-quick-row"><span class="bp-quick-label">我想找：</span>' + quick.map(function (q) { return '<button class="bp-quick-btn' + (q[0] === qActive ? " is-active" : "") + '" type="button" data-bp-quick="' + q[0] + '">' + q[1] + '</button>'; }).join("") + '</div>';
+    var headHtml = '<div class="inv-head"><h2>攻略</h2><span class="arch-en">GUIDES</span></div>' +
+      '<div class="guide-tabs" role="tablist" aria-label="攻略分类"><button class="btn-ghost' + (bpGuideTab === "blueprint" ? " is-active" : "") + '" type="button" role="tab" aria-selected="' + (bpGuideTab === "blueprint" ? "true" : "false") + '" data-bp-guide-tab="blueprint">蓝图攻略</button><button class="btn-ghost' + (bpGuideTab === "activity" ? " is-active" : "") + '" type="button" role="tab" aria-selected="' + (bpGuideTab === "activity" ? "true" : "false") + '" data-bp-guide-tab="activity">活动攻略 · 醚质 &amp; 宝箱</button></div>';
+    if (bpGuideTab === "activity") { view.innerHTML = headHtml + activityGuideHTML(); return; }
+    headHtml += '<div class="bp-quick-row"><span class="bp-quick-label">我想找：</span>' + quick.map(function (q) { return '<button class="bp-quick-btn' + (q[0] === qActive ? " is-active" : "") + '" type="button" data-bp-quick="' + q[0] + '">' + q[1] + '</button>'; }).join("") + '</div>';
     if (bpDefenseOnly) {
       view.innerHTML = headHtml + '<div id="bp-defense-guide" class="defense-sec">' + defenseGuideHTML() + '</div>';
       return;
@@ -12870,6 +12922,7 @@
       });
       return;
     }
+    var gtbtn = t.closest("[data-bp-guide-tab]"); if (gtbtn) { bpGuideTab = gtbtn.getAttribute("data-bp-guide-tab") === "activity" ? "activity" : "blueprint"; if (state.view === "blueprints") renderBlueprints(); return; }
     var qbtn = t.closest("[data-bp-quick]");
     if (qbtn) { var qv = qbtn.getAttribute("data-bp-quick") || "all"; if (qv === "defense") { bpDefenseOnly = true; bpZipOnly = false; if (state.view === "blueprints") renderBlueprints(); return; } if (qv === "zip") { bpZipOnly = true; bpDefenseOnly = false; if (state.view === "blueprints") renderBlueprints(); return; } bpDefenseOnly = false; bpZipOnly = false; bpFilters.query = ""; bpFilters.author = "all"; bpFilters.status = "all"; if (qv === "newbie") { bpFilters.category = "新手蓝图"; bpFilters.map = "all"; } else if (qv === "wuling") { bpFilters.category = "all"; bpFilters.map = "武陵"; } else if (qv === "rebuild") { bpFilters.category = "重建禁区阶段"; bpFilters.map = "all"; } else if (qv === "valley") { bpFilters.category = "all"; bpFilters.map = "四号谷地"; } else { bpFilters.category = "all"; bpFilters.map = "all"; } if (state.view === "blueprints") renderBlueprints(); return; }
     var ubtn = t.closest("[data-bp-up]");
