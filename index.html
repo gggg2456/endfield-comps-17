@@ -1782,6 +1782,18 @@
   .acq-obtain.is-off{color:var(--dim)}
   @media (max-width:679px){.acq-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.acq-card{padding:5px}.acq-img{flex-basis:44px;width:44px;height:44px}}
 
+
+  .charskill-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;margin:8px 0}
+  .charskill-card{border:1px solid var(--line);background:var(--panel);padding:10px;display:flex;flex-direction:column;gap:7px}
+  .charskill-head{display:flex;gap:8px;align-items:center}
+  .charskill-head b{font-size:13px}.charskill-head span{font:10px var(--mono);color:var(--dim);display:block}
+  .charskill-item{border-top:1px solid var(--line);padding-top:6px}
+  .charskill-item b{font-size:11px;color:var(--accent)}
+  .charskill-item p{margin:2px 0 0;font-size:11px;line-height:1.65;color:var(--text2);white-space:pre-wrap}
+  .charskill-meta{font:9px var(--mono);color:var(--dim);margin-left:5px}
+  .charskill-tags{display:flex;flex-wrap:wrap;gap:4px}
+  @media (max-width:679px){.charskill-grid{grid-template-columns:1fr}}
+
   /* ---------- reduced motion ---------- */
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.001ms !important;animation-delay:0ms !important;transition-duration:.001ms !important}
@@ -1829,6 +1841,7 @@
     <button class="nav-item" type="button" data-nav="music" data-view="music">音乐</button>
     <button class="nav-item" type="button" data-nav="voice" data-view="voice">语音</button>
     <button class="nav-item" type="button" data-nav="outpost" data-view="outpost">据点升级</button>
+    <button class="nav-item" type="button" data-nav="charskills" data-view="charskills">角色技能</button>
     <button class="nav-item" type="button" data-nav="encyclopedia" data-view="encyclopedia">百科全书</button>
     <button class="nav-item" type="button" data-nav="wiki" data-view="wiki">技能 Wiki</button>
     <button class="nav-item" type="button" data-nav="blueprints" data-view="blueprints">基建蓝图库</button>
@@ -1896,6 +1909,9 @@
 
   <section id="view-chars" class="view" aria-label="全部角色" hidden></section>
 
+  <section id="view-charskills" class="view" aria-label="角色技能" hidden>
+    <div id="charskills-root"></div>
+  </section>
   <section id="view-encyclopedia" class="view" aria-label="百科全书" hidden>
     <div id="encyclopedia-root"></div>
   </section>
@@ -10631,9 +10647,9 @@
 
   var NAV_VIEWS = ["portal", "home", "comps", "arch", "chars", "wiki", "blueprints", "inventory", "riic", "riic-report", "gacha", "fun", "map"];
   var NAV_FOR_VIEW = { portal: "portal", home: "home", comps: "comps", arch: "comps", chars: "comps", wiki: "wiki", blueprints: "blueprints",
-    inventory: "inventory", riic: "riic", riicreport: "riic", gacha: "gacha", fun: "fun", map: "map", music: "music", voice: "voice", outpost: "outpost", encyclopedia: "encyclopedia" };
+    inventory: "inventory", riic: "riic", riicreport: "riic", gacha: "gacha", fun: "fun", map: "map", music: "music", voice: "voice", outpost: "outpost", encyclopedia: "encyclopedia", charskills: "charskills" };
   var NAV_DOC_TITLES = { home: TITLE, comps: "配队 · 终末地", wiki: "技能 Wiki · 终末地", blueprints: "基建蓝图库 · 终末地",
- inventory: "BOX & 库存 · 终末地", riic: "基建排班 · 终末地", riicreport: "排班报告 · 终末地", gacha: "抽卡分析 · 终末地", fun: "趣味数据 · 终末地", map: "地图 · 终末地", music: "音乐 · 官方", voice: "语音 · 角色", outpost: "据点升级 · 终末地", encyclopedia: "百科全书 · 终末地", portal: "首页" };
+ inventory: "BOX & 库存 · 终末地", riic: "基建排班 · 终末地", riicreport: "排班报告 · 终末地", gacha: "抽卡分析 · 终末地", fun: "趣味数据 · 终末地", map: "地图 · 终末地", music: "音乐 · 官方", voice: "语音 · 角色", outpost: "据点升级 · 终末地", encyclopedia: "百科全书 · 终末地", charskills: "角色技能 · 终末地", portal: "首页" };
   var currentNav = null;
   function updateNav(key) {
     currentNav = key || "home";
@@ -10714,7 +10730,7 @@
     if (cb) efArkCbs.push(cb);
     if (efArkLoading) return;
     efArkLoading = true;
-    loadEfScript("arknights-data.js?v=20261225f").then(function () { return loadEfScript("arknights.js?v=20261226f"); }).then(function () {
+    loadEfScript("arknights-data.js?v=20261225f").then(function () { return loadEfScript("arknights.js?v=20261226g"); }).then(function () {
       efArkLoading = false; var cbs = efArkCbs.slice(); efArkCbs = [];
       cbs.forEach(function (f) { try { f(); } catch (e) {} });
     }).catch(function () {
@@ -11026,6 +11042,7 @@
       if (target === "voice") renderVoicePage(document.getElementById("voice-root"), "endfield");
       if (target === "outpost") renderOutpostView();
       if (target === "encyclopedia") renderEncyclopediaView();
+      if (target === "charskills") renderCharSkillsView();
     }, key);
   }
 
@@ -12490,6 +12507,26 @@
     clearTimeout(encyLoadTimer); var v = t.value; encyLoadTimer = setTimeout(function () { encyQ = v; encyLimit = 60; renderEncyclopediaView(); }, 220);
   });
   var encyLoadTimer = null;
+  var charSkillQ = "";
+  document.addEventListener("input", function (e) { if (e.target && e.target.matches && e.target.matches("[data-charskill-q]")) { charSkillQ = e.target.value || ""; renderCharSkillsView(); } });
+  function renderCharSkillsView() {
+    var root = document.getElementById("charskills-root"); if (!root) return;
+    var chars = (state.data && state.data.characters) || [];
+    var q = (charSkillQ || "").trim().toLowerCase();
+    var list = chars.filter(function (c) { return !q || ((c.name || "") + " " + (c.coreMechanic || "") + " " + (c.skillPriority || "") + " " + (c.tags || []).join(" ")).toLowerCase().indexOf(q) >= 0; });
+    var cards = list.map(function (c) {
+      var img = c.file ? ('images/characters/' + c.file + '.png') : '';
+      return '<article class="charskill-card"><div class="charskill-head">' + (img ? '<div class="acq-img"><img loading="lazy" src="' + esc(img) + '" alt="' + esc(c.name) + '" onerror="this.style.display=\'none\'"></div>' : '') + '<div><b>' + esc(c.name) + '</b><span>' + esc(c.rarity || "") + '★ · ' + esc(c.class || "") + '</span></div></div>' +
+        '<div class="charskill-item"><b>核心机制 / 技能循环</b><p>' + esc(c.coreMechanic || "待补") + '</p></div>' +
+        '<div class="charskill-item"><b>技能优先级</b><p>' + esc(c.skillPriority || "待补") + '</p></div>' +
+        (c.tags && c.tags.length ? '<div class="charskill-tags">' + c.tags.map(function (t) { return '<span class="wiki-tag">#' + esc(t) + '</span>'; }).join("") + '</div>' : '') +
+        '<div class="charskill-item"><b>获取方式</b><p>' + esc(c.obtain || "以游戏内为准") + '</p></div></article>';
+    }).join("");
+    root.innerHTML = '<div class="inv-head"><h2>角色技能</h2><span class="arch-en">OPERATOR SKILLS</span></div>' +
+      '<p class="plan-note">终末地角色战斗技能与核心机制：展示干员的核心机制、技能升级优先级、功能标签与获取方式；数据来自现有干员档案，随版本数据更新。</p>' +
+      '<div class="ark-toolbar"><input type="search" data-charskill-q placeholder="搜索干员 / 技能机制 / 标签…" value="' + esc(charSkillQ || "") + '"><span class="ark-muted">共 ' + list.length + ' 名干员</span></div>' +
+      '<div class="charskill-grid">' + (cards || '<div class="ark-card">没有匹配的干员</div>') + '</div>';
+  }
   function renderPortal() {
     document.body.classList.add("portal-home");
     bgmRefreshUI();
@@ -14509,6 +14546,8 @@
       renderOutpostView();
     } else if (state.view === "encyclopedia") {
       renderEncyclopediaView();
+    } else if (state.view === "charskills") {
+      renderCharSkillsView();
     } else if (state.view === "portal") {
       renderPortal();
     }
