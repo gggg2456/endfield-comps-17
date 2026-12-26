@@ -1846,6 +1846,16 @@
   .docs-box p,.docs-box li{font-size:11px;line-height:1.85;color:var(--text2)}
   .docs-box ul{margin:4px 0;padding-left:18px}
 
+
+  .ark-op-tip{position:fixed;z-index:400;width:300px;max-width:calc(100vw - 20px);background:var(--panel);border:1px solid var(--accent);box-shadow:0 8px 26px rgba(0,0,0,.45);padding:9px 10px;pointer-events:none;color:var(--text)}
+  .ark-op-tip-head{display:flex;align-items:baseline;gap:6px;border-bottom:1px solid var(--line);padding-bottom:5px;margin-bottom:6px}
+  .ark-op-tip-head b{font-size:13px}.ark-op-tip-head span{font:10px var(--mono);color:var(--dim)}
+  .ark-op-tip-skill{border-top:1px dashed var(--line);padding-top:5px;margin-top:5px}
+  .ark-op-tip-skill:first-of-type{border-top:0;padding-top:0;margin-top:0}
+  .ark-op-tip-skill b{font-size:11px;color:var(--accent)}
+  .ark-op-tip-skill span{font:9px var(--mono);color:var(--dim);margin-left:4px}
+  .ark-op-tip-skill p{margin:2px 0 0;font-size:10px;line-height:1.6;color:var(--text2)}
+
   /* ---------- reduced motion ---------- */
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.001ms !important;animation-delay:0ms !important;transition-duration:.001ms !important}
@@ -10791,7 +10801,7 @@
     if (cb) efArkCbs.push(cb);
     if (efArkLoading) return;
     efArkLoading = true;
-    loadEfScript("arknights-data.js?v=20261225f").then(function () { return loadEfScript("arknights.js?v=20261226j"); }).then(function () {
+    loadEfScript("arknights-data.js?v=20261225f").then(function () { return loadEfScript("arknights.js?v=20261226k"); }).then(function () {
       efArkLoading = false; var cbs = efArkCbs.slice(); efArkCbs = [];
       cbs.forEach(function (f) { try { f(); } catch (e) {} });
     }).catch(function () {
@@ -11136,7 +11146,7 @@
     terms: { title: "服务条款", date: "版本与生效日期：2026-12-26", body: [
       ["1. 服务说明", "本站（明日方舟 × 终末地 工具站）为非官方、非商业的社区工具，提供配队、基建排班、蓝图、地图、角色资料、语音索引与森空岛数据同步等辅助功能。本站与鹰角网络、森空岛、MAA 项目不存在隶属、代理、合作或背书关系。工具结果仅供游戏辅助参考，请自行核对。"] ,
       ["2. 条款接受", "你可以不登录、不授权森空岛，直接使用无需登录的本地工具。使用森空岛扫码或凭证同步前，你需要分别同意本条款和本站隐私政策；政策版本变化后需要重新确认。"] ,
-      ["3. 站内账号与授权", "使用森空岛同步前必须先注册并登录本站账号（邮箱、昵称、密码；账号信息保存在当前浏览器本地）。你只能同步自己有权使用的森空岛账号和游戏角色。森空岛授权通过扫码或凭证导入完成，本站不会要求你输入鹰角账号密码或短信验证码。凭证等同森空岛登录权限，只能在本站凭证输入框提交，不要通过聊天、Issue、日志或其他公开渠道发送。请妥善保护凭证、设备和浏览器会话，在共享设备上及时退出并删除森空岛数据。"] ,
+      ["3. 站内账号与授权", "使用森空岛同步前必须先注册并登录本站账号（邮箱、昵称、密码；注册需通过真实邮箱验证码验证）。账号资料保存在本站同步后端（Netlify Blobs），密码仅保存不可逆 PBKDF2 哈希，不保存原文。你只能同步自己有权使用的森空岛账号和游戏角色。森空岛授权通过扫码或凭证导入完成，本站不会要求你输入鹰角账号密码或短信验证码。凭证等同森空岛登录权限，只能在本站凭证输入框提交，不要通过聊天、Issue、日志或其他公开渠道发送。请妥善保护凭证、设备和浏览器会话，在共享设备上及时退出并删除森空岛数据。"] ,
       ["4. 使用规则", "不得利用本站侵入他人账号、绕过官方授权、批量滥用接口、破坏服务稳定性、传播违法内容，或用于侵犯他人合法权益的活动。出现明显滥用、安全风险或上游规则变化时，本站可以限制相关功能。"] ,
       ["5. 第三方服务", "森空岛登录与同步依赖第三方网络和接口，同时受森空岛使用许可及服务协议、个人信息保护政策约束。上游接口、规则或可用性变化可能导致同步中断，本站无法承诺持续可用。AI 助理使用你自行填写的第三方 API，受相应服务商条款约束。"] ,
       ["6. 结果与责任限制", "排班、效率、练度与资料建议由输入数据、游戏数据和公开资料整理生成，仅供游戏辅助参考；你应在调整游戏内设施、导入配置或据此操作前自行核对。对于测试功能中断、上游数据错误、设备故障或依据建议操作造成的间接损失，本站在法律允许范围内不承担超出合理范围的责任。"] ,
@@ -11148,7 +11158,7 @@
     ] },
     privacy: { title: "隐私政策", date: "版本与生效日期：2026-12-26", body: [
       ["1. 适用范围与运营者", "本政策适用于明日方舟 × 终末地 工具站。本站是非官方、非商业的社区工具，与鹰角网络、森空岛及游戏官方不存在隶属、代理或背书关系。本站不要求注册账号，也不收集邮箱或密码。你可以通过项目问题反馈渠道联系我们。"] ,
-      ["2. 本地保存的信息", "为保存使用偏好与访问控制，本站会在你的浏览器 localStorage / IndexedDB 中保存：站内账号（邮箱、昵称、密码哈希、创建时间）与登录会话、主题设置、本地 Box 勾选、手动排班、蓝图/天气/活动收藏与打卡、音乐选择与导入音频、角色语音偏好、AI 助理 API 设置、界面状态等。它们仅保存在本机浏览器，不上传本站服务器（森空岛同步、AI 请求等你主动触发的功能除外）。你可通过浏览器清除站点数据或页面清除本地数据功能删除。"] ,
+      ["2. 本地保存的信息", "站内账号（邮箱、昵称、密码哈希、邮箱验证状态、创建时间）保存在本站同步后端；浏览器只保存登录会话令牌与昵称、邮箱显示信息。为保存使用偏好，本站会在浏览器 localStorage / IndexedDB 中保存：主题设置、本地 Box 勾选、手动排班、蓝图/天气/活动收藏与打卡、音乐选择与导入音频、角色语音偏好、AI 助理 API 设置、界面状态等。它们仅保存在本机浏览器，不上传本站服务器（森空岛同步、AI 请求等你主动触发的功能除外）。你可通过浏览器清除站点数据或页面清除本地数据功能删除。"] ,
       ["3. 森空岛同步", "只有你主动扫码或导入凭证时，本站才会将凭证提交给森空岛同步后端，用于换取登录会话、同步账号基础信息、干员与武器 Box、基建/设施数据、抽卡记录及角色绑定信息。凭证仅用于上述同步与刷新，不会用于签到、发布、点赞或社区操作。凭证保存在同步后端的会话/记住登录存储中并在到期或你退出/删除数据后失效。我们不会把森空岛凭证写入页面日志或公开响应。同步得到的 Box 与设施数据按你的操作用于配队、排班、养成等工具页面，并可能保存在本机浏览器供离线使用。"] ,
       ["3.1 访客访问限制", "未注册/未登录的访客仅能查看首页与有限内容，部分页面以访客遮罩限制浏览；注册并登录后解锁完整内容与森空岛同步。站内账号仅用于本站访问控制，不与森空岛账号绑定，也不替代森空岛授权。"] ,
       ["4. 主动提供的内容", "你主动填写的 AI 助理 API Base URL、API Key、模型保存在本机浏览器，聊天请求由浏览器直接发送到你填写的第三方服务，本站服务器不经手；请勿在对话中发送账号凭证。你主动提交的反馈内容会发送到反馈渠道用于处理问题；请勿在公开反馈中填写敏感信息。"] ,
@@ -11982,49 +11992,73 @@
     }
     el.insertAdjacentHTML("afterbegin", siteAccountBarHTML());
   }
-  var SITE_ACCOUNT_KEY = "ef_site_accounts_v1", SITE_SESSION_KEY = "ef_site_session_v1";
-  function siteAccounts() { try { return JSON.parse(localStorage.getItem(SITE_ACCOUNT_KEY) || "[]") || []; } catch (e) { return []; } }
+  var SITE_SESSION_KEY = "ef_site_session_v1";
+  var siteAuthPending = null;
   function siteSession() { try { return JSON.parse(localStorage.getItem(SITE_SESSION_KEY) || "null"); } catch (e) { return null; } }
-  function siteLoggedIn() { var s = siteSession(); return !!(s && s.email); }
-  function siteCurrentAccount() { var s = siteSession(); if (!s) return null; var all = siteAccounts(); for (var i = 0; i < all.length; i++) if (all[i].email === s.email) return all[i]; return null; }
-  function siteHash(pw) { return fetch && crypto && crypto.subtle ? crypto.subtle.digest("SHA-256", new TextEncoder().encode("ef-site:" + pw)).then(function (b) { return Array.prototype.map.call(new Uint8Array(b), function (x) { return ("0" + x.toString(16)).slice(-2); }).join(""); }) : Promise.resolve("plain:" + pw); }
+  function siteLoggedIn() { var s = siteSession(); return !!(s && s.token && s.account && s.account.email); }
+  function siteCurrentAccount() { var s = siteSession(); return s && s.account ? s.account : null; }
+  function siteSaveSession(token, account) { try { localStorage.setItem(SITE_SESSION_KEY, JSON.stringify({ token: token, account: account, at: Date.now() })); } catch (e) {} }
+  function siteClearSession() { try { localStorage.removeItem(SITE_SESSION_KEY); } catch (e) {} }
+  function siteApi(path, opts) {
+    opts = opts || {}; var headers = { "Content-Type": "application/json", "Accept": "application/json" }; var s = siteSession(); if (s && s.token) headers["Authorization"] = "Bearer " + s.token;
+    return fetch(sklandApiBase() + path, { method: opts.method || "POST", headers: headers, body: opts.body ? JSON.stringify(opts.body) : undefined }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, status: r.status, j: j || {} }; }); });
+  }
   function siteAccountBarHTML() {
     var acc = siteCurrentAccount();
-    if (acc) return '<div class="sa-site"><div class="sa-state">站内账号：' + esc(acc.nick || acc.email) + '</div><div class="sa-site-btns"><button class="side-account-btn" type="button" data-site-auth-open="logout">退出登录</button></div></div>';
+    if (acc) return '<div class="sa-site"><div class="sa-state">站内账号：' + esc(acc.nick || acc.email) + (acc.emailVerified ? ' · 已验证' : '') + '</div><div class="sa-site-btns"><button class="side-account-btn" type="button" data-site-auth-open="logout">退出登录</button></div></div>';
     return '<div class="sa-site"><div class="sa-state">访客模式 · 仅可查看部分内容</div><div class="sa-site-btns"><button class="side-account-btn" type="button" data-site-auth-open="register">注册账号</button><button class="side-account-btn" type="button" data-site-auth-open="login">登录</button></div></div>';
   }
   function openSiteAuth(mode) {
-    if (mode === "logout") { try { localStorage.removeItem(SITE_SESSION_KEY); } catch (e) {} renderSidebarAccount(); applyGuestGate(); showToast("已退出站内账号"); return; }
+    if (mode === "logout") { var s0 = siteSession(); siteApi("/api/auth/logout", { method: "POST", body: {} }).catch(function () {}); siteClearSession(); renderSidebarAccount(); applyGuestGate(); showToast("已退出站内账号"); return; }
     var m = document.getElementById("site-auth-modal"); if (!m) { m = document.createElement("div"); m.id = "site-auth-modal"; m.className = "modal"; document.body.appendChild(m); }
-    var tab = mode === "login" ? "login" : "register";
-    m.innerHTML = '<div class="modal-box site-auth-box"><button class="modal-close" type="button" data-site-auth-close="1">关闭</button><h3>站内账号</h3><p class="plan-note">注册并登录站内账号后，才能使用森空岛同步并查看完整内容。账号信息仅保存在本机浏览器，不会上传服务器。</p>' +
-      '<div class="story-tabs"><button class="btn-ghost' + (tab === "register" ? " is-active" : "") + '" type="button" data-site-auth-tab="register">注册</button><button class="btn-ghost' + (tab === "login" ? " is-active" : "") + '" type="button" data-site-auth-tab="login">登录</button></div>' +
-      '<div class="site-auth-form"><label>邮箱<input id="site-auth-email" type="email" placeholder="name@example.com" autocomplete="email"></label><label>昵称<input id="site-auth-nick" type="text" placeholder="显示昵称" autocomplete="nickname"></label><label>密码<input id="site-auth-pw" type="password" placeholder="至少 6 位" autocomplete="current-password"></label><button class="btn-ghost" type="button" data-site-auth-submit="' + tab + '">' + (tab === "register" ? "注册并登录" : "登录") + '</button></div>' +
-      '<p class="ark-note">账号仅用于本站访问控制；森空岛同步仍需要你另行扫码或授权。</p></div>';
+    var tab = mode === "login" ? "login" : "register"; var pending = siteAuthPending;
+    var body = "";
+    if (tab === "register") {
+      if (!pending) body = '<div class="site-auth-form"><label>邮箱<input id="site-auth-email" type="email" placeholder="name@example.com" autocomplete="email"></label><label>昵称<input id="site-auth-nick" type="text" placeholder="显示昵称" autocomplete="nickname"></label><label>密码<input id="site-auth-pw" type="password" placeholder="至少 6 位" autocomplete="new-password"></label><button class="btn-ghost" type="button" data-site-auth-submit="register-request">发送邮箱验证码</button></div>';
+      else body = '<div class="site-auth-form"><p class="ark-note">验证码已发送至 <b>' + esc(pending.email) + '</b>，请查收邮箱并在 10 分钟内输入。</p><label>邮箱验证码<input id="site-auth-code" type="text" inputmode="numeric" maxlength="6" placeholder="6 位数字验证码" autocomplete="one-time-code"></label><button class="btn-ghost" type="button" data-site-auth-submit="register-verify">验证并完成注册</button><button class="btn-ghost" type="button" data-site-auth-submit="register-resend">重新发送验证码</button></div>';
+    } else {
+      body = '<div class="site-auth-form"><label>邮箱<input id="site-auth-email" type="email" placeholder="name@example.com" autocomplete="email"></label><label>密码<input id="site-auth-pw" type="password" placeholder="密码" autocomplete="current-password"></label><button class="btn-ghost" type="button" data-site-auth-submit="login">登录</button></div>';
+    }
+    m.innerHTML = '<div class="modal-box site-auth-box"><button class="modal-close" type="button" data-site-auth-close="1">关闭</button><h3>站内账号</h3><p class="plan-note">站内账号用于访问控制：注册需验证真实邮箱；登录后才能同步森空岛并查看完整内容。森空岛授权仍需另行扫码或导入凭证。</p>' +
+      '<div class="story-tabs"><button class="btn-ghost' + (tab === "register" ? " is-active" : "") + '" type="button" data-site-auth-tab="register">注册</button><button class="btn-ghost' + (tab === "login" ? " is-active" : "") + '" type="button" data-site-auth-tab="login">登录</button></div>' + body +
+      '<p class="ark-note">邮箱验证码由 Resend 邮件服务发送，10 分钟后失效。请勿在公开渠道泄露验证码。</p></div>';
     m.hidden = false;
   }
   function submitSiteAuth(mode) {
-    var email = (document.getElementById("site-auth-email").value || "").trim().toLowerCase();
-    var nick = (document.getElementById("site-auth-nick").value || "").trim();
-    var pw = document.getElementById("site-auth-pw").value || "";
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { showToast("请输入有效邮箱"); return; }
-    if (pw.length < 6) { showToast("密码至少 6 位"); return; }
-    siteHash(pw).then(function (h) {
-      var all = siteAccounts();
-      if (mode === "register") {
-        if (all.some(function (a) { return a.email === email; })) { showToast("该邮箱已注册，请直接登录"); return; }
-        all.push({ email: email, nick: nick || email.split("@")[0], pass: h, at: Date.now() });
-        try { localStorage.setItem(SITE_ACCOUNT_KEY, JSON.stringify(all)); } catch (e) {}
-      } else {
-        var acc = all.filter(function (a) { return a.email === email; })[0];
-        if (!acc || acc.pass !== h) { showToast("邮箱或密码错误"); return; }
-        nick = acc.nick;
-      }
-      try { localStorage.setItem(SITE_SESSION_KEY, JSON.stringify({ email: email, at: Date.now() })); } catch (e) {}
-      var m = document.getElementById("site-auth-modal"); if (m) m.hidden = true;
-      renderSidebarAccount(); applyGuestGate(); showToast("已登录：" + (nick || email));
-    });
+    var em = document.getElementById("site-auth-email"), nk = document.getElementById("site-auth-nick"), pw = document.getElementById("site-auth-pw"), cd = document.getElementById("site-auth-code");
+    if (mode === "register-request" || mode === "register-resend") {
+      var email = ((em && em.value) || "").trim().toLowerCase(); var nick = ((nk && nk.value) || "").trim(); var pwd = (pw && pw.value) || "";
+      if (mode === "register-resend" && siteAuthPending) { email = siteAuthPending.email; nick = siteAuthPending.nick; pwd = siteAuthPending.pw; }
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { showToast("请输入有效邮箱"); return; }
+      if (pwd.length < 6) { showToast("密码至少 6 位"); return; }
+      showToast("正在发送验证码…");
+      siteApi("/api/auth/register/request", { method: "POST", body: { email: email, nick: nick, password: pwd } }).then(function (r) {
+        if (!r.ok) { showToast(r.j.error || "发送失败，请稍后重试"); return; }
+        siteAuthPending = { email: email, nick: nick, pw: pwd }; openSiteAuth("register"); showToast("验证码已发送，请查收邮箱");
+      }).catch(function () { showToast("请求失败：请检查网络或后端服务"); });
+      return;
+    }
+    if (mode === "register-verify") {
+      var code = ((cd && cd.value) || "").trim(); if (!siteAuthPending || !/^\d{6}$/.test(code)) { showToast("请输入 6 位邮箱验证码"); return; }
+      showToast("正在验证…");
+      siteApi("/api/auth/register/verify", { method: "POST", body: { email: siteAuthPending.email, code: code } }).then(function (r) {
+        if (!r.ok) { showToast(r.j.error || "验证失败"); return; }
+        siteSaveSession(r.j.token, r.j.account); siteAuthPending = null; var m = document.getElementById("site-auth-modal"); if (m) m.hidden = true; renderSidebarAccount(); applyGuestGate(); showToast("邮箱验证成功，已登录：" + (r.j.account.nick || r.j.account.email));
+      }).catch(function () { showToast("请求失败：请检查网络或后端服务"); });
+      return;
+    }
+    if (mode === "login") {
+      var eml = ((em && em.value) || "").trim().toLowerCase(), pwl = (pw && pw.value) || "";
+      if (!eml || !pwl) { showToast("请输入邮箱和密码"); return; }
+      showToast("正在登录…");
+      siteApi("/api/auth/login", { method: "POST", body: { email: eml, password: pwl } }).then(function (r) {
+        if (!r.ok) { showToast(r.j.error || "登录失败"); return; }
+        siteSaveSession(r.j.token, r.j.account); var m = document.getElementById("site-auth-modal"); if (m) m.hidden = true; renderSidebarAccount(); applyGuestGate(); showToast("已登录：" + (r.j.account.nick || r.j.account.email));
+      }).catch(function () { showToast("请求失败：请检查网络或后端服务"); });
+      return;
+    }
   }
+  function siteRefreshMe() { if (!siteLoggedIn()) return; siteApi("/api/auth/me", { method: "GET" }).then(function (r) { if (r.ok && r.j.account) { var s = siteSession(); siteSaveSession(s.token, r.j.account); renderSidebarAccount(); applyGuestGate(); } else if (r.status === 401) { siteClearSession(); renderSidebarAccount(); applyGuestGate(); } }).catch(function () {}); }
   var GUEST_RESTRICTED = ["comps","riic","riicreport","blueprints","inventory","gacha","fun","charskills","encyclopedia","outpost","map","wiki","chars","arch","healthcheck"];
   function applyGuestGate() {
     var logged = siteLoggedIn();
@@ -14625,7 +14659,7 @@
   })();
   if (typeof MutationObserver !== "undefined") {
     var fxMO = new MutationObserver(function () { if (document.body && !document.body.dataset.fxPaused) fxSchedule(); });
-    document.addEventListener("DOMContentLoaded", function () { enhanceNavIcons(document.getElementById("site-nav")); enhanceNavIcons(document.getElementById("admin-sidebar")); fxMO.observe(document.body, { childList: true, subtree: true }); fxSchedule(); });
+    document.addEventListener("DOMContentLoaded", function () { enhanceNavIcons(document.getElementById("site-nav")); enhanceNavIcons(document.getElementById("admin-sidebar")); siteRefreshMe(); fxMO.observe(document.body, { childList: true, subtree: true }); fxSchedule(); });
   }
   var AI_CONFIG_KEY = "ef_ai_config_v1";
   var aiHistory = [];

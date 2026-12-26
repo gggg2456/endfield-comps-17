@@ -190,7 +190,7 @@
     list.sort(function (a, c) { var ab = bs[a.name] ? 0 : 1, cb = bs[c.name] ? 0 : 1; if (ab !== cb) return ab - cb; var am = calcRoomForOp(a, def.room) ? 0 : 1, cm = calcRoomForOp(c, def.room) ? 0 : 1; if (am !== cm) return am - cm; return (c.rarity - a.rarity) || a.name.localeCompare(c.name, "zh-Hans-CN"); });
     var rows = list.slice(0, 80).map(function (o) {
       var sk = (o.base || []).filter(function (b) { return b.room === def.room; }).map(function (b) { return b.name; }).join("、");
-      return '<button type="button" class="ark-pick-item" data-ark-pick="' + esc(o.name) + '"><b>' + esc(o.name) + '</b><span>' + o.rarity + '★ ' + esc(o.profession) + (sk ? " · " + esc(sk) : "") + '</span></button>';
+      return '<button type="button" class="ark-pick-item" data-ark-pick="' + esc(o.name) + '" data-ark-op-tip="' + esc(o.name) + '"><b>' + esc(o.name) + '</b><span>' + o.rarity + '★ ' + esc(o.profession) + (sk ? " · " + esc(sk) : "") + '</span></button>';
     }).join("");
     return '<div class="ark-picker"><div class="ark-picker-head"><b>选择干员 · ' + esc(calcRoomName(room)) + '</b><button class="btn-ghost" type="button" data-ark-act="calc-picker-close">关闭</button></div><div class="ark-toolbar"><input type="search" data-ark-pick-search placeholder="搜索干员名 / 职业 / 星级…" value="' + esc(A.pickQ || "") + '"><button class="btn-ghost" type="button" data-ark-pick-clear>移除当前岗位</button></div><div class="ark-picker-list">' + (rows || '<div class="ark-card">没有匹配干员</div>') + '</div></div>';
   }
@@ -388,7 +388,7 @@
       else body = '<div class="riic-base-slots">' + arr.map(function (n, idx) {
         if (!n) return '<button type="button" class="riic-base-slot" data-ark-slot="' + esc(r.key) + '|' + idx + '"><span class="riic-wait">+</span></button>';
         var o = BY[n];
-        return '<button type="button" class="riic-base-slot is-filled" data-ark-slot="' + esc(r.key) + '|' + idx + '">' + (o ? '<img src="' + esc(o.avatar) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">' : '') + '<span>' + esc(n) + '</span></button>';
+        return '<button type="button" class="riic-base-slot is-filled" data-ark-slot="' + esc(r.key) + '|' + idx + '" data-ark-op-tip="' + esc(n) + '">' + (o ? '<img src="' + esc(o.avatar) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">' : '') + '<span>' + esc(n) + '</span></button>';
       }).join("") + '</div>';
       return '<article class="riic-base-room riic-room-' + esc(r.group) + '" data-riic-room="' + esc(r.key) + '" data-riic-name="' + esc(calcRoomName(r)) + '"><div class="riic-base-room-head"><b>' + esc(calcRoomName(r)) + '</b><span>' + names.length + '/' + def.slots + '</span></div>' + riicProdHTML(r.group, names) + body + '</article>';
     }).join("");
@@ -1811,5 +1811,25 @@
   load();
   ensure();
   window.__ARK_APP__ = { show: function (view) { if (view) A.view = view; showAll(); }, hide: hideAll, render: render, state: A };
+  (function () {
+    if (window.__ARK_OP_TIP_BOUND__) return; window.__ARK_OP_TIP_BOUND__ = true;
+    function tipEl() { var t = document.getElementById("ark-op-tip"); if (!t) { t = document.createElement("div"); t.id = "ark-op-tip"; t.className = "ark-op-tip"; t.hidden = true; document.body.appendChild(t); } return t; }
+    function showTip(name, x, y) {
+      var o = BY[name]; if (!o) return; var t = tipEl();
+      var bs = (o.base || []).map(function (b) { return '<div class="ark-op-tip-skill"><b>' + esc(b.name || "基建技能") + '</b> <span>' + esc(b.room || "") + (b.unlock ? ' · ' + esc(b.unlock) : "") + '</span><p>' + esc(b.desc || "") + '</p></div>'; }).join("");
+      if (!bs) bs = '<div class="ark-op-tip-skill"><span>暂无基建技能数据</span></div>';
+      t.innerHTML = '<div class="ark-op-tip-head"><b>' + esc(o.name) + '</b><span>' + (o.rarity || "") + '★ ' + esc(o.profession || "") + '</span></div>' + bs;
+      t.hidden = false;
+      var w = 300, vw = window.innerWidth || 1200, vh = window.innerHeight || 800;
+      var left = Math.min(vw - w - 10, Math.max(8, x + 14)), top = y + 14;
+      var h = t.offsetHeight || 120; if (top + h > vh - 8) top = Math.max(8, y - h - 12);
+      t.style.left = left + "px"; t.style.top = top + "px";
+    }
+    document.addEventListener("mouseover", function (e) { var el = e.target.closest && e.target.closest("[data-ark-op-tip]"); if (el) showTip(el.getAttribute("data-ark-op-tip"), e.clientX, e.clientY); });
+    document.addEventListener("mousemove", function (e) { var el = e.target.closest && e.target.closest("[data-ark-op-tip]"); if (el) showTip(el.getAttribute("data-ark-op-tip"), e.clientX, e.clientY); else { var t = document.getElementById("ark-op-tip"); if (t) t.hidden = true; } });
+    document.addEventListener("mouseout", function (e) { var el = e.target.closest && e.target.closest("[data-ark-op-tip]"); if (el) { var t = document.getElementById("ark-op-tip"); if (t) t.hidden = true; } });
+    document.addEventListener("focusin", function (e) { var el = e.target.closest && e.target.closest("[data-ark-op-tip]"); if (el) { var r = el.getBoundingClientRect(); showTip(el.getAttribute("data-ark-op-tip"), r.left, r.bottom); } });
+    document.addEventListener("focusout", function (e) { var el = e.target.closest && e.target.closest("[data-ark-op-tip]"); if (el) { var t = document.getElementById("ark-op-tip"); if (t) t.hidden = true; } });
+  })();
   window.__ARK_READY__ = true;
 })();
