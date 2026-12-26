@@ -1829,6 +1829,23 @@
   .guest-gate b{font-size:14px}.guest-gate p{margin:0;font-size:11px;color:var(--dim)}
   .guest-gate .btn-ghost{margin-top:5px}
 
+
+  .onboard-box{max-width:640px!important;width:94vw;max-height:88vh;overflow:auto}
+  .onboard-progress{display:flex;align-items:center;gap:8px;margin:8px 0;font:10px var(--mono);color:var(--dim)}
+  .onboard-bar{flex:1;height:6px;background:var(--panel2);border:1px solid var(--line);overflow:hidden}
+  .onboard-bar i{display:block;height:100%;background:var(--accent);transition:width .2s}
+  .onboard-steps{display:flex;flex-direction:column;gap:7px;margin:8px 0}
+  .onboard-step{display:flex;gap:8px;border:1px solid var(--line);background:var(--panel2);padding:8px 9px;opacity:.65}
+  .onboard-step.is-active{opacity:1;border-color:var(--accent);background:var(--panel)}
+  .onboard-step.is-done{opacity:.8}
+  .onboard-num{flex:0 0 22px;width:22px;height:22px;border:1px solid var(--line-strong);display:flex;align-items:center;justify-content:center;font:10px var(--mono);color:var(--text2)}
+  .onboard-step.is-done .onboard-num{color:var(--accent);border-color:var(--accent)}
+  .onboard-main b{font-size:12px}.onboard-main p{margin:2px 0 5px;font-size:11px;line-height:1.6;color:var(--dim)}
+  .docs-box{max-width:820px!important;width:94vw;max-height:88vh;overflow:auto}
+  .docs-box h4{margin:14px 0 4px;font-size:12px;color:var(--accent)}
+  .docs-box p,.docs-box li{font-size:11px;line-height:1.85;color:var(--text2)}
+  .docs-box ul{margin:4px 0;padding-left:18px}
+
   /* ---------- reduced motion ---------- */
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.001ms !important;animation-delay:0ms !important;transition-duration:.001ms !important}
@@ -1889,6 +1906,8 @@
     <a class="side-bottom-link" href="https://afdian.com/" target="_blank" rel="noopener noreferrer" data-side-link="sponsor">赞助网站</a>
     <a class="side-bottom-link" href="https://github.com/gggg2456/endfield-comps-17/commits/main" target="_blank" rel="noopener noreferrer" data-side-link="changelog">更新日志</a>
     <button class="side-bottom-link" type="button" data-side-invite="1">邀请好友</button>
+    <button class="side-bottom-link" type="button" data-onboarding-open="1">入门任务</button>
+    <button class="side-bottom-link" type="button" data-docs-open="1">使用文档</button>
     <button class="side-bottom-link" type="button" data-legal-open="terms">服务条款</button>
     <button class="side-bottom-link" type="button" data-legal-open="privacy">隐私政策</button>
   </div>
@@ -11058,6 +11077,61 @@
     }
   }
   window.__EF_ENHANCE_NAV__ = enhanceNavIcons;
+  var ONBOARD_KEY = "ef_onboarding_v1";
+  var ONBOARD_STEPS = [
+    { key: "account", title: "注册并登录站内账号", desc: "点击左下角「注册账号」，填写邮箱、昵称、密码并登录。登录后才能同步森空岛并解除访客内容限制。", check: function () { return siteLoggedIn(); } },
+    { key: "comps", title: "查看终末地配队", desc: "在左侧导航点击「配队」，浏览一套配队方案并打开任意方案详情。", check: function () { return state.view === "comps"; } },
+    { key: "riic", title: "打开基建排班", desc: "点击「基建排班（帝江号）」，了解排班与效率概览页面。", check: function () { return state.view === "riic"; } },
+    { key: "charskills", title: "查看角色技能", desc: "点击「角色技能」，搜索或浏览任意一名干员的技能说明。", check: function () { return state.view === "charskills"; } },
+    { key: "encyclopedia", title: "打开百科全书", desc: "点击「百科全书」，查看敌人图鉴与设备图鉴。", check: function () { return state.view === "encyclopedia"; } },
+    { key: "blueprints", title: "浏览蓝图攻略", desc: "点击「基建蓝图库」，在「蓝图攻略 / 活动攻略」中查看蓝图画卷或活动收集资料。", check: function () { return state.view === "blueprints"; } },
+    { key: "ark", title: "切换到明日方舟", desc: "点击左侧「明日方舟」切换游戏，进入明日方舟首页。", check: function () { return currentGame === "arknights"; } },
+    { key: "docs", title: "阅读使用文档", desc: "点击左下角「使用文档」，了解各模块与森空岛同步方法。", check: function () { return !!onboardState.docsRead; } }
+  ];
+  var onboardState = (function () { try { var v = JSON.parse(localStorage.getItem(ONBOARD_KEY) || "{}") || {}; return { done: v.done || {}, dismissed: !!v.dismissed, docsRead: !!v.docsRead, current: Number(v.current) || 0 }; } catch (e) { return { done: {}, dismissed: false, docsRead: false, current: 0 }; } })();
+  function onboardSave() { try { localStorage.setItem(ONBOARD_KEY, JSON.stringify(onboardState)); } catch (e) {} }
+  function onboardCurrentIndex() { for (var i = 0; i < ONBOARD_STEPS.length; i++) if (!onboardState.done[ONBOARD_STEPS[i].key]) return i; return ONBOARD_STEPS.length; }
+  function openOnboarding() {
+    if (onboardState.dismissed) { showToast("入门任务已永久关闭，可在使用文档中重新开启"); return; }
+    var m = document.getElementById("onboarding-modal"); if (!m) { m = document.createElement("div"); m.id = "onboarding-modal"; m.className = "modal"; document.body.appendChild(m); }
+    var idx = onboardCurrentIndex(); var doneN = Object.keys(onboardState.done).filter(function (k) { return onboardState.done[k]; }).length;
+    var rows = ONBOARD_STEPS.map(function (st, i) {
+      var done = !!onboardState.done[st.key]; var active = i === idx;
+      return '<div class="onboard-step' + (done ? " is-done" : "") + (active ? " is-active" : "") + '"><div class="onboard-num">' + (done ? "✓" : (i + 1)) + '</div><div class="onboard-main"><b>' + esc(st.title) + '</b><p>' + esc(st.desc) + '</p>' + (active ? '<button class="btn-ghost" type="button" data-onboard-confirm="1">我已完成这一步</button>' : '') + '</div></div>';
+    }).join("");
+    m.innerHTML = '<div class="modal-box onboard-box"><button class="modal-close" type="button" data-onboard-close="1">关闭</button><h3>入门任务 · 新手教程</h3><p class="plan-note">按顺序一步一步完成：完成当前步骤后会自动标记，也可以点击「我已完成这一步」手动确认。进度保存在本机浏览器。</p>' +
+      '<div class="onboard-progress"><div class="onboard-bar"><i style="width:' + Math.round(doneN / ONBOARD_STEPS.length * 100) + '%"></i></div><span>' + doneN + ' / ' + ONBOARD_STEPS.length + ' 步</span></div>' +
+      '<div class="onboard-steps">' + rows + '</div>' +
+      (idx >= ONBOARD_STEPS.length ? '<div class="ark-card"><b>全部完成！</b><p class="ark-note">你已经熟悉本站主要功能，可以开始使用工具了。</p></div>' : '') +
+      '<div class="ark-toolbar"><button class="btn-ghost" type="button" data-onboard-close="1">暂时关闭</button><button class="btn-ghost" type="button" data-onboard-dismiss="1">永久关闭入门任务</button></div></div>';
+    m.hidden = false;
+  }
+  function updateOnboardEntry() { var b = document.querySelector("[data-onboarding-open]"); if (b) b.style.display = onboardState.dismissed ? "none" : ""; }
+  function onboardCheck() {
+    updateOnboardEntry();
+    var idx = onboardCurrentIndex(); if (idx >= ONBOARD_STEPS.length) return;
+    var changed = false;
+    // mark only the current step when its condition is met (sequential)
+    var st = ONBOARD_STEPS[idx];
+    try { if (st && st.check()) { onboardState.done[st.key] = true; changed = true; } } catch (e) {}
+    if (changed) { onboardState.current = onboardCurrentIndex(); onboardSave(); var m = document.getElementById("onboarding-modal"); if (m && !m.hidden) openOnboarding(); }
+  }
+  function onboardConfirm() {
+    var idx = onboardCurrentIndex(); if (idx >= ONBOARD_STEPS.length) return;
+    onboardState.done[ONBOARD_STEPS[idx].key] = true; onboardState.current = onboardCurrentIndex(); onboardSave(); openOnboarding();
+  }
+  var DOCS_HTML = '<div class="modal-box docs-box"><button class="modal-close" type="button" data-docs-close="1">关闭</button><h3>使用文档 · 新手教程</h3>' +
+    '<h4>1. 快速开始</h4><p>本站包含两个游戏的工具：终末地（配队、基建排班、蓝图、地图、据点升级、角色技能、百科全书等）与明日方舟（基建排班、养成、公招、角色技能、关卡、剧情、插图册、皮肤等）。点击左侧「游戏切换」可在终末地与明日方舟之间切换。</p>' +
+    '<h4>2. 访客与站内账号</h4><p>访客可查看首页与有限内容；注册并登录站内账号后解锁完整页面。点击左侧栏的「注册账号 / 登录」，填写邮箱、昵称、密码即可。站内账号用于访问控制，不等同于森空岛授权。</p>' +
+    '<h4>3. 森空岛同步</h4><p>先登录站内账号，再点击「账号登录 / 森空岛同步」，按弹窗指引使用森空岛 App 扫码或导入凭证。本站不会要求鹰角账号密码或短信验证码；不要通过聊天、Issue 或公开渠道发送凭证。同步后可读取账号基础信息、干员与武器 Box、基建设施、抽卡等数据。可在账号区退出或清除同步信息。</p>' +
+    '<h4>4. 终末地模块</h4><ul><li><b>配队</b>：查看配队流派与方案，结合自己 Box 调整。</li><li><b>基建排班（帝江号）</b>：选择布局、干员与设施，生成排班与效率概览。</li><li><b>基建蓝图库 / 攻略</b>：在「蓝图攻略」复制蓝图码，在「活动攻略」查看各地图醚质与宝箱收集入口。</li><li><b>角色技能</b>：查看干员核心机制与技能升级优先级。</li><li><b>百科全书</b>：敌人图鉴与设备图鉴，支持搜索与查看大图。</li><li><b>据点升级</b>：按 6 个据点与等级查看升级所需经验与推荐兑换材料。</li><li><b>地图 / 音乐</b>：查看地图工具与官方音乐入口；音乐可在左下角控制。</li></ul>' +
+    '<h4>5. 明日方舟模块</h4><ul><li><b>角色技能</b>：按干员查看战斗技能名称、类型、SP 与效果。</li><li><b>关卡</b>：查看最新活动关卡与关卡敌人。</li><li><b>剧情</b>：主线/活动剧情，支持文字模式与动画逐句播放。</li><li><b>插图册</b>：主线/支线剧情插图，支持左右翻页。</li><li><b>皮肤</b>：最新皮肤立绘与搜索。</li><li><b>百科全书</b>：敌人图鉴与搜索。</li></ul>' +
+    '<h4>6. AI 助理与角色语音</h4><p>右下角 AI 助理使用你自行填写的第三方 API 进行对话；点击 AI 面板中的「角色语音」可查看阿米娅/佩丽卡的官方语音。AI 内容仅供参考，请勿发送账号凭证等敏感信息。</p>' +
+    '<h4>7. 本地数据与隐私</h4><p>主题、Box 勾选、排班、收藏、站内账号、入门进度等保存在本机浏览器；清除浏览器数据会移除这些内容。更多说明见左下角「隐私政策」与「服务条款」。</p>' +
+    '<h4>8. 常见问题</h4><p><b>页面被锁定？</b>访客遮罩限制，请先注册并登录站内账号。<br><b>森空岛同步按钮无反应？</b>请确认已登录站内账号并完成森空岛授权。<br><b>想重新做入门任务？</b>在使用文档底部点击「重新开启入门任务」。</p>' +
+    '<div class="ark-toolbar"><button class="btn-ghost" type="button" data-onboard-reset="1">重新开启入门任务</button></div></div>';
+  updateOnboardEntry();
+  function openDocsModal() { var m = document.getElementById("docs-modal"); if (!m) { m = document.createElement("div"); m.id = "docs-modal"; m.className = "modal"; document.body.appendChild(m); } m.innerHTML = DOCS_HTML; m.hidden = false; try { onboardState.docsRead = true; onboardSave(); } catch (e) {} }
   var LEGAL_TEXT = {
     terms: { title: "服务条款", date: "版本与生效日期：2026-12-26", body: [
       ["1. 服务说明", "本站（明日方舟 × 终末地 工具站）为非官方、非商业的社区工具，提供配队、基建排班、蓝图、地图、角色资料、语音索引与森空岛数据同步等辅助功能。本站与鹰角网络、森空岛、MAA 项目不存在隶属、代理、合作或背书关系。工具结果仅供游戏辅助参考，请自行核对。"] ,
@@ -11968,7 +12042,7 @@
   window.__EF_APPLY_GUEST_GATE__ = applyGuestGate;
   window.__EF_OPEN_SITE_AUTH__ = openSiteAuth;
   window.__EF_SITE_LOGGED_IN__ = siteLoggedIn;
-  setInterval(function () { try { applyGuestGate(); } catch (e) {} }, 1200);
+  setInterval(function () { try { applyGuestGate(); } catch (e) {} try { onboardCheck(); } catch (e) {} }, 1200);
   function sklandPanelHTML() {
     var a = sklandState.account;
     var fixed = '<p class="plan-note">森空岛仅同步账号基础信息、干员与已装备武器；理智、材料、基质与资源库存接口不提供，不在同步范围</p>';
@@ -13461,6 +13535,13 @@
     }
     var homeStyle = t.closest("[data-home-style]");
     if (homeStyle) { openComps(homeStyle.getAttribute("data-home-style")); return; }
+    if (t.closest("[data-onboarding-open]")) { openOnboarding(); return; }
+    if (t.closest("[data-onboard-close]")) { var om = document.getElementById("onboarding-modal"); if (om) om.hidden = true; return; }
+    if (t.closest("[data-onboard-confirm]")) { onboardConfirm(); return; }
+    if (t.closest("[data-onboard-dismiss]")) { onboardState.dismissed = true; onboardSave(); var om2 = document.getElementById("onboarding-modal"); if (om2) om2.hidden = true; updateOnboardEntry(); showToast("已永久关闭入门任务"); return; }
+    if (t.closest("[data-onboard-reset]")) { onboardState.dismissed = false; onboardState.done = {}; onboardState.docsRead = false; onboardState.current = 0; onboardSave(); var dm = document.getElementById("docs-modal"); if (dm) dm.hidden = true; openOnboarding(); showToast("已重新开启入门任务"); return; }
+    if (t.closest("[data-docs-open]")) { openDocsModal(); return; }
+    if (t.closest("[data-docs-close]")) { var dm2 = document.getElementById("docs-modal"); if (dm2) dm2.hidden = true; return; }
     if (t.closest("[data-legal-open]")) { openLegalModal(t.closest("[data-legal-open]").getAttribute("data-legal-open")); return; }
     if (t.closest("[data-legal-close]")) { var lm = document.getElementById("legal-modal"); if (lm) lm.hidden = true; return; }
     var sao = t.closest("[data-site-auth-open]"); if (sao) { openSiteAuth(sao.getAttribute("data-site-auth-open")); return; }
