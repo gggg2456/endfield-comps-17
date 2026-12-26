@@ -248,7 +248,7 @@
     var head = '<div class="ark-head"><h2>明日方舟 · 首页</h2><span class="arch-en">ARKNIGHTS HOME</span></div><p class="plan-note">森空岛同步账号的理智信息与基建信息（来自 player.getInfo）；下方为常用模块入口。</p>';
     var carousel = '<div id="ark-carousel" class="fx-carousel ark-carousel" aria-label="明日方舟模块透视轮播"><div class="fx-carousel-bg"></div><div class="fx-carousel-stage"></div><div class="fx-carousel-tabs"></div><div class="fx-carousel-nav"><button type="button" data-ark-carousel="prev">‹</button><button type="button" data-ark-carousel="next">›</button></div></div>';
     var info = logged ? '<div class="ark-toolbar"><button class="btn-ghost" type="button" data-ark-act="ark-home-refresh">刷新森空岛信息</button></div><div id="ark-home-info" class="ark-card">正在从森空岛读取理智与基建信息…</div>' : '<div class="ark-card">请先登录账户</div><div class="ark-toolbar"><button class="btn-ghost" type="button" data-ark-login>账号登录 / 森空岛同步</button></div>';
-    var mods = '<h3 class="home-sec">常用模块</h3><div class="home-quick">' + [["riic", "基建排班"], ["cost", "养成计算"], ["check", "账号体检"], ["recruit", "公招计算"], ["wiki", "技能Wiki"]].map(function (x) { return '<button class="home-quick-card" type="button" data-ark-view="' + x[0] + '"><b>' + x[1] + '</b><span>点击进入</span></button>'; }).join("") + '</div>';
+    var mods = '<h3 class="home-sec">常用模块</h3><div class="home-quick">' + [["riic", "基建排班"], ["cost", "养成计算"], ["check", "账号体检"], ["recruit", "公招计算"], ["wiki", "基建技能"]].map(function (x) { return '<button class="home-quick-card" type="button" data-ark-view="' + x[0] + '"><b>' + x[1] + '</b><span>点击进入</span></button>'; }).join("") + '</div>';
     if (logged) setTimeout(loadArkHomeInfo, 0);
     var live = (window.__LIVE_WIDGET__ && window.__LIVE_WIDGET__.html) ? window.__LIVE_WIDGET__.html("arknights") : "";
     var hb = (typeof window.__EF_HOME_BANNER__ === "function") ? window.__EF_HOME_BANNER__("arknights") : "";
@@ -601,7 +601,7 @@
       return true;
     });
     var rows = list.map(function (o) { return ['<span class="ark-wiki-name"><img class="ark-wiki-avatar" src="' + esc(o.avatar || "") + '" alt="" loading="lazy" onerror="this.style.display=\'none\'"><span>' + o.rarity + '★ ' + esc(o.name) + '</span></span>', esc(o.profession), o.base.map(function (b) { return '<div class="ark-skill"><b>' + esc(b.name) + '</b> <span>' + esc(b.room) + ' · ' + esc(b.unlock) + '</span><div>' + esc(b.desc) + '</div></div>'; }).join("")]; });
-    return '<div class="ark-head"><h2>技能 Wiki</h2><span class="arch-en">ARKNIGHTS BASE SKILLS</span></div><p class="plan-note">沿用基建技能筛选：星级 / 职业 / 房间 / 技能标签 / 关键词搜索；数据来自 PRTS 最新 gamedata（2026-12-24 拉取），缺失标“待补”。</p>' +
+    return '<div class="ark-head"><h2>基建技能</h2><span class="arch-en">ARKNIGHTS BASE SKILLS</span></div><p class="plan-note">沿用基建技能筛选：星级 / 职业 / 房间 / 技能标签 / 关键词搜索；数据来自 PRTS 最新 gamedata（2026-12-24 拉取），缺失标“待补”。</p>' +
       '<div class="ark-toolbar"><select data-ark-wiki="rar"><option value="all">全部星级</option>' + [6, 5, 4, 3, 2, 1].map(function (n) { return '<option value="' + n + '"' + (String(rar) === String(n) ? " selected" : "") + '>' + n + '★</option>'; }).join("") + '</select>' +
       '<select data-ark-wiki="cls"><option value="all">全部职业</option>' + (D.professions || []).map(function (p) { return '<option value="' + esc(p) + '"' + (cls === p ? " selected" : "") + '>' + esc(p) + '</option>'; }).join("") + '</select>' +
       '<select data-ark-wiki="room"><option value="all">全部房间</option>' + rooms.map(function (x) { return '<option value="' + esc(x) + '"' + (room === x ? " selected" : "") + '>' + esc(x) + '</option>'; }).join("") + '</select>' +
@@ -1579,7 +1579,7 @@
     setTimeout(loadArkGacha, 0);
     return head + '<div class="ark-toolbar"><button class="btn-ghost" type="button" data-ark-act="gacha-refresh">刷新抽卡数据</button></div><div id="ark-gacha-result" class="ark-card">正在从森空岛读取抽卡记录…</div>';
   };
-  var ARK_SLIDES = [["riic", "基建排班"], ["check", "账号体检"], ["mastery", "专精规划"], ["cost", "养成计算"], ["recruit", "公招计算"], ["wiki", "技能Wiki"]];
+  var ARK_SLIDES = [["riic", "基建排班"], ["check", "账号体检"], ["mastery", "专精规划"], ["cost", "养成计算"], ["recruit", "公招计算"], ["wiki", "基建技能"]];
   var arkCarIdx = 0, arkCarTimer = null;
   function arkCarUpdate() {
     var root = document.getElementById("ark-carousel"); if (!root) return;
@@ -1604,7 +1604,7 @@
     ["home", "首页"],
     ["riic", "基建计算器"], ["manual", "手动排班"], ["grow", "练卡建议"],
     ["check", "账号体检"], ["cost", "养成计算"], ["mastery", "专精规划"], ["recruit", "公招计算"],
-    ["wiki", "技能Wiki"], ["charskills", "角色技能"], ["stages", "关卡"], ["story", "剧情"], ["gallery", "插图册"], ["skins", "皮肤"], ["encyclopedia", "百科全书"], ["music", "音乐"], ["fun", "趣味数据"],
+    ["wiki", "基建技能"], ["charskills", "角色技能"], ["stages", "关卡"], ["story", "剧情"], ["gallery", "插图册"], ["skins", "皮肤"], ["encyclopedia", "百科全书"], ["music", "音乐"], ["fun", "趣味数据"],
     ["skland", "森空岛同步"], ["gacha", "抽卡分析"], ["pull", "攒抽计算器"], ["mat", "材料收益"], ["data", "数据工具"]
   ];
   function ensure() {
@@ -1617,7 +1617,7 @@
       nav.innerHTML = navBtn("home") +
         '<div class="ark-nav-group">基建排班</div>' + ["riic", "manual", "grow"].map(navBtn).join("") +
         '<div class="ark-nav-group">养成规划</div>' + ["check", "cost", "mastery", "recruit"].map(navBtn).join("") +
-        '<div class="ark-nav-group">技能Wiki</div>' + ["wiki", "charskills", "stages", "story", "gallery", "skins", "encyclopedia", "music", "fun"].map(navBtn).join("") +
+        '<div class="ark-nav-group">技能资料</div>' + ["wiki", "charskills", "stages", "story", "gallery", "skins", "encyclopedia", "music", "fun"].map(navBtn).join("") +
         '<div class="ark-nav-group">智能助理</div><button class="nav-item" type="button" data-ai-open="1">' + nico("voice") + '阿米娅助理</button>' +
         '<div class="ark-nav-group">我的账号</div>' + ["skland", "gacha", "pull", "mat", "data"].map(navBtn).join("");
       var siteNav = document.getElementById("site-nav"); if (siteNav && siteNav.parentNode) siteNav.parentNode.insertBefore(nav, siteNav.nextSibling); else (document.getElementById("admin-sidebar") || document.body).appendChild(nav);

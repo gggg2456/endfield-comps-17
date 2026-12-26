@@ -3986,7 +3986,7 @@ def run_checks(env, only):
                    navVisible: !document.getElementById('ark-nav').hidden, siteNavHidden: document.getElementById('site-nav').hidden };""")
         cdp.js("const b=document.querySelector('.game-btn[data-game=\"endfield\"]'); b.click(); return 1;")
         okEnd = cdp.wait_for("!document.getElementById('view-home').hidden && document.getElementById('ark-nav').hidden", 8)
-        expect = ["首页","基建计算器","手动排班","练卡建议","账号体检","养成计算","专精规划","公招计算","技能Wiki","角色技能","关卡","剧情","插图册","皮肤","百科全书","音乐","趣味数据","阿米娅助理","森空岛同步","抽卡分析","攒抽计算器","材料收益","数据工具"]
+        expect = ["首页","基建计算器","手动排班","练卡建议","账号体检","养成计算","专精规划","公招计算","基建技能","角色技能","关卡","剧情","插图册","皮肤","百科全书","音乐","趣味数据","阿米娅助理","森空岛同步","抽卡分析","攒抽计算器","材料收益","数据工具"]
         ok = (okArk and labels == expect and not bad and not content["hasBad"] and content["navVisible"] and content["siteNavHidden"]
               and all(seen[k]["h2"] for k in seen) and len(set(v["text"] for v in seen.values())) == len(seen)
               and seen["cost"]["inputs"] > 0
