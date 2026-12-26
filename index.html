@@ -4,9 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
-<meta name="robots" content="noindex,nofollow,noarchive">
-<meta name="description" content="开发者本地工具箱（明日方舟 × 终末地）：仅用于开发调试，不面向普通用户，不部署云端。">
-<title>开发者本地版 · 明日方舟 × 终末地 工具箱</title>
+<meta name="description" content="明日方舟 × 终末地 工具站：配队、基建排班、蓝图、地图、材料收益、插图册与官方语音。">
+<title>明日方舟 × 终末地 · 工具站</title>
 <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
 <link rel="icon" type="image/png" sizes="64x64" href="images/favicon.png">
 <link rel="apple-touch-icon" href="images/favicon-180.png">
@@ -1640,30 +1639,10 @@
   @media (max-width:679px){.gallery-nav{width:36px;height:52px;font-size:26px}.gallery-prev{left:2px}.gallery-next{right:2px}}
 
 
-  .dev-banner{position:sticky;top:0;z-index:260;background:#3a2c08;color:#FFD88A;border-bottom:1px solid #8a6a1f;font:11px var(--mono);text-align:center;padding:5px 10px;letter-spacing:.02em}
-  html[data-theme="light"] .dev-banner{background:#FFF2CC;color:#6b4a00}
 
 
-  .portal-dev-row{display:flex;justify-content:center;margin:12px auto 0}
-  .dev-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:4px 0 10px}
-  .dev-stat{border:1px solid var(--line);background:var(--panel2);padding:10px;display:flex;flex-direction:column;gap:3px}
-  .dev-stat span{font:10px var(--mono);color:var(--dim)}
-  .dev-stat b{font:700 20px var(--mono);color:var(--accent)}
-  .dev-stat em{font:9px var(--mono);color:var(--dim);font-style:normal}
-  .dev-table td{vertical-align:top;font-size:11px}
-  .dev-table .dev-ua{max-width:260px;word-break:break-all;color:var(--dim);font:10px var(--mono)}
-  .dev-online{color:#7BE08F;font:11px var(--mono)}
-  .dev-offline{color:var(--dim);font:11px var(--mono)}
-  .dev-reg{color:var(--accent);font:11px var(--mono)}
-  @media (max-width:679px){.dev-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 
-  body.dev-only{background:var(--bg)}
-  body.dev-only #admin-sidebar,body.dev-only .site-head,body.dev-only #nav-toggle,body.dev-only #nav-overlay,body.dev-only #ai-fab,body.dev-only #ai-modal,body.dev-only #bgm-ctl,body.dev-only #greet-box,body.dev-only #update-banner,body.dev-only #stale-bar,body.dev-only .site-foot,body.dev-only #toast,body.dev-only .dev-banner{display:none!important}
-  body.dev-only main{padding:18px 22px;max-width:1500px}
-  body.dev-only #view-dev{display:block!important}
-  body.dev-only .view:not(#view-dev){display:none!important}
-  body.dev-only{--dev-only:1}
 
 
   .voice-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:12px;align-items:start}
@@ -1713,7 +1692,6 @@
 </head>
 <body>
 <a class="skip" href="#main">跳到主要内容</a>
-<div class="dev-banner" role="note">开发者本地版 · 仅用于开发调试，不面向普通用户，不部署云端 · 云端账号/在线同步仅在本地配置可用</div>
 <audio id="ark-bgm" src="https://res01.hycdn.cn/d813b48bab391fbc484d605bfd45aa6a/6B2EB326/siren/audio/20210323/46dfbba04213a8df54cb21c7a4cc8ac8.mp3" loop preload="metadata"></audio>
 <div id="bgm-ctl" class="bgm-ctl" hidden>
   <button id="ark-bgm-ctl" type="button" title="播放 / 暂停背景音乐">♪ 播放</button>
@@ -1765,8 +1743,8 @@
     <span class="ver">社区</span>
     <span class="brand-en">Arknights · Endfield</span>
   </div>
-  <h1>开发者本地版 · 工具调试站</h1>
-  <p class="lede">开发者本地预览：配队、基建、蓝图、地图、材料与语音调试；不面向普通用户，不部署云端。</p>
+  <h1>明日方舟 × 终末地 · 工具站</h1>
+  <p class="lede">明日方舟与明日方舟：终末地的工具合集：配队、基建排班、蓝图、地图、材料与官方内容。</p>
   <div class="meta">
     <span id="meta-count">读取数据中…</span>
     <i class="sep" aria-hidden="true"></i>
@@ -1786,9 +1764,6 @@
 
   <section id="view-portal" class="view is-active" aria-label="站点首页">
     <div id="portal-root"></div>
-  </section>
-  <section id="view-dev" class="view" aria-label="开发者面板" hidden>
-    <div id="dev-root"></div>
   </section>
   <section id="view-home" class="view" aria-label="首页" hidden>
     <div id="home-root"></div>
@@ -9454,7 +9429,7 @@
 (function () {
   "use strict";
 
-  var TITLE = "开发者本地版 · 明日方舟 × 终末地 工具箱";
+  var TITLE = "明日方舟 × 终末地 · 工具站";
   var reduceMQ = window.matchMedia("(prefers-reduced-motion: reduce)");
   var state = { data: null, view: "portal", arch: null, token: 0 };
   var OWNED_KEY = "endfield_owned_ops";
@@ -10547,11 +10522,11 @@
     }
   }
 
-  var NAV_VIEWS = ["portal", "dev", "home", "comps", "arch", "chars", "wiki", "blueprints", "inventory", "riic", "riic-report", "gacha", "fun", "map"];
-  var NAV_FOR_VIEW = { portal: "portal", dev: "portal", home: "home", comps: "comps", arch: "comps", chars: "comps", wiki: "wiki", blueprints: "blueprints",
+  var NAV_VIEWS = ["portal", "home", "comps", "arch", "chars", "wiki", "blueprints", "inventory", "riic", "riic-report", "gacha", "fun", "map"];
+  var NAV_FOR_VIEW = { portal: "portal", home: "home", comps: "comps", arch: "comps", chars: "comps", wiki: "wiki", blueprints: "blueprints",
     inventory: "inventory", riic: "riic", riicreport: "riic", gacha: "gacha", fun: "fun", map: "map", music: "music", voice: "voice", outpost: "outpost" };
   var NAV_DOC_TITLES = { home: TITLE, comps: "配队 · 终末地", wiki: "技能 Wiki · 终末地", blueprints: "基建蓝图库 · 终末地",
- inventory: "BOX & 库存 · 终末地", riic: "基建排班 · 终末地", riicreport: "排班报告 · 终末地", gacha: "抽卡分析 · 终末地", fun: "趣味数据 · 终末地", map: "地图 · 终末地", music: "音乐 · 官方", voice: "语音 · 角色", outpost: "据点升级 · 终末地", portal: "首页", dev: "开发者面板" };
+ inventory: "BOX & 库存 · 终末地", riic: "基建排班 · 终末地", riicreport: "排班报告 · 终末地", gacha: "抽卡分析 · 终末地", fun: "趣味数据 · 终末地", map: "地图 · 终末地", music: "音乐 · 官方", voice: "语音 · 角色", outpost: "据点升级 · 终末地", portal: "首页" };
   var currentNav = null;
   function updateNav(key) {
     currentNav = key || "home";
@@ -12357,14 +12332,13 @@
     document.body.classList.add("portal-home");
     bgmRefreshUI();
     var root = document.getElementById("portal-root"); if (!root) return;
-    root.innerHTML = '<div class="portal-hero"><span class="portal-kicker">ARKNIGHTS · ENDFIELD · LOCAL DEV</span><h1>开发者本地工具箱</h1><p>本地开发/调试入口：终末地配队、基建排班、蓝图库、地图与战争回响；明日方舟基建排班、养成计算、公招、技能 Wiki、材料收益、插图册与趣味数据。仅供开发者本地使用，不面向普通用户、不部署云端。</p></div>' +
+    root.innerHTML = '<div class="portal-hero"><span class="portal-kicker">ARKNIGHTS · ENDFIELD TOOLBOX</span><h1>明日方舟 × 明日方舟：终末地</h1><p>工具合集：终末地配队、基建排班、蓝图库、地图、据点升级、角色语音与战争回响；明日方舟基建排班、养成计算、公招、技能 Wiki、材料收益、插图册与趣味数据。</p></div>' +
       '<div class="portal-games">' +
         '<button class="portal-game-card is-ef" type="button" data-portal-game="endfield"><span class="portal-game-ico"><img src="images/game-endfield.png?v=3" alt="" width="56" height="56"></span><span class="portal-game-main"><em>ENDFIELD</em><b>明日方舟：终末地</b><span>配队 / 基建排班（帝江号）/ 蓝图库 / 滑索摆放 / 地图 / 趣味数据（战争回响）</span><i>进入终末地 →</i></span></button>' +
         '<button class="portal-game-card is-ak" type="button" data-portal-game="arknights"><span class="portal-game-ico"><img src="images/game-arknights.png?v=3" alt="" width="56" height="56"></span><span class="portal-game-main"><em>ARKNIGHTS</em><b>明日方舟</b><span>基建排班 / 账号体检 / 养成计算 / 专精规划 / 公招计算 / 技能 Wiki / 材料收益 / 趣味数据（卫戍协议）</span><i>进入明日方舟 →</i></span></button>' +
       '</div>' +
       '<div class="portal-login-note"><b>账户说明：</b>支持「分开登录」：明日方舟与终末地各用不同森空岛账号，互不覆盖；也支持「结合共用」：两个游戏共用同一账号。可在侧栏账户区或登录弹窗里随时切换。</div>' +
-      '<div class="portal-greet-lang" id="portal-greet-lang"></div>' +
-      '<div class="portal-dev-row"><button class="btn-ghost" type="button" id="portal-dev-open" data-portal-dev="1">打开开发者面板（访客 IP / 在线 / 登记人数）</button></div>';
+      '<div class="portal-greet-lang" id="portal-greet-lang"></div>';
     refreshGreetUI();
     showCurrentBroadcastSoon();
   }
@@ -14150,8 +14124,6 @@
     var t = e.target; if (!t || !t.closest) return;
     var mi = t.closest("[data-music-idx]");
     if (mi) { musicViewIdx = Number(mi.getAttribute("data-music-idx")) || 0; renderMusicView(musicViewGame); return; }
-    if (t.closest("[data-portal-dev]")) { switchView("dev", function () { renderDevPanel(); document.title = "开发者面板"; }, "dev"); return; }
-    if (t.closest("[data-dev-refresh]")) { renderDevPanel(); return; }
     var pg = t.closest("[data-portal-game]");
     if (pg) { var g = pg.getAttribute("data-portal-game"); if (g === "arknights") { setGame("arknights"); } else { setGame("endfield"); state.view = "portal"; switchView("home", function () { renderHome(); document.title = TITLE; }, "home"); } return; }
     var ms = t.closest("[data-map-source]");
@@ -14371,8 +14343,6 @@
       renderVoicePage(document.getElementById("voice-root"), "endfield");
     } else if (state.view === "outpost") {
       renderOutpostView();
-    } else if (state.view === "dev") {
-      renderDevPanel();
     } else if (state.view === "portal") {
       renderPortal();
     }
@@ -14391,16 +14361,12 @@
     document.body.dataset.ready = "1";
     try {
       var q = new URLSearchParams(location.search || "");
-      if (q.get("dev") === "1" || location.hash === "#dev") {
-        document.body.classList.add("dev-only");
-        switchView("dev", function () { renderDevPanel(); document.title = "开发者观测面板"; }, "dev");
-      }
+      if (q.get("dev") === "1" || location.hash === "#dev") { try { history.replaceState(null, "", location.pathname); } catch (e) {} }
     } catch (e) {}
-    devStartPresence();
     sklandTryAutoRestore();
   }
   window.addEventListener("hashchange", function () {
-    if (location.hash === "#dev") { document.body.classList.add("dev-only"); switchView("dev", function () { renderDevPanel(); document.title = "开发者观测面板"; }, "dev"); return; }
+    if (location.hash === "#dev") { try { history.replaceState(null, "", location.pathname); } catch (e) {} return; }
     var st = parseCompsHash();
     if (st !== null) { compsStyle = st; if (state.view === "comps") { renderComps(); } else { openComps(st, { updateHash: false }); } }
   });
