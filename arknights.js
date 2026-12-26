@@ -1239,7 +1239,7 @@
       '<div class="gallery-stage"><button class="gallery-nav gallery-prev" type="button" data-ark-gallery-prev="1" aria-label="上一张">‹</button>' +
       '<div class="gallery-big"><img src="' + esc(x.full || x.thumb) + '" alt="' + esc(x.alt || "") + '" onerror="this.onerror=null;this.src=\'' + esc(x.thumb || "") + '\'"></div>' +
       '<button class="gallery-nav gallery-next" type="button" data-ark-gallery-next="1" aria-label="下一张">›</button></div>' +
-      '<div class="ark-toolbar"><button class="btn-ghost" type="button" data-ark-gallery-prev="1">‹ 上一张</button><button class="btn-ghost" type="button" data-ark-gallery-next="1">下一张 ›</button><a class="btn-ghost" href="' + esc(x.full || x.thumb) + '" target="_blank" rel="noopener noreferrer">打开原图 ↗</a><a class="btn-ghost" href="https://wiki.biligame.com/arknights/%E5%9B%9E%E5%BF%86%E7%94%BB%E9%9B%86" target="_blank" rel="noopener noreferrer">来源：BWIKI 回忆画集 ↗</a></div></div>';
+      '<div class="ark-toolbar"><button class="btn-ghost" type="button" data-ark-gallery-prev="1">‹ 上一张</button><button class="btn-ghost" type="button" data-ark-gallery-next="1">下一张 ›</button><a class="btn-ghost" href="' + esc(x.full || x.thumb) + '" target="_blank" rel="noopener noreferrer">打开原图 ↗</a><a class="btn-ghost" href="https://prts.wiki/w/%E5%89%A7%E6%83%85%E8%B5%84%E6%BA%90%E6%A6%82%E8%A7%88" target="_blank" rel="noopener noreferrer">来源：PRTS 剧情资源概览 ↗</a></div></div>';
     return gm.innerHTML;
   }
   function arkGalleryOpenAt(idx) {
@@ -1290,10 +1290,10 @@
     if (arkPrtsGalleryLoading) return;
     if (A.galleryLiveTried && !force) return;
     A.galleryLiveTried = true; arkPrtsGalleryLoading = true;
-    var titles = ["剧情CG", "活动CG", "回忆画集", "CG一览"];
+    var titles = ["剧情资源概览", "剧情CG一览", "剧情CG", "回忆画集"];
     var i = 0;
     function next() {
-      if (i >= titles.length) { arkPrtsGalleryLoading = false; A.galleryLiveMsg = "PRTS 实时同步失败（可能被网络拦截），当前显示 BWIKI 快照"; if (A.view === "gallery") render("gallery"); return; }
+      if (i >= titles.length) { arkPrtsGalleryLoading = false; A.galleryLiveMsg = "PRTS 实时同步失败（可能被网络拦截），当前显示本地快照"; if (A.view === "gallery") render("gallery"); return; }
       var title = titles[i++];
       arkPrtsJsonp(title, function (j) {
         var html = j && j.parse && j.parse.text ? (typeof j.parse.text === "string" ? j.parse.text : j.parse.text["*"]) : "";
@@ -1325,12 +1325,12 @@
     var mainN = all.filter(function (x) { return x.type === "main"; }).length, sideN = all.filter(function (x) { return x.type === "side"; }).length;
     var cards = shown.map(function (x) { return '<button class="gallery-item" type="button" data-ark-gallery-img="' + x.gi + "|" + x.ii + '" title="' + esc(x.group) + '"><img loading="lazy" src="' + esc(x.thumb) + '" alt="' + esc(x.alt) + '"><span>' + esc(x.group) + '</span></button>'; }).join("");
     return '<div class="ark-head"><h2>插图册</h2><span class="arch-en">EVENT GALLERY</span></div>' +
-      '<p class="plan-note">收录明日方舟活动剧情插图，已按 <b>主线 / 支线</b> 区分，并排除集成战略（肉鸽）图片；图像外链自 BWIKI「回忆画集」，点击查看大图。共 ' + all.length + ' 张 · ' + groups.length + ' 个活动分组（主线 ' + mainN + ' 张 / 支线 ' + sideN + ' 张）。</p>' +
+      '<p class="plan-note">收录明日方舟活动剧情插图，已按 <b>主线 / 支线</b> 区分，并排除集成战略（肉鸽）图片；插图与剧情资源优先抓取 PRTS「剧情资源概览 / 剧情CG」，失败时显示本地快照；点击查看大图。共 ' + all.length + ' 张 · ' + groups.length + ' 个活动分组（主线 ' + mainN + ' 张 / 支线 ' + sideN + ' 张）。</p>' +
       '<div class="ark-toolbar"><button class="btn-ghost' + (gt === "all" ? " is-active" : "") + '" type="button" data-ark-gallery-type="all">全部</button><button class="btn-ghost' + (gt === "main" ? " is-active" : "") + '" type="button" data-ark-gallery-type="main">主线（' + mainN + '）</button><button class="btn-ghost' + (gt === "side" ? " is-active" : "") + '" type="button" data-ark-gallery-type="side">支线（' + sideN + '）</button><button class="btn-ghost" type="button" data-ark-gallery-refresh="1">刷新插图册</button></div>' +
       '<div class="ark-toolbar"><select data-ark-gallery-group>' + opts + '</select><input type="search" data-ark-gallery-q placeholder="搜索活动名…" value="' + esc(A.galleryQ || '') + '"><span class="ark-muted">显示 ' + Math.min(limit, list.length) + ' / ' + list.length + '</span></div>' +
       '<div class="gallery-grid">' + (cards || '<div class="ark-card">没有匹配的插图</div>') + '</div>' +
       (list.length > limit ? '<div class="ark-toolbar"><button class="btn-ghost" type="button" data-ark-gallery-more="1">加载更多（剩余 ' + (list.length - limit) + ' 张）</button></div>' : '') +
-      '<p class="ark-note">来源：' + esc(G.source || "BWIKI 回忆画集") + ' · 更新 ' + esc(G.generated || "") + (A.galleryLiveMsg ? ' · ' + esc(A.galleryLiveMsg) : (arkPrtsGalleryLoading ? ' · 正在尝试从 PRTS 实时同步最新插图…' : '')) + '；图片版权归鹰角网络所有，本站仅作索引外链展示。</p>';
+      '<p class="ark-note">来源：' + esc(G.source || "PRTS 剧情资源概览") + ' · 更新 ' + esc(G.generated || "") + (A.galleryLiveMsg ? ' · ' + esc(A.galleryLiveMsg) : (arkPrtsGalleryLoading ? ' · 正在尝试从 PRTS 实时同步最新插图…' : '')) + '；图片版权归鹰角网络所有，本站仅作索引外链展示。</p>';
   };
   R.voice = function () {
     setTimeout(function () {
@@ -1419,11 +1419,11 @@
     var modeTabs = '<div class="ink-tabs story-tabs"><button class="btn-ghost' + (mode === "text" ? " is-active" : "") + '" type="button" data-ark-story-mode="text">文字模式</button><button class="btn-ghost' + (mode === "anim" ? " is-active" : "") + '" type="button" data-ark-story-mode="anim">动画模式</button></div>';
     if (mode === "text") {
       var txt = lines.map(function (l) { return l.n + "：" + l.t; }).join("\n\n");
-      return '<div class="ark-head"><h2>剧情</h2><span class="arch-en">STORY</span></div><p class="plan-note">主线与活动剧情脚本，支持文字模式与动画模式切换；文字来自公开剧情数据。共 ' + stories.length + ' 篇。</p>' + tabs + modeTabs + '<div class="story-box"><div class="ink-meta">' + esc(st.group + " · " + st.title + " · " + lines.length + " 句") + '</div><div class="story-text">' + esc(txt) + '</div></div>';
+      return '<div class="ark-head"><h2>剧情</h2><span class="arch-en">STORY</span></div><p class="plan-note">主线与活动剧情脚本，支持文字模式与动画模式切换；文字来自 PRTS 剧情记录 / 剧情脚本数据。共 ' + stories.length + ' 篇。</p>' + tabs + modeTabs + '<div class="story-box"><div class="ink-meta">' + esc(st.group + " · " + st.title + " · " + lines.length + " 句") + '</div><div class="story-text">' + esc(txt) + '</div></div>';
     }
     var o = BY[cur.n] || (OPS.find(function (x) { return x.name === cur.n; })) || null; var ava = o && o.avatar ? '<img src="' + esc(o.avatar) + '" alt="" onerror="this.style.display=\'none\'">' : esc((cur.n || "？").slice(0, 1));
     var typed = A.storyTyped || ""; var display = typed.length ? typed : "";
-    return '<div class="ark-head"><h2>剧情</h2><span class="arch-en">STORY</span></div><p class="plan-note">动画模式：按游戏对话逐句播放（打字机 + 干员头像）；点击「下一句」或「自动播放」继续。文字来自公开剧情脚本，头像取已收录干员资源。</p>' + tabs + modeTabs +
+    return '<div class="ark-head"><h2>剧情</h2><span class="arch-en">STORY</span></div><p class="plan-note">动画模式：按游戏对话逐句播放（打字机 + 干员头像）；点击「下一句」或「自动播放」继续。文字来自 PRTS 剧情脚本，头像取已收录干员资源。</p>' + tabs + modeTabs +
       '<div class="story-box"><div class="ink-meta">' + esc(st.group + " · " + st.title) + '</div><div class="story-stage"><div class="story-ava">' + ava + '</div><div class="story-main"><div class="story-speaker">' + esc(cur.n || "旁白") + '</div><div class="story-line" id="ark-story-line">' + esc(typed || cur.t) + '</div><div class="story-controls"><button class="btn-ghost" type="button" data-ark-story-prev="1">‹ 上一句</button><button class="btn-ghost" type="button" data-ark-story-next="1">下一句 ›</button><button class="btn-ghost" type="button" data-ark-story-auto="1">自动播放</button><button class="btn-ghost" type="button" data-ark-story-skip="1">显示整句</button><span class="story-progress">' + (idx + 1) + ' / ' + lines.length + '</span></div></div></div></div>';
   };
   var arkSkinLoading = false;
