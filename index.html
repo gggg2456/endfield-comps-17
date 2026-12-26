@@ -14976,7 +14976,7 @@
   function aiRender() {
     var m = document.getElementById("ai-modal"); if (!m) return;
     var msgs = aiHistory.length ? aiHistory.map(function (x) { return '<div class="ai-msg ' + x.role + (x.err ? " err" : "") + '">' + esc(x.content) + '</div>'; }).join("") : '<div class="ai-msg assistant">' + esc(aiGreeting()) + '</div>';
-    var custom = aiCustomPersona();
+    var custom = aiCustomPersona(); var canChat = aiPointsBalance() >= AI_COST_PER_MSG;
     m.innerHTML = '<div class="modal-box ai-modal-box"><button class="modal-close" type="button" data-ai-close="1">关闭</button>' +
       '<div class="ai-head"><img src="' + esc(aiAvatar()) + '" alt=""><div><h3>' + esc(aiRoleLabel()) + ' · ' + esc(aiName()) + '</h3><small>内置 AI 助理 · 积分制 · 无需填写 API</small></div></div>' +
       '<div class="ai-points-bar"><span>当前积分：<b id="ai-points-num">' + aiPointsBalance() + '</b></span><a class="btn-ghost" href="' + AI_RECHARGE_URL + '" target="_blank" rel="noopener noreferrer">前往赞助网站充值 ↗</a><details class="ai-points-rules"><summary>积分规则</summary><p>积分需在赞助网站充值获得；新用户初始 0 积分；每发送一条消息消耗 ' + AI_COST_PER_MSG + ' 积分；积分不足时请先充值。积分与充值记录暂存本机浏览器。</p></details></div>' +
@@ -14986,7 +14986,7 @@
         '<div class="ark-toolbar"><button class="btn-ghost" type="button" data-ai-persona-save="1">保存人设</button><button class="btn-ghost" type="button" data-ai-persona-reset="1">恢复默认</button><span class="ark-muted">仅保存在本机浏览器</span></div>' +
         '<p class="ai-note">人设仅影响助理的说话方式与角色设定，不会绕过内置安全限制；不支持填写第三方 API Key。</p></details>' +
       '<div class="ai-chat" id="ai-chat">' + msgs + '</div>' +
-      '<div class="ai-input"><textarea id="ai-input" placeholder="问' + esc(aiName()) + '…（Ctrl+Enter 发送）"></textarea><button class="btn-ghost" type="button" data-ai-send="1"' + (aiBusy ? ' disabled' : '') + '>' + (aiBusy ? '思考中…' : '发送') + '</button></div>' +
+      '<div class="ai-input"><textarea id="ai-input" placeholder="' + (canChat ? '问' + esc(aiName()) + '…（Ctrl+Enter 发送）' : '积分不足，请先充值 1 积分后再对话') + '"' + (!canChat ? ' disabled' : '') + '></textarea><button class="btn-ghost" type="button" data-ai-send="1"' + (aiBusy || !canChat ? ' disabled' : '') + '>' + (aiBusy ? '思考中…' : (canChat ? '发送' : '积分不足')) + '</button></div>' +
       '<div class="ark-toolbar"><button class="btn-ghost" type="button" data-ai-voice="1">角色语音</button><button class="btn-ghost" type="button" data-ai-clear="1">清空对话</button></div>' +
       '<p class="ai-note">提示：AI 可能会出错，重要信息请自行核对；不要在这里发送账号凭证等敏感信息。人设自定义请遵守法律法规。</p></div>';
     var chat = document.getElementById("ai-chat"); if (chat) chat.scrollTop = chat.scrollHeight;
@@ -14995,7 +14995,7 @@
     if (aiBusy) return;
     var ta = document.getElementById("ai-input"); if (!ta) return;
     var text = (ta.value || "").trim(); if (!text) return;
-    if (aiPointsBalance() < AI_COST_PER_MSG) { aiHistory.push({ role: "assistant", content: "积分不足：当前积分 " + aiPointsBalance() + "，发送一条消息需要 " + AI_COST_PER_MSG + " 积分。请先前往赞助网站充值 1 积分后再对话。", err: true }); aiRender(); showToast("积分不足，请先到赞助网站充值"); return; }
+    if (aiPointsBalance() < AI_COST_PER_MSG) { showToast("积分不足，无法对话；请先充值 1 积分"); aiRender(); return; }
     aiPointsAdd(-AI_COST_PER_MSG);
     aiHistory.push({ role: "user", content: text }); ta.value = ""; aiBusy = true; aiRender();
     var sys = aiPersonaPrompt();
