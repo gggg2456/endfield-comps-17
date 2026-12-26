@@ -234,6 +234,37 @@
   function table(head, rows) { return '<div class="riic-table-wrap ark-table-wrap"><table class="ark-table"><thead><tr>' + head.map(function (x) { return "<th>" + x + "</th>"; }).join("") + "</tr></thead><tbody>" + rows.map(function (r) { return "<tr>" + r.map(function (x) { return "<td>" + x + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table></div>"; }
   function boxSummary() { var b = boxOps(); return '<div class="ark-card"><b>本地 Box</b><span>已选 ' + b.length + ' 名干员' + (b.length ? '：' + esc(b.slice(0, 12).map(function (o) { return o.name; }).join("、")) + (b.length > 12 ? "…" : "") : "（尚未选择；排班将使用全干员预设参考，可勾选或文件导入你的 Box）") + '</span></div>'; }
 
+  function buildMaaExport() {
+    var m = calcEnsureRooms();
+    var keyMap = { control: "control", trade: "trading", mfg: "manufacture", power: "power", meeting: "meeting", training: "training", recycle: "recycle", dorm: "dormitory", office: "hire", workshop: "processing" };
+    var rooms = {};
+    calcRoomList().forEach(function (r) {
+      var k = keyMap[r.group]; if (!k) return;
+      var ops = (m[r.key] || []).filter(Boolean); if (!ops.length) return;
+      var entry = { autofill: false, operators: ops.slice(), skip: false, sort: false };
+      if (r.group === "mfg") entry.product = "Pure Gold";
+      if (r.group === "trade") entry.product = "LMD";
+      (rooms[k] = rooms[k] || []).push(entry);
+    });
+    return {
+      description: "由终端站基建计算器导出（按当前排班生成）",
+      planTimes: "1班",
+      title: "基建排班 · " + (A.layout || "243"),
+      plans: [{
+        Fiammetta: { enable: false, order: "pre", target: "" },
+        drones: { enable: false, index: 1, order: "pre", room: "manufacture", rule: "all" },
+        duration: 1440,
+        name: "Shift 1",
+        rooms: rooms
+      }]
+    };
+  }
+  function downloadMaaExport() {
+    var data = buildMaaExport();
+    var blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "arknights-infra-schedule-maa.json"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 800);
+    showToast("已导出 MAA 基建作业 JSON");
+  }
   var R = {};
   R.home = function () {
     setTimeout(function () { if (typeof window.__EF_GREET__ === "function") window.__EF_GREET__("arknights"); }, 380);
@@ -398,9 +429,9 @@
       var prod = riicProductFor(r.group, names); var ideal = riicIdealText(r.group, names);
       return '<tr><td>' + esc(calcRoomName(r)) + '</td><td>' + names.length + '/' + def.slots + '</td><td>' + esc(prod ? prod.name : "—") + '</td><td>' + esc(ideal || "—") + '</td><td>' + (names.join("、") || '点击排班') + '</td></tr>';
     }).join("") + '</tbody></table></div>';
-    return '<div class="ark-head riic-head"><div><h2>配置 Box 与布局</h2><span class="arch-en">INFRA CALCULATOR</span></div><div class="riic-head-actions"><button class="btn-ghost" type="button" data-ark-act="riic-config-toggle">配置 Box 与布局</button><button class="btn-ghost" type="button" data-ark-act="riic-auto">已生成 · 重试生成</button><button class="btn-ghost" type="button" data-ark-act="riic-clear">重置排班</button><button class="btn-ghost" type="button" data-ark-act="riic-save">保存</button></div></div>' +
+    return '<div class="ark-head riic-head"><div><h2>配置 Box 与布局</h2><span class="arch-en">INFRA CALCULATOR</span></div><div class="riic-head-actions"><button class="btn-ghost" type="button" data-ark-act="riic-config-toggle">配置 Box 与布局</button><button class="btn-ghost" type="button" data-ark-act="riic-auto">已生成 · 重试生成</button><button class="btn-ghost" type="button" data-ark-act="riic-clear">重置排班</button><button class="btn-ghost" type="button" data-ark-act="riic-save">保存</button><button class="btn-ghost" type="button" data-ark-act="riic-export-maa">导出到 MAA</button></div></div>' +
       '<div class="ark-card"><b>布局 ' + esc(A.layout) + '</b> · 已排 <b>' + filled + ' / ' + totalSlots + '</b> 个岗位 · 名单 <b>' + boxN + '</b> 名' + (boxN ? '（本地 Box）' : '（全干员预设参考）') + ' · 点击任意干员可更换</div>' +
-      '<div class="ark-toolbar"><input type="search" id="riic-search" data-ark-riic-search placeholder="搜索干员或房间" value="' + esc(A.riicSearch || '') + '"><button class="btn-ghost" type="button" data-ark-act="riic-config-toggle">配置 Box 与布局</button><button class="btn-ghost" type="button" data-ark-act="riic-auto">自动排班</button><button class="btn-ghost" type="button" data-ark-act="riic-clear">重置排班</button><button class="btn-ghost" type="button" data-ark-act="riic-save">保存</button></div>' +
+      '<div class="ark-toolbar"><input type="search" id="riic-search" data-ark-riic-search placeholder="搜索干员或房间" value="' + esc(A.riicSearch || '') + '"><button class="btn-ghost" type="button" data-ark-act="riic-config-toggle">配置 Box 与布局</button><button class="btn-ghost" type="button" data-ark-act="riic-auto">自动排班</button><button class="btn-ghost" type="button" data-ark-act="riic-clear">重置排班</button><button class="btn-ghost" type="button" data-ark-act="riic-save">保存</button><button class="btn-ghost" type="button" data-ark-act="riic-export-maa">导出到 MAA</button></div>' +
       '<div class="ark-riic-tabs"><button class="btn-ghost' + (A.riicView === "grid" ? " is-active" : "") + '" type="button" data-ark-riic-view="grid">图流布局</button><button class="btn-ghost' + (A.riicView === "list" ? " is-active" : "") + '" type="button" data-ark-riic-view="list">列表式布局</button></div>' +
       (activeRoom ? calcPickerHTML(activeRoom) : '') +
       (A.riicView === "list" ? tableHtml : '<div class="riic-layout-canvas" data-view="grid">' + roomHtml + '</div>') +
@@ -1744,6 +1775,7 @@
     if (a === "riic-generate" || a === "riic-auto") { A.calcCleared = false; calcRecommend(); render(A.view); return; }
     if (a === "riic-config-toggle") { var cp = document.getElementById("riic-config-panel"); if (cp) { cp.open = !cp.open; cp.scrollIntoView({ block: "nearest" }); } return; }
     if (a === "riic-clear") { A.calcRooms = {}; A.calcCleared = false; A.calcSlot = null; calcRecommend(); render(A.view); return; }
+    if (a === "riic-export-maa") { downloadMaaExport(); return; }
     if (a === "riic-save") { A.schedule = A.schedule || generateSchedule(); save("ark_schedule_v1", { layout: A.layout, schedule: A.schedule }); save("ark_calc_rooms_v1", calcEnsureRooms()); showToast("已保存排班"); return; }
     if (a === "riic-load") { try { var sv = JSON.parse(localStorage.getItem("ark_schedule_v1") || "null"); if (sv && Array.isArray(sv.schedule)) { A.layout = sv.layout || A.layout; A.schedule = sv.schedule; render("riic"); showToast("已恢复上次保存的排班"); } } catch (e) {} return; }
     if (a === "manual-save") { collectManual(); save("ark_manual_v1", A.manual); render(A.view); return; }
