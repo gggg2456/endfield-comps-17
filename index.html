@@ -1942,6 +1942,9 @@
   .ai-redeem-row{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
   .ai-redeem-row input{flex:1 1 180px;background:var(--input-bg);border:1px solid var(--line);color:var(--text);font:11px var(--mono);padding:6px 8px;outline:none}
 
+
+  body.hide-sponsor #sponsor-section{display:none!important}
+
   /* ---------- reduced motion ---------- */
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.001ms !important;animation-delay:0ms !important;transition-duration:.001ms !important}
@@ -12307,7 +12310,12 @@
   window.__EF_OPEN_SITE_AUTH__ = openSiteAuth;
   window.__EF_SITE_LOGGED_IN__ = siteLoggedIn;
   window.__EF_SITE_ACCOUNT_ENABLED__ = SITE_ACCOUNT_ENABLED;
-  setInterval(function () { try { applyGuestGate(); } catch (e) {} try { onboardCheck(); } catch (e) {} }, 1200);
+  function syncSponsorVisibility() {
+    var home = false;
+    ["view-portal", "view-home", "view-ark-home"].forEach(function (id) { var v = document.getElementById(id); if (v && !v.hidden) home = true; });
+    document.body.classList.toggle("hide-sponsor", home);
+  }
+  setInterval(function () { try { syncSponsorVisibility(); } catch (e) {} try { applyGuestGate(); } catch (e) {} try { onboardCheck(); } catch (e) {} }, 500);
   function sklandPanelHTML() {
     var a = sklandState.account;
     var fixed = '<p class="plan-note">森空岛仅同步账号基础信息、干员与已装备武器；理智、材料、基质与资源库存接口不提供，不在同步范围</p>';
