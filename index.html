@@ -11298,6 +11298,7 @@
       '<div class="settings-sec"><h4>文档语言（服务条款 / 隐私政策 / 使用文档）</h4><div class="settings-opts"><button class="btn-ghost' + (lang === "zh" ? " is-active" : "") + '" type="button" data-settings-lang="zh">中文</button><button class="btn-ghost' + (lang === "en" ? " is-active" : "") + '" type="button" data-settings-lang="en">English</button></div></div>' +
       '<div class="settings-sec"><h4>入门任务</h4><p class="ark-note">当前：' + (dismissed ? "已永久关闭" : "进行中，已完成 " + doneN + " 步") + '</p><div class="settings-opts"><button class="btn-ghost" type="button" data-settings-onboard="open">打开入门任务</button><button class="btn-ghost" type="button" data-settings-onboard="reset">重新开始</button></div></div>' +
       '<div class="settings-sec"><h4>快捷入口</h4><div class="settings-opts"><button class="btn-ghost" type="button" data-settings-link="docs">使用文档</button><button class="btn-ghost" type="button" data-settings-link="sponsor">赞助网站</button><button class="btn-ghost" type="button" data-settings-link="changelog">更新日志</button><button class="btn-ghost" type="button" data-settings-link="terms">服务条款</button><button class="btn-ghost" type="button" data-settings-link="privacy">隐私政策</button></div></div>' +
+      '<div class="settings-sec"><h4>邀请好友</h4><p class="ark-note">好友注册时填写你的邀请码，邀请人可获得 ' + INVITE_REWARD + ' 积分奖励（好友需用邮箱验证并注册成功）。</p><div class="ai-redeem-row"><input id="settings-invite-code" type="text" readonly value="' + esc(inviteMyCode()) + '"><button class="btn-ghost" type="button" data-settings-copy-invite="1">复制邀请码</button><button class="btn-ghost" type="button" data-settings-invite-link="1">复制邀请链接</button></div><p class="ark-note">可领取的邀请奖励积分：<b id="settings-invite-reward">' + ((inviteState().rewards[inviteMyCode()] || 0)) + '</b> <button class="btn-ghost" type="button" data-settings-invite-claim="1">领取到 AI 积分</button></p></div>' +
       '<div class="settings-sec settings-danger"><h4>本地数据</h4><p class="ark-note">清除主题、Box 勾选、排班、收藏、入门进度、音乐列表等本机数据，并刷新页面。不会影响游戏官方账号；森空岛云端数据需在账号区另行清除。</p><div class="settings-opts"><button class="btn-ghost" type="button" data-settings-clear="1">清除本地数据</button></div></div>' +
       '</div>';
     m.hidden = false;
@@ -12212,14 +12213,32 @@
     if (acc) return '<div class="sa-site"><div class="sa-state">站内账号：' + esc(acc.nick || acc.email) + (acc.emailVerified ? ' · 已验证' : '') + '</div><div class="sa-site-btns"><button class="side-account-btn" type="button" data-site-auth-open="logout">退出登录</button></div></div>';
     return '<div class="sa-site"><div class="sa-state">访客模式 · 仅可查看部分内容</div><div class="sa-site-btns"><button class="side-account-btn" type="button" data-site-auth-open="register">注册账号</button><button class="side-account-btn" type="button" data-site-auth-open="login">登录</button></div></div>';
   }
+  var INVITE_STORE_KEY = "ef_invite_v1", INVITE_REWARD = 5;
+  function inviteState() { try { var v = JSON.parse(localStorage.getItem(INVITE_STORE_KEY) || "null"); } catch (e) { v = null; } if (!v || !v.myCode) v = { myCode: "EFAI-" + Math.random().toString(36).slice(2, 8).toUpperCase(), codes: {}, rewards: {}, used: {} }; if (!v.codes[v.myCode]) v.codes[v.myCode] = INVITE_REWARD; return v; }
+  function inviteSave(v) { try { localStorage.setItem(INVITE_STORE_KEY, JSON.stringify(v)); } catch (e) {} }
+  function inviteMyCode() { var v = inviteState(); inviteSave(v); return v.myCode; }
+  function inviteUrl() { var base = location.origin + location.pathname; return base + "?invite=" + encodeURIComponent(inviteMyCode()); }
+  function inviteApply(code, newEmail) {
+    code = String(code || "").trim().toUpperCase(); if (!code) return false;
+    var v = inviteState(); var reward = v.codes[code]; if (!reward && /^EFAI-[A-Z0-9]{6}$/.test(code)) { reward = INVITE_REWARD; v.codes[code] = reward; } if (!reward) return false;
+    if (v.used[code + "|" + (newEmail || "")]) return false;
+    v.used[code + "|" + (newEmail || "")] = Date.now(); v.rewards[code] = (v.rewards[code] || 0) + reward; inviteSave(v); return true;
+  }
+  function inviteClaim() {
+    var v = inviteState(); var amt = v.rewards[v.myCode] || 0; if (amt <= 0) { showToast("暂无可领取的邀请奖励"); return; }
+    delete v.rewards[v.myCode]; inviteSave(v);
+    var p = aiPointsLoad(); p.balance += amt; p.paid = true; aiPointsSave(p); aiPointsRefreshUI(); showToast("已领取邀请奖励积分 +" + amt); if (typeof aiRender === "function") aiRender(); openSettingsModal();
+  }
+  function inviteRefreshUI() { var el = document.getElementById("settings-invite-code"); if (el) el.value = inviteMyCode(); var v = inviteState(); var n = document.getElementById("settings-invite-reward"); if (n) n.textContent = String(v.rewards[v.myCode] || 0); }
   function openSiteAuth(mode) {
     if (!SITE_ACCOUNT_ENABLED) { return; }
     if (mode === "logout") { var s0 = siteSession(); siteApi("/api/auth/logout", { method: "POST", body: {} }).catch(function () {}); siteClearSession(); renderSidebarAccount(); applyGuestGate(); showToast("已退出站内账号"); return; }
     var m = document.getElementById("site-auth-modal"); if (!m) { m = document.createElement("div"); m.id = "site-auth-modal"; m.className = "modal"; document.body.appendChild(m); }
     var tab = mode === "login" ? "login" : "register"; var pending = siteAuthPending;
+    var urlInvite = ""; try { urlInvite = new URLSearchParams(location.search || "").get("invite") || ""; } catch (e) {}
     var body = "";
     if (tab === "register") {
-      if (!pending) body = '<div class="site-auth-form"><label>邮箱<input id="site-auth-email" type="email" placeholder="name@example.com" autocomplete="email"></label><label>昵称<input id="site-auth-nick" type="text" placeholder="显示昵称" autocomplete="nickname"></label><label>密码<input id="site-auth-pw" type="password" placeholder="至少 6 位" autocomplete="new-password"></label><button class="btn-ghost" type="button" data-site-auth-submit="register-request">发送邮箱验证码</button></div>';
+      if (!pending) body = '<div class="site-auth-form"><label>邮箱<input id="site-auth-email" type="email" placeholder="name@example.com" autocomplete="email"></label><label>昵称<input id="site-auth-nick" type="text" placeholder="显示昵称" autocomplete="nickname"></label><label>密码<input id="site-auth-pw" type="password" placeholder="至少 6 位" autocomplete="new-password"></label><label>邀请码（选填）<input id="site-auth-invite" type="text" placeholder="朋友的邀请码，填写正确邀请人获得积分" autocomplete="off"></label><button class="btn-ghost" type="button" data-site-auth-submit="register-request">发送邮箱验证码</button></div>';
       else body = '<div class="site-auth-form"><p class="ark-note">验证码已发送至 <b>' + esc(pending.email) + '</b>，请查收邮箱并在 10 分钟内输入。</p><label>邮箱验证码<input id="site-auth-code" type="text" inputmode="numeric" maxlength="6" placeholder="6 位数字验证码" autocomplete="one-time-code"></label><button class="btn-ghost" type="button" data-site-auth-submit="register-verify">验证并完成注册</button><button class="btn-ghost" type="button" data-site-auth-submit="register-resend">重新发送验证码</button></div>';
     } else {
       body = '<div class="site-auth-form"><label>邮箱<input id="site-auth-email" type="email" placeholder="name@example.com" autocomplete="email"></label><label>密码<input id="site-auth-pw" type="password" placeholder="密码" autocomplete="current-password"></label><button class="btn-ghost" type="button" data-site-auth-submit="login">登录</button></div>';
@@ -12228,20 +12247,20 @@
       '<div class="story-tabs"><button class="btn-ghost' + (tab === "register" ? " is-active" : "") + '" type="button" data-site-auth-tab="register">注册</button><button class="btn-ghost' + (tab === "login" ? " is-active" : "") + '" type="button" data-site-auth-tab="login">登录</button></div>' + body +
       '<label class="site-auth-agree"><input id="site-auth-agree" type="checkbox"> 我已阅读并同意 <button type="button" class="legal-link" data-legal-open="terms">《服务条款》</button> 和 <button type="button" class="legal-link" data-legal-open="privacy">《隐私政策》</button></label>' +
       '<p class="ark-note">不同意服务条款和隐私政策将无法注册和登录。邮箱验证码由 Resend 邮件服务发送，10 分钟后失效。</p></div>';
-    m.hidden = false;
+    m.hidden = false; var invInp = document.getElementById("site-auth-invite"); if (invInp && !invInp.value) invInp.value = urlInvite;
   }
   function submitSiteAuth(mode) {
     var agreeEl = document.getElementById("site-auth-agree"); if (!agreeEl || !agreeEl.checked) { showToast("请先勾选同意《服务条款》和《隐私政策》"); return; }
     var em = document.getElementById("site-auth-email"), nk = document.getElementById("site-auth-nick"), pw = document.getElementById("site-auth-pw"), cd = document.getElementById("site-auth-code");
     if (mode === "register-request" || mode === "register-resend") {
-      var email = ((em && em.value) || "").trim().toLowerCase(); var nick = ((nk && nk.value) || "").trim(); var pwd = (pw && pw.value) || "";
+      var email = ((em && em.value) || "").trim().toLowerCase(); var nick = ((nk && nk.value) || "").trim(); var pwd = (pw && pw.value) || ""; var invEl = document.getElementById("site-auth-invite"); var invCode = (invEl && invEl.value) || "";
       if (mode === "register-resend" && siteAuthPending) { email = siteAuthPending.email; nick = siteAuthPending.nick; pwd = siteAuthPending.pw; }
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { showToast("请输入有效邮箱"); return; }
       if (pwd.length < 6) { showToast("密码至少 6 位"); return; }
       showToast("正在发送验证码…");
       siteApi("/api/auth/register/request", { method: "POST", body: { email: email, nick: nick, password: pwd } }).then(function (r) {
         if (!r.ok) { showToast(r.j.error || "发送失败，请稍后重试"); return; }
-        siteAuthPending = { email: email, nick: nick, pw: pwd }; openSiteAuth("register"); showToast("验证码已发送，请查收邮箱");
+        siteAuthPending = { email: email, nick: nick, pw: pwd, invite: invCode }; openSiteAuth("register"); showToast("验证码已发送，请查收邮箱");
       }).catch(function () { showToast("请求失败：请检查网络或后端服务"); });
       return;
     }
@@ -12250,7 +12269,8 @@
       showToast("正在验证…");
       siteApi("/api/auth/register/verify", { method: "POST", body: { email: siteAuthPending.email, code: code } }).then(function (r) {
         if (!r.ok) { showToast(r.j.error || "验证失败"); return; }
-        siteSaveSession(r.j.token, r.j.account); siteAuthPending = null; var m = document.getElementById("site-auth-modal"); if (m) m.hidden = true; renderSidebarAccount(); applyGuestGate(); showToast("邮箱验证成功，已登录：" + (r.j.account.nick || r.j.account.email));
+        var invOk = false; try { invOk = inviteApply(siteAuthPending.invite, r.j.account.email); } catch (e) {}
+        siteSaveSession(r.j.token, r.j.account); siteAuthPending = null; var m = document.getElementById("site-auth-modal"); if (m) m.hidden = true; renderSidebarAccount(); applyGuestGate(); showToast("邮箱验证成功，已登录：" + (r.j.account.nick || r.j.account.email) + (invOk ? "；邀请码有效，邀请人获得 " + INVITE_REWARD + " 积分奖励" : ""));
       }).catch(function () { showToast("请求失败：请检查网络或后端服务"); });
       return;
     }
@@ -13791,6 +13811,9 @@
     var stTheme = t.closest("[data-settings-theme]"); if (stTheme) { try { localStorage.setItem("ef_theme", stTheme.getAttribute("data-settings-theme")); } catch (e) {} if (typeof applyTheme === "function") applyTheme(); openSettingsModal(); return; }
     var stLang = t.closest("[data-settings-lang]"); if (stLang) { try { localStorage.setItem("ef_doc_lang_v1", stLang.getAttribute("data-settings-lang") === "en" ? "en" : "zh"); } catch (e) {} openSettingsModal(); return; }
     var stOb = t.closest("[data-settings-onboard]"); if (stOb) { var act = stOb.getAttribute("data-settings-onboard"); var stm2 = document.getElementById("settings-modal"); if (stm2) stm2.hidden = true; if (act === "reset") { onboardState.dismissed = false; onboardState.done = {}; onboardState.docsRead = false; onboardSave(); } openOnboarding(); return; }
+    if (t.closest("[data-settings-copy-invite]")) { var ic = inviteMyCode(); try { navigator.clipboard.writeText(ic); } catch (e) {} showToast("邀请码已复制：" + ic); return; }
+    if (t.closest("[data-settings-invite-link]")) { try { navigator.clipboard.writeText(inviteUrl()); } catch (e) {} showToast("邀请链接已复制"); return; }
+    if (t.closest("[data-settings-invite-claim]")) { inviteClaim(); return; }
     var stLink = t.closest("[data-settings-link]"); if (stLink) { var lk = stLink.getAttribute("data-settings-link"); var stm3 = document.getElementById("settings-modal"); if (stm3) stm3.hidden = true; if (lk === "docs") openDocsPage(); else if (lk === "sponsor") { var sps = document.getElementById("sponsor-section"); if (sps) sps.scrollIntoView({ behavior: "smooth", block: "center" }); } else if (lk === "changelog") openChangelogModal(); else openLegalModal(lk); return; }
     if (t.closest("[data-settings-clear]")) { if (!confirm("确定清除本机站点数据并刷新吗？此操作不可撤销。")) return; try { localStorage.clear(); sessionStorage.clear(); } catch (e) {} try { if (window.indexedDB && indexedDB.deleteDatabase) indexedDB.deleteDatabase("ef_music_db"); } catch (e) {} location.reload(); return; }
     if (t.closest("[data-sponsor-open]")) { openSponsorModal(); return; }
@@ -13813,7 +13836,7 @@
     if (t.closest("[data-site-auth-close]")) { var sam = document.getElementById("site-auth-modal"); if (sam) sam.hidden = true; return; }
     var sat = t.closest("[data-site-auth-tab]"); if (sat) { var tb = sat.getAttribute("data-site-auth-tab"); var em = document.getElementById("site-auth-email"), nk = document.getElementById("site-auth-nick"), pw = document.getElementById("site-auth-pw"); var vals = [em ? em.value : "", nk ? nk.value : "", pw ? pw.value : ""]; openSiteAuth(tb); var em2 = document.getElementById("site-auth-email"), nk2 = document.getElementById("site-auth-nick"), pw2 = document.getElementById("site-auth-pw"); if (em2) em2.value = vals[0]; if (nk2) nk2.value = vals[1]; if (pw2) pw2.value = vals[2]; return; }
     var sas = t.closest("[data-site-auth-submit]"); if (sas) { submitSiteAuth(sas.getAttribute("data-site-auth-submit")); return; }
-    if (t.closest("[data-side-invite]")) { var invUrl = location.href; var doneInv = function () { showToast("邀请链接已复制，发送给好友即可"); }; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(invUrl).then(doneInv, function () { showToast("复制失败，请手动复制地址栏"); }); else { showToast("请手动复制地址栏链接分享给好友"); } return; }
+    if (t.closest("[data-side-invite]")) { var invUrl = inviteUrl(); var doneInv = function () { showToast("邀请链接已复制（含你的邀请码），发送给好友即可"); }; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(invUrl).then(doneInv, function () { showToast("复制失败，请手动复制地址栏"); }); else { showToast("请手动复制地址栏链接分享给好友"); } return; }
     if (t.closest("[data-home-search]")) { var gsInp = document.getElementById("global-search"); if (gsInp) { var sb0 = document.getElementById("admin-sidebar"), ov0 = document.getElementById("nav-overlay"); if (sb0 && sb0.classList.contains("is-open")) { sb0.classList.remove("is-open"); if (ov0) ov0.classList.remove("is-open"); } gsInp.focus(); gsInp.scrollIntoView({ block: "center" }); } return; }
     var homeGo = t.closest("[data-home-go]");
     if (homeGo) {
