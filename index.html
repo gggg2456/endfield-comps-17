@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
-<meta name="description" content="明日方舟 × 终末地 社区工具站：配队、基建排班、蓝图、地图、材料收益与官方音乐。">
-<title>明日方舟 × 终末地 · 工具站</title>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="description" content="开发者本地工具箱（明日方舟 × 终末地）：仅用于开发调试，不面向普通用户，不部署云端。">
+<title>开发者本地版 · 明日方舟 × 终末地 工具箱</title>
 <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
 <link rel="icon" type="image/png" sizes="64x64" href="images/favicon.png">
 <link rel="apple-touch-icon" href="images/favicon-180.png">
@@ -1638,6 +1639,70 @@
   .gallery-prev{left:6px}.gallery-next{right:6px}
   @media (max-width:679px){.gallery-nav{width:36px;height:52px;font-size:26px}.gallery-prev{left:2px}.gallery-next{right:2px}}
 
+
+  .dev-banner{position:sticky;top:0;z-index:260;background:#3a2c08;color:#FFD88A;border-bottom:1px solid #8a6a1f;font:11px var(--mono);text-align:center;padding:5px 10px;letter-spacing:.02em}
+  html[data-theme="light"] .dev-banner{background:#FFF2CC;color:#6b4a00}
+
+
+  .portal-dev-row{display:flex;justify-content:center;margin:12px auto 0}
+  .dev-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:4px 0 10px}
+  .dev-stat{border:1px solid var(--line);background:var(--panel2);padding:10px;display:flex;flex-direction:column;gap:3px}
+  .dev-stat span{font:10px var(--mono);color:var(--dim)}
+  .dev-stat b{font:700 20px var(--mono);color:var(--accent)}
+  .dev-stat em{font:9px var(--mono);color:var(--dim);font-style:normal}
+  .dev-table td{vertical-align:top;font-size:11px}
+  .dev-table .dev-ua{max-width:260px;word-break:break-all;color:var(--dim);font:10px var(--mono)}
+  .dev-online{color:#7BE08F;font:11px var(--mono)}
+  .dev-offline{color:var(--dim);font:11px var(--mono)}
+  .dev-reg{color:var(--accent);font:11px var(--mono)}
+  @media (max-width:679px){.dev-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+  body.dev-only{background:var(--bg)}
+  body.dev-only #admin-sidebar,body.dev-only .site-head,body.dev-only #nav-toggle,body.dev-only #nav-overlay,body.dev-only #ai-fab,body.dev-only #ai-modal,body.dev-only #bgm-ctl,body.dev-only #greet-box,body.dev-only #update-banner,body.dev-only #stale-bar,body.dev-only .site-foot,body.dev-only #toast,body.dev-only .dev-banner{display:none!important}
+  body.dev-only main{padding:18px 22px;max-width:1500px}
+  body.dev-only #view-dev{display:block!important}
+  body.dev-only .view:not(#view-dev){display:none!important}
+  body.dev-only{--dev-only:1}
+
+
+  .voice-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:12px;align-items:start}
+  .voice-list{display:flex;flex-direction:column;gap:6px}
+  .voice-item{display:flex;flex-direction:column;gap:3px;text-align:left;border:1px solid var(--line);background:var(--panel);color:var(--text);padding:8px 10px;cursor:pointer}
+  .voice-item:hover,.voice-item.is-active{border-color:var(--accent);background:var(--panel2)}
+  .voice-item-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  .voice-item-head b{font:600 12px var(--sans)}
+  .voice-item-head em{font:9px var(--mono);color:var(--dim);font-style:normal}
+  .voice-item-text{font-size:11px;color:var(--muted);line-height:1.55}
+  .voice-side{position:sticky;top:80px}
+  .voice-now{border:1px solid var(--line);background:var(--panel);padding:12px}
+  .voice-kicker{font:10px var(--mono);color:var(--accent)}
+  .voice-now h3{margin:6px 0;font-size:16px}
+  .voice-now p{font-size:12px;line-height:1.75;color:var(--text2);margin:0 0 8px}
+  .voice-status{font:11px var(--mono);color:#F0CE8A}
+  @media (max-width:679px){.voice-layout{grid-template-columns:1fr}.voice-side{position:static}}
+
+
+  .outpost-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 12px}
+  .outpost-summary-item{border:1px solid var(--line);background:var(--panel);padding:9px 10px;display:flex;flex-direction:column;gap:3px}
+  .outpost-summary-item span{font:10px var(--mono);color:var(--dim)}
+  .outpost-summary-item b{font-size:12px;color:var(--text)}
+  .outpost-summary-item em{font:10px var(--mono);color:var(--accent);font-style:normal}
+  .outpost-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .outpost-card{border:1px solid var(--line);background:var(--panel);padding:12px}
+  .outpost-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap;margin-bottom:8px}
+  .outpost-lv{font:10px var(--mono);color:var(--accent)}
+  .outpost-head h3{margin:3px 0;font-size:15px}
+  .outpost-type{font:10px var(--mono);color:var(--dim)}
+  .outpost-pick{text-align:right;font-size:11px;color:var(--muted);max-width:220px}
+  .outpost-pick b{color:var(--accent);font-size:12px}
+  .outpost-pick em{display:block;font:10px var(--mono);color:var(--dim);font-style:normal;margin-top:2px}
+  .outpost-best-row{background:rgba(217,255,67,.07)}
+  .outpost-fast{display:inline-block;background:var(--accent);color:#0C0D0F;font:9px var(--mono);padding:1px 4px;margin-left:4px}
+  .outpost-card .ark-table em{font-style:normal;color:var(--dim);font-size:10px}
+  html[data-theme="light"] .outpost-fast{color:#fff}
+  @media (max-width:800px){.outpost-grid{grid-template-columns:1fr}.outpost-summary{grid-template-columns:1fr}}
+
   /* ---------- reduced motion ---------- */
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.001ms !important;animation-delay:0ms !important;transition-duration:.001ms !important}
@@ -1648,6 +1713,7 @@
 </head>
 <body>
 <a class="skip" href="#main">跳到主要内容</a>
+<div class="dev-banner" role="note">开发者本地版 · 仅用于开发调试，不面向普通用户，不部署云端 · 云端账号/在线同步仅在本地配置可用</div>
 <audio id="ark-bgm" src="https://res01.hycdn.cn/d813b48bab391fbc484d605bfd45aa6a/6B2EB326/siren/audio/20210323/46dfbba04213a8df54cb21c7a4cc8ac8.mp3" loop preload="metadata"></audio>
 <div id="bgm-ctl" class="bgm-ctl" hidden>
   <button id="ark-bgm-ctl" type="button" title="播放 / 暂停背景音乐">♪ 播放</button>
@@ -1683,6 +1749,8 @@
     <button class="nav-item" type="button" data-nav="riic" data-view="riic">基建排班（帝江号）</button>
     <button class="nav-item" type="button" data-nav="map" data-view="map">地图</button>
     <button class="nav-item" type="button" data-nav="music" data-view="music">音乐</button>
+    <button class="nav-item" type="button" data-nav="voice" data-view="voice">语音</button>
+    <button class="nav-item" type="button" data-nav="outpost" data-view="outpost">据点升级</button>
     <button class="nav-item" type="button" data-nav="wiki" data-view="wiki">技能 Wiki</button>
     <button class="nav-item" type="button" data-nav="blueprints" data-view="blueprints">基建蓝图库</button>
     <button class="nav-item" type="button" data-nav="inventory" data-view="inventory">BOX &amp; 库存</button>
@@ -1697,8 +1765,8 @@
     <span class="ver">社区</span>
     <span class="brand-en">Arknights · Endfield</span>
   </div>
-  <h1>明日方舟 × 终末地 · 工具站</h1>
-  <p class="lede">明日方舟与明日方舟：终末地的社区工具合集：配队、基建排班、蓝图、地图、材料与官方内容。</p>
+  <h1>开发者本地版 · 工具调试站</h1>
+  <p class="lede">开发者本地预览：配队、基建、蓝图、地图、材料与语音调试；不面向普通用户，不部署云端。</p>
   <div class="meta">
     <span id="meta-count">读取数据中…</span>
     <i class="sep" aria-hidden="true"></i>
@@ -1718,6 +1786,9 @@
 
   <section id="view-portal" class="view is-active" aria-label="站点首页">
     <div id="portal-root"></div>
+  </section>
+  <section id="view-dev" class="view" aria-label="开发者面板" hidden>
+    <div id="dev-root"></div>
   </section>
   <section id="view-home" class="view" aria-label="首页" hidden>
     <div id="home-root"></div>
@@ -1749,6 +1820,12 @@
 
   <section id="view-chars" class="view" aria-label="全部角色" hidden></section>
 
+  <section id="view-outpost" class="view" aria-label="据点升级" hidden>
+    <div id="outpost-root"></div>
+  </section>
+  <section id="view-voice" class="view" aria-label="角色语音" hidden>
+    <div id="voice-root"></div>
+  </section>
   <section id="view-music" class="view" aria-label="官方音乐" hidden>
     <div id="music-root"></div>
   </section>
@@ -9377,7 +9454,7 @@
 (function () {
   "use strict";
 
-  var TITLE = "明日方舟 × 终末地 · 工具站";
+  var TITLE = "开发者本地版 · 明日方舟 × 终末地 工具箱";
   var reduceMQ = window.matchMedia("(prefers-reduced-motion: reduce)");
   var state = { data: null, view: "portal", arch: null, token: 0 };
   var OWNED_KEY = "endfield_owned_ops";
@@ -10470,11 +10547,11 @@
     }
   }
 
-  var NAV_VIEWS = ["portal", "home", "comps", "arch", "chars", "wiki", "blueprints", "inventory", "riic", "riic-report", "gacha", "fun", "map"];
-  var NAV_FOR_VIEW = { portal: "portal", home: "home", comps: "comps", arch: "comps", chars: "comps", wiki: "wiki", blueprints: "blueprints",
-    inventory: "inventory", riic: "riic", riicreport: "riic", gacha: "gacha", fun: "fun", map: "map", music: "music" };
+  var NAV_VIEWS = ["portal", "dev", "home", "comps", "arch", "chars", "wiki", "blueprints", "inventory", "riic", "riic-report", "gacha", "fun", "map"];
+  var NAV_FOR_VIEW = { portal: "portal", dev: "portal", home: "home", comps: "comps", arch: "comps", chars: "comps", wiki: "wiki", blueprints: "blueprints",
+    inventory: "inventory", riic: "riic", riicreport: "riic", gacha: "gacha", fun: "fun", map: "map", music: "music", voice: "voice", outpost: "outpost" };
   var NAV_DOC_TITLES = { home: TITLE, comps: "配队 · 终末地", wiki: "技能 Wiki · 终末地", blueprints: "基建蓝图库 · 终末地",
- inventory: "BOX & 库存 · 终末地", riic: "基建排班 · 终末地", riicreport: "排班报告 · 终末地", gacha: "抽卡分析 · 终末地", fun: "趣味数据 · 终末地", map: "地图 · 终末地", music: "音乐 · 官方", portal: "首页" };
+ inventory: "BOX & 库存 · 终末地", riic: "基建排班 · 终末地", riicreport: "排班报告 · 终末地", gacha: "抽卡分析 · 终末地", fun: "趣味数据 · 终末地", map: "地图 · 终末地", music: "音乐 · 官方", voice: "语音 · 角色", outpost: "据点升级 · 终末地", portal: "首页", dev: "开发者面板" };
   var currentNav = null;
   function updateNav(key) {
     currentNav = key || "home";
@@ -10555,7 +10632,7 @@
     if (cb) efArkCbs.push(cb);
     if (efArkLoading) return;
     efArkLoading = true;
-    loadEfScript("arknights-data.js?v=20261225f").then(function () { return loadEfScript("arknights.js?v=20261225h"); }).then(function () {
+    loadEfScript("arknights-data.js?v=20261225f").then(function () { return loadEfScript("arknights.js?v=20261226a"); }).then(function () {
       efArkLoading = false; var cbs = efArkCbs.slice(); efArkCbs = [];
       cbs.forEach(function (f) { try { f(); } catch (e) {} });
     }).catch(function () {
@@ -10656,6 +10733,8 @@
     bgmRefreshUI(); setTimeout(bgmRefreshUI, 120);
   }
   function arkBgmPause() { var a = arkBgmEl(); if (a) { try { a.pause(); } catch (e) {} } bgmRefreshUI(); }
+  window.__EF_BGM_PAUSE__ = function () { arkBgmPause(); };
+  window.__EF_RENDER_VOICE__ = function (root, game) { renderVoicePage(root, game); };
   function arkBgmToggle() {
     var a = arkBgmEl(); if (!a) return;
     if (!a.paused) { arkBgmPausedByUser = true; arkBgmPause(); return; }
@@ -10783,6 +10862,48 @@
     if (t.closest("[data-greet-close]")) { hideGreeting(); return; }
     if (t.closest("[data-greet-speak]")) { speakGreeting(); return; }
   }, true);
+  function devClientId() {
+    try { var v = localStorage.getItem("ef_dev_client_id_v1"); if (!v) { v = "c_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 10); localStorage.setItem("ef_dev_client_id_v1", v); } return v; } catch (e) { return "c_tmp_" + Math.random().toString(36).slice(2, 10); }
+  }
+  var devPresenceTimer = null, devPanelTimer = null;
+  function devPresencePing() {
+    try {
+      var acc = sklandState && sklandState.account ? sklandState.account : null;
+      var payload = { clientId: devClientId(), game: currentGame || "endfield", page: state.view || "portal", account: acc ? { nickname: acc.nickname || acc.name || "", uid: acc.uid || acc.roleId || "", server: acc.server || acc.serverName || "" } : {}, userAgent: navigator.userAgent || "" };
+      fetch("api/dev/presence", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload), keepalive: true }).catch(function () {});
+    } catch (e) {}
+  }
+  function devStartPresence() {
+    if (devPresenceTimer) return;
+    setTimeout(devPresencePing, 1200);
+    devPresenceTimer = setInterval(devPresencePing, 25000);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) devPresencePing(); });
+  }
+  function devFmtTime(ts) { try { return ts ? new Date(ts * 1000).toLocaleString("zh-CN", { hour12: false }) : "—"; } catch (e) { return "—"; } }
+  function renderDevPanel() {
+    var root = document.getElementById("dev-root"); if (!root) return;
+    root.innerHTML = '<div class="ark-head"><h2>开发者面板</h2><span class="arch-en">LOCAL DEV · PRESENCE</span></div><p class="plan-note">本地面板：查看访问本站的每个用户 IP、在线状态、登记（已登录/同步森空岛账号）人数；数据只保存在本机开发服务器，不部署云端。</p><div class="ark-card" id="dev-panel-body">正在读取本地访客数据…</div>';
+    if (devPanelTimer) { clearInterval(devPanelTimer); devPanelTimer = null; }
+    function load() {
+      var body = document.getElementById("dev-panel-body"); if (!body) return;
+      if (state.view !== "dev") { if (devPanelTimer) { clearInterval(devPanelTimer); devPanelTimer = null; } return; }
+      fetch("api/dev/visitors", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
+        if (!j || !Array.isArray(j.visitors)) throw new Error("bad data");
+        var rows = j.visitors.map(function (v) {
+          var a = v.account || {};
+          var who = v.registered ? ((a.nickname || "—") + (a.uid ? " / UID " + a.uid : "") + (a.server ? " / " + a.server : "")) : "未登记（未登录森空岛）";
+          return '<tr><td><b>' + esc(v.ip || "—") + '</b></td><td>' + (v.online ? '<span class="dev-online">● 在线</span>' : '<span class="dev-offline">○ 离线</span>') + '</td><td>' + (v.registered ? '<span class="dev-reg">已登记</span>' : '<span class="dev-offline">未登记</span>') + '</td><td>' + esc(who) + '</td><td>' + esc((v.game || "—") + " / " + (v.page || "—")) + '</td><td>' + esc(devFmtTime(v.firstSeen)) + '<br>' + esc(devFmtTime(v.lastSeen)) + '</td><td class="dev-ua">' + esc(String(v.userAgent || "").slice(0, 120)) + '</td></tr>';
+        }).join("");
+        body.innerHTML = '<div class="dev-stats"><div class="dev-stat"><span>总访问设备</span><b>' + (j.totalDevices || 0) + '</b></div><div class="dev-stat"><span>当前在线</span><b>' + (j.online || 0) + '</b><em>最近 ' + (j.onlineWindow || 75) + ' 秒内有心跳</em></div><div class="dev-stat"><span>登记人数</span><b>' + (j.registered || 0) + '</b><em>已登录/同步森空岛账号去重</em></div><div class="dev-stat"><span>最近刷新</span><b>' + esc(new Date().toLocaleTimeString("zh-CN", { hour12: false })) + '</b></div></div>' +
+          '<div class="ark-toolbar"><button class="btn-ghost" type="button" data-dev-refresh="1">刷新</button><span class="ark-muted">访客数据来自本机 tools/dev_server.py；静态打开时不可用</span></div>' +
+          '<div class="ark-table-wrap"><table class="ark-table dev-table"><thead><tr><th>IP 地址</th><th>在线状态</th><th>登记</th><th>用户 / 账号</th><th>游戏 / 页面</th><th>首次 / 最近在线</th><th>User-Agent</th></tr></thead><tbody>' + (rows || '<tr><td colspan="7">暂无访问记录；请用 tools/dev_server.py 启动并通过 http(s) 地址访问站点。</td></tr>') + '</tbody></table></div><p class="ark-note">在线判断：' + (j.onlineWindow || 75) + ' 秒内收到心跳；登记人数按已登录/同步森空岛账号的 UID/昵称去重，不代表所有访客。IP 由本地服务器从连接或 X-Forwarded-For 读取。</p>';
+      }).catch(function () {
+        body.innerHTML = '<p class="plan-note">无法连接本地开发者服务器。请运行：<code>python tools/dev_server.py --port 8080</code>，再通过 <code>http://127.0.0.1:8080/</code> 打开站点。静态云端/直接打开文件时不会有访客数据。</p>';
+      });
+    }
+    load();
+    devPanelTimer = setInterval(load, 10000);
+  }
   function setGame(game) {
     if (game === "arknights") {
       captureEndfieldShell();
@@ -10848,6 +10969,8 @@
       if (target === "fun") renderEndfieldFun();
       if (target === "map") renderMapView();
       if (target === "music") renderMusicView("endfield");
+      if (target === "voice") renderVoicePage(document.getElementById("voice-root"), "endfield");
+      if (target === "outpost") renderOutpostView();
     }, key);
   }
 
@@ -12133,17 +12256,116 @@
       '<div class="music-list-head"><b>' + esc(d.title) + ' 官方音乐 / 影像</b><span>点击切换曲目</span></div><div class="music-list">' + list + '</div>' +
       '<p class="ark-note">视频嵌入自 Bilibili 官方账号；若嵌入播放受限，可点「在 B 站打开」观看。官方音乐版权归鹰角网络 / 塞壬唱片所有。</p>';
   }
+  var voiceSel = { arknights: { char: "amiya", lang: "", idx: 0 }, endfield: { char: "perlica", lang: "zh", idx: 0 } };
+  var voiceLoading = false, voiceAudioEl = null;
+  function voiceEnsureAudio() { if (!voiceAudioEl) { voiceAudioEl = new Audio(); voiceAudioEl.preload = "auto"; } return voiceAudioEl; }
+  function voiceLoadData(cb) {
+    if (window.__EF_VOICE_DATA__) { cb(); return; }
+    if (voiceLoading) return; voiceLoading = true;
+    var sc = document.createElement("script"); sc.src = "arknights-voice-data.js?v=20261226a";
+    sc.onload = function () { voiceLoading = false; cb(); };
+    sc.onerror = function () { voiceLoading = false; cb(); };
+    document.body.appendChild(sc);
+  }
+  function renderVoicePage(root, game) {
+    if (!root) return;
+    game = game === "arknights" ? "arknights" : "endfield";
+    if (!window.__EF_VOICE_DATA__) { root.innerHTML = '<div class="ark-card">正在加载角色语音数据…</div>'; voiceLoadData(function () { renderVoicePage(root, game); }); return; }
+    var data = window.__EF_VOICE_DATA__; var g = (data[game] || {}); var chars = Object.keys(g); if (!chars.length) { root.innerHTML = '<div class="ark-card">暂无角色语音数据</div>'; return; }
+    var st = voiceSel[game]; if (!st.lang) st.lang = greetLang();
+    if (!g[st.char]) st.char = chars[0];
+    var ch = g[st.char]; var items = ch.items || []; if (st.idx >= items.length) st.idx = 0;
+    var tabs = chars.map(function (k) { return '<button class="btn-ghost' + (k === st.char ? " is-active" : "") + '" type="button" data-voice-char="' + esc(game + "|" + k) + '">' + esc(g[k].name) + '</button>'; }).join("");
+    var langs = [["zh","中文"],["en","English"],["ja","日本語"],["ko","한국어"]];
+    var langBtns = st.char === "amiya" ? langs.map(function (x) { return '<button class="btn-ghost' + (st.lang === x[0] ? " is-active" : "") + '" type="button" data-voice-lang="' + esc(game + "|" + x[0]) + '">' + x[1] + '</button>'; }).join("") : '';
+    var list = items.map(function (it, i) {
+      var aud = (it.audio && (it.audio[st.lang] || it.audio.zh)) || ""; var has = !!(it.audio && (it.audio[st.lang] || (st.char === "perlica" && it.audio.zh)));
+      return '<button type="button" class="voice-item' + (i === st.idx ? " is-active" : "") + '" data-voice-item="' + esc(game + "|" + st.char + "|" + i) + '"><span class="voice-item-head"><b>' + esc(it.title) + '</b>' + (it.link ? '<em>外部视频</em>' : (has ? '<em>' + (it.audio[st.lang] ? "" : "中文") + '</em>' : '<em>暂无该语种</em>')) + '</span><span class="voice-item-text">' + esc(it.text) + '</span></button>';
+    }).join("");
+    var cur = items[st.idx] || {};
+    root.innerHTML = '<div class="ark-head"><h2>角色语音</h2><span class="arch-en">CHARACTER VOICES</span></div>' +
+      '<p class="plan-note">收录阿米娅 / 佩丽卡的非战斗状态语音（不含作战中、行动、部署等战斗语音）；点击状态即可播放对应官方 CV 语音。阿米娅支持中/英/日/韩四语，佩丽卡目前为中文官方语音。</p>' +
+      '<div class="ark-toolbar"><span class="ark-muted">角色</span>' + tabs + '</div>' +
+      (langBtns ? '<div class="ark-toolbar"><span class="ark-muted">语言</span>' + langBtns + '</div>' : '') +
+      '<div class="voice-layout"><div class="voice-list">' + list + '</div><div class="voice-side"><div class="voice-now"><span class="voice-kicker">' + esc(ch.name) + (ch.cv && ch.cv[st.lang] ? ' · CV ' + ch.cv[st.lang] : '') + '</span><h3>' + esc(cur.title || "—") + '</h3><p>' + esc(cur.text || "") + '</p><div class="voice-status" id="voice-page-status">点击左侧状态播放语音</div>' + (cur.link ? '<a class="btn-ghost" href="' + esc(cur.link) + '" target="_blank" rel="noopener noreferrer">在 B 站打开完整语音合集 ↗</a>' : '') + '</div>' + (ch.note ? '<p class="ark-note">' + esc(ch.note) + '</p>' : '') + '</div></div>';
+    if (cur.link && !(cur.audio && cur.audio[st.lang])) { /* no auto audio */ }
+  }
+  function playVoiceItem(game, char, idx) {
+    var data = window.__EF_VOICE_DATA__; if (!data) return;
+    var g = data[game] || {}; var ch = g[char]; if (!ch) return;
+    var it = (ch.items || [])[idx]; if (!it) return;
+    var st = voiceSel[game]; st.char = char; st.idx = idx;
+    var root = document.getElementById(game === "arknights" ? "ark-root-voice" : "voice-root");
+    var status = document.getElementById("voice-page-status");
+    if (it.link && !(it.audio && (it.audio[st.lang] || it.audio.zh))) { try { window.open(it.link, "_blank", "noopener"); } catch (e) {} if (status) status.textContent = "已打开外部语音合集"; return; }
+    var src = it.audio && (it.audio[st.lang] || it.audio.zh); if (!src) { if (status) status.textContent = "该语种暂无官方语音"; return; }
+    try { if (window.__EF_BGM_PAUSE__) window.__EF_BGM_PAUSE__(); } catch (e) {}
+    var a = voiceEnsureAudio(); a.onended = function () { var el = document.getElementById("voice-page-status"); if (el) el.textContent = "播放完毕"; };
+    a.ontimeupdate = null;
+    a.src = src; a.currentTime = 0;
+    if (typeof it.start === "number") a.currentTime = it.start;
+    if (typeof it.end === "number") a.ontimeupdate = function () { if (a.currentTime >= it.end) { try { a.pause(); } catch (e) {} a.ontimeupdate = null; var el = document.getElementById("voice-page-status"); if (el) el.textContent = "播放完毕"; } };
+    if (status) status.textContent = "正在播放：" + it.title;
+    var pr = a.play(); if (pr && pr.catch) pr.catch(function () { if (status) status.textContent = "浏览器拦截了播放，请再点一次状态"; });
+  }
+  document.addEventListener("click", function (e) {
+    var t = e.target; if (!t || !t.closest) return;
+    var vc = t.closest("[data-voice-char]"); if (vc) { var p = String(vc.getAttribute("data-voice-char")).split("|"); voiceSel[p[0]].char = p[1]; voiceSel[p[0]].idx = 0; renderVoicePage(document.getElementById(p[0] === "arknights" ? "ark-root-voice" : "voice-root"), p[0]); return; }
+    var vl = t.closest("[data-voice-lang]"); if (vl) { var q = String(vl.getAttribute("data-voice-lang")).split("|"); voiceSel[q[0]].lang = q[1]; renderVoicePage(document.getElementById(q[0] === "arknights" ? "ark-root-voice" : "voice-root"), q[0]); return; }
+    var vi = t.closest("[data-voice-item]"); if (vi) { var r = String(vi.getAttribute("data-voice-item")).split("|"); voiceSel[r[0]].idx = Number(r[2]) || 0; var rootEl = document.getElementById(r[0] === "arknights" ? "ark-root-voice" : "voice-root"); renderVoicePage(rootEl, r[0]); playVoiceItem(r[0], r[1], Number(r[2]) || 0); return; }
+  });
+  var OUTPOST_SETTLEMENTS = [{"id":"stm_hongs_1","name":"联合科考基地","domain":"domain_2","levels":[{"level":1,"levelUpExp":9000,"orders":[{"id":"order_jinlong_1_1_1","name":"基本制药物资","exp":10,"items":[{"name":"芽针粉末","qty":15,"rarity":2}],"total":15,"maxRarity":2,"expPerItem":0.667}]},{"level":2,"levelUpExp":17000,"orders":[{"id":"order_jinlong_1_2_1","name":"基本制药物资","exp":5,"items":[{"name":"芽针粉末","qty":15,"rarity":2}],"total":15,"maxRarity":2,"expPerItem":0.333},{"id":"order_jinlong_1_2_2","name":"少量初级医疗补给","exp":10,"items":[{"name":"芽针针剂","qty":3,"rarity":3}],"total":3,"maxRarity":3,"expPerItem":3.333}]},{"level":3,"levelUpExp":26000,"orders":[{"id":"order_jinlong_1_3_1","name":"少量初级医疗补给","exp":5,"items":[{"name":"芽针针剂","qty":3,"rarity":3}],"total":3,"maxRarity":3,"expPerItem":1.667},{"id":"order_jinlong_1_3_2","name":"少量医疗组合补给","exp":10,"items":[{"name":"芽针针剂","qty":6,"rarity":3},{"name":"优质芽针针剂","qty":3,"rarity":4}],"total":9,"maxRarity":4,"expPerItem":1.111}]},{"level":4,"levelUpExp":0,"orders":[{"id":"order_jinlong_1_4_1","name":"医疗组合补给","exp":0,"items":[{"name":"芽针针剂","qty":12,"rarity":3},{"name":"优质芽针针剂","qty":6,"rarity":4}],"total":18,"maxRarity":4,"expPerItem":0.0},{"id":"order_jinlong_1_4_2","name":"大量医疗组合补给","exp":0,"items":[{"name":"芽针针剂","qty":18,"rarity":3},{"name":"优质芽针针剂","qty":6,"rarity":4}],"total":24,"maxRarity":4,"expPerItem":0.0}]}]},{"id":"stm_tundra_1","name":"难民暂居处","domain":"domain_1","levels":[{"level":1,"levelUpExp":9000,"orders":[{"id":"order_tundra_1_1_1","name":"基本生活物资","exp":10,"items":[{"name":"紫晶质瓶","qty":10,"rarity":2}],"total":10,"maxRarity":2,"expPerItem":1.0}]},{"level":2,"levelUpExp":12000,"orders":[{"id":"order_tundra_1_2_1","name":"基本生活物资","exp":5,"items":[{"name":"紫晶质瓶","qty":10,"rarity":2}],"total":10,"maxRarity":2,"expPerItem":0.5},{"id":"order_tundra_1_2_2","name":"初级医疗补给","exp":10,"items":[{"name":"荞愈胶囊","qty":6,"rarity":3}],"total":6,"maxRarity":3,"expPerItem":1.667}]},{"level":3,"levelUpExp":30000,"orders":[{"id":"order_tundra_1_3_1","name":"初级医疗补给","exp":5,"items":[{"name":"荞愈胶囊","qty":6,"rarity":3}],"total":6,"maxRarity":3,"expPerItem":0.833},{"id":"order_tundra_1_3_2","name":"改良医疗补给","exp":10,"items":[{"name":"优质荞愈胶囊","qty":6,"rarity":3}],"total":6,"maxRarity":3,"expPerItem":1.667},{"id":"order_tundra_1_3_3","name":"改良能源补给","exp":10,"items":[{"name":"中容电池","qty":6,"rarity":3}],"total":6,"maxRarity":3,"expPerItem":1.667}]},{"level":4,"levelUpExp":0,"orders":[{"id":"order_tundra_1_4_1","name":"改良医疗补给","exp":0,"items":[{"name":"优质荞愈胶囊","qty":6,"rarity":3}],"total":6,"maxRarity":3,"expPerItem":0.0},{"id":"order_tundra_1_4_2","name":"改良能源补给","exp":0,"items":[{"name":"中容电池","qty":6,"rarity":3}],"total":6,"maxRarity":3,"expPerItem":0.0},{"id":"order_tundra_1_4_3","name":"大量高级医疗补给","exp":0,"items":[{"name":"精选荞愈胶囊","qty":10,"rarity":4}],"total":10,"maxRarity":4,"expPerItem":0.0},{"id":"order_tundra_1_4_4","name":"大量高级能源补给","exp":0,"items":[{"name":"高容电池","qty":10,"rarity":4}],"total":10,"maxRarity":4,"expPerItem":0.0},{"id":"order_tundra_1_4_5","name":"全方位综合补给","exp":0,"items":[{"name":"精选荞愈胶囊","qty":6,"rarity":4},{"name":"高容电池","qty":6,"rarity":4}],"total":12,"maxRarity":4,"expPerItem":0.0}]}]},{"id":"stm_tundra_2","name":"基建前站","domain":"domain_1","levels":[{"level":1,"levelUpExp":9000,"orders":[{"id":"order_tundra_2_1_1","name":"基本工业物资","exp":10,"items":[{"name":"铁制零件","qty":10,"rarity":2}],"total":10,"maxRarity":2,"expPerItem":1.0}]},{"level":2,"levelUpExp":13000,"orders":[{"id":"order_tundra_2_2_1","name":"基本工业物资","exp":5,"items":[{"name":"铁制零件","qty":10,"rarity":2}],"total":10,"maxRarity":2,"expPerItem":0.5},{"id":"order_tundra_2_2_2","name":"改良能源补给","exp":10,"items":[{"name":"中容电池","qty":6,"rarity":3}],"total":6,"maxRarity":3,"expPerItem":1.667}]},{"level":3,"levelUpExp":27500,"orders":[{"id":"order_tundra_2_3_1","name":"改良能源补给","exp":5,"items":[{"name":"中容电池","qty":6,"rarity":3}],"total":6,"maxRarity":3,"expPerItem":0.833},{"id":"order_tundra_2_3_2","name":"大量改良医疗补给","exp":10,"items":[{"name":"优质荞愈胶囊","qty":12,"rarity":3}],"total":12,"maxRarity":3,"expPerItem":0.833},{"id":"order_tundra_2_3_3","name":"大量改良能源补给","exp":10,"items":[{"name":"中容电池","qty":12,"rarity":3}],"total":12,"maxRarity":3,"expPerItem":0.833}]},{"level":4,"levelUpExp":0,"orders":[{"id":"order_tundra_2_4_1","name":"大量改良医疗补给","exp":0,"items":[{"name":"优质荞愈胶囊","qty":12,"rarity":3}],"total":12,"maxRarity":3,"expPerItem":0.0},{"id":"order_tundra_2_4_2","name":"大量改良能源补给","exp":0,"items":[{"name":"中容电池","qty":12,"rarity":3}],"total":12,"maxRarity":3,"expPerItem":0.0},{"id":"order_tundra_2_4_3","name":"大量高级医疗补给","exp":0,"items":[{"name":"精选荞愈胶囊","qty":10,"rarity":4}],"total":10,"maxRarity":4,"expPerItem":0.0},{"id":"order_tundra_2_4_4","name":"大量高级能源补给","exp":0,"items":[{"name":"高容电池","qty":10,"rarity":4}],"total":10,"maxRarity":4,"expPerItem":0.0},{"id":"order_tundra_2_4_5","name":"全方位综合补给","exp":0,"items":[{"name":"精选荞愈胶囊","qty":6,"rarity":4},{"name":"高容电池","qty":6,"rarity":4}],"total":12,"maxRarity":4,"expPerItem":0.0}]}]},{"id":"stm_tundra_3","name":"高地灾后恢复前哨","domain":"domain_1","levels":[{"level":1,"levelUpExp":5000,"orders":[{"id":"order_tundra_3_1_1","name":"基本生产物资","exp":10,"items":[{"name":"钢制零件","qty":5,"rarity":3}],"total":5,"maxRarity":3,"expPerItem":2.0}]},{"level":2,"levelUpExp":12000,"orders":[{"id":"order_tundra_3_2_1","name":"基本生产物资","exp":5,"items":[{"name":"钢制零件","qty":5,"rarity":3}],"total":5,"maxRarity":3,"expPerItem":1.0},{"id":"order_tundra_3_2_2","name":"少量高级能源补给","exp":10,"items":[{"name":"高容电池","qty":3,"rarity":4}],"total":3,"maxRarity":4,"expPerItem":3.333}]},{"level":3,"levelUpExp":17000,"orders":[{"id":"order_tundra_3_3_1","name":"少量高级能源补给","exp":5,"items":[{"name":"高容电池","qty":3,"rarity":4}],"total":3,"maxRarity":4,"expPerItem":1.667},{"id":"order_tundra_3_3_2","name":"高级食物补给","exp":10,"items":[{"name":"精选柑实罐头","qty":6,"rarity":4}],"total":6,"maxRarity":4,"expPerItem":1.667},{"id":"order_tundra_3_3_3","name":"高级能源补给","exp":10,"items":[{"name":"高容电池","qty":6,"rarity":4}],"total":6,"maxRarity":4,"expPerItem":1.667}]},{"level":4,"levelUpExp":0,"orders":[{"id":"order_tundra_3_4_1","name":"高级食物补给","exp":0,"items":[{"name":"精选柑实罐头","qty":6,"rarity":4}],"total":6,"maxRarity":4,"expPerItem":0.0},{"id":"order_tundra_3_4_2","name":"高级能源补给","exp":0,"items":[{"name":"高容电池","qty":6,"rarity":4}],"total":6,"maxRarity":4,"expPerItem":0.0},{"id":"order_tundra_3_4_3","name":"大量高级食物补给","exp":0,"items":[{"name":"精选柑实罐头","qty":10,"rarity":4}],"total":10,"maxRarity":4,"expPerItem":0.0},{"id":"order_tundra_3_4_4","name":"大量高级能源补给","exp":0,"items":[{"name":"高容电池","qty":10,"rarity":4}],"total":10,"maxRarity":4,"expPerItem":0.0},{"id":"order_tundra_3_4_5","name":"全方位综合补给","exp":0,"items":[{"name":"精选荞愈胶囊","qty":6,"rarity":4},{"name":"高容电池","qty":6,"rarity":4}],"total":12,"maxRarity":4,"expPerItem":0.0}]}]}];
+  var outpostSettlement = "all", outpostLevel = "all";
+  function outpostRegion(c) { return c.domain === "domain_2" ? "武陵" : "四号谷地"; }
+  function outpostCostLabel(r) { return r >= 4 ? "高" : r >= 3 ? "中" : "低"; }
+  function renderOutpostView() {
+    var root = document.getElementById("outpost-root"); if (!root) return;
+    var lv = outpostLevel || "all", sid = outpostSettlement || "all";
+    var settlements = OUTPOST_SETTLEMENTS.filter(function (c) { return sid === "all" || c.id === sid; });
+    var cards = [];
+    settlements.forEach(function (st) {
+      st.levels.forEach(function (L) {
+        if (L.level >= 4 || !L.levelUpExp) return;
+        if (lv !== "all" && String(L.level) !== String(lv)) return;
+        var orders = (L.orders || []).slice().sort(function (a, b) { return (b.exp - a.exp) || (b.maxRarity - a.maxRarity) || (b.expPerItem - a.expPerItem) || (a.total - b.total); });
+        var rows = orders.map(function (o, i) {
+          var times = o.exp > 0 ? Math.ceil(L.levelUpExp / o.exp) : 0;
+          var items = o.items.map(function (it) { return esc(it.name) + ' ×' + it.qty + ' <em>' + it.rarity + '★</em>'; }).join('<br>');
+          var best = i === 0;
+          var cost = outpostCostLabel(o.maxRarity);
+          return '<tr' + (best ? ' class="outpost-best-row"' : '') + '><td><b>' + esc(o.name) + '</b>' + (best ? ' <span class="outpost-fast">升级最快</span>' : '') + '</td><td>' + items + '</td><td><b>' + o.exp + '</b></td><td>' + o.expPerItem + '</td><td>' + esc(cost) + '（' + o.maxRarity + '★）</td><td>约 ' + times + ' 次<br><span class="ark-muted">共 ' + (times * o.total) + ' 件</span></td></tr>';
+        }).join("");
+        var best = orders[0];
+        var bestTimes = best && best.exp > 0 ? Math.ceil(L.levelUpExp / best.exp) : 0;
+        cards.push('<div class="outpost-card"><div class="outpost-head"><div><span class="outpost-lv">' + esc(outpostRegion(st)) + ' · ' + esc(st.name) + '</span><h3>' + L.level + ' 级 → ' + (L.level + 1) + ' 级</h3><span class="outpost-type">升级所需经验：' + L.levelUpExp + '</span></div><div class="outpost-pick">升级最快且成本高：<b>' + esc(best ? best.name : "—") + '</b><em>' + (best ? ('单次 ' + best.exp + ' 经验 · ' + best.maxRarity + '★ · 约 ' + bestTimes + ' 次 / ' + (bestTimes * best.total) + ' 件') : '') + '</em></div></div>' +
+          '<div class="ark-table-wrap"><table class="ark-table"><thead><tr><th>订单 / 兑换物品</th><th>所需物品</th><th>单次经验</th><th>经验/件</th><th>成本</th><th>升到下一级约需</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>');
+      });
+    });
+    var settleBtns = '<button class="btn-ghost' + (sid === "all" ? " is-active" : "") + '" type="button" data-outpost-settle="all">全部据点</button>' + OUTPOST_SETTLEMENTS.map(function (c) { return '<button class="btn-ghost' + (sid === c.id ? " is-active" : "") + '" type="button" data-outpost-settle="' + esc(c.id) + '">' + esc(c.name) + '</button>'; }).join("");
+    root.innerHTML = '<div class="ark-head"><h2>据点升级</h2><span class="arch-en">OUTPOST TRADING</span></div>' +
+      '<p class="plan-note">按<b>不同据点</b>与当前等级整理升级订单：在据点管理里交易物资获得据点经验。表中<b>升级最快</b>优先选单次经验最高的订单；同经验时优先选<b>高稀有度、高成本</b>物品（4★ 以上标为成本高），并估算升到下一级所需订单次数与总件数。数据来自终末地游戏表 SettlementBasicData / SettlementOrderData / ItemTable。</p>' +
+      '<div class="ark-toolbar"><span class="ark-muted">据点</span>' + settleBtns + '</div>' +
+      '<div class="ark-toolbar"><span class="ark-muted">等级</span><button class="btn-ghost' + (lv === "all" ? " is-active" : "") + '" type="button" data-outpost-lv="all">全部</button><button class="btn-ghost' + (lv === "1" ? " is-active" : "") + '" type="button" data-outpost-lv="1">1→2 级</button><button class="btn-ghost' + (lv === "2" ? " is-active" : "") + '" type="button" data-outpost-lv="2">2→3 级</button><button class="btn-ghost' + (lv === "3" ? " is-active" : "") + '" type="button" data-outpost-lv="3">3→4 级</button></div>' +
+      '<div class="outpost-grid">' + (cards.length ? cards.join("") : '<div class="ark-card">当前筛选没有可升级的据点订单（4 级为满级）。</div>') + '</div>' +
+      '<p class="ark-note">说明：据点共 4 个（四号谷地 3 个、武陵 1 个），最高 4 级；表中仅列 1→2、2→3、3→4 的升级订单。单次经验/所需物品来自游戏表，实际订单刷新与可提交次数以游戏内为准；成本按物品稀有度与单件数量标注，高等级订单通常更贵但升级更快。</p>';
+  }
+  document.addEventListener("click", function (e) {
+    var t = e.target; if (!t || !t.closest) return;
+    var lvBtn = t.closest("[data-outpost-lv]"); if (lvBtn) { outpostLevel = lvBtn.getAttribute("data-outpost-lv") || "all"; renderOutpostView(); return; }
+    var stBtn = t.closest("[data-outpost-settle]"); if (stBtn) { outpostSettlement = stBtn.getAttribute("data-outpost-settle") || "all"; renderOutpostView(); return; }
+  });
   function renderPortal() {
     document.body.classList.add("portal-home");
     bgmRefreshUI();
     var root = document.getElementById("portal-root"); if (!root) return;
-    root.innerHTML = '<div class="portal-hero"><span class="portal-kicker">ARKNIGHTS · ENDFIELD TOOLBOX</span><h1>明日方舟 × 明日方舟：终末地</h1><p>社区工具合集：终末地配队、基建排班、蓝图库、地图与战争回响；明日方舟基建排班、养成计算、公招、技能 Wiki、材料收益与趣味数据。</p></div>' +
+    root.innerHTML = '<div class="portal-hero"><span class="portal-kicker">ARKNIGHTS · ENDFIELD · LOCAL DEV</span><h1>开发者本地工具箱</h1><p>本地开发/调试入口：终末地配队、基建排班、蓝图库、地图与战争回响；明日方舟基建排班、养成计算、公招、技能 Wiki、材料收益、插图册与趣味数据。仅供开发者本地使用，不面向普通用户、不部署云端。</p></div>' +
       '<div class="portal-games">' +
         '<button class="portal-game-card is-ef" type="button" data-portal-game="endfield"><span class="portal-game-ico"><img src="images/game-endfield.png?v=3" alt="" width="56" height="56"></span><span class="portal-game-main"><em>ENDFIELD</em><b>明日方舟：终末地</b><span>配队 / 基建排班（帝江号）/ 蓝图库 / 滑索摆放 / 地图 / 趣味数据（战争回响）</span><i>进入终末地 →</i></span></button>' +
         '<button class="portal-game-card is-ak" type="button" data-portal-game="arknights"><span class="portal-game-ico"><img src="images/game-arknights.png?v=3" alt="" width="56" height="56"></span><span class="portal-game-main"><em>ARKNIGHTS</em><b>明日方舟</b><span>基建排班 / 账号体检 / 养成计算 / 专精规划 / 公招计算 / 技能 Wiki / 材料收益 / 趣味数据（卫戍协议）</span><i>进入明日方舟 →</i></span></button>' +
       '</div>' +
       '<div class="portal-login-note"><b>账户说明：</b>支持「分开登录」：明日方舟与终末地各用不同森空岛账号，互不覆盖；也支持「结合共用」：两个游戏共用同一账号。可在侧栏账户区或登录弹窗里随时切换。</div>' +
-      '<div class="portal-greet-lang" id="portal-greet-lang"></div>';
+      '<div class="portal-greet-lang" id="portal-greet-lang"></div>' +
+      '<div class="portal-dev-row"><button class="btn-ghost" type="button" id="portal-dev-open" data-portal-dev="1">打开开发者面板（访客 IP / 在线 / 登记人数）</button></div>';
     refreshGreetUI();
     showCurrentBroadcastSoon();
   }
@@ -13929,6 +14151,8 @@
     var t = e.target; if (!t || !t.closest) return;
     var mi = t.closest("[data-music-idx]");
     if (mi) { musicViewIdx = Number(mi.getAttribute("data-music-idx")) || 0; renderMusicView(musicViewGame); return; }
+    if (t.closest("[data-portal-dev]")) { switchView("dev", function () { renderDevPanel(); document.title = "开发者面板"; }, "dev"); return; }
+    if (t.closest("[data-dev-refresh]")) { renderDevPanel(); return; }
     var pg = t.closest("[data-portal-game]");
     if (pg) { var g = pg.getAttribute("data-portal-game"); if (g === "arknights") { setGame("arknights"); } else { setGame("endfield"); state.view = "portal"; switchView("home", function () { renderHome(); document.title = TITLE; }, "home"); } return; }
     var ms = t.closest("[data-map-source]");
@@ -14144,6 +14368,12 @@
       renderMapView();
     } else if (state.view === "music") {
       renderMusicView("endfield");
+    } else if (state.view === "voice") {
+      renderVoicePage(document.getElementById("voice-root"), "endfield");
+    } else if (state.view === "outpost") {
+      renderOutpostView();
+    } else if (state.view === "dev") {
+      renderDevPanel();
     } else if (state.view === "portal") {
       renderPortal();
     }
@@ -14160,9 +14390,18 @@
     if (typeof updateAiFab === "function") updateAiFab();
     setInterval(tickLiveWidgets, 1000);
     document.body.dataset.ready = "1";
+    try {
+      var q = new URLSearchParams(location.search || "");
+      if (q.get("dev") === "1" || location.hash === "#dev") {
+        document.body.classList.add("dev-only");
+        switchView("dev", function () { renderDevPanel(); document.title = "开发者观测面板"; }, "dev");
+      }
+    } catch (e) {}
+    devStartPresence();
     sklandTryAutoRestore();
   }
   window.addEventListener("hashchange", function () {
+    if (location.hash === "#dev") { document.body.classList.add("dev-only"); switchView("dev", function () { renderDevPanel(); document.title = "开发者观测面板"; }, "dev"); return; }
     var st = parseCompsHash();
     if (st !== null) { compsStyle = st; if (state.view === "comps") { renderComps(); } else { openComps(st, { updateHash: false }); } }
   });
@@ -14188,12 +14427,15 @@
     toastTimer = setTimeout(function () { t.hidden = true; }, 3600);
   }
   var UPDATE_SEEN_KEY = "ef_seen_release_v1";
+  var updateBannerTimer = null;
   function updateReleaseKey(d) { return String((d && d.version) || "") + "|" + String((d && (d.lastUpdated || d.updated)) || ""); }
   function showUpdateBanner(msg) {
     var b = document.getElementById("update-banner"); if (!b) return;
     var m = document.getElementById("update-msg"); if (m) m.textContent = msg;
     b.hidden = false;
     var ub = document.getElementById("update-btn"); if (ub) ub.classList.add("has-update");
+    if (updateBannerTimer) clearTimeout(updateBannerTimer);
+    updateBannerTimer = setTimeout(function () { hideUpdateBanner(); }, 15000);
   }
   function showBroadcast(d, isNew) {
     if (!d) return;
@@ -14202,7 +14444,7 @@
     showUpdateBanner(msg);
     var ub = document.getElementById("update-btn"); if (ub) ub.classList.toggle("has-update", !!isNew);
   }
-  function hideUpdateBanner() { var b = document.getElementById("update-banner"); if (b) b.hidden = true; var ub = document.getElementById("update-btn"); if (ub) ub.classList.remove("has-update"); }
+  function hideUpdateBanner() { if (updateBannerTimer) { clearTimeout(updateBannerTimer); updateBannerTimer = null; } var b = document.getElementById("update-banner"); if (b) b.hidden = true; var ub = document.getElementById("update-btn"); if (ub) ub.classList.remove("has-update"); }
   function markCurrentRelease(d) { try { if (d) localStorage.setItem(UPDATE_SEEN_KEY, updateReleaseKey(d)); } catch (e) {} }
   function checkRemoteUpdate() {
     fetch("./comps.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (next) {
