@@ -1902,6 +1902,15 @@
   .settings-opts .btn-ghost.is-active{border-color:var(--accent);color:var(--accent)}
   .settings-danger h4{color:#ff8a7a}
 
+
+  .sponsor-section{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+  .sponsor-section h4{margin:0 0 4px;font-size:12px;color:var(--accent)}
+  .sponsor-section p{font-size:11px;line-height:1.7;color:var(--text2)}
+  .sponsor-inline{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start;margin-top:8px}
+  .sponsor-inline .sponsor-qr-placeholder{min-width:150px;min-height:170px;flex:0 0 170px}
+  .sponsor-inline ul{flex:1 1 260px;margin:0;padding-left:18px}
+  .sponsor-inline li{font-size:11px;line-height:1.8;color:var(--text2)}
+
   /* ---------- reduced motion ---------- */
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.001ms !important;animation-delay:0ms !important;transition-duration:.001ms !important}
@@ -1960,7 +1969,6 @@
   <button id="feedback-open" class="nav-item feedback-open" type="button" data-feedback-open>反馈中心</button>
   <div id="sidebar-account" class="side-account"></div>
   <div class="side-bottom-links" aria-label="站点链接">
-    <button class="side-bottom-link" type="button" data-sponsor-open="1">赞助网站</button>
     <button class="side-bottom-link" type="button" data-changelog-open="1">更新日志</button>
     <button class="side-bottom-link" type="button" data-side-invite="1">邀请好友</button>
     <button class="side-bottom-link" type="button" data-onboarding-open="1">入门任务</button>
@@ -2089,6 +2097,19 @@
   <p>图标：<a href="https://github.com/Moonholder/JASM-GameAssets" target="_blank" rel="noopener noreferrer">Moonholder/JASM-GameAssets</a>（社区提取，非官方素材）。配队资料：当前版本实战笔记整理，非官方结论，欢迎按自己 box 调整。</p>
   <p>配队来源：B站 / NGA / TapTap / 小黑盒 社区攻略（逐条见各配队 source 与日期）· 社区汇总，非官方结论。</p>
   <p>静态页面 · 数据在 <code>comps.json</code>；森空岛自动同步使用可选的代理后端。装备只收录资料或社区攻略明确给出的内容，其余标「待补」，不做推测。</p>
+  <section id="sponsor-section" class="sponsor-section" aria-label="赞助网站">
+    <h4>赞助网站</h4>
+    <p>本站是非官方、非商业的社区工具，服务器、域名与资料维护都需要成本。赞助完全自愿，不影响任何功能使用，也不代表任何官方授权或服务承诺。</p>
+    <div class="sponsor-inline">
+      <div class="sponsor-qr-placeholder"><img src="images/sponsor/alipay-qr.png" alt="支付宝收款码" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span>支付宝付款码待上传</span></div>
+      <ul>
+        <li>使用支付宝扫码或转账时，请自行核对收款方信息；</li>
+        <li>本站不会索取账号、密码、短信验证码或森空岛凭证；</li>
+        <li>未满 18 周岁请在监护人同意后再考虑赞助；</li>
+        <li>赞助后如需署名或反馈，可通过「反馈中心」留言（请勿提交账号凭证）。</li>
+      </ul>
+    </div>
+  </section>
   <p class="site-foot-legal"><button type="button" class="legal-link" data-legal-open="terms">服务条款</button> · <button type="button" class="legal-link" data-legal-open="privacy">隐私政策</button></p>
 </footer>
 
@@ -13729,7 +13750,7 @@
     var stTheme = t.closest("[data-settings-theme]"); if (stTheme) { try { localStorage.setItem("ef_theme", stTheme.getAttribute("data-settings-theme")); } catch (e) {} if (typeof applyTheme === "function") applyTheme(); openSettingsModal(); return; }
     var stLang = t.closest("[data-settings-lang]"); if (stLang) { try { localStorage.setItem("ef_doc_lang_v1", stLang.getAttribute("data-settings-lang") === "en" ? "en" : "zh"); } catch (e) {} openSettingsModal(); return; }
     var stOb = t.closest("[data-settings-onboard]"); if (stOb) { var act = stOb.getAttribute("data-settings-onboard"); var stm2 = document.getElementById("settings-modal"); if (stm2) stm2.hidden = true; if (act === "reset") { onboardState.dismissed = false; onboardState.done = {}; onboardState.docsRead = false; onboardSave(); } openOnboarding(); return; }
-    var stLink = t.closest("[data-settings-link]"); if (stLink) { var lk = stLink.getAttribute("data-settings-link"); var stm3 = document.getElementById("settings-modal"); if (stm3) stm3.hidden = true; if (lk === "docs") openDocsPage(); else if (lk === "sponsor") openSponsorModal(); else if (lk === "changelog") openChangelogModal(); else openLegalModal(lk); return; }
+    var stLink = t.closest("[data-settings-link]"); if (stLink) { var lk = stLink.getAttribute("data-settings-link"); var stm3 = document.getElementById("settings-modal"); if (stm3) stm3.hidden = true; if (lk === "docs") openDocsPage(); else if (lk === "sponsor") { var sps = document.getElementById("sponsor-section"); if (sps) sps.scrollIntoView({ behavior: "smooth", block: "center" }); } else if (lk === "changelog") openChangelogModal(); else openLegalModal(lk); return; }
     if (t.closest("[data-settings-clear]")) { if (!confirm("确定清除本机站点数据并刷新吗？此操作不可撤销。")) return; try { localStorage.clear(); sessionStorage.clear(); } catch (e) {} try { if (window.indexedDB && indexedDB.deleteDatabase) indexedDB.deleteDatabase("ef_music_db"); } catch (e) {} location.reload(); return; }
     if (t.closest("[data-sponsor-open]")) { openSponsorModal(); return; }
     if (t.closest("[data-sponsor-close]")) { var spm = document.getElementById("sponsor-modal"); if (spm) spm.hidden = true; return; }
