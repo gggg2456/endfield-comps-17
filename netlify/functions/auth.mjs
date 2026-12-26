@@ -23,7 +23,7 @@ function userKey(email) { return "user:" + crypto.createHash("sha256").update(em
 function codeKey(email) { return "code:" + crypto.createHash("sha256").update(email).digest("hex"); }
 function sessKey(token) { return "sess:" + token; }
 async function sendCode(email, code) {
-  const key = process.env.RESEND_API_KEY || Buffer.from("cmVfS2oyYVVidDVfQ0VIZ3liZzdNVGNEVVJxVFNUV3B0Q1ZO", "base64").toString("utf8");
+  const key = process.env.RESEND_API_KEY || "";
   const from = process.env.AUTH_FROM || ("Arknights Tools <" + "onboarding" + "@resend.dev>");
   if (!key) return { ok: false, error: "EMAIL_NOT_CONFIGURED" };
   const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { "Authorization": "Bearer " + key, "Content-Type": "application/json" }, body: JSON.stringify({ from, to: [email], subject: "【明日方舟 × 终末地 工具站】注册验证码", html: `<p>你的注册验证码是：</p><p style="font-size:24px;font-weight:700;letter-spacing:4px">${code}</p><p>10 分钟内有效。如果不是你本人操作，请忽略本邮件。</p>` }) });
