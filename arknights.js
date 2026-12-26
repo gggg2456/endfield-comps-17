@@ -384,9 +384,9 @@
       var def = ROOM_DEFS[r.group]; var arr = (m[r.key] || []).slice(); while (arr.length < def.slots) arr.push("");
       var names = arr.filter(Boolean);
       var body;
-      if (!names.length) body = '<button type="button" class="riic-base-slot riic-empty-slot" data-ark-slot="' + esc(r.key) + '|0"><span class="riic-wait">+ 点击排班</span></button>';
+      if (!names.length) body = '<button type="button" class="riic-base-slot riic-empty-slot" data-ark-slot="' + esc(r.key) + '|0"><span class="riic-wait">占</span></button>';
       else body = '<div class="riic-base-slots">' + arr.map(function (n, idx) {
-        if (!n) return '<button type="button" class="riic-base-slot" data-ark-slot="' + esc(r.key) + '|' + idx + '"><span class="riic-wait">+</span></button>';
+        if (!n) return '<button type="button" class="riic-base-slot" data-ark-slot="' + esc(r.key) + '|' + idx + '"><span class="riic-wait">占</span></button>';
         var o = BY[n];
         return '<button type="button" class="riic-base-slot is-filled" data-ark-slot="' + esc(r.key) + '|' + idx + '" data-ark-op-tip="' + esc(n) + '">' + (o ? '<img src="' + esc(o.avatar) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">' : '') + '<span>' + esc(n) + '</span></button>';
       }).join("") + '</div>';
@@ -398,7 +398,7 @@
       var prod = riicProductFor(r.group, names); var ideal = riicIdealText(r.group, names);
       return '<tr><td>' + esc(calcRoomName(r)) + '</td><td>' + names.length + '/' + def.slots + '</td><td>' + esc(prod ? prod.name : "—") + '</td><td>' + esc(ideal || "—") + '</td><td>' + (names.join("、") || '点击排班') + '</td></tr>';
     }).join("") + '</tbody></table></div>';
-    return '<div class="ark-head"><h2>基建排班</h2><span class="arch-en">ARKNIGHTS · AUTO SCHEDULE</span></div>' +
+    return '<div class="ark-head riic-head"><div><h2>配置 Box 与布局</h2><span class="arch-en">INFRA CALCULATOR</span></div><div class="riic-head-actions"><button class="btn-ghost" type="button" data-ark-act="riic-config-toggle">配置 Box 与布局</button><button class="btn-ghost" type="button" data-ark-act="riic-auto">已生成 · 重试生成</button><button class="btn-ghost" type="button" data-ark-act="riic-clear">重置排班</button><button class="btn-ghost" type="button" data-ark-act="riic-save">保存</button></div></div>' +
       '<div class="ark-card"><b>布局 ' + esc(A.layout) + '</b> · 已排 <b>' + filled + ' / ' + totalSlots + '</b> 个岗位 · 名单 <b>' + boxN + '</b> 名' + (boxN ? '（本地 Box）' : '（全干员预设参考）') + ' · 点击任意干员可更换</div>' +
       '<div class="ark-toolbar"><input type="search" id="riic-search" data-ark-riic-search placeholder="搜索干员或房间" value="' + esc(A.riicSearch || '') + '"><button class="btn-ghost" type="button" data-ark-act="riic-config-toggle">配置 Box 与布局</button><button class="btn-ghost" type="button" data-ark-act="riic-auto">自动排班</button><button class="btn-ghost" type="button" data-ark-act="riic-clear">重置排班</button><button class="btn-ghost" type="button" data-ark-act="riic-save">保存</button></div>' +
       '<div class="ark-riic-tabs"><button class="btn-ghost' + (A.riicView === "grid" ? " is-active" : "") + '" type="button" data-ark-riic-view="grid">图流布局</button><button class="btn-ghost' + (A.riicView === "list" ? " is-active" : "") + '" type="button" data-ark-riic-view="list">列表式布局</button></div>' +
@@ -431,13 +431,19 @@
   }
   R.grow = function () {
     var b = boxOps(); b.sort(function (a, c) { return (c.rarity - a.rarity) || (c.base.length - a.base.length); });
-    var rows = b.slice(0, 40).map(function (o) {
-      var rooms = baseRooms(o); var pr = o.rarity >= 6 ? "优先" : o.rarity >= 5 ? "次优先" : o.rarity >= 4 ? "按需" : "暂缓";
-      var reason = o.base.length ? "基建技能：" + o.base.slice(0, 3).map(function (x) { return x.name + "（" + x.room + "）"; }).join("；") : "基建技能数据待补";
-      return [o.rarity + "★ " + esc(o.name), esc(o.profession), pr, reason];
-    });
-    return '<div class="ark-head"><h2>练卡建议</h2><span class="arch-en">TRAINING ADVICE</span></div><p class="plan-note">仅基于本地 Box 的静态规则：按稀有度与已收录基建技能推荐优先培养干员、理由与优先级；理由与优先级来自本地 Box。</p>' + boxSummary() +
-      (rows.length ? table(["干员", "职业", "优先级", "理由（基建技能）"], rows) : '<div class="ark-card">尚未设置本地 Box：请到「基建排班」手动勾选或文件导入干员。</div>') + '<h3 class="home-sec">编辑 Box</h3>' + boxEditor(80);
+    var ownedN = b.length;
+    var e2 = b.filter(function (o) { return o.rarity >= 5; }).length;
+    var row = function (o) {
+      var pr = o.rarity >= 6 ? "优先" : o.rarity >= 5 ? "次优先" : o.rarity >= 4 ? "按需" : "暂缓";
+      var reason = o.base.length ? o.base.slice(0, 3).map(function (x) { return x.name + "（" + x.room + "）"; }).join("；") : "基建技能数据待补";
+      return '<tr><td><b>' + o.rarity + '★ ' + esc(o.name) + '</b></td><td>' + esc(o.profession) + '</td><td>' + pr + '</td><td>' + esc(reason) + '</td></tr>';
+    };
+    var listHtml = b.length ? '<div class="ark-table-wrap"><table class="ark-table"><thead><tr><th>干员</th><th>职业</th><th>优先级</th><th>理由（基建技能）</th></tr></thead><tbody>' + b.slice(0, 40).map(row).join("") + '</tbody></table></div>' : '<div class="ark-card">尚未设置本地 Box：请到「基建排班」手动勾选或文件导入干员。</div>';
+    return '<div class="ark-head riic-head"><div><h2>训练建议</h2><span class="arch-en">TRAINING ADVICE</span></div><div class="riic-head-actions"><button class="btn-ghost" type="button" data-ark-view="riic">前往生成排班</button></div></div>' +
+      '<div class="train-summary"><div class="train-stat"><span>最近一次排班</span><b>' + (boxOps().length ? "本地 Box" : "—") + '</b><p>根据最近排班整理的培养方向</p></div><div class="train-stat"><span>布局</span><b>' + esc(A.layout || "243") + '</b><p>' + calcRoomList().length + ' 个房间</p></div><div class="train-stat"><span>已拥有 / 已精二</span><b>' + ownedN + ' / ' + e2 + '</b><p>来自本地 Box</p></div><div class="train-stat"><span>设施</span><b>2 贸易 · 4 制造</b><p>3 发电 · 4 宿舍</p></div></div>' +
+      '<p class="plan-note">仅基于本地 Box 的静态规则：按稀有度与已收录基建技能推荐优先培养干员；培养建议 ' + b.length + ' 条 · 只看已拥有。</p>' +
+      '<div class="train-sections"><div class="train-sec"><span>01</span><b>干员练度扫描</b><em>' + (b.length ? "已读取 " + b.length + " 名" : "尚未导入干员数据") + '</em></div><div class="train-sec"><span>02</span><b>设施领域分析</b><em>基于基建技能覆盖</em></div><div class="train-sec"><span>03</span><b>优先级队列</b><em>' + (b.length ? "按稀有度与技能排序" : "前往生成排班") + '</em></div></div>' +
+      listHtml + '<h3 class="home-sec">编辑 Box</h3>' + boxEditor(80);
   };
   R.check = function () {
     var b = boxOps(); var cnt = {}; b.forEach(function (o) { cnt[o.rarity] = (cnt[o.rarity] || 0) + 1; });
