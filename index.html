@@ -1860,6 +1860,23 @@
   .doc-lang-tabs{display:flex;gap:5px;margin:0 0 8px}
   .doc-lang-tabs .btn-ghost.is-active{border-color:var(--accent);color:var(--accent)}
 
+
+  .docs-entry{margin:6px 0 2px}
+  .docs-page{position:fixed;inset:0;z-index:320;background:var(--bg);overflow-y:auto;padding:18px 20px 40px}
+  .docs-page[hidden]{display:none!important}
+  .docs-page-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:920px;margin:0 auto 10px;position:sticky;top:0;background:var(--bg);padding:6px 0 8px;border-bottom:1px solid var(--line);z-index:2}
+  .docs-page-head h2{margin:0;font-size:18px}
+  .docs-page-body{max-width:920px;margin:0 auto;border:1px solid var(--line);background:var(--panel);padding:16px 18px}
+  .docs-page-body h4{margin:14px 0 4px;font-size:12px;color:var(--accent)}
+  .docs-page-body p,.docs-page-body li{font-size:11px;line-height:1.85;color:var(--text2)}
+  .docs-page-body ul{margin:4px 0;padding-left:18px}
+  .site-auth-agree{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:8px 0 0;font:10px var(--mono);color:var(--dim)}
+  .site-auth-agree .legal-link{text-decoration:underline}
+  .changelog-modal-box{max-width:640px!important;width:94vw;max-height:86vh;overflow:auto}
+  .changelog-item{border-top:1px solid var(--line);padding:8px 0}
+  .changelog-item span{font:10px var(--mono);color:var(--accent)}
+  .changelog-item p{margin:4px 0 0;font-size:11px;line-height:1.7;color:var(--text2)}
+
   /* ---------- reduced motion ---------- */
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.001ms !important;animation-delay:0ms !important;transition-duration:.001ms !important}
@@ -1897,6 +1914,7 @@
     <button class="game-btn is-active" type="button" role="tab" aria-selected="true" data-game="endfield"><img class="game-icon" src="images/game-endfield.png?v=3" alt="" width="16" height="16"><span>明日方舟终末地</span></button>
     <button class="game-btn" type="button" role="tab" aria-selected="false" data-game="arknights"><img class="game-icon" src="images/game-arknights.png?v=3" alt="" width="16" height="16"><span>明日方舟</span></button>
   </div>
+  <button id="docs-entry" class="nav-item docs-entry" type="button" data-docs-page="1">使用文档</button>
   <button id="theme-toggle" class="theme-toggle" type="button" data-theme-toggle="1" title="切换白光/夜光/跟随系统">🖥 跟随系统</button>
   <div class="global-search"><input id="global-search" type="search" placeholder="搜索干员 / 武器 / 流派 / 蓝图 / 技能…" aria-label="全站搜索" autocomplete="off"><div id="global-search-results" class="gs-results" hidden></div></div>
   <nav id="site-nav" class="site-nav" aria-label="主导航">
@@ -1918,12 +1936,9 @@
   <div id="sidebar-account" class="side-account"></div>
   <div class="side-bottom-links" aria-label="站点链接">
     <a class="side-bottom-link" href="https://afdian.com/" target="_blank" rel="noopener noreferrer" data-side-link="sponsor">赞助网站</a>
-    <a class="side-bottom-link" href="https://github.com/gggg2456/endfield-comps-17/commits/main" target="_blank" rel="noopener noreferrer" data-side-link="changelog">更新日志</a>
+    <button class="side-bottom-link" type="button" data-changelog-open="1">更新日志</button>
     <button class="side-bottom-link" type="button" data-side-invite="1">邀请好友</button>
     <button class="side-bottom-link" type="button" data-onboarding-open="1">入门任务</button>
-    <button class="side-bottom-link" type="button" data-docs-open="1">使用文档</button>
-    <button class="side-bottom-link" type="button" data-legal-open="terms">服务条款</button>
-    <button class="side-bottom-link" type="button" data-legal-open="privacy">隐私政策</button>
   </div>
 </aside>
 <header class="site-head">
@@ -2045,7 +2060,6 @@
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
 <footer class="site-foot">
-  <section id="changelog" class="changelog" aria-label="更新记录" hidden></section>
   <p>图标：<a href="https://github.com/Moonholder/JASM-GameAssets" target="_blank" rel="noopener noreferrer">Moonholder/JASM-GameAssets</a>（社区提取，非官方素材）。配队资料：当前版本实战笔记整理，非官方结论，欢迎按自己 box 调整。</p>
   <p>配队来源：B站 / NGA / TapTap / 小黑盒 社区攻略（逐条见各配队 source 与日期）· 社区汇总，非官方结论。</p>
   <p>静态页面 · 数据在 <code>comps.json</code>；森空岛自动同步使用可选的代理后端。装备只收录资料或社区攻略明确给出的内容，其余标「待补」，不做推测。</p>
@@ -10656,9 +10670,7 @@
         '<button class="home-quick-card" type="button" data-home-go="inventory"><b>BOX &amp; 库存</b><span>已录入干员 ' + esc(String(ownedN)) + '</span></button>' +
         '<button class="home-quick-card" type="button" data-home-search="1"><b>全站搜索</b><span>干员 / 武器 / 蓝图 / 技能</span></button></div>' +
       '<div class="home-footer"><p>社区来源：B站 / NGA / TapTap / 小黑盒 社区整理</p>' +
-      '<details id="home-changelog"><summary>更新记录</summary>' + (data.changelog || []).map(function (c) {
-        return '<p>' + esc(c.date || "") + '：' + esc(c.text || "") + '</p>';
-      }).join("") + '</details>' +
+      '' +
       '<p>本项目不再提供养成资源计算功能</p></div>';
     root.innerHTML = html;
   }
@@ -11156,7 +11168,23 @@
     '<h4>7. Local data & privacy</h4><p>Theme, Box selections, schedules, favorites, site account session, onboarding progress and similar data are stored in your browser. Clearing browser data removes them. See Terms of Service and Privacy Policy at bottom-left for details.</p>' +
     '<h4>8. FAQ</h4><p><b>Page locked?</b> Guest overlay applies; register and sign in first.<br><b>Skland sync button does nothing?</b> Make sure you are signed in to your site account and completed Skland authorization.<br><b>Want to redo onboarding?</b> Use "重新开启入门任务" at the bottom of this guide.</p>' +
     '<div class="ark-toolbar"><button class="btn-ghost" type="button" data-onboard-reset="1">Restart onboarding</button></div></div>';
-  function openDocsModal() { var m = document.getElementById("docs-modal"); if (!m) { m = document.createElement("div"); m.id = "docs-modal"; m.className = "modal"; document.body.appendChild(m); } m.innerHTML = (docLang() === "en" ? DOCS_HTML_EN : DOCS_HTML).replace('<h3>使用文档 · 新手教程</h3>', '<h3>' + (docLang() === "en" ? 'User Guide · Beginner Tutorial' : '使用文档 · 新手教程') + '</h3>' + docLangTabs("docs")); m.hidden = false; try { onboardState.docsRead = true; onboardSave(); } catch (e) {} }
+  function openDocsPage() {
+    var page = document.getElementById("docs-page");
+    if (!page) { page = document.createElement("section"); page.id = "docs-page"; page.className = "docs-page"; page.setAttribute("aria-label", "使用文档"); document.body.appendChild(page); }
+    var head = '<div class="docs-page-head"><button class="btn-ghost" type="button" data-docs-page-close="1">← 返回</button><h2>' + (docLang() === "en" ? 'User Guide' : '使用文档') + '</h2>' + docLangTabs("docs-page") + '</div>';
+    var body = (docLang() === "en" ? DOCS_HTML_EN : DOCS_HTML).replace(/^<div class="modal-box docs-box">/, '').replace(/<button class="modal-close"[^>]*>.*?<\/button>/, '').replace(/<h3>.*?<\/h3>/, '').replace(/<\/div>$/, '');
+    page.innerHTML = head + '<div class="docs-page-body">' + body + '</div>';
+    page.hidden = false; document.body.classList.add("docs-open"); try { onboardState.docsRead = true; onboardSave(); } catch (e) {} window.scrollTo(0, 0);
+  }
+  function closeDocsPage() { var page = document.getElementById("docs-page"); if (page) page.hidden = true; document.body.classList.remove("docs-open"); }
+  var CHANGELOG_DATA = [
+    { date: "2026-12-26", text: "新增站内账号邮箱验证码注册/登录框架（Netlify + Resend，当前因 Netlify 额度暂停显示入口）；新增使用文档独立分区并支持中英文切换；服务条款、隐私政策迁至登录/注册弹窗与页面底部。" },
+    { date: "2026-12-26", text: "新增入门任务（分步新手教程，可永久关闭并在使用文档重新开启）；新增方舟排班干员悬停显示基建技能；新增明日方舟/终末地角色技能专区。" },
+    { date: "2026-12-26", text: "首页顶部加入当期活动宣传图（本地图片）；新增明日方舟皮肤专区；新增关卡与剧情分区（文字/动画模式）；插图册更新最新活动插画。" },
+    { date: "2026-12-26", text: "新增角色获取数据（后按反馈移除）；开启/关闭开发者模式；修复音乐与角色语音自动播放、皮肤与敌人图片加载；新增百科全书（敌人/设备）。" },
+    { date: "2026-09-06", text: "站点上线：终末地 / 明日方舟配队、基建排班、蓝图、地图、公开资料与本地工具。" }
+  ];
+  function openChangelogModal() { var m = document.getElementById("changelog-modal"); if (!m) { m = document.createElement("div"); m.id = "changelog-modal"; m.className = "modal"; document.body.appendChild(m); } m.innerHTML = '<div class="modal-box changelog-modal-box"><button class="modal-close" type="button" data-changelog-close="1">关闭</button><h3>更新日志</h3><p class="plan-note">本站近期更新记录（站内维护，不跳转外部仓库）。</p>' + CHANGELOG_DATA.map(function (c) { return '<div class="changelog-item"><span>' + esc(c.date) + '</span><p>' + esc(c.text) + '</p></div>'; }).join("") + '</div>'; m.hidden = false; }
   var DOC_LANG_KEY = "ef_doc_lang_v1";
   function docLang() { try { return localStorage.getItem(DOC_LANG_KEY) === "en" ? "en" : "zh"; } catch (e) { return "zh"; } }
   function docLangTabs(kind) { return '<div class="doc-lang-tabs"><button class="btn-ghost' + (docLang() === "zh" ? " is-active" : "") + '" type="button" data-doc-lang="zh" data-doc-kind="' + kind + '">中文</button><button class="btn-ghost' + (docLang() === "en" ? " is-active" : "") + '" type="button" data-doc-lang="en" data-doc-kind="' + kind + '">English</button></div>'; }
@@ -12071,10 +12099,12 @@
     }
     m.innerHTML = '<div class="modal-box site-auth-box"><button class="modal-close" type="button" data-site-auth-close="1">关闭</button><h3>站内账号</h3><p class="plan-note">站内账号用于访问控制：注册需验证真实邮箱；登录后才能同步森空岛并查看完整内容。森空岛授权仍需另行扫码或导入凭证。</p>' +
       '<div class="story-tabs"><button class="btn-ghost' + (tab === "register" ? " is-active" : "") + '" type="button" data-site-auth-tab="register">注册</button><button class="btn-ghost' + (tab === "login" ? " is-active" : "") + '" type="button" data-site-auth-tab="login">登录</button></div>' + body +
-      '<p class="ark-note">邮箱验证码由 Resend 邮件服务发送，10 分钟后失效。请勿在公开渠道泄露验证码。</p></div>';
+      '<label class="site-auth-agree"><input id="site-auth-agree" type="checkbox"> 我已阅读并同意 <button type="button" class="legal-link" data-legal-open="terms">《服务条款》</button> 和 <button type="button" class="legal-link" data-legal-open="privacy">《隐私政策》</button></label>' +
+      '<p class="ark-note">不同意服务条款和隐私政策将无法注册和登录。邮箱验证码由 Resend 邮件服务发送，10 分钟后失效。</p></div>';
     m.hidden = false;
   }
   function submitSiteAuth(mode) {
+    var agreeEl = document.getElementById("site-auth-agree"); if (!agreeEl || !agreeEl.checked) { showToast("请先勾选同意《服务条款》和《隐私政策》"); return; }
     var em = document.getElementById("site-auth-email"), nk = document.getElementById("site-auth-nick"), pw = document.getElementById("site-auth-pw"), cd = document.getElementById("site-auth-code");
     if (mode === "register-request" || mode === "register-resend") {
       var email = ((em && em.value) || "").trim().toLowerCase(); var nick = ((nk && nk.value) || "").trim(); var pwd = (pw && pw.value) || "";
@@ -13629,11 +13659,15 @@
     if (t.closest("[data-onboard-confirm]")) { onboardConfirm(); return; }
     if (t.closest("[data-onboard-dismiss]")) { onboardState.dismissed = true; onboardSave(); var om2 = document.getElementById("onboarding-modal"); if (om2) om2.hidden = true; updateOnboardEntry(); showToast("已永久关闭入门任务"); return; }
     if (t.closest("[data-onboard-reset]")) { onboardState.dismissed = false; onboardState.done = {}; onboardState.docsRead = false; onboardState.current = 0; onboardSave(); var dm = document.getElementById("docs-modal"); if (dm) dm.hidden = true; openOnboarding(); showToast("已重新开启入门任务"); return; }
-    if (t.closest("[data-docs-open]")) { openDocsModal(); return; }
-    if (t.closest("[data-docs-close]")) { var dm2 = document.getElementById("docs-modal"); if (dm2) dm2.hidden = true; return; }
+    if (t.closest("[data-docs-page]")) { openDocsPage(); return; }
+    if (t.closest("[data-docs-page-close]")) { closeDocsPage(); return; }
+    if (t.closest("[data-changelog-open]")) { openChangelogModal(); return; }
+    if (t.closest("[data-changelog-close]")) { var chm = document.getElementById("changelog-modal"); if (chm) chm.hidden = true; return; }
+    if (t.closest("[data-docs-open]")) { openDocsPage(); return; }
+    if (t.closest("[data-docs-close]")) { closeDocsPage(); return; }
     if (t.closest("[data-legal-open]")) { openLegalModal(t.closest("[data-legal-open]").getAttribute("data-legal-open")); return; }
     if (t.closest("[data-legal-close]")) { var lm = document.getElementById("legal-modal"); if (lm) lm.hidden = true; return; }
-    var dlg = t.closest("[data-doc-lang]"); if (dlg) { try { localStorage.setItem(DOC_LANG_KEY, dlg.getAttribute("data-doc-lang") === "en" ? "en" : "zh"); } catch (e) {} var kind = dlg.getAttribute("data-doc-kind") || "docs"; if (kind.indexOf("legal:") === 0) openLegalModal(kind.split(":")[1]); else openDocsModal(); return; }
+    var dlg = t.closest("[data-doc-lang]"); if (dlg) { try { localStorage.setItem(DOC_LANG_KEY, dlg.getAttribute("data-doc-lang") === "en" ? "en" : "zh"); } catch (e) {} var kind = dlg.getAttribute("data-doc-kind") || "docs"; if (kind.indexOf("legal:") === 0) openLegalModal(kind.split(":")[1]); else openDocsPage(); return; }
     var sao = t.closest("[data-site-auth-open]"); if (sao) { openSiteAuth(sao.getAttribute("data-site-auth-open")); return; }
     if (t.closest("[data-site-auth-close]")) { var sam = document.getElementById("site-auth-modal"); if (sam) sam.hidden = true; return; }
     var sat = t.closest("[data-site-auth-tab]"); if (sat) { var tb = sat.getAttribute("data-site-auth-tab"); var em = document.getElementById("site-auth-email"), nk = document.getElementById("site-auth-nick"), pw = document.getElementById("site-auth-pw"); var vals = [em ? em.value : "", nk ? nk.value : "", pw ? pw.value : ""]; openSiteAuth(tb); var em2 = document.getElementById("site-auth-email"), nk2 = document.getElementById("site-auth-nick"), pw2 = document.getElementById("site-auth-pw"); if (em2) em2.value = vals[0]; if (nk2) nk2.value = vals[1]; if (pw2) pw2.value = vals[2]; return; }
