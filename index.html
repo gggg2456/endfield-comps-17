@@ -2133,7 +2133,7 @@
     <h4>赞助网站</h4>
     <p>本站是非官方、非商业的社区工具，服务器、域名与资料维护都需要成本。赞助完全自愿，不影响任何功能使用，也不代表任何官方授权或服务承诺。</p>
     <div class="sponsor-photos">
-      <a class="sponsor-photo" href="https://afdian.com/" target="_blank" rel="noopener noreferrer" title="前往爱发电"><img src="images/sponsor/sponsor-1.png" alt="爱发电赞助页面" loading="lazy"></a>
+      <a class="sponsor-photo" href="https://afdian.com/" target="_blank" rel="noopener noreferrer" title="前往爱发电"><img src="images/sponsor/sponsor-1.jpg" alt="爱发电赞助页面" loading="lazy"></a>
     </div>
     <div class="ark-toolbar"><a class="btn-ghost" href="https://afdian.com/" target="_blank" rel="noopener noreferrer">前往爱发电赞助 ↗</a></div>
     <ul>
@@ -9711,8 +9711,7 @@
   }
 }</script>
 
-<script src="vendor/html2canvas.min.js" defer></script>
-<script src="vendor/qrcode.js"></script>
+<script src="vendor/qrcode.js" defer></script>
 
 <script src="home-banner-data.js?v=20261226e"></script>
 <script>
@@ -13541,6 +13540,9 @@
   function generatePoster(compId, mode) {
     var entry = compIndex[compId];
     if (!entry) return;
+    if (!window.html2canvas) {
+      var hs = document.createElement("script"); hs.src = "vendor/html2canvas.min.js"; hs.onload = function () { generatePoster(compId, mode); }; hs.onerror = function () { showToast("截图组件加载失败"); }; document.body.appendChild(hs); return;
+    }
     var wide = mode === "wide";
     var stage = $("#poster-stage");
     stage.innerHTML = wide ? posterWideHTML(entry.comp, entry.archName) : posterHTML(entry.comp, entry.archName);
@@ -15402,7 +15404,7 @@
 </script>
 <button id="ai-fab" class="ai-fab" type="button" aria-label="打开 AI 助理" data-ai-open="1"><img id="ai-fab-img" src="images/assistant/perlica.png" alt=""><span>AI 助理</span></button>
 <div id="ai-modal" class="modal" hidden></div>
-<script src="live-events.js"></script>
+<script src="live-events.js" defer></script>
 
 </body>
 </html>
