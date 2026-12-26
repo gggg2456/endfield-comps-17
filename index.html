@@ -1924,6 +1924,14 @@
   .sponsor-photo:hover{border-color:var(--accent)}
   .sponsor-photo img{width:100%;height:auto;display:block}
 
+
+  .ai-side-points{font:9px var(--mono);color:var(--dim);font-style:normal;margin-left:auto;flex:0 0 auto}
+  .ai-points-bar{display:flex;align-items:center;flex-wrap:wrap;gap:6px;border:1px solid var(--line);background:var(--panel2);padding:6px 8px;margin:0 0 8px;font:10px var(--mono);color:var(--text2)}
+  .ai-points-bar b{color:var(--accent);font-size:12px}
+  .ai-points-rules{flex:1 0 100%}
+  .ai-points-rules summary{cursor:pointer;color:var(--dim);font-size:10px}
+  .ai-points-rules p{margin:4px 0 0;font-size:10px;line-height:1.6;color:var(--dim)}
+
   /* ---------- reduced motion ---------- */
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.001ms !important;animation-delay:0ms !important;transition-duration:.001ms !important}
@@ -1961,7 +1969,7 @@
     <button class="game-btn is-active" type="button" role="tab" aria-selected="true" data-game="endfield"><img class="game-icon" src="images/game-endfield.png?v=3" alt="" width="16" height="16"><span>明日方舟终末地</span></button>
     <button class="game-btn" type="button" role="tab" aria-selected="false" data-game="arknights"><img class="game-icon" src="images/game-arknights.png?v=3" alt="" width="16" height="16"><span>明日方舟</span></button>
   </div>
-  <button id="ai-side-entry" class="nav-item ai-side-entry" type="button" data-ai-open="1" title="打开 AI 助理"><img id="ai-side-img" src="images/assistant/perlica.png" alt=""><span id="ai-side-label">佩丽卡助理</span></button>
+  <button id="ai-side-entry" class="nav-item ai-side-entry" type="button" data-ai-open="1" title="打开 AI 助理"><img id="ai-side-img" src="images/assistant/perlica.png" alt=""><span id="ai-side-label">佩丽卡助理</span><em id="ai-side-points" class="ai-side-points">积分 100</em></button>
   <button id="docs-entry" class="nav-item docs-entry" type="button" data-docs-page="1" data-nav="docs"><span class="docs-entry-text">使用文档</span></button>
   <button id="theme-toggle" class="theme-toggle" type="button" data-theme-toggle="1" title="切换白光/夜光/跟随系统">🖥 跟随系统</button>
   <div class="global-search"><input id="global-search" type="search" placeholder="搜索干员 / 武器 / 流派 / 蓝图 / 技能…" aria-label="全站搜索" autocomplete="off"><div id="global-search-results" class="gs-results" hidden></div></div>
@@ -13550,6 +13558,7 @@
     if (t.closest("[data-ai-close]")) { var aim0 = document.getElementById("ai-modal"); if (aim0) aim0.hidden = true; return; }
     if (t.closest("[data-ai-save]")) { var b0 = document.getElementById("ai-base"), k0 = document.getElementById("ai-key"), m0 = document.getElementById("ai-model"); var cfg0 = { base: (b0 ? b0.value : "").trim(), key: (k0 ? k0.value : "").trim(), model: (m0 ? m0.value : "").trim() }; aiSaveConfig(cfg0); var st0 = document.getElementById("ai-cfg-status"); if (st0) st0.textContent = cfg0.key ? "已配置" : "未配置"; return; }
     if (t.closest("[data-ai-send]")) { aiSend(); return; }
+    if (t.closest("[data-ai-checkin]")) { aiPointsCheckin(); return; }
     if (t.closest("[data-ai-persona-save]")) { var pa = document.getElementById("ai-persona"); aiSaveCustomPersona(pa ? pa.value : ""); showToast("助理人设已保存"); aiRender(); return; }
     if (t.closest("[data-ai-persona-reset]")) { aiSaveCustomPersona(""); showToast("已恢复默认人设"); aiRender(); return; }
     if (t.closest("[data-ai-clear]")) { aiHistory = []; aiRender(); return; }
@@ -14873,6 +14882,16 @@
     document.addEventListener("DOMContentLoaded", function () { enhanceNavIcons(document.getElementById("site-nav")); enhanceNavIcons(document.getElementById("admin-sidebar")); enhanceSideLinks(); siteRefreshMe(); try { applyAiFabPref(); } catch (e) {} fxMO.observe(document.body, { childList: true, subtree: true }); fxSchedule(); });
   }
   var AI_CONFIG_KEY = "ef_ai_config_v1";
+  var AI_POINTS_KEY = "ef_ai_points_v1";
+  var AI_COST_PER_MSG = 5, AI_DAILY_CHECKIN = 20, AI_INIT_POINTS = 100;
+  function aiPointsDate() { var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+  function aiPointsLoad() { var v = null; try { v = JSON.parse(localStorage.getItem(AI_POINTS_KEY) || "null"); } catch (e) {} if (!v || typeof v.balance !== "number") v = { balance: AI_INIT_POINTS, lastCheckin: "", totalUsed: 0, createdAt: Date.now() }; return v; }
+  function aiPointsSave(v) { try { localStorage.setItem(AI_POINTS_KEY, JSON.stringify(v)); } catch (e) {} }
+  function aiPointsBalance() { return aiPointsLoad().balance; }
+  function aiPointsRefreshUI() { var el = document.getElementById("ai-side-points"); if (el) el.textContent = "积分 " + aiPointsBalance(); var el2 = document.getElementById("ai-points-num"); if (el2) el2.textContent = String(aiPointsBalance()); var ck = document.getElementById("ai-points-checkin"); if (ck) { var p = aiPointsLoad(); ck.disabled = p.lastCheckin === aiPointsDate(); ck.textContent = p.lastCheckin === aiPointsDate() ? "今日已签到" : "每日签到 +" + AI_DAILY_CHECKIN; } }
+  function aiPointsCheckin() { var p = aiPointsLoad(); if (p.lastCheckin === aiPointsDate()) { showToast("今天已经签到过了"); return; } p.lastCheckin = aiPointsDate(); p.balance += AI_DAILY_CHECKIN; aiPointsSave(p); aiPointsRefreshUI(); showToast("签到成功，积分 +" + AI_DAILY_CHECKIN); if (typeof aiRender === "function") aiRender(); }
+  function aiPointsAdd(delta) { var p = aiPointsLoad(); p.balance = Math.max(0, p.balance + delta); if (delta < 0) p.totalUsed = (p.totalUsed || 0) - delta; aiPointsSave(p); aiPointsRefreshUI(); return p.balance; }
+  function aiPointsAutoDaily() { var p = aiPointsLoad(); if (p.lastCheckin !== aiPointsDate()) { /* 不自动签到，由用户点击领取，避免静默改变积分 */ } }
   var aiHistory = [];
   var aiBusy = false;
   var AI_PERSONA_KEY = "ef_ai_persona_v1";
@@ -14905,6 +14924,7 @@
     if (si) { si.src = aiAvatar(); si.alt = aiName(); }
     if (sl) sl.textContent = aiRoleLabel();
     if (se) { se.title = "打开" + aiRoleLabel(); se.setAttribute("aria-label", "打开" + aiRoleLabel()); }
+    aiPointsRefreshUI();
   }
   function aiOpen() { var m = document.getElementById("ai-modal"); if (!m) return; aiRender(); m.hidden = false; var ta = document.getElementById("ai-input"); if (ta) setTimeout(function () { ta.focus(); }, 30); }
   function aiRender() {
@@ -14912,7 +14932,8 @@
     var msgs = aiHistory.length ? aiHistory.map(function (x) { return '<div class="ai-msg ' + x.role + (x.err ? " err" : "") + '">' + esc(x.content) + '</div>'; }).join("") : '<div class="ai-msg assistant">' + esc(aiGreeting()) + '</div>';
     var custom = aiCustomPersona();
     m.innerHTML = '<div class="modal-box ai-modal-box"><button class="modal-close" type="button" data-ai-close="1">关闭</button>' +
-      '<div class="ai-head"><img src="' + esc(aiAvatar()) + '" alt=""><div><h3>' + esc(aiRoleLabel()) + ' · ' + esc(aiName()) + '</h3><small>内置 AI 助理 · 无需填写 API · 可直接对话</small></div></div>' +
+      '<div class="ai-head"><img src="' + esc(aiAvatar()) + '" alt=""><div><h3>' + esc(aiRoleLabel()) + ' · ' + esc(aiName()) + '</h3><small>内置 AI 助理 · 积分制 · 无需填写 API</small></div></div>' +
+      '<div class="ai-points-bar"><span>当前积分：<b id="ai-points-num">' + aiPointsBalance() + '</b></span><button class="btn-ghost" type="button" id="ai-points-checkin" data-ai-checkin="1">每日签到 +' + AI_DAILY_CHECKIN + '</button><details class="ai-points-rules"><summary>积分规则</summary><p>新用户初始 ' + AI_INIT_POINTS + ' 积分；每日签到 +' + AI_DAILY_CHECKIN + ' 积分；每发送一条消息消耗 ' + AI_COST_PER_MSG + ' 积分；AI 请求失败时自动退还本次积分。积分保存在本机浏览器。</p></details></div>' +
       '<details class="ai-config"><summary>助理人设（可自定义，默认' + esc(aiName()) + '）</summary><textarea id="ai-persona" class="ai-persona-input" placeholder="输入你想让助理采用的人设 / 说话风格 / 称呼与规则；留空则使用默认人设。请勿填写违法或侵权内容。">' + esc(custom) + '</textarea>' +
         '<div class="ark-toolbar"><button class="btn-ghost" type="button" data-ai-persona-save="1">保存人设</button><button class="btn-ghost" type="button" data-ai-persona-reset="1">恢复默认</button><span class="ark-muted">仅保存在本机浏览器</span></div>' +
         '<p class="ai-note">人设仅影响助理的说话方式与角色设定，不会绕过内置安全限制；不支持填写第三方 API Key。</p></details>' +
@@ -14926,6 +14947,8 @@
     if (aiBusy) return;
     var ta = document.getElementById("ai-input"); if (!ta) return;
     var text = (ta.value || "").trim(); if (!text) return;
+    if (aiPointsBalance() < AI_COST_PER_MSG) { aiHistory.push({ role: "assistant", content: "积分不足：当前积分 " + aiPointsBalance() + "，发送一条消息需要 " + AI_COST_PER_MSG + " 积分。请点击上方「每日签到 +" + AI_DAILY_CHECKIN + "」领取积分后再试。", err: true }); aiRender(); return; }
+    aiPointsAdd(-AI_COST_PER_MSG);
     aiHistory.push({ role: "user", content: text }); ta.value = ""; aiBusy = true; aiRender();
     var sys = aiPersonaPrompt();
     var messages = [{ role: "system", content: sys }].concat(aiHistory.filter(function (x) { return !x.err; }).map(function (x) { return { role: x.role, content: x.content }; }));
@@ -14938,8 +14961,8 @@
       aiHistory.push({ role: "assistant", content: String(content) });
       aiBusy = false; aiRender();
     }).catch(function (e) {
-      aiBusy = false;
-      aiHistory.push({ role: "assistant", content: "请求失败：" + ((e && e.message) || e) + "（内置 AI 服务可能暂时不可用，请稍后重试）", err: true });
+      aiBusy = false; aiPointsAdd(AI_COST_PER_MSG);
+      aiHistory.push({ role: "assistant", content: "请求失败：" + ((e && e.message) || e) + "（已退还本次 " + AI_COST_PER_MSG + " 积分；内置 AI 服务可能暂时不可用，请稍后重试）", err: true });
       aiRender();
     });
   }
