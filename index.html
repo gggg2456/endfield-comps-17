@@ -1794,6 +1794,16 @@
   .charskill-tags{display:flex;flex-wrap:wrap;gap:4px}
   @media (max-width:679px){.charskill-grid{grid-template-columns:1fr}}
 
+
+  .nav-item{display:flex;align-items:center;gap:7px}
+  .nav-ico{width:15px;height:15px;flex:0 0 15px;display:inline-flex;align-items:center;justify-content:center;color:var(--text2)}
+  .nav-ico svg{width:15px;height:15px;display:block}
+  .nav-item.is-active .nav-ico{color:var(--text)}
+  .side-bottom-links{display:flex;flex-direction:column;gap:5px;margin-top:auto;padding-top:12px;border-top:1px solid var(--line)}
+  .side-bottom-link{display:flex;align-items:center;gap:6px;font:10px var(--mono);color:var(--dim);background:transparent;border:0;padding:4px 2px;text-decoration:none;cursor:pointer;text-align:left}
+  .side-bottom-link:hover{color:var(--text)}
+  .side-bottom-link::before{content:"";width:12px;height:12px;border:1px solid currentColor;border-radius:3px;opacity:.7;flex:0 0 12px}
+
   /* ---------- reduced motion ---------- */
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.001ms !important;animation-delay:0ms !important;transition-duration:.001ms !important}
@@ -1850,6 +1860,11 @@
   </nav>
   <button id="feedback-open" class="nav-item feedback-open" type="button" data-feedback-open>反馈中心</button>
   <div id="sidebar-account" class="side-account"></div>
+  <div class="side-bottom-links" aria-label="站点链接">
+    <a class="side-bottom-link" href="https://afdian.com/" target="_blank" rel="noopener noreferrer" data-side-link="sponsor">赞助网站</a>
+    <a class="side-bottom-link" href="https://github.com/gggg2456/endfield-comps-17/commits/main" target="_blank" rel="noopener noreferrer" data-side-link="changelog">更新日志</a>
+    <button class="side-bottom-link" type="button" data-side-invite="1">邀请好友</button>
+  </div>
 </aside>
 <header class="site-head">
   <div class="brand">
@@ -10729,7 +10744,7 @@
     if (cb) efArkCbs.push(cb);
     if (efArkLoading) return;
     efArkLoading = true;
-    loadEfScript("arknights-data.js?v=20261225f").then(function () { return loadEfScript("arknights.js?v=20261226h"); }).then(function () {
+    loadEfScript("arknights-data.js?v=20261225f").then(function () { return loadEfScript("arknights.js?v=20261226i"); }).then(function () {
       efArkLoading = false; var cbs = efArkCbs.slice(); efArkCbs = [];
       cbs.forEach(function (f) { try { f(); } catch (e) {} });
     }).catch(function () {
@@ -10971,6 +10986,50 @@
     return '<a class="home-event-banner" href="' + esc(b.link || "#") + '" target="_blank" rel="noopener noreferrer"><div class="heb-img"><img src="' + esc(b.img) + '" alt="' + esc(b.title || "当期活动") + '" loading="lazy"></div><div class="heb-info"><span>' + esc(b.subtitle || "当期活动") + '</span><h3>' + esc(b.title || "当期活动") + '</h3><em>查看当期活动资料 ↗</em></div></a>';
   }
   window.__EF_HOME_BANNER__ = homeBannerHTML;
+  var NAV_ICON_PATHS = {
+    home: '<path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/><path d="M10 19v-5h4v5"/>',
+    comps: '<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3 2.5-5 6-5s6 2 6 5"/><path d="M15 20c0-2.5 1.8-4 4-4 1.2 0 2.3.4 3 1.2"/>',
+    riic: '<path d="M3 20V9l6 3V9l6 3V6h6v14z"/><path d="M7 16h1m5 0h1m5 0h1"/>',
+    map: '<path d="M12 21s7-6 7-12a7 7 0 10-14 0c0 6 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>',
+    music: '<path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="16" r="2"/>',
+    outpost: '<path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6"/><path d="M4 20h16"/>',
+    charskills: '<path d="M13 3L5 13h6l-1 8 8-11h-6z"/>',
+    encyclopedia: '<path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v14"/>',
+    wiki: '<path d="M5 4h11l3 3v13H5z"/><path d="M8 9h8M8 13h8M8 17h5"/>',
+    blueprints: '<path d="M4 20L20 4"/><path d="M7 17l-3-3 6-6 3 3"/><path d="M14 10l3 3 3-3-3-3"/>',
+    inventory: '<path d="M4 7l8-4 8 4-8 4z"/><path d="M4 7v10l8 4 8-4V7"/><path d="M12 11v10"/>',
+    gacha: '<path d="M12 3l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.8 1-6.1L3.2 9.4l6.1-.9z"/>',
+    fun: '<circle cx="12" cy="12" r="9"/><path d="M8.5 14c1 1.5 2.2 2 3.5 2s2.5-.5 3.5-2"/><path d="M9 9h.01M15 9h.01"/>',
+    feedback: '<path d="M4 5h16v12H9l-5 4z"/><path d="M8 9h8M8 13h5"/>',
+    check: '<path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/><path d="M9 12l2 2 5-5"/>',
+    cost: '<circle cx="12" cy="12" r="8"/><path d="M9 8h4a3 3 0 010 6H9m0 0h5M9 8v8"/>',
+    mastery: '<path d="M12 4l2.3 4.7 5.2.8-3.8 3.7.9 5.2L12 16l-4.6 2.4.9-5.2L4.5 9.5l5.2-.8z"/>',
+    recruit: '<circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/><path d="M8 11h6M11 8v6"/>',
+    mat: '<path d="M5 19c0-8 5-13 14-14 0 9-5 14-14 14z"/><path d="M5 19l8-8"/>',
+    pull: '<path d="M4 8h16v4H4z"/><path d="M6 12v7h12v-7"/><path d="M12 8V5m0 0l3 2"/>',
+    data: '<path d="M4 20V4"/><path d="M4 20h16"/><path d="M8 16v-5m4 5V8m4 8v-3"/>',
+    voice: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0"/><path d="M12 18v3"/>',
+    stages: '<path d="M5 21V4"/><path d="M5 5h12l-2 4 2 4H5"/><path d="M8 9h6"/>',
+    story: '<path d="M5 4h10a3 3 0 013 3v13H8a3 3 0 00-3 3z"/><path d="M8 8h7M8 12h7"/>',
+    skins: '<path d="M8 4l4 2 4-2 4 4-3 3v9H7v-9L4 8z"/>',
+    gallery: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M4 18l5-5 4 4 3-3 4 4"/>',
+    encyclopedia2: '<path d="M4 5h6v14H4zM14 5h6v14h-6z"/><path d="M10 7l4 0M10 11h4M10 15h4"/>'
+  };
+  function navIconSVG(key) {
+    var p = NAV_ICON_PATHS[key] || NAV_ICON_PATHS.wiki;
+    return '<span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg></span>';
+  }
+  window.__EF_NAV_ICON__ = navIconSVG;
+  function enhanceNavIcons(root) {
+    if (!root) return;
+    var items = root.querySelectorAll(".nav-item");
+    for (var i = 0; i < items.length; i++) {
+      var b = items[i]; if (b.querySelector(".nav-ico")) continue;
+      var key = b.getAttribute("data-nav") || b.getAttribute("data-view") || (b.hasAttribute("data-feedback-open") ? "feedback" : "wiki");
+      b.insertAdjacentHTML("afterbegin", navIconSVG(key === "blueprints" ? "blueprints" : key === "outpost" ? "outpost" : key === "charskills" ? "charskills" : key === "encyclopedia" ? "encyclopedia" : key));
+    }
+  }
+  window.__EF_ENHANCE_NAV__ = enhanceNavIcons;
   function setGame(game) {
     if (game === "arknights") {
       captureEndfieldShell();
@@ -13276,6 +13335,7 @@
     }
     var homeStyle = t.closest("[data-home-style]");
     if (homeStyle) { openComps(homeStyle.getAttribute("data-home-style")); return; }
+    if (t.closest("[data-side-invite]")) { var invUrl = location.href; var doneInv = function () { showToast("邀请链接已复制，发送给好友即可"); }; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(invUrl).then(doneInv, function () { showToast("复制失败，请手动复制地址栏"); }); else { showToast("请手动复制地址栏链接分享给好友"); } return; }
     if (t.closest("[data-home-search]")) { var gsInp = document.getElementById("global-search"); if (gsInp) { var sb0 = document.getElementById("admin-sidebar"), ov0 = document.getElementById("nav-overlay"); if (sb0 && sb0.classList.contains("is-open")) { sb0.classList.remove("is-open"); if (ov0) ov0.classList.remove("is-open"); } gsInp.focus(); gsInp.scrollIntoView({ block: "center" }); } return; }
     var homeGo = t.closest("[data-home-go]");
     if (homeGo) {
@@ -14350,7 +14410,7 @@
   })();
   if (typeof MutationObserver !== "undefined") {
     var fxMO = new MutationObserver(function () { if (document.body && !document.body.dataset.fxPaused) fxSchedule(); });
-    document.addEventListener("DOMContentLoaded", function () { fxMO.observe(document.body, { childList: true, subtree: true }); fxSchedule(); });
+    document.addEventListener("DOMContentLoaded", function () { enhanceNavIcons(document.getElementById("site-nav")); enhanceNavIcons(document.getElementById("admin-sidebar")); fxMO.observe(document.body, { childList: true, subtree: true }); fxSchedule(); });
   }
   var AI_CONFIG_KEY = "ef_ai_config_v1";
   var aiHistory = [];
