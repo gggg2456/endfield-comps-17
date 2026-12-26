@@ -1649,7 +1649,7 @@
     if (ac) { arkCarIdx += (ac.getAttribute("data-ark-carousel") === "prev" ? -1 : 1); arkCarUpdate(); return; }
     var av = t.closest("[data-ark-view]");
     if (av) { A.view = av.getAttribute("data-ark-view"); showAll(); return; }
-    if (t.closest("[data-ark-login]")) { var br0 = window.__SKLAND_BRIDGE__; if (br0 && br0.openLogin) br0.openLogin(); return; }
+    if (t.closest("[data-ark-login]")) { if (typeof window.__EF_SITE_LOGGED_IN__ === "function" && !window.__EF_SITE_LOGGED_IN__()) { if (typeof window.__EF_OPEN_SITE_AUTH__ === "function") window.__EF_OPEN_SITE_AUTH__("register"); showToast("请先注册并登录站内账号，再同步森空岛"); return; } var br0 = window.__SKLAND_BRIDGE__; if (br0 && br0.openLogin) br0.openLogin(); return; }
     if (t.closest('[data-ark-act="gacha-refresh"]')) { render("gacha"); return; }
     if (t.closest('[data-ark-act="ark-home-refresh"]')) { loadArkHomeInfo(); return; }
     var q = t.closest("[data-ark-quick]"); if (q) { A.chatQ = q.getAttribute("data-ark-quick"); A.chat = assistantReply(A.chatQ, "assistant"); render(A.view); return; }

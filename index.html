@@ -1804,6 +1804,31 @@
   .side-bottom-link:hover{color:var(--text)}
   .side-bottom-link::before{content:"";width:12px;height:12px;border:1px solid currentColor;border-radius:3px;opacity:.7;flex:0 0 12px}
 
+
+  .legal-modal-box{max-width:860px!important;width:94vw;max-height:88vh;overflow:auto;padding:18px 20px}
+  .legal-modal-box h3{margin:0 0 4px}.legal-date{font:10px var(--mono);color:var(--dim);margin:0 0 12px}
+  .legal-modal-box h4{margin:14px 0 4px;font-size:12px;color:var(--accent)}
+  .legal-modal-box p{font-size:11px;line-height:1.85;color:var(--text2);margin:0}
+  .site-foot-legal{margin-top:6px}
+  .legal-link{background:transparent;border:0;padding:0;color:var(--dim);font:inherit;cursor:pointer;text-decoration:underline}
+  .legal-link:hover{color:var(--text)}
+
+
+  .sa-site{border:1px solid var(--line);background:var(--panel2);padding:6px 7px;margin-bottom:6px}
+  .sa-site .sa-state{font:10px var(--mono);color:var(--text2);margin-bottom:4px}
+  .sa-site-btns{display:flex;gap:4px;flex-wrap:wrap}
+  .sa-site-btns .side-account-btn{width:auto;flex:1 1 auto}
+  .site-auth-box{max-width:420px!important;width:92vw}
+  .site-auth-form{display:flex;flex-direction:column;gap:7px;margin-top:8px}
+  .site-auth-form label{display:flex;flex-direction:column;gap:3px;font:10px var(--mono);color:var(--dim)}
+  .site-auth-form input{background:var(--input-bg);border:1px solid var(--line);color:var(--text);padding:7px 8px;font:12px var(--mono);outline:none}
+  .site-auth-form .btn-ghost{align-self:flex-start;margin-top:4px}
+  .view.guest-lock{position:relative;max-height:560px;overflow:hidden}
+  .guest-gate{position:absolute;left:0;right:0;bottom:0;padding:70px 16px 18px;background:linear-gradient(180deg,rgba(8,10,12,0),var(--bg) 40%);display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;z-index:5}
+  html[data-theme="light"] .guest-gate{background:linear-gradient(180deg,rgba(255,255,255,0),#fff 40%)}
+  .guest-gate b{font-size:14px}.guest-gate p{margin:0;font-size:11px;color:var(--dim)}
+  .guest-gate .btn-ghost{margin-top:5px}
+
   /* ---------- reduced motion ---------- */
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.001ms !important;animation-delay:0ms !important;transition-duration:.001ms !important}
@@ -1864,6 +1889,8 @@
     <a class="side-bottom-link" href="https://afdian.com/" target="_blank" rel="noopener noreferrer" data-side-link="sponsor">赞助网站</a>
     <a class="side-bottom-link" href="https://github.com/gggg2456/endfield-comps-17/commits/main" target="_blank" rel="noopener noreferrer" data-side-link="changelog">更新日志</a>
     <button class="side-bottom-link" type="button" data-side-invite="1">邀请好友</button>
+    <button class="side-bottom-link" type="button" data-legal-open="terms">服务条款</button>
+    <button class="side-bottom-link" type="button" data-legal-open="privacy">隐私政策</button>
   </div>
 </aside>
 <header class="site-head">
@@ -1989,6 +2016,7 @@
   <p>图标：<a href="https://github.com/Moonholder/JASM-GameAssets" target="_blank" rel="noopener noreferrer">Moonholder/JASM-GameAssets</a>（社区提取，非官方素材）。配队资料：当前版本实战笔记整理，非官方结论，欢迎按自己 box 调整。</p>
   <p>配队来源：B站 / NGA / TapTap / 小黑盒 社区攻略（逐条见各配队 source 与日期）· 社区汇总，非官方结论。</p>
   <p>静态页面 · 数据在 <code>comps.json</code>；森空岛自动同步使用可选的代理后端。装备只收录资料或社区攻略明确给出的内容，其余标「待补」，不做推测。</p>
+  <p class="site-foot-legal"><button type="button" class="legal-link" data-legal-open="terms">服务条款</button> · <button type="button" class="legal-link" data-legal-open="privacy">隐私政策</button></p>
 </footer>
 
 <noscript><p style="padding:20px;color:#FFB4A8">本页需要 JavaScript 才能读取并展示 <code>comps.json</code>。</p></noscript>
@@ -10744,7 +10772,7 @@
     if (cb) efArkCbs.push(cb);
     if (efArkLoading) return;
     efArkLoading = true;
-    loadEfScript("arknights-data.js?v=20261225f").then(function () { return loadEfScript("arknights.js?v=20261226i"); }).then(function () {
+    loadEfScript("arknights-data.js?v=20261225f").then(function () { return loadEfScript("arknights.js?v=20261226j"); }).then(function () {
       efArkLoading = false; var cbs = efArkCbs.slice(); efArkCbs = [];
       cbs.forEach(function (f) { try { f(); } catch (e) {} });
     }).catch(function () {
@@ -11030,6 +11058,40 @@
     }
   }
   window.__EF_ENHANCE_NAV__ = enhanceNavIcons;
+  var LEGAL_TEXT = {
+    terms: { title: "服务条款", date: "版本与生效日期：2026-12-26", body: [
+      ["1. 服务说明", "本站（明日方舟 × 终末地 工具站）为非官方、非商业的社区工具，提供配队、基建排班、蓝图、地图、角色资料、语音索引与森空岛数据同步等辅助功能。本站与鹰角网络、森空岛、MAA 项目不存在隶属、代理、合作或背书关系。工具结果仅供游戏辅助参考，请自行核对。"] ,
+      ["2. 条款接受", "你可以不登录、不授权森空岛，直接使用无需登录的本地工具。使用森空岛扫码或凭证同步前，你需要分别同意本条款和本站隐私政策；政策版本变化后需要重新确认。"] ,
+      ["3. 站内账号与授权", "使用森空岛同步前必须先注册并登录本站账号（邮箱、昵称、密码；账号信息保存在当前浏览器本地）。你只能同步自己有权使用的森空岛账号和游戏角色。森空岛授权通过扫码或凭证导入完成，本站不会要求你输入鹰角账号密码或短信验证码。凭证等同森空岛登录权限，只能在本站凭证输入框提交，不要通过聊天、Issue、日志或其他公开渠道发送。请妥善保护凭证、设备和浏览器会话，在共享设备上及时退出并删除森空岛数据。"] ,
+      ["4. 使用规则", "不得利用本站侵入他人账号、绕过官方授权、批量滥用接口、破坏服务稳定性、传播违法内容，或用于侵犯他人合法权益的活动。出现明显滥用、安全风险或上游规则变化时，本站可以限制相关功能。"] ,
+      ["5. 第三方服务", "森空岛登录与同步依赖第三方网络和接口，同时受森空岛使用许可及服务协议、个人信息保护政策约束。上游接口、规则或可用性变化可能导致同步中断，本站无法承诺持续可用。AI 助理使用你自行填写的第三方 API，受相应服务商条款约束。"] ,
+      ["6. 结果与责任限制", "排班、效率、练度与资料建议由输入数据、游戏数据和公开资料整理生成，仅供游戏辅助参考；你应在调整游戏内设施、导入配置或据此操作前自行核对。对于测试功能中断、上游数据错误、设备故障或依据建议操作造成的间接损失，本站在法律允许范围内不承担超出合理范围的责任。"] ,
+      ["7. 服务变更与终止", "本站可能为修复安全问题、适配上游变化或结束测试而调整功能。涉及个人信息处理目的或授权范围的实质变化，会通过更新政策版本并重新取得同意后生效。你可以随时停止使用并删除全部森空岛数据与本地数据。"] ,
+      ["8. 联系与争议", "如对本条款有疑问，请通过项目问题反馈渠道联系我们。双方应先友好协商；协商不成的，按照适用法律处理。"] ,
+      ["第三方名称、商标及游戏素材", "本站涉及的公司名称、商号、商标、服务标志、产品名称及其他商业标识，其相关权利均归各自合法权利人所有；使用上述名称或标识仅用于识别、介绍和说明相关产品、服务和资料来源，不表示本站与相关权利人存在隶属、代理、合作、授权或背书关系。本站展示或引用的《明日方舟》《明日方舟：终末地》游戏图片、角色形象、动画、音频、游戏文本及其他素材，其著作权及相关权利归上海鹰角网络科技有限公司及其他相应权利人所有；涉及联动作品或第三方授权内容的，相关权利归其各自权利人所有。上述素材仅用于辅助展示、介绍和说明游戏资料及玩法；本站不主张取得其知识产权，注明来源或非商业目的不当然替代权利人的授权。"] ,
+      ["内容转载与来源", "除法律另有规定、内容另有许可声明或双方另有书面约定外，本站允许使用者为非商业目的转载、复制、发行、公开展示或传播本站依法享有权利或有权授权的原创说明、攻略、人工注释、图表与页面设计，但须在显著位置注明来源并附被引用具体页面的有效链接；不得删除、遮挡或篡改原有署名、版权声明及必要限定说明，不得使公众误认为相关内容由本站发布、审核或认可。本站有权授权的仅限自身有权处分的部分，不包含第三方游戏素材及他人作品。商业使用（出售、付费提供、收费课程/咨询、商业宣传、广告、付费会员等）须另行取得相关权利人的书面许可。"] ,
+      ["软件与源码", "本站页面代码、公开仓库内容及第三方依赖分别适用其自身许可或权利声明；源码公开不意味着全部组件、素材或服务均采用相同授权。第三方游戏素材与字体等分别适用其权利人许可。"]
+    ] },
+    privacy: { title: "隐私政策", date: "版本与生效日期：2026-12-26", body: [
+      ["1. 适用范围与运营者", "本政策适用于明日方舟 × 终末地 工具站。本站是非官方、非商业的社区工具，与鹰角网络、森空岛及游戏官方不存在隶属、代理或背书关系。本站不要求注册账号，也不收集邮箱或密码。你可以通过项目问题反馈渠道联系我们。"] ,
+      ["2. 本地保存的信息", "为保存使用偏好与访问控制，本站会在你的浏览器 localStorage / IndexedDB 中保存：站内账号（邮箱、昵称、密码哈希、创建时间）与登录会话、主题设置、本地 Box 勾选、手动排班、蓝图/天气/活动收藏与打卡、音乐选择与导入音频、角色语音偏好、AI 助理 API 设置、界面状态等。它们仅保存在本机浏览器，不上传本站服务器（森空岛同步、AI 请求等你主动触发的功能除外）。你可通过浏览器清除站点数据或页面清除本地数据功能删除。"] ,
+      ["3. 森空岛同步", "只有你主动扫码或导入凭证时，本站才会将凭证提交给森空岛同步后端，用于换取登录会话、同步账号基础信息、干员与武器 Box、基建/设施数据、抽卡记录及角色绑定信息。凭证仅用于上述同步与刷新，不会用于签到、发布、点赞或社区操作。凭证保存在同步后端的会话/记住登录存储中并在到期或你退出/删除数据后失效。我们不会把森空岛凭证写入页面日志或公开响应。同步得到的 Box 与设施数据按你的操作用于配队、排班、养成等工具页面，并可能保存在本机浏览器供离线使用。"] ,
+      ["3.1 访客访问限制", "未注册/未登录的访客仅能查看首页与有限内容，部分页面以访客遮罩限制浏览；注册并登录后解锁完整内容与森空岛同步。站内账号仅用于本站访问控制，不与森空岛账号绑定，也不替代森空岛授权。"] ,
+      ["4. 主动提供的内容", "你主动填写的 AI 助理 API Base URL、API Key、模型保存在本机浏览器，聊天请求由浏览器直接发送到你填写的第三方服务，本站服务器不经手；请勿在对话中发送账号凭证。你主动提交的反馈内容会发送到反馈渠道用于处理问题；请勿在公开反馈中填写敏感信息。"] ,
+      ["5. 日志与安全", "为保障接口安全与排查故障，同步后端可能短暂处理请求时间、路由、错误码、响应状态和网络地址等信息；不记录请求正文或登录凭证。本站不会出售你的个人信息，也不接入第三方广告或统计 SDK。"] ,
+      ["6. 第三方服务", "森空岛登录与同步需向森空岛及鹰角登录服务发送请求，并受其服务协议与隐私政策约束；AI 助理使用你自行选择的第三方 API，受其条款约束；音乐、图片等外链来自对应第三方站点。本站不对第三方服务的数据处理负责。"] ,
+      ["7. 你的选择与权利", "你可以不使用森空岛登录或 AI 助理，继续使用本地工具；可以随时退出森空岛账号、删除全部森空岛数据、清除浏览器本地数据。如需查询、更正或处理无法通过页面删除的信息，可通过项目反馈渠道联系我们。"] ,
+      ["8. 未成年人", "如果你属于法律规定的未成年人，请在监护人阅读并同意本政策后使用森空岛同步等功能；监护人可以联系我们删除相关数据。"] ,
+      ["9. 安全与变更", "本站采用 HTTPS、同源校验、限流、字段白名单和最小日志等措施降低风险；互联网服务无法保证绝对安全。如政策内容或处理目的发生实质变化，本站会更新版本并在下一次森空岛授权前重新取得同意。"] ,
+      ["去标识化与说明", "同步后端保存的会话标识、浏览器本地标识等用于维持登录与偏好，属于去标识化措施，不应理解为完全匿名。本站不会读取、保存或展示森空岛仓库物资，不会自动签到，也不会发布、点赞或操作社区内容。"]
+    ] }
+  };
+  function openLegalModal(kind) {
+    var L = LEGAL_TEXT[kind === "privacy" ? "privacy" : "terms"];
+    var m = document.getElementById("legal-modal"); if (!m) { m = document.createElement("div"); m.id = "legal-modal"; m.className = "modal"; document.body.appendChild(m); }
+    m.innerHTML = '<div class="modal-box legal-modal-box"><button class="modal-close" type="button" data-legal-close="1">关闭</button><h3>' + esc(L.title) + '</h3><p class="legal-date">' + esc(L.date) + '</p>' + L.body.map(function (x) { return '<h4>' + esc(x[0]) + '</h4><p>' + esc(x[1]) + '</p>'; }).join("") + '</div>';
+    m.hidden = false;
+  }
   function setGame(game) {
     if (game === "arknights") {
       captureEndfieldShell();
@@ -11833,6 +11895,7 @@
       } else {
         el.innerHTML = '<div class="sa-state">未登录</div><button class="side-account-btn" type="button" data-skland-action="start">账号登录 / 森空岛同步</button>' + modeBtn;
       }
+      el.insertAdjacentHTML("afterbegin", siteAccountBarHTML());
       return;
     }
     var synced = !!sklandState.account;
@@ -11843,7 +11906,69 @@
     } else {
       el.innerHTML = '<div class="sa-state">未登录</div><button class="side-account-btn" type="button" data-skland-action="start">账号登录 / 森空岛同步</button>' + modeBtn;
     }
+    el.insertAdjacentHTML("afterbegin", siteAccountBarHTML());
   }
+  var SITE_ACCOUNT_KEY = "ef_site_accounts_v1", SITE_SESSION_KEY = "ef_site_session_v1";
+  function siteAccounts() { try { return JSON.parse(localStorage.getItem(SITE_ACCOUNT_KEY) || "[]") || []; } catch (e) { return []; } }
+  function siteSession() { try { return JSON.parse(localStorage.getItem(SITE_SESSION_KEY) || "null"); } catch (e) { return null; } }
+  function siteLoggedIn() { var s = siteSession(); return !!(s && s.email); }
+  function siteCurrentAccount() { var s = siteSession(); if (!s) return null; var all = siteAccounts(); for (var i = 0; i < all.length; i++) if (all[i].email === s.email) return all[i]; return null; }
+  function siteHash(pw) { return fetch && crypto && crypto.subtle ? crypto.subtle.digest("SHA-256", new TextEncoder().encode("ef-site:" + pw)).then(function (b) { return Array.prototype.map.call(new Uint8Array(b), function (x) { return ("0" + x.toString(16)).slice(-2); }).join(""); }) : Promise.resolve("plain:" + pw); }
+  function siteAccountBarHTML() {
+    var acc = siteCurrentAccount();
+    if (acc) return '<div class="sa-site"><div class="sa-state">站内账号：' + esc(acc.nick || acc.email) + '</div><div class="sa-site-btns"><button class="side-account-btn" type="button" data-site-auth-open="logout">退出登录</button></div></div>';
+    return '<div class="sa-site"><div class="sa-state">访客模式 · 仅可查看部分内容</div><div class="sa-site-btns"><button class="side-account-btn" type="button" data-site-auth-open="register">注册账号</button><button class="side-account-btn" type="button" data-site-auth-open="login">登录</button></div></div>';
+  }
+  function openSiteAuth(mode) {
+    if (mode === "logout") { try { localStorage.removeItem(SITE_SESSION_KEY); } catch (e) {} renderSidebarAccount(); applyGuestGate(); showToast("已退出站内账号"); return; }
+    var m = document.getElementById("site-auth-modal"); if (!m) { m = document.createElement("div"); m.id = "site-auth-modal"; m.className = "modal"; document.body.appendChild(m); }
+    var tab = mode === "login" ? "login" : "register";
+    m.innerHTML = '<div class="modal-box site-auth-box"><button class="modal-close" type="button" data-site-auth-close="1">关闭</button><h3>站内账号</h3><p class="plan-note">注册并登录站内账号后，才能使用森空岛同步并查看完整内容。账号信息仅保存在本机浏览器，不会上传服务器。</p>' +
+      '<div class="story-tabs"><button class="btn-ghost' + (tab === "register" ? " is-active" : "") + '" type="button" data-site-auth-tab="register">注册</button><button class="btn-ghost' + (tab === "login" ? " is-active" : "") + '" type="button" data-site-auth-tab="login">登录</button></div>' +
+      '<div class="site-auth-form"><label>邮箱<input id="site-auth-email" type="email" placeholder="name@example.com" autocomplete="email"></label><label>昵称<input id="site-auth-nick" type="text" placeholder="显示昵称" autocomplete="nickname"></label><label>密码<input id="site-auth-pw" type="password" placeholder="至少 6 位" autocomplete="current-password"></label><button class="btn-ghost" type="button" data-site-auth-submit="' + tab + '">' + (tab === "register" ? "注册并登录" : "登录") + '</button></div>' +
+      '<p class="ark-note">账号仅用于本站访问控制；森空岛同步仍需要你另行扫码或授权。</p></div>';
+    m.hidden = false;
+  }
+  function submitSiteAuth(mode) {
+    var email = (document.getElementById("site-auth-email").value || "").trim().toLowerCase();
+    var nick = (document.getElementById("site-auth-nick").value || "").trim();
+    var pw = document.getElementById("site-auth-pw").value || "";
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { showToast("请输入有效邮箱"); return; }
+    if (pw.length < 6) { showToast("密码至少 6 位"); return; }
+    siteHash(pw).then(function (h) {
+      var all = siteAccounts();
+      if (mode === "register") {
+        if (all.some(function (a) { return a.email === email; })) { showToast("该邮箱已注册，请直接登录"); return; }
+        all.push({ email: email, nick: nick || email.split("@")[0], pass: h, at: Date.now() });
+        try { localStorage.setItem(SITE_ACCOUNT_KEY, JSON.stringify(all)); } catch (e) {}
+      } else {
+        var acc = all.filter(function (a) { return a.email === email; })[0];
+        if (!acc || acc.pass !== h) { showToast("邮箱或密码错误"); return; }
+        nick = acc.nick;
+      }
+      try { localStorage.setItem(SITE_SESSION_KEY, JSON.stringify({ email: email, at: Date.now() })); } catch (e) {}
+      var m = document.getElementById("site-auth-modal"); if (m) m.hidden = true;
+      renderSidebarAccount(); applyGuestGate(); showToast("已登录：" + (nick || email));
+    });
+  }
+  var GUEST_RESTRICTED = ["comps","riic","riicreport","blueprints","inventory","gacha","fun","charskills","encyclopedia","outpost","map","wiki","chars","arch","healthcheck"];
+  function applyGuestGate() {
+    var logged = siteLoggedIn();
+    var views = document.querySelectorAll("#main > .view");
+    for (var i = 0; i < views.length; i++) {
+      var v = views[i]; var id = (v.id || "").replace(/^view-/, "");
+      var old = v.querySelector(":scope > .guest-gate"); if (old) old.parentNode.removeChild(old);
+      v.classList.remove("guest-lock");
+      if (logged || v.hidden || id === "portal" || id === "home" || id === "ark-home") continue;
+      v.classList.add("guest-lock");
+      var g = document.createElement("div"); g.className = "guest-gate"; g.innerHTML = '<b>访客仅可查看部分内容</b><p>注册并登录站内账号后，查看完整内容并解锁森空岛同步</p><button class="btn-ghost" type="button" data-site-auth-open="register">注册 / 登录</button>';
+      v.appendChild(g);
+    }
+  }
+  window.__EF_APPLY_GUEST_GATE__ = applyGuestGate;
+  window.__EF_OPEN_SITE_AUTH__ = openSiteAuth;
+  window.__EF_SITE_LOGGED_IN__ = siteLoggedIn;
+  setInterval(function () { try { applyGuestGate(); } catch (e) {} }, 1200);
   function sklandPanelHTML() {
     var a = sklandState.account;
     var fixed = '<p class="plan-note">森空岛仅同步账号基础信息、干员与已装备武器；理智、材料、基质与资源库存接口不提供，不在同步范围</p>';
@@ -12086,6 +12211,7 @@
     if (el) el.textContent = "";
   }
   function sklandStartQr() {
+    if (!siteLoggedIn()) { openSiteAuth("register"); showToast("请先注册并登录站内账号，再同步森空岛"); return; }
     if (!sklandRequireAgree()) return;
     if (!sklandConfigured()) { sklandSetStatus(sklandNeutralConnectMsg(), false); var w0 = document.getElementById("skland-qr-wrap"); if (w0) w0.textContent = sklandNeutralConnectMsg(); return; }
     sklandNewFlowSid();
@@ -13335,6 +13461,12 @@
     }
     var homeStyle = t.closest("[data-home-style]");
     if (homeStyle) { openComps(homeStyle.getAttribute("data-home-style")); return; }
+    if (t.closest("[data-legal-open]")) { openLegalModal(t.closest("[data-legal-open]").getAttribute("data-legal-open")); return; }
+    if (t.closest("[data-legal-close]")) { var lm = document.getElementById("legal-modal"); if (lm) lm.hidden = true; return; }
+    var sao = t.closest("[data-site-auth-open]"); if (sao) { openSiteAuth(sao.getAttribute("data-site-auth-open")); return; }
+    if (t.closest("[data-site-auth-close]")) { var sam = document.getElementById("site-auth-modal"); if (sam) sam.hidden = true; return; }
+    var sat = t.closest("[data-site-auth-tab]"); if (sat) { var tb = sat.getAttribute("data-site-auth-tab"); var em = document.getElementById("site-auth-email"), nk = document.getElementById("site-auth-nick"), pw = document.getElementById("site-auth-pw"); var vals = [em ? em.value : "", nk ? nk.value : "", pw ? pw.value : ""]; openSiteAuth(tb); var em2 = document.getElementById("site-auth-email"), nk2 = document.getElementById("site-auth-nick"), pw2 = document.getElementById("site-auth-pw"); if (em2) em2.value = vals[0]; if (nk2) nk2.value = vals[1]; if (pw2) pw2.value = vals[2]; return; }
+    var sas = t.closest("[data-site-auth-submit]"); if (sas) { submitSiteAuth(sas.getAttribute("data-site-auth-submit")); return; }
     if (t.closest("[data-side-invite]")) { var invUrl = location.href; var doneInv = function () { showToast("邀请链接已复制，发送给好友即可"); }; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(invUrl).then(doneInv, function () { showToast("复制失败，请手动复制地址栏"); }); else { showToast("请手动复制地址栏链接分享给好友"); } return; }
     if (t.closest("[data-home-search]")) { var gsInp = document.getElementById("global-search"); if (gsInp) { var sb0 = document.getElementById("admin-sidebar"), ov0 = document.getElementById("nav-overlay"); if (sb0 && sb0.classList.contains("is-open")) { sb0.classList.remove("is-open"); if (ov0) ov0.classList.remove("is-open"); } gsInp.focus(); gsInp.scrollIntoView({ block: "center" }); } return; }
     var homeGo = t.closest("[data-home-go]");
@@ -13367,6 +13499,8 @@
     }
 
     var sklandAct = t.closest("[data-skland-action]");
+    if (sklandAct && !/^(clear|forget)$/.test(sklandAct.getAttribute("data-skland-action") || "") && !siteLoggedIn()) { openSiteAuth("register"); showToast("请先注册并登录站内账号，再同步森空岛"); return; }
+    if (t.closest("[data-ark-login]") && !siteLoggedIn()) { openSiteAuth("register"); showToast("请先注册并登录站内账号，再同步森空岛"); return; }
     if (sklandAct) {
       var sa = sklandAct.getAttribute("data-skland-action");
       if (sa === "start" || sa === "resync" || sa === "login") { openSklandModal(); return; }
