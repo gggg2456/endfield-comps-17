@@ -1721,6 +1721,37 @@
   .ency-desc{margin:10px 0;font-size:12px;line-height:1.75;color:var(--text2);white-space:pre-wrap}
   @media (max-width:679px){.ency-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ency-img{height:96px}}
 
+
+  .home-event-banner{display:flex;align-items:stretch;gap:0;border:1px solid var(--line-strong);background:var(--panel);text-decoration:none;color:var(--text);overflow:hidden;margin:0 0 12px}
+  .home-event-banner:hover{border-color:var(--accent)}
+  .heb-img{flex:1 1 62%;min-height:130px;max-height:210px;background:var(--panel2);overflow:hidden;display:flex;align-items:center;justify-content:center}
+  .heb-img img{width:100%;height:100%;object-fit:cover;display:block}
+  .heb-info{flex:1 1 38%;padding:12px 14px;display:flex;flex-direction:column;justify-content:center;gap:5px;min-width:180px}
+  .heb-info span{font:10px var(--mono);color:var(--accent);letter-spacing:.08em}
+  .heb-info h3{margin:0;font-size:18px}
+  .heb-info em{font:11px var(--mono);color:var(--dim);font-style:normal}
+  @media (max-width:679px){.home-event-banner{flex-direction:column}.heb-img{flex:none;min-height:120px;max-height:180px}.heb-info{flex:none;padding:9px 11px}.heb-info h3{font-size:15px}}
+  .stage-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+  .stage-card{border:1px solid var(--line);background:var(--panel);padding:10px;display:flex;flex-direction:column;gap:6px}
+  .stage-head{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+  .stage-head b{font-size:14px}.stage-code{font:10px var(--mono);color:var(--accent)}
+  .stage-desc{font-size:11px;color:var(--muted);line-height:1.6;margin:0}
+  .stage-enemies{display:flex;flex-wrap:wrap;gap:5px}
+  .stage-enemy{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);background:var(--panel2);padding:2px 5px 2px 2px;font:10px var(--mono);color:var(--text2);cursor:pointer}
+  .stage-enemy img{width:26px;height:26px;object-fit:contain;background:var(--bg)}
+  .story-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+  .story-box{border:1px solid var(--line);background:var(--panel);padding:12px;min-height:260px}
+  .story-text{white-space:pre-wrap;font-size:12px;line-height:1.85;color:var(--text2);max-height:65vh;overflow:auto}
+  .story-stage{display:flex;gap:12px;align-items:flex-start;min-height:180px}
+  .story-ava{flex:0 0 96px;width:96px;height:96px;border:1px solid var(--line-strong);background:var(--panel2);display:flex;align-items:center;justify-content:center;overflow:hidden;font:700 28px var(--mono);color:var(--accent)}
+  .story-ava img{width:100%;height:100%;object-fit:cover;display:block}
+  .story-main{flex:1 1 auto;min-width:0}
+  .story-speaker{font:700 12px var(--mono);color:var(--accent);margin-bottom:4px}
+  .story-line{font-size:14px;line-height:1.85;color:var(--text);white-space:pre-wrap;min-height:70px}
+  .story-controls{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;align-items:center}
+  .story-progress{font:10px var(--mono);color:var(--dim);margin-left:auto}
+  @media (max-width:679px){.story-ava{flex:0 0 64px;width:64px;height:64px}}
+
   /* ---------- reduced motion ---------- */
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.001ms !important;animation-delay:0ms !important;transition-duration:.001ms !important}
@@ -9468,6 +9499,7 @@
 <script src="vendor/html2canvas.min.js" defer></script>
 <script src="vendor/qrcode.js"></script>
 
+<script src="home-banner-data.js?v=20261226c"></script>
 <script>
 (function () {
   "use strict";
@@ -10477,7 +10509,7 @@
     try { ownWeaponsN = (JSON.parse(localStorage.getItem("endfield_owned_weapons") || "[]") || []).length; } catch (e) {}
     var candN = 0;
     try { candN = (JSON.parse(localStorage.getItem("ef_blueprint_candidates") || "[]") || []).length; } catch (e) {}
-    var html = '<div class="home-hero">' +
+    var html = homeBannerHTML("endfield") + '<div class="home-hero">' +
       '<h1>终末地 配队与基建工具（社区整理版）</h1>' +
       '<p class="home-sub">静态网页｜数据随打包构建更新｜蓝图与排班离线可用</p>' +
       '<p class="home-meta">社区整理 · 数据更新时间：<code>' + esc(buildTime) + '</code></p>' +
@@ -10887,6 +10919,11 @@
     if (t.closest("[data-greet-close]")) { hideGreeting(); return; }
     if (t.closest("[data-greet-speak]")) { speakGreeting(); return; }
   }, true);
+  function homeBannerHTML(game) {
+    var b = (window.__HOME_BANNERS__ || {})[game]; if (!b) return "";
+    return '<a class="home-event-banner" href="' + esc(b.link || "#") + '" target="_blank" rel="noopener noreferrer"><div class="heb-img"><img src="' + esc(b.img) + '" alt="' + esc(b.title || "当期活动") + '" loading="lazy"></div><div class="heb-info"><span>' + esc(b.subtitle || "当期活动") + '</span><h3>' + esc(b.title || "当期活动") + '</h3><em>查看当期活动资料 ↗</em></div></a>';
+  }
+  window.__EF_HOME_BANNER__ = homeBannerHTML;
   function setGame(game) {
     if (game === "arknights") {
       captureEndfieldShell();

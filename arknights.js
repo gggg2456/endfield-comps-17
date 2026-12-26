@@ -14,7 +14,7 @@
     schedule: null, manual: { rooms: {} }, plan: [], stock: {}, chat: "", krooster: "", gacha: null,
     calcRooms: null, calcSlot: null, pickQ: "", calcCleared: false, arkOps: null, arkOpsLoading: false, arkOpsTried: false,
     matTab: "stage", matItem: "30012", galleryGroup: "all", galleryType: "all", galleryLiveTried: false, galleryLiveMsg: "", galleryQ: "", galleryLimit: 48, galleryOpen: null, packStore: null, packStoreLoading: false, packStoreTried: false, packScope: "active", packQ: "", matCostOp: "", matCostKind: "精二", matCostStar: "all", matQ: "", shopPrice: "", shopQty: "1",
-    masteryTarget: "", masteryBonus: 0, masteryProf: "all", masteryRar: "all", encyQ: "", encyLevel: "all", encyLimit: 60, riicView: "grid", riicSearch: "", funTab: "chars", funQ: "", funProf: "all", funBondType: "all", funTier: "all", funStratType: "general", funPersonal: null, funPersonalLoading: false, funPersonalError: "", funPersonalTried: false, funUid: "", funPersonalName: "", actStore: (ECON.activityStore || []), actStoreUpdated: "", actStoreLoading: false, actStoreFetched: false,
+    masteryTarget: "", masteryBonus: 0, masteryProf: "all", masteryRar: "all", encyQ: "", encyLevel: "all", encyLimit: 60, stageGroup: "all", storyId: "", storyMode: "text", storyLine: 0, storyTyped: "", riicView: "grid", riicSearch: "", funTab: "chars", funQ: "", funProf: "all", funBondType: "all", funTier: "all", funStratType: "general", funPersonal: null, funPersonalLoading: false, funPersonalError: "", funPersonalTried: false, funUid: "", funPersonalName: "", actStore: (ECON.activityStore || []), actStoreUpdated: "", actStoreLoading: false, actStoreFetched: false,
     pull: { jade: 0, originite: 0, single: 0, ten: 0, weekly: 0, weeks: 0, pity: 0 }
   };
   var LAYOUTS = { "243": { mfg: 2, trade: 4, power: 3 }, "153": { mfg: 1, trade: 5, power: 3 }, "252": { mfg: 2, trade: 5, power: 2 }, "333": { mfg: 3, trade: 3, power: 3 }, "342": { mfg: 3, trade: 4, power: 2 }, "423": { mfg: 4, trade: 2, power: 3 } };
@@ -244,7 +244,8 @@
     var mods = '<h3 class="home-sec">常用模块</h3><div class="home-quick">' + [["riic", "基建排班"], ["cost", "养成计算"], ["check", "账号体检"], ["recruit", "公招计算"], ["wiki", "技能Wiki"]].map(function (x) { return '<button class="home-quick-card" type="button" data-ark-view="' + x[0] + '"><b>' + x[1] + '</b><span>点击进入</span></button>'; }).join("") + '</div>';
     if (logged) setTimeout(loadArkHomeInfo, 0);
     var live = (window.__LIVE_WIDGET__ && window.__LIVE_WIDGET__.html) ? window.__LIVE_WIDGET__.html("arknights") : "";
-    return head + '<div id="ark-live">' + live + '</div>' + carousel + info + mods;
+    var hb = (typeof window.__EF_HOME_BANNER__ === "function") ? window.__EF_HOME_BANNER__("arknights") : "";
+    return hb + head + '<div id="ark-live">' + live + '</div>' + carousel + info + mods;
   };
   function loadArkHomeInfo() {
     var box = document.getElementById("ark-home-info"); if (!box) return;
@@ -1366,6 +1367,58 @@
     m.innerHTML = '<div class="modal-box ency-modal-box"><button class="modal-close" type="button" data-ark-ency-close="1">关闭</button><h3>' + esc(x.name) + '</h3><div class="ency-big"><img src="' + esc(img) + '" alt="' + esc(x.name) + '" onerror="this.style.display=\'none\'"></div><div class="ency-desc"><b>编号：</b>' + esc(x.index || "—") + ' · <b>地位：</b>' + esc(lvLabel[x.level] || x.level || "—") + (x.damage && x.damage.length ? ' · <b>伤害类型：</b>' + esc(x.damage.join(" / ")) : "") + '\n\n' + esc(x.desc || "") + (x.ability ? '\n\n<b>能力：</b>' + esc(x.ability) : "") + '</div></div>';
     m.hidden = false;
   }
+  var arkStageLoading = false, arkStoryLoading = false;
+  function loadArkStageData() {
+    if (window.__ARK_STAGES__ || arkStageLoading) return; arkStageLoading = true;
+    var sc = document.createElement("script"); sc.src = "arknights-stage-data.js?v=20261226c";
+    sc.onload = function () { arkStageLoading = false; if (A.view === "stages") render("stages"); };
+    sc.onerror = function () { arkStageLoading = false; if (A.view === "stages") render("stages"); };
+    document.body.appendChild(sc);
+  }
+  function loadArkStoryData() {
+    if (window.__ARK_STORY__ || arkStoryLoading) return; arkStoryLoading = true;
+    var sc = document.createElement("script"); sc.src = "arknights-story-data.js?v=20261226c";
+    sc.onload = function () { arkStoryLoading = false; if (A.view === "story") render("story"); };
+    sc.onerror = function () { arkStoryLoading = false; if (A.view === "story") render("story"); };
+    document.body.appendChild(sc);
+  }
+  function stageEnemyModal(id, name, img) {
+    var m = document.getElementById("ark-stage-enemy-modal"); if (!m) { m = document.createElement("div"); m.id = "ark-stage-enemy-modal"; m.className = "modal"; document.body.appendChild(m); }
+    m.innerHTML = '<div class="modal-box ency-modal-box"><button class="modal-close" type="button" data-ark-stage-enemy-close="1">关闭</button><h3>' + esc(name) + '</h3><div class="ency-big"><img src="' + esc(img) + '" alt="' + esc(name) + '" onerror="this.style.display=\'none\'"></div><div class="ark-toolbar"><a class="btn-ghost" href="https://wiki.biligame.com/arknights/' + encodeURIComponent(name) + '" target="_blank" rel="noopener noreferrer">查看 Wiki 页面 ↗</a><button class="btn-ghost" type="button" data-ark-stage-enemy-close="1">关闭</button></div></div>';
+    m.hidden = false;
+  }
+  R.stages = function () {
+    if (!window.__ARK_STAGES__) { loadArkStageData(); return '<div class="ark-head"><h2>关卡</h2><span class="arch-en">STAGES</span></div><div class="ark-card">正在加载最新关卡与敌人数据…</div>'; }
+    var D = window.__ARK_STAGES__; var all = D.stages || []; var grp = A.stageGroup || "all";
+    var list = all.filter(function (x) { return grp === "all" || x.group === grp; });
+    var groups = ["all", "主线", "活动剧情"];
+    var cards = list.map(function (x) {
+      var ens = (x.enemies || []).map(function (e) { return '<button class="stage-enemy" type="button" data-ark-stage-enemy="' + esc(e.id + "|" + e.name + "|" + e.img) + '"><img loading="lazy" src="' + esc(e.img) + '" alt="' + esc(e.name) + '" onerror="this.style.display=\'none\'"><span>' + esc(e.name) + '</span></button>'; }).join("");
+      return '<article class="stage-card"><div class="stage-head"><span class="stage-code">' + esc(x.code || "") + '</span><b>' + esc(x.name || "") + '</b><span class="ark-muted">' + esc(x.group || "") + '</span></div><p class="stage-desc">' + esc(x.desc || "") + '</p><div class="stage-enemies">' + (ens || '<span class="ark-muted">该关卡无敌人记录</span>') + '</div></article>';
+    }).join("");
+    return '<div class="ark-head"><h2>关卡</h2><span class="arch-en">STAGES & ENEMIES</span></div>' +
+      '<p class="plan-note">最新主线与活动关卡：展示关卡编号、名称、说明以及该关卡出场的敌人（含敌人图片）；数据来自 PRTS stage_table / enemy_handbook 与关卡文件，支持按主线/活动筛选。</p>' +
+      '<div class="ark-toolbar">' + groups.map(function (g) { var n = g === "all" ? all.length : all.filter(function (x) { return x.group === g; }).length; return '<button class="btn-ghost' + (grp === g ? " is-active" : "") + '" type="button" data-ark-stage-group="' + g + '">' + (g === "all" ? "全部" : g) + '（' + n + '）</button>'; }).join("") + '<span class="ark-muted">共 ' + list.length + ' 个关卡</span></div>' +
+      '<div class="stage-grid">' + cards + '</div>' +
+      '<p class="ark-note">来源：' + esc(D.source || "") + ' · 更新 ' + esc(D.generated || "") + '；关卡图片暂以敌人图鉴与活动资料为主，点击敌人查看大图与 Wiki 页面。</p>';
+  };
+  R.story = function () {
+    if (!window.__ARK_STORY__) { loadArkStoryData(); return '<div class="ark-head"><h2>剧情</h2><span class="arch-en">STORY</span></div><div class="ark-card">正在加载剧情数据…</div>'; }
+    var D = window.__ARK_STORY__; var stories = D.stories || [];
+    if (!A.storyId || !stories.some(function (s) { return s.id === A.storyId; })) A.storyId = stories[0] && stories[0].id;
+    var st = stories.filter(function (s) { return s.id === A.storyId; })[0] || stories[0]; if (!st) return '<div class="ark-card">暂无剧情数据</div>';
+    var lines = st.lines || []; var mode = A.storyMode || "text"; var idx = Math.max(0, Math.min(lines.length - 1, Number(A.storyLine) || 0)); var cur = lines[idx] || { n: "", t: "" };
+    var tabs = '<div class="story-tabs">' + stories.map(function (x) { return '<button class="btn-ghost' + (x.id === st.id ? " is-active" : "") + '" type="button" data-ark-story-id="' + esc(x.id) + '">' + esc(x.group + " · " + x.title) + '</button>'; }).join("") + '</div>';
+    var modeTabs = '<div class="ink-tabs story-tabs"><button class="btn-ghost' + (mode === "text" ? " is-active" : "") + '" type="button" data-ark-story-mode="text">文字模式</button><button class="btn-ghost' + (mode === "anim" ? " is-active" : "") + '" type="button" data-ark-story-mode="anim">动画模式</button></div>';
+    if (mode === "text") {
+      var txt = lines.map(function (l) { return l.n + "：" + l.t; }).join("\n\n");
+      return '<div class="ark-head"><h2>剧情</h2><span class="arch-en">STORY</span></div><p class="plan-note">主线与活动剧情脚本，支持文字模式与动画模式切换；文字来自公开剧情数据。共 ' + stories.length + ' 篇。</p>' + tabs + modeTabs + '<div class="story-box"><div class="ink-meta">' + esc(st.group + " · " + st.title + " · " + lines.length + " 句") + '</div><div class="story-text">' + esc(txt) + '</div></div>';
+    }
+    var o = BY[cur.n] || (OPS.find(function (x) { return x.name === cur.n; })) || null; var ava = o && o.avatar ? '<img src="' + esc(o.avatar) + '" alt="" onerror="this.style.display=\'none\'">' : esc((cur.n || "？").slice(0, 1));
+    var typed = A.storyTyped || ""; var display = typed.length ? typed : "";
+    return '<div class="ark-head"><h2>剧情</h2><span class="arch-en">STORY</span></div><p class="plan-note">动画模式：按游戏对话逐句播放（打字机 + 干员头像）；点击「下一句」或「自动播放」继续。文字来自公开剧情脚本，头像取已收录干员资源。</p>' + tabs + modeTabs +
+      '<div class="story-box"><div class="ink-meta">' + esc(st.group + " · " + st.title) + '</div><div class="story-stage"><div class="story-ava">' + ava + '</div><div class="story-main"><div class="story-speaker">' + esc(cur.n || "旁白") + '</div><div class="story-line" id="ark-story-line">' + esc(typed || cur.t) + '</div><div class="story-controls"><button class="btn-ghost" type="button" data-ark-story-prev="1">‹ 上一句</button><button class="btn-ghost" type="button" data-ark-story-next="1">下一句 ›</button><button class="btn-ghost" type="button" data-ark-story-auto="1">自动播放</button><button class="btn-ghost" type="button" data-ark-story-skip="1">显示整句</button><span class="story-progress">' + (idx + 1) + ' / ' + lines.length + '</span></div></div></div></div>';
+  };
   var ARK_MUSIC_ITEMS = [
     { title: "《明日方舟》EP - December Will Shine", bv: "BV1T6S4zeEfK", date: "2026-12-24", tag: "官方 EP" },
     { title: "《明日方舟》EP - 午夜钟敲十三下", bv: "BV16f1izBEZq", date: "2026-12-02", tag: "官方 EP" },
@@ -1478,7 +1531,7 @@
   var VIEWS = [
     ["home", "首页"], ["riic", "基建排班"],
     ["check", "账号体检"], ["cost", "养成计算"], ["mastery", "专精规划"],
-    ["recruit", "公招计算"], ["wiki", "技能Wiki"], ["mat", "材料收益"], ["pull", "攒抽计算器"], ["data", "数据工具"], ["gacha", "抽卡分析"], ["fun", "趣味数据"], ["music", "音乐"], ["voice", "语音"], ["gallery", "插图册"], ["encyclopedia", "百科全书"]
+    ["recruit", "公招计算"], ["wiki", "技能Wiki"], ["mat", "材料收益"], ["pull", "攒抽计算器"], ["data", "数据工具"], ["gacha", "抽卡分析"], ["fun", "趣味数据"], ["music", "音乐"], ["voice", "语音"], ["gallery", "插图册"], ["encyclopedia", "百科全书"], ["stages", "关卡"], ["story", "剧情"]
   ];
   function ensure() {
     var main = document.getElementById("main"); if (!main) return;
@@ -1487,7 +1540,7 @@
       nav = document.createElement("nav"); nav.id = "ark-nav"; nav.className = "site-nav ark-nav"; nav.hidden = true; nav.setAttribute("aria-label", "明日方舟导航");
       nav.innerHTML = '<button class="nav-item" type="button" data-ark-view="home">首页</button><div class="ark-nav-group">基建</div>' + ["riic"].map(function (k) { return '<button class="nav-item" type="button" data-ark-view="' + k + '">' + labelOf(k) + '</button>'; }).join("") +
         '<div class="ark-nav-group">养成</div>' + ["check", "cost", "mastery"].map(function (k) { return '<button class="nav-item" type="button" data-ark-view="' + k + '">' + labelOf(k) + '</button>'; }).join("") +
-        '<div class="ark-nav-group">工具</div>' + ["recruit", "wiki", "mat", "pull", "data", "gacha", "fun", "music", "voice", "gallery", "encyclopedia"].map(function (k) { return '<button class="nav-item" type="button" data-ark-view="' + k + '">' + labelOf(k) + '</button>'; }).join("");
+        '<div class="ark-nav-group">工具</div>' + ["recruit", "wiki", "mat", "pull", "data", "gacha", "fun", "music", "voice", "gallery", "encyclopedia", "stages", "story"].map(function (k) { return '<button class="nav-item" type="button" data-ark-view="' + k + '">' + labelOf(k) + '</button>'; }).join("");
       var siteNav = document.getElementById("site-nav"); if (siteNav && siteNav.parentNode) siteNav.parentNode.insertBefore(nav, siteNav.nextSibling); else (document.getElementById("admin-sidebar") || document.body).appendChild(nav);
     }
     VIEWS.forEach(function (v) {
@@ -1559,6 +1612,15 @@
     if (t.closest("[data-ark-gallery-type]")) { A.galleryType = t.closest("[data-ark-gallery-type]").getAttribute("data-ark-gallery-type") || "all"; A.galleryGroup = "all"; A.galleryLimit = 48; render("gallery"); return; }
     if (t.closest("[data-ark-gallery-refresh]")) { A.galleryLiveMsg = ""; A.galleryLiveTried = false; showToast("正在尝试从 PRTS 实时同步最新插图…"); fetchPrtsGallery(true); loadArkGalleryData(null, true); setTimeout(function () { if (A.view === "gallery") render("gallery"); }, 1200); return; }
     if (t.closest("[data-ark-gallery-more]")) { A.galleryLimit = (Number(A.galleryLimit) || 48) + 48; render("gallery"); return; }
+    var stg = t.closest("[data-ark-stage-group]"); if (stg) { A.stageGroup = stg.getAttribute("data-ark-stage-group") || "all"; render("stages"); return; }
+    var ste = t.closest("[data-ark-stage-enemy]"); if (ste) { var sp = String(ste.getAttribute("data-ark-stage-enemy")).split("|"); stageEnemyModal(sp[0], sp[1], sp[2]); return; }
+    if (t.closest("[data-ark-stage-enemy-close]")) { var sem = document.getElementById("ark-stage-enemy-modal"); if (sem) sem.hidden = true; return; }
+    var sbid = t.closest("[data-ark-story-id]"); if (sbid) { A.storyId = sbid.getAttribute("data-ark-story-id"); A.storyLine = 0; A.storyTyped = ""; render("story"); return; }
+    var sbm = t.closest("[data-ark-story-mode]"); if (sbm) { A.storyMode = sbm.getAttribute("data-ark-story-mode") === "anim" ? "anim" : "text"; A.storyLine = 0; A.storyTyped = ""; render("story"); return; }
+    var sbn = t.closest("[data-ark-story-next]"); if (sbn) { A.storyLine = (Number(A.storyLine) || 0) + 1; A.storyTyped = ""; render("story"); return; }
+    var sbp = t.closest("[data-ark-story-prev]"); if (sbp) { A.storyLine = Math.max(0, (Number(A.storyLine) || 0) - 1); A.storyTyped = ""; render("story"); return; }
+    var sbs = t.closest("[data-ark-story-skip]"); if (sbs) { A.storyTyped = ""; var stt = window.__ARK_STORY__ && (window.__ARK_STORY__.stories || []).filter(function (x) { return x.id === A.storyId; })[0]; var ln = stt && stt.lines[Number(A.storyLine) || 0]; if (ln) { var le = document.getElementById("ark-story-line"); if (le) le.textContent = ln.t; } return; }
+    var sba = t.closest("[data-ark-story-auto]"); if (sba) { A.storyAuto = !A.storyAuto; if (A.storyAuto) { if (!window.__arkStoryAutoTimer) window.__arkStoryAutoTimer = setInterval(function () { if (A.view !== "story" || !A.storyAuto) { clearInterval(window.__arkStoryAutoTimer); window.__arkStoryAutoTimer = null; return; } A.storyLine = (Number(A.storyLine) || 0) + 1; A.storyTyped = ""; render("story"); }, 2400); } else if (window.__arkStoryAutoTimer) { clearInterval(window.__arkStoryAutoTimer); window.__arkStoryAutoTimer = null; } render("story"); return; }
     var amEncy = t.closest("[data-ark-ency]"); if (amEncy) { openArkEnemyModal(amEncy.getAttribute("data-ark-ency")); return; }
     if (t.closest("[data-ark-ency-close]")) { var aem = document.getElementById("ark-ency-modal"); if (aem) aem.hidden = true; return; }
     if (t.closest("[data-ark-ency-more]")) { A.encyLimit = (Number(A.encyLimit) || 60) + 60; render("encyclopedia"); return; }
