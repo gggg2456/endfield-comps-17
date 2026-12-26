@@ -1945,6 +1945,13 @@
 
   body.hide-sponsor #sponsor-section{display:none!important}
 
+
+  .sponsor-layout{max-width:720px!important;width:94vw;max-height:90vh;overflow:auto}
+  .sponsor-photo-wrap{border:1px solid var(--line);background:var(--panel2);overflow:hidden;margin:6px 0 8px}
+  .sponsor-photo-wrap a{display:block}
+  .sponsor-photo-wrap img{width:100%;height:auto;display:block}
+  .sponsor-notes p{font-size:10px;line-height:1.7;color:var(--dim);margin:4px 0}
+
   /* ---------- reduced motion ---------- */
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.001ms !important;animation-delay:0ms !important;transition-duration:.001ms !important}
@@ -2004,6 +2011,7 @@
   <button id="feedback-open" class="nav-item feedback-open" type="button" data-feedback-open>反馈中心</button>
   <div id="sidebar-account" class="side-account"></div>
   <div class="side-bottom-links" aria-label="站点链接">
+    <button class="side-bottom-link" type="button" data-sponsor-open="1">赞助网站</button>
     <button class="side-bottom-link" type="button" data-changelog-open="1">更新日志</button>
     <button class="side-bottom-link" type="button" data-side-invite="1">邀请好友</button>
     <button class="side-bottom-link" type="button" data-onboarding-open="1">入门任务</button>
@@ -11285,21 +11293,19 @@
       '<div class="settings-sec"><h4>AI 助理</h4><p class="ark-note">右下角 AI 助理悬浮按钮，默认开启；也可从左侧栏的「阿米娅助理 / 佩丽卡助理」进入。</p><div class="settings-opts"><button class="btn-ghost' + (aiFabEnabled() ? " is-active" : "") + '" type="button" data-settings-ai-fab="on">开启</button><button class="btn-ghost' + (!aiFabEnabled() ? " is-active" : "") + '" type="button" data-settings-ai-fab="off">关闭</button></div></div>' +
       '<div class="settings-sec"><h4>文档语言（服务条款 / 隐私政策 / 使用文档）</h4><div class="settings-opts"><button class="btn-ghost' + (lang === "zh" ? " is-active" : "") + '" type="button" data-settings-lang="zh">中文</button><button class="btn-ghost' + (lang === "en" ? " is-active" : "") + '" type="button" data-settings-lang="en">English</button></div></div>' +
       '<div class="settings-sec"><h4>入门任务</h4><p class="ark-note">当前：' + (dismissed ? "已永久关闭" : "进行中，已完成 " + doneN + " 步") + '</p><div class="settings-opts"><button class="btn-ghost" type="button" data-settings-onboard="open">打开入门任务</button><button class="btn-ghost" type="button" data-settings-onboard="reset">重新开始</button></div></div>' +
-      '<div class="settings-sec"><h4>快捷入口</h4><div class="settings-opts"><button class="btn-ghost" type="button" data-settings-link="docs">使用文档</button><button class="btn-ghost" type="button" data-settings-link="changelog">更新日志</button><button class="btn-ghost" type="button" data-settings-link="terms">服务条款</button><button class="btn-ghost" type="button" data-settings-link="privacy">隐私政策</button></div></div>' +
+      '<div class="settings-sec"><h4>快捷入口</h4><div class="settings-opts"><button class="btn-ghost" type="button" data-settings-link="docs">使用文档</button><button class="btn-ghost" type="button" data-settings-link="sponsor">赞助网站</button><button class="btn-ghost" type="button" data-settings-link="changelog">更新日志</button><button class="btn-ghost" type="button" data-settings-link="terms">服务条款</button><button class="btn-ghost" type="button" data-settings-link="privacy">隐私政策</button></div></div>' +
       '<div class="settings-sec"><h4>邀请好友</h4><p class="ark-note">好友注册时填写你的邀请码，邀请人可获得 ' + INVITE_REWARD + ' 积分奖励（好友需用邮箱验证并注册成功）。</p><div class="ai-redeem-row"><input id="settings-invite-code" type="text" readonly value="' + esc(inviteMyCode()) + '"><button class="btn-ghost" type="button" data-settings-copy-invite="1">复制邀请码</button><button class="btn-ghost" type="button" data-settings-invite-link="1">复制邀请链接</button></div><p class="ark-note">可领取的邀请奖励积分：<b id="settings-invite-reward">' + ((inviteState().rewards[inviteMyCode()] || 0)) + '</b> <button class="btn-ghost" type="button" data-settings-invite-claim="1">领取到 AI 积分</button></p></div>' +
       '<div class="settings-sec settings-danger"><h4>本地数据</h4><p class="ark-note">清除主题、Box 勾选、排班、收藏、入门进度、音乐列表等本机数据，并刷新页面。不会影响游戏官方账号；森空岛云端数据需在账号区另行清除。</p><div class="settings-opts"><button class="btn-ghost" type="button" data-settings-clear="1">清除本地数据</button></div></div>' +
       '</div>';
     m.hidden = false;
   }
-  var SPONSOR_HTML_ZH = '<div class="modal-box sponsor-modal-box"><button class="modal-close" type="button" data-sponsor-close="1">关闭</button><h3>赞助网站</h3><p class="plan-note">本站是非官方、非商业的社区工具，服务器、域名与资料维护都需要成本。赞助完全自愿，不影响任何功能使用，也不代表任何官方授权或服务承诺。</p>' +
-    '<div class="sponsor-block"><h4>支付宝</h4><div class="sponsor-qr-placeholder"><img id="sponsor-alipay-qr" src="images/sponsor/alipay-qr.png" alt="支付宝收款码" onerror="this.style.display=\'none\'"><span>支付宝付款码待上传<br><small>上传后将直接显示在这里，当前暂不跳转任何第三方网站</small></span></div><p class="sponsor-tip">使用支付宝扫码或转账时，请自行核对收款方信息；本站不会索取你的账号、密码或短信验证码。</p></div>' +
-    '<div class="sponsor-block"><h4>赞助说明</h4><ul><li>赞助用于站点维护、数据更新与服务器费用；</li><li>赞助后如需要署名或反馈，可通过底部「反馈中心」留言（请勿提交账号凭证）；</li><li>未满 18 周岁请在监护人同意后再考虑赞助；</li><li>本站不会以任何理由要求你提供森空岛凭证、验证码或支付密码。</li></ul></div></div>';
+  var SPONSOR_HTML_ZH = '<div class="modal-box sponsor-modal-box sponsor-layout"><button class="modal-close" type="button" data-sponsor-close="1">关闭</button><h3>赞助网站</h3>' +
+    '<div class="sponsor-photo-wrap"><a href="https://afdian.com/" target="_blank" rel="noopener noreferrer" title="前往爱发电赞助"><img src="images/sponsor/sponsor-1.jpg" alt="赞助网站页面"></a></div>' +
+    '<div class="ark-toolbar"><a class="btn-ghost" href="https://afdian.com/" target="_blank" rel="noopener noreferrer">前往爱发电赞助 ↗</a></div>' +
+    '<div class="sponsor-notes"><p>赞助完全自愿，不影响任何功能使用；赞助后获得积分兑换码，在 AI 助理的「积分充值」中输入兑换即可。</p><p>本站不会索取账号、密码、短信验证码或森空岛凭证；未满 18 周岁请在监护人同意后再考虑赞助。</p></div></div>';
   function openSponsorModal() {
     var m = document.getElementById("sponsor-modal"); if (!m) { m = document.createElement("div"); m.id = "sponsor-modal"; m.className = "modal"; document.body.appendChild(m); }
-    var img = document.getElementById("sponsor-alipay-qr");
     m.innerHTML = SPONSOR_HTML_ZH; m.hidden = false;
-    var im = document.getElementById("sponsor-alipay-qr");
-    if (im) { im.onerror = function () { im.style.display = "none"; var sp = im.parentNode.querySelector("span"); if (sp) sp.style.display = "block"; }; im.onload = function () { var sp = im.parentNode.querySelector("span"); if (sp) sp.style.display = "none"; }; }
   }
   var DOC_LANG_KEY = "ef_doc_lang_v1";
   function docLang() { try { return localStorage.getItem(DOC_LANG_KEY) === "en" ? "en" : "zh"; } catch (e) { return "zh"; } }
@@ -13810,7 +13816,7 @@
     if (t.closest("[data-settings-copy-invite]")) { var ic = inviteMyCode(); try { navigator.clipboard.writeText(ic); } catch (e) {} showToast("邀请码已复制：" + ic); return; }
     if (t.closest("[data-settings-invite-link]")) { try { navigator.clipboard.writeText(inviteUrl()); } catch (e) {} showToast("邀请链接已复制"); return; }
     if (t.closest("[data-settings-invite-claim]")) { inviteClaim(); return; }
-    var stLink = t.closest("[data-settings-link]"); if (stLink) { var lk = stLink.getAttribute("data-settings-link"); var stm3 = document.getElementById("settings-modal"); if (stm3) stm3.hidden = true; if (lk === "docs") openDocsPage(); else if (lk === "sponsor") { var sps = document.getElementById("sponsor-section"); if (sps) sps.scrollIntoView({ behavior: "smooth", block: "center" }); } else if (lk === "changelog") openChangelogModal(); else openLegalModal(lk); return; }
+    var stLink = t.closest("[data-settings-link]"); if (stLink) { var lk = stLink.getAttribute("data-settings-link"); var stm3 = document.getElementById("settings-modal"); if (stm3) stm3.hidden = true; if (lk === "docs") openDocsPage(); else if (lk === "sponsor") openSponsorModal(); else if (lk === "changelog") openChangelogModal(); else openLegalModal(lk); return; }
     if (t.closest("[data-settings-clear]")) { if (!confirm("确定清除本机站点数据并刷新吗？此操作不可撤销。")) return; try { localStorage.clear(); sessionStorage.clear(); } catch (e) {} try { if (window.indexedDB && indexedDB.deleteDatabase) indexedDB.deleteDatabase("ef_music_db"); } catch (e) {} location.reload(); return; }
     if (t.closest("[data-sponsor-open]")) { openSponsorModal(); return; }
     if (t.closest("[data-sponsor-close]")) { var spm = document.getElementById("sponsor-modal"); if (spm) spm.hidden = true; return; }
@@ -14975,8 +14981,8 @@
     var custom = aiCustomPersona(); var canChat = aiPointsBalance() >= AI_COST_PER_MSG;
     m.innerHTML = '<div class="modal-box ai-modal-box"><button class="modal-close" type="button" data-ai-close="1">关闭</button>' +
       '<div class="ai-head"><img src="' + esc(aiAvatar()) + '" alt=""><div><h3>' + esc(aiRoleLabel()) + ' · ' + esc(aiName()) + '</h3><small>云端 AI（DeepSeek）· 积分制 · 无需填写 API</small></div></div>' +
-      '<div class="ai-points-bar"><span>当前积分：<b id="ai-points-num">' + aiPointsBalance() + '</b></span><a class="btn-ghost" href="' + AI_RECHARGE_URL + '" target="_blank" rel="noopener noreferrer">前往赞助网站充值 ↗</a><details class="ai-points-rules"><summary>积分规则</summary><p>积分需在赞助网站充值获得；新用户初始 0 积分；每发送一条消息消耗 ' + AI_COST_PER_MSG + ' 积分；积分不足时请先充值。积分与充值记录暂存本机浏览器。</p></details></div>' +
-      (aiPointsBalance() < AI_COST_PER_MSG ? '<div class="ai-recharge-notice"><b>请先充值，1 积分即可对话 AI</b><p>当前积分为 0 或已用完。请前往赞助网站充值积分后再使用；不要轻信代充或索取账号密码的第三方。</p><a class="btn-ghost" href="' + AI_RECHARGE_URL + '" target="_blank" rel="noopener noreferrer">前往赞助网站充值 ↗</a></div>' : '') +
+      '<div class="ai-points-bar"><span>当前积分：<b id="ai-points-num">' + aiPointsBalance() + '</b></span><button class="btn-ghost" type="button" data-sponsor-open="1">前往赞助网站充值</button><details class="ai-points-rules"><summary>积分规则</summary><p>积分需在赞助网站充值获得；新用户初始 0 积分；每发送一条消息消耗 ' + AI_COST_PER_MSG + ' 积分；积分不足时请先充值。积分与充值记录暂存本机浏览器。</p></details></div>' +
+      (aiPointsBalance() < AI_COST_PER_MSG ? '<div class="ai-recharge-notice"><b>请先充值，1 积分即可对话 AI</b><p>当前积分为 0 或已用完。请前往赞助网站充值积分后再使用；不要轻信代充或索取账号密码的第三方。</p><button class="btn-ghost" type="button" data-sponsor-open="1">前往赞助网站充值</button></div>' : '') +
       '<details class="ai-config"><summary>积分充值（赞助后兑换码）</summary><div class="ai-redeem-row"><input id="ai-redeem-code" type="text" placeholder="输入赞助后获得的兑换码" autocomplete="off"><button class="btn-ghost" type="button" data-ai-redeem="1">兑换积分</button></div><p class="ai-note">请在赞助网站完成赞助后使用发放的兑换码充值积分，每个兑换码仅可使用一次。请勿向任何人购买来路不明的兑换码或提供账号凭证。</p></details>' +
       '<details class="ai-config"><summary>助理人设（可自定义，默认' + esc(aiName()) + '）</summary><textarea id="ai-persona" class="ai-persona-input" placeholder="输入你想让助理采用的人设 / 说话风格 / 称呼与规则；留空则使用默认人设。请勿填写违法或侵权内容。">' + esc(custom) + '</textarea>' +
         '<div class="ark-toolbar"><button class="btn-ghost" type="button" data-ai-persona-save="1">保存人设</button><button class="btn-ghost" type="button" data-ai-persona-reset="1">恢复默认</button><span class="ark-muted">仅保存在本机浏览器</span></div>' +
