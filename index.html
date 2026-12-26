@@ -10617,7 +10617,7 @@
     });
   }
   var BGM_BUILTIN = [
-    { id: "sisheng", game: "arknights", name: "生命流（明日方舟 · 塞壬唱片）", url: "https://res01.hycdn.cn/d813b48bab391fbc484d605bfd45aa6a/6B2EB326/siren/audio/20210323/46dfbba04213a8df54cb21c7a4cc8ac8.mp3" },
+    { id: "sisheng", game: "arknights", name: "生命流（明日方舟 · 塞壬唱片）", url: "https://music.163.com/song/media/outer/url?id=1371757760.mp3", fallback: "https://res01.hycdn.cn/d813b48bab391fbc484d605bfd45aa6a/6B2EB326/siren/audio/20210323/46dfbba04213a8df54cb21c7a4cc8ac8.mp3" },
     { id: "xieyi", game: "endfield", name: "协议流（终末地 · 铁痕电台）", url: "https://music.163.com/song/media/outer/url?id=3349368519.mp3" },
     { id: "chunjing", game: "endfield", name: "春景故人来（终末地 OST）", url: "https://music.163.com/song/media/outer/url?id=3349390502.mp3" },
     { id: "tindar", game: "endfield", name: "丁达尔现象（终末地 OST）", url: "https://music.163.com/song/media/outer/url?id=3465938917.mp3" },
@@ -10687,6 +10687,8 @@
     if (a.getAttribute("data-track") !== t.id || a.src !== src) {
       try { a.pause(); } catch (e) {}
       a.setAttribute("data-track", t.id);
+      a.onerror = function () { if (t.fallback && a.getAttribute("data-fallback") !== "1") { a.setAttribute("data-fallback", "1"); a.src = t.fallback; try { a.load(); } catch (e) {} if (autoplay && !arkBgmPausedByUser) { try { a.play(); } catch (e) {} } } };
+      a.removeAttribute("data-fallback");
       a.src = src;
       try { a.load(); } catch (e) {}
     }
@@ -10837,52 +10839,11 @@
     if (t.closest("[data-greet-close]")) { hideGreeting(); return; }
     if (t.closest("[data-greet-speak]")) { speakGreeting(); return; }
   }, true);
-  function devClientId() {
-    try { var v = localStorage.getItem("ef_dev_client_id_v1"); if (!v) { v = "c_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 10); localStorage.setItem("ef_dev_client_id_v1", v); } return v; } catch (e) { return "c_tmp_" + Math.random().toString(36).slice(2, 10); }
-  }
-  var devPresenceTimer = null, devPanelTimer = null;
-  function devPresencePing() {
-    try {
-      var acc = sklandState && sklandState.account ? sklandState.account : null;
-      var payload = { clientId: devClientId(), game: currentGame || "endfield", page: state.view || "portal", account: acc ? { nickname: acc.nickname || acc.name || "", uid: acc.uid || acc.roleId || "", server: acc.server || acc.serverName || "" } : {}, userAgent: navigator.userAgent || "" };
-      fetch("api/dev/presence", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload), keepalive: true }).catch(function () {});
-    } catch (e) {}
-  }
-  function devStartPresence() {
-    if (devPresenceTimer) return;
-    setTimeout(devPresencePing, 1200);
-    devPresenceTimer = setInterval(devPresencePing, 25000);
-    document.addEventListener("visibilitychange", function () { if (!document.hidden) devPresencePing(); });
-  }
-  function devFmtTime(ts) { try { return ts ? new Date(ts * 1000).toLocaleString("zh-CN", { hour12: false }) : "—"; } catch (e) { return "—"; } }
-  function renderDevPanel() {
-    var root = document.getElementById("dev-root"); if (!root) return;
-    root.innerHTML = '<div class="ark-head"><h2>开发者面板</h2><span class="arch-en">LOCAL DEV · PRESENCE</span></div><p class="plan-note">本地面板：查看访问本站的每个用户 IP、在线状态、登记（已登录/同步森空岛账号）人数；数据只保存在本机开发服务器，不部署云端。</p><div class="ark-card" id="dev-panel-body">正在读取本地访客数据…</div>';
-    if (devPanelTimer) { clearInterval(devPanelTimer); devPanelTimer = null; }
-    function load() {
-      var body = document.getElementById("dev-panel-body"); if (!body) return;
-      if (state.view !== "dev") { if (devPanelTimer) { clearInterval(devPanelTimer); devPanelTimer = null; } return; }
-      fetch("api/dev/visitors", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
-        if (!j || !Array.isArray(j.visitors)) throw new Error("bad data");
-        var rows = j.visitors.map(function (v) {
-          var a = v.account || {};
-          var who = v.registered ? ((a.nickname || "—") + (a.uid ? " / UID " + a.uid : "") + (a.server ? " / " + a.server : "")) : "未登记（未登录森空岛）";
-          return '<tr><td><b>' + esc(v.ip || "—") + '</b></td><td>' + (v.online ? '<span class="dev-online">● 在线</span>' : '<span class="dev-offline">○ 离线</span>') + '</td><td>' + (v.registered ? '<span class="dev-reg">已登记</span>' : '<span class="dev-offline">未登记</span>') + '</td><td>' + esc(who) + '</td><td>' + esc((v.game || "—") + " / " + (v.page || "—")) + '</td><td>' + esc(devFmtTime(v.firstSeen)) + '<br>' + esc(devFmtTime(v.lastSeen)) + '</td><td class="dev-ua">' + esc(String(v.userAgent || "").slice(0, 120)) + '</td></tr>';
-        }).join("");
-        body.innerHTML = '<div class="dev-stats"><div class="dev-stat"><span>总访问设备</span><b>' + (j.totalDevices || 0) + '</b></div><div class="dev-stat"><span>当前在线</span><b>' + (j.online || 0) + '</b><em>最近 ' + (j.onlineWindow || 75) + ' 秒内有心跳</em></div><div class="dev-stat"><span>登记人数</span><b>' + (j.registered || 0) + '</b><em>已登录/同步森空岛账号去重</em></div><div class="dev-stat"><span>最近刷新</span><b>' + esc(new Date().toLocaleTimeString("zh-CN", { hour12: false })) + '</b></div></div>' +
-          '<div class="ark-toolbar"><button class="btn-ghost" type="button" data-dev-refresh="1">刷新</button><span class="ark-muted">访客数据来自本机 tools/dev_server.py；静态打开时不可用</span></div>' +
-          '<div class="ark-table-wrap"><table class="ark-table dev-table"><thead><tr><th>IP 地址</th><th>在线状态</th><th>登记</th><th>用户 / 账号</th><th>游戏 / 页面</th><th>首次 / 最近在线</th><th>User-Agent</th></tr></thead><tbody>' + (rows || '<tr><td colspan="7">暂无访问记录；请用 tools/dev_server.py 启动并通过 http(s) 地址访问站点。</td></tr>') + '</tbody></table></div><p class="ark-note">在线判断：' + (j.onlineWindow || 75) + ' 秒内收到心跳；登记人数按已登录/同步森空岛账号的 UID/昵称去重，不代表所有访客。IP 由本地服务器从连接或 X-Forwarded-For 读取。</p>';
-      }).catch(function () {
-        body.innerHTML = '<p class="plan-note">无法连接本地开发者服务器。请运行：<code>python tools/dev_server.py --port 8080</code>，再通过 <code>http://127.0.0.1:8080/</code> 打开站点。静态云端/直接打开文件时不会有访客数据。</p>';
-      });
-    }
-    load();
-    devPanelTimer = setInterval(load, 10000);
-  }
   function setGame(game) {
     if (game === "arknights") {
       captureEndfieldShell();
       currentGame = "arknights";
+      state.view = "home";
       document.body.dataset.game = "arknights";
       document.body.classList.remove("portal-home");
       sklandRestoreProfile();
@@ -10892,6 +10853,7 @@
       setTimeout(checkArkDataUpdate, 300);
       bgmEnterGame();
       updateNav("home");
+      if (typeof maybeGreet === "function") maybeGreet("arknights");
       setTimeout(function () { maybeGreet("arknights"); }, 450);
       document.title = "明日方舟 · 工具";
     } else {
@@ -14125,7 +14087,7 @@
     var mi = t.closest("[data-music-idx]");
     if (mi) { musicViewIdx = Number(mi.getAttribute("data-music-idx")) || 0; renderMusicView(musicViewGame); return; }
     var pg = t.closest("[data-portal-game]");
-    if (pg) { var g = pg.getAttribute("data-portal-game"); if (g === "arknights") { setGame("arknights"); } else { setGame("endfield"); state.view = "portal"; switchView("home", function () { renderHome(); document.title = TITLE; }, "home"); } return; }
+    if (pg) { var g = pg.getAttribute("data-portal-game"); if (g === "arknights") { setGame("arknights"); if (typeof maybeGreet === "function") maybeGreet("arknights"); } else { setGame("endfield"); state.view = "portal"; switchView("home", function () { renderHome(); document.title = TITLE; }, "home"); if (typeof maybeGreet === "function") maybeGreet("endfield"); } return; }
     var ms = t.closest("[data-map-source]");
     if (ms) { state.mapSource = ms.getAttribute("data-map-source") || "official"; try { localStorage.setItem("ef_map_source", state.mapSource); } catch (er) {} renderMapView(); return; }
     var mc = t.closest("[data-map-copy]");
