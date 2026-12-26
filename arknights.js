@@ -1459,7 +1459,7 @@
     var groups = ["all", "主线", "活动剧情"];
     var cards = list.map(function (x) {
       var ens = (x.enemies || []).map(function (e) { return '<button class="stage-enemy" type="button" data-ark-stage-enemy="' + esc(e.id + "|" + e.name + "|" + e.img) + '"><img loading="lazy" src="' + esc(e.img) + '" alt="' + esc(e.name) + '" onerror="this.style.display=\'none\'"><span>' + esc(e.name) + '</span></button>'; }).join("");
-      return '<article class="stage-card"><div class="stage-head"><span class="stage-code">' + esc(x.code || "") + '</span><b>' + esc(x.name || "") + '</b><span class="ark-muted">' + esc(x.group || "") + '</span></div><p class="stage-desc">' + esc(x.desc || "") + '</p><div class="stage-enemies">' + (ens || '<span class="ark-muted">该关卡无敌人记录</span>') + '</div></article>';
+      return '<article class="stage-card">' + (x.img ? '<div class="stage-map-wrap"><img class="stage-map" loading="lazy" src="' + esc(x.img) + '" alt="' + esc(x.code || "") + ' ' + esc(x.name || "") + ' 关卡地图" onerror="this.parentNode.style.display=\'none\'"></div>' : '') + '<div class="stage-head"><span class="stage-code">' + esc(x.code || "") + '</span><b>' + esc(x.name || "") + '</b><span class="ark-muted">' + esc(x.group || "") + '</span></div><p class="stage-desc">' + esc(x.desc || "") + '</p><div class="stage-enemies">' + (ens || '<span class="ark-muted">该关卡无敌人记录</span>') + '</div></article>';
     }).join("");
     return '<div class="ark-head"><h2>关卡</h2><span class="arch-en">STAGES & ENEMIES</span></div>' +
       '<p class="plan-note">最新主线与活动关卡：展示关卡编号、名称、说明以及该关卡出场的敌人（含敌人图片）；数据来自 PRTS stage_table / enemy_handbook 与关卡文件，支持按主线/活动筛选。</p>' +
