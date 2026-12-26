@@ -22,14 +22,16 @@ jobs:
         run: python tools/update_arknights_packs.py
       - name: Fetch latest event gallery
         run: python tools/update_arknights_gallery.py
+      - name: Update encyclopedia data
+        run: python tools/update_encyclopedia.py
       - name: Commit if changed
         run: |
-          if git diff --quiet -- arknights-data.js arknights-packs-data.js arknights-gallery-data.js; then
+          if git diff --quiet -- arknights-data.js arknights-packs-data.js arknights-gallery-data.js arknights-enemy-data.js endfield-encyclopedia-data.js; then
             echo "No data changes"
           else
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add arknights-data.js arknights-packs-data.js arknights-gallery-data.js arknights-gallery-data.js
+            git add arknights-data.js arknights-packs-data.js arknights-gallery-data.js arknights-enemy-data.js endfield-encyclopedia-data.js arknights-enemy-data.js endfield-encyclopedia-data.js arknights-gallery-data.js
             git commit -m "chore: auto-update Arknights data (PRTS + yituliu + gift packs)"
             git push
           fi

@@ -1706,6 +1706,21 @@
   .act-link-group .btn-ghost{font-size:10px;padding:4px 7px;text-decoration:none}
   @media (max-width:800px){.act-map-grid{grid-template-columns:1fr}}
 
+
+  .ency-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin:8px 0}
+  .ency-card{border:1px solid var(--line);background:var(--panel);padding:0;cursor:pointer;text-align:left;color:var(--text);overflow:hidden;display:flex;flex-direction:column}
+  .ency-card:hover{border-color:var(--accent)}
+  .ency-img{height:120px;background:var(--panel2);display:flex;align-items:center;justify-content:center;overflow:hidden;border-bottom:1px solid var(--line)}
+  .ency-img img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+  .ency-body{padding:8px 10px;display:flex;flex-direction:column;gap:3px}
+  .ency-body b{font-size:12px}
+  .ency-body p{margin:0;font-size:10px;color:var(--dim);line-height:1.5;max-height:46px;overflow:hidden}
+  .ency-modal-box{max-width:min(820px,94vw)!important;width:94vw;max-height:90vh;overflow:auto}
+  .ency-big{background:var(--panel2);border:1px solid var(--line);display:flex;justify-content:center;padding:10px;max-height:60vh;overflow:auto}
+  .ency-big img{max-width:100%;max-height:56vh;object-fit:contain;display:block}
+  .ency-desc{margin:10px 0;font-size:12px;line-height:1.75;color:var(--text2);white-space:pre-wrap}
+  @media (max-width:679px){.ency-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ency-img{height:96px}}
+
   /* ---------- reduced motion ---------- */
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.001ms !important;animation-delay:0ms !important;transition-duration:.001ms !important}
@@ -1753,6 +1768,7 @@
     <button class="nav-item" type="button" data-nav="music" data-view="music">音乐</button>
     <button class="nav-item" type="button" data-nav="voice" data-view="voice">语音</button>
     <button class="nav-item" type="button" data-nav="outpost" data-view="outpost">据点升级</button>
+    <button class="nav-item" type="button" data-nav="encyclopedia" data-view="encyclopedia">百科全书</button>
     <button class="nav-item" type="button" data-nav="wiki" data-view="wiki">技能 Wiki</button>
     <button class="nav-item" type="button" data-nav="blueprints" data-view="blueprints">基建蓝图库</button>
     <button class="nav-item" type="button" data-nav="inventory" data-view="inventory">BOX &amp; 库存</button>
@@ -1819,6 +1835,9 @@
 
   <section id="view-chars" class="view" aria-label="全部角色" hidden></section>
 
+  <section id="view-encyclopedia" class="view" aria-label="百科全书" hidden>
+    <div id="encyclopedia-root"></div>
+  </section>
   <section id="view-outpost" class="view" aria-label="据点升级" hidden>
     <div id="outpost-root"></div>
   </section>
@@ -10548,9 +10567,9 @@
 
   var NAV_VIEWS = ["portal", "home", "comps", "arch", "chars", "wiki", "blueprints", "inventory", "riic", "riic-report", "gacha", "fun", "map"];
   var NAV_FOR_VIEW = { portal: "portal", home: "home", comps: "comps", arch: "comps", chars: "comps", wiki: "wiki", blueprints: "blueprints",
-    inventory: "inventory", riic: "riic", riicreport: "riic", gacha: "gacha", fun: "fun", map: "map", music: "music", voice: "voice", outpost: "outpost" };
+    inventory: "inventory", riic: "riic", riicreport: "riic", gacha: "gacha", fun: "fun", map: "map", music: "music", voice: "voice", outpost: "outpost", encyclopedia: "encyclopedia" };
   var NAV_DOC_TITLES = { home: TITLE, comps: "配队 · 终末地", wiki: "技能 Wiki · 终末地", blueprints: "基建蓝图库 · 终末地",
- inventory: "BOX & 库存 · 终末地", riic: "基建排班 · 终末地", riicreport: "排班报告 · 终末地", gacha: "抽卡分析 · 终末地", fun: "趣味数据 · 终末地", map: "地图 · 终末地", music: "音乐 · 官方", voice: "语音 · 角色", outpost: "据点升级 · 终末地", portal: "首页" };
+ inventory: "BOX & 库存 · 终末地", riic: "基建排班 · 终末地", riicreport: "排班报告 · 终末地", gacha: "抽卡分析 · 终末地", fun: "趣味数据 · 终末地", map: "地图 · 终末地", music: "音乐 · 官方", voice: "语音 · 角色", outpost: "据点升级 · 终末地", encyclopedia: "百科全书 · 终末地", portal: "首页" };
   var currentNav = null;
   function updateNav(key) {
     currentNav = key || "home";
@@ -10937,6 +10956,7 @@
       if (target === "music") renderMusicView("endfield");
       if (target === "voice") renderVoicePage(document.getElementById("voice-root"), "endfield");
       if (target === "outpost") renderOutpostView();
+      if (target === "encyclopedia") renderEncyclopediaView();
     }, key);
   }
 
@@ -12358,6 +12378,49 @@
     var lvBtn = t.closest("[data-outpost-lv]"); if (lvBtn) { outpostLevel = lvBtn.getAttribute("data-outpost-lv") || "all"; renderOutpostView(); return; }
     var stBtn = t.closest("[data-outpost-settle]"); if (stBtn) { outpostSettlement = stBtn.getAttribute("data-outpost-settle") || "all"; renderOutpostView(); return; }
   });
+  var encyTab = "enemies", encyQ = "", encyLimit = 60, encyLoading = false;
+  function loadEncyclopediaData(force, cb) {
+    if (window.__EF_ENCYCLOPEDIA__ && !force) { if (cb) cb(); return; }
+    if (encyLoading) return; encyLoading = true;
+    var sc = document.createElement("script"); sc.src = "endfield-encyclopedia-data.js?v=20261226c" + (force ? "&t=" + Date.now() : "");
+    sc.onload = function () { encyLoading = false; if (cb) cb(); else if (state.view === "encyclopedia") renderEncyclopediaView(); };
+    sc.onerror = function () { encyLoading = false; if (state.view === "encyclopedia") renderEncyclopediaView(); };
+    document.body.appendChild(sc);
+  }
+  function renderEncyclopediaView() {
+    var root = document.getElementById("encyclopedia-root"); if (!root) return;
+    if (!window.__EF_ENCYCLOPEDIA__) { loadEncyclopediaData(false); root.innerHTML = '<div class="ark-card">正在加载终末地百科全书数据…</div>'; return; }
+    var data = window.__EF_ENCYCLOPEDIA__; var tab = encyTab === "devices" ? "devices" : "enemies";
+    var all = (data[tab] || []); var q = (encyQ || "").trim().toLowerCase();
+    var list = all.filter(function (x) { return !q || (x.name + " " + (x.desc || "")).toLowerCase().indexOf(q) >= 0; });
+    var shown = list.slice(0, encyLimit || 60);
+    var cards = shown.map(function (x, i) { return '<button class="ency-card" type="button" data-ency-item="' + tab + '|' + all.indexOf(x) + '"><div class="ency-img"><img loading="lazy" src="' + esc(x.img) + '" alt="' + esc(x.name) + '" onerror="this.style.display=\'none\'"></div><div class="ency-body"><b>' + esc(x.name) + '</b><p>' + esc((x.desc || "").slice(0, 110)) + '</p></div></button>'; }).join("");
+    root.innerHTML = '<div class="ark-head"><h2>百科全书</h2><span class="arch-en">ENDFIELD · ENCYCLOPEDIA</span></div>' +
+      '<p class="plan-note">终末地敌人与设备图鉴，图片来源 BWIKI 终末地 Wiki「敌对图鉴 / 设备图鉴」；数据随云端定时同步，点击卡片查看大图与详细信息。</p>' +
+      '<div class="ark-toolbar"><button class="btn-ghost' + (tab === "enemies" ? " is-active" : "") + '" type="button" data-ency-tab="enemies">敌人图鉴（' + ((data.enemies || []).length) + '）</button><button class="btn-ghost' + (tab === "devices" ? " is-active" : "") + '" type="button" data-ency-tab="devices">设备图鉴（' + ((data.devices || []).length) + '）</button><button class="btn-ghost" type="button" data-ency-refresh="1">刷新图鉴</button></div>' +
+      '<div class="ark-toolbar"><input type="search" data-ency-q placeholder="搜索敌人 / 设备名称或描述…" value="' + esc(encyQ || "") + '"><span class="ark-muted">显示 ' + Math.min(encyLimit || 60, list.length) + ' / ' + list.length + ' · 来源更新 ' + esc(data.generated || "") + '</span></div>' +
+      '<div class="ency-grid">' + (cards || '<div class="ark-card">没有匹配的条目</div>') + '</div>' +
+      (list.length > (encyLimit || 60) ? '<div class="ark-toolbar"><button class="btn-ghost" type="button" data-ency-more="1">加载更多（剩余 ' + (list.length - (encyLimit || 60)) + '）</button></div>' : '') +
+      '<p class="ark-note">来源：' + esc(data.source || "") + ' · ' + esc(data.url || "") + '。图片版权归鹰角网络 / 原 Wiki 所有，本站仅作索引展示。</p>';
+  }
+  function openEncyModal(item) {
+    var m = document.getElementById("ency-modal"); if (!m) { m = document.createElement("div"); m.id = "ency-modal"; m.className = "modal"; document.body.appendChild(m); }
+    m.innerHTML = '<div class="modal-box ency-modal-box"><button class="modal-close" type="button" data-ency-close="1">关闭</button><h3>' + esc(item.name) + '</h3><div class="ency-big"><img src="' + esc(item.img) + '" alt="' + esc(item.name) + '" onerror="this.style.display=\'none\'"></div><div class="ency-desc">' + esc(item.desc || "") + '</div><div class="ark-toolbar">' + (item.link ? '<a class="btn-ghost" href="' + esc(item.link) + '" target="_blank" rel="noopener noreferrer">查看 Wiki 原页面 ↗</a>' : '') + '</div></div>';
+    m.hidden = false;
+  }
+  document.addEventListener("click", function (e) {
+    var t = e.target; if (!t || !t.closest) return;
+    var et = t.closest("[data-ency-tab]"); if (et) { encyTab = et.getAttribute("data-ency-tab") === "devices" ? "devices" : "enemies"; encyLimit = 60; renderEncyclopediaView(); return; }
+    var er = t.closest("[data-ency-refresh]"); if (er) { loadEncyclopediaData(true); renderEncyclopediaView(); return; }
+    var em = t.closest("[data-ency-more]"); if (em) { encyLimit = (Number(encyLimit) || 60) + 60; renderEncyclopediaView(); return; }
+    var ei = t.closest("[data-ency-item]"); if (ei) { var p = String(ei.getAttribute("data-ency-item")).split("|"); var list = (window.__EF_ENCYCLOPEDIA__ || {})[p[0]] || []; var it = list[Number(p[1]) || 0]; if (it) openEncyModal(it); return; }
+    if (t.closest("[data-ency-close]")) { var mm = document.getElementById("ency-modal"); if (mm) mm.hidden = true; return; }
+  });
+  document.addEventListener("change", function (e) {
+    var t = e.target; if (!t || !t.matches || !t.matches("[data-ency-q]")) return;
+    clearTimeout(encyLoadTimer); var v = t.value; encyLoadTimer = setTimeout(function () { encyQ = v; encyLimit = 60; renderEncyclopediaView(); }, 220);
+  });
+  var encyLoadTimer = null;
   function renderPortal() {
     document.body.classList.add("portal-home");
     bgmRefreshUI();
@@ -14375,6 +14438,8 @@
       renderVoicePage(document.getElementById("voice-root"), "endfield");
     } else if (state.view === "outpost") {
       renderOutpostView();
+    } else if (state.view === "encyclopedia") {
+      renderEncyclopediaView();
     } else if (state.view === "portal") {
       renderPortal();
     }

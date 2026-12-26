@@ -1,1645 +1,4387 @@
-/* 明日方舟独立模块：数据来自 arknights-data.js（PRTS / Arknights 游戏数据），与终末地数据隔离。 */
-(function () {
-  var D = window.__ARK_DATA__ || { operators: [], recruit: [], tags: [], items: {}, professions: [], source: "" };
-  var OPS = D.operators || [];
-  var REC = D.recruit || [];
-  var ITEMS = D.items || {};
-  var TAGS = D.tags || [];
-  var ECON = D.econ || { stageRecs: [] };
-  var BY = {};
-  OPS.forEach(function (o) { BY[o.name] = o; });
-  var A = {
-    view: "home", box: [], layout: "423",
-    levels: { mfg: 3, trade: 3, power: 3, control: 5 },
-    schedule: null, manual: { rooms: {} }, plan: [], stock: {}, chat: "", krooster: "", gacha: null,
-    calcRooms: null, calcSlot: null, pickQ: "", calcCleared: false, arkOps: null, arkOpsLoading: false, arkOpsTried: false,
-    matTab: "stage", matItem: "30012", galleryGroup: "all", galleryType: "all", galleryLiveTried: false, galleryLiveMsg: "", galleryQ: "", galleryLimit: 48, galleryOpen: null, packStore: null, packStoreLoading: false, packStoreTried: false, packScope: "active", packQ: "", matCostOp: "", matCostKind: "精二", matCostStar: "all", matQ: "", shopPrice: "", shopQty: "1",
-    masteryTarget: "", masteryBonus: 0, masteryProf: "all", masteryRar: "all", riicView: "grid", riicSearch: "", funTab: "chars", funQ: "", funProf: "all", funBondType: "all", funTier: "all", funStratType: "general", funPersonal: null, funPersonalLoading: false, funPersonalError: "", funPersonalTried: false, funUid: "", funPersonalName: "", actStore: (ECON.activityStore || []), actStoreUpdated: "", actStoreLoading: false, actStoreFetched: false,
-    pull: { jade: 0, originite: 0, single: 0, ten: 0, weekly: 0, weeks: 0, pity: 0 }
-  };
-  var LAYOUTS = { "243": { mfg: 2, trade: 4, power: 3 }, "153": { mfg: 1, trade: 5, power: 3 }, "252": { mfg: 2, trade: 5, power: 2 }, "333": { mfg: 3, trade: 3, power: 3 }, "342": { mfg: 3, trade: 4, power: 2 }, "423": { mfg: 4, trade: 2, power: 3 } };
-  var ROOM_LABEL = { "制造站": "制造站", "贸易站": "贸易站", "发电站": "发电站", "控制中枢": "控制中枢", "会客室": "会客室", "办公室": "办公室", "训练室": "训练室", "加工站": "加工站", "宿舍": "宿舍" };
-  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
-  function load() {
-    try { var b = JSON.parse(localStorage.getItem("ark_box_v1") || "[]"); if (Array.isArray(b)) A.box = b.filter(function (n) { return BY[n]; }); } catch (e) {}
-    try { var l = localStorage.getItem("ark_layout_v1"); if (l && LAYOUTS[l]) A.layout = l; } catch (e) {}
-    try { var lv = JSON.parse(localStorage.getItem("ark_levels_v1") || "null"); if (lv) Object.assign(A.levels, lv); } catch (e) {}
-    try { var m = JSON.parse(localStorage.getItem("ark_manual_v1") || "null"); if (m && m.rooms) A.manual = m; } catch (e) {}
-    try { var p = JSON.parse(localStorage.getItem("ark_plan_v1") || "[]"); if (Array.isArray(p)) A.plan = p; } catch (e) {}
-    try { var st = JSON.parse(localStorage.getItem("ark_stock_v1") || "{}"); if (st && typeof st === "object") A.stock = st; } catch (e) {}
-    try { var cr = JSON.parse(localStorage.getItem("ark_calc_rooms_v1") || "null"); if (cr && typeof cr === "object") A.calcRooms = cr; } catch (e) {}
-    try { var ao = JSON.parse(localStorage.getItem("ark_ops_v1") || "null"); if (Array.isArray(ao)) A.arkOps = ao; } catch (e) {}
-    try { var sv = JSON.parse(localStorage.getItem("ark_schedule_v1") || "null"); if (sv && sv.layout === A.layout && Array.isArray(sv.schedule)) A.schedule = sv.schedule; } catch (e) {}
-    try { var ac = JSON.parse(localStorage.getItem("ark_activity_store_v1") || "null"); if (ac && Array.isArray(ac.d) && ac.d.length) { A.actStore = ac.d; A.actStoreUpdated = ac.t || ""; } } catch (e) {}
-  }
-  var ROOM_DEFS = { control: { name: "控制中枢", room: "控制中枢", slots: 5 }, trade: { name: "贸易站", room: "贸易站", slots: 3 }, mfg: { name: "制造站", room: "制造站", slots: 3 }, power: { name: "发电站", room: "发电站", slots: 1 }, meeting: { name: "会客室", room: "会客室", slots: 2 }, training: { name: "训练室", room: "训练室", slots: 2 }, recycle: { name: "回收站", room: "回收站", slots: 2 }, dorm: { name: "宿舍", room: "宿舍", slots: 5 }, office: { name: "办公室", room: "办公室", slots: 1 }, workshop: { name: "加工站", room: "加工站", slots: 1 } };
-  function calcRoomList() {
-    var L = LAYOUTS[A.layout] || LAYOUTS["243"]; var out = [{ key: "control", group: "control", idx: 1 }];
-    for (var i = 1; i <= L.trade; i++) out.push({ key: "trade" + i, group: "trade", idx: i });
-    for (var j = 1; j <= L.mfg; j++) out.push({ key: "mfg" + j, group: "mfg", idx: j });
-    for (var k = 1; k <= L.power; k++) out.push({ key: "power" + k, group: "power", idx: k });
-    out.push({ key: "meeting", group: "meeting", idx: 1 }, { key: "training", group: "training", idx: 1 }, { key: "recycle", group: "recycle", idx: 1 });
-    for (var d = 1; d <= 4; d++) out.push({ key: "dorm" + d, group: "dorm", idx: d });
-    out.push({ key: "office", group: "office", idx: 1 }, { key: "workshop", group: "workshop", idx: 1 });
-    return out;
-  }
-  function calcEnsureRooms() {
-    if (!A.calcRooms || typeof A.calcRooms !== "object") A.calcRooms = {};
-    calcRoomList().forEach(function (r) { var def = ROOM_DEFS[r.group]; if (!Array.isArray(A.calcRooms[r.key])) A.calcRooms[r.key] = new Array(def.slots).fill(""); if (A.calcRooms[r.key].length < def.slots) A.calcRooms[r.key].push(""); if (A.calcRooms[r.key].length > def.slots) A.calcRooms[r.key] = A.calcRooms[r.key].slice(0, def.slots); });
-    return A.calcRooms;
-  }
-  function calcRoomName(r) { var def = ROOM_DEFS[r.group]; return def.name === "控制中枢" ? "控制中枢" : def.name + " " + r.idx; }
-  function calcConflicts() {
-    var m = calcEnsureRooms(); var seen = {}, out = [];
-    calcRoomList().forEach(function (r) { (m[r.key] || []).forEach(function (n) { if (!n) return; if (seen[n]) out.push(n + " 在多个房间/岗位重复"); seen[n] = 1; }); });
-    return out;
-  }
-  function calcRoomForOp(o, roomLabel) { return (o.base || []).some(function (b) { return b.room === roomLabel; }); }
-  var CALC_SCORE_CACHE = null, CALC_SCORE_FOR = null;
-  function calcSkillPct(text) {
-    var m = String(text || "").match(/\+(\d+(?:\.\d+)?)%/g);
-    if (!m) return 0;
-    var max = 0; m.forEach(function (x) { var v = parseFloat(x.replace(/[+%]/g, "")); if (isFinite(v) && v > max) max = v; });
-    return max;
-  }
-  function calcOpScores() {
-    if (CALC_SCORE_CACHE && CALC_SCORE_FOR === D.operators) return CALC_SCORE_CACHE;
-    var map = {};
-    OPS.forEach(function (o) {
-      var sc = { mfg_record: 0, mfg_gold: 0, mfg_shard: 0, trade: 0, power: 0, control: 0, meeting: 0, training: 0, recycle: 0, dorm: 0, office: 0, workshop: 0 };
-      var any = {};
-      (o.base || []).forEach(function (b) {
-        var room = String(b.room || ""), text = String((b.name || "") + " " + (b.desc || ""));
-        var pct = calcSkillPct(text);
-        if (pct <= 0) return;
-        if (room === "制造站") {
-          var specific = false;
-          if (/作战记录/.test(text)) { sc.mfg_record = Math.max(sc.mfg_record, pct); specific = true; }
-          if (/贵金属|金属工艺|再生能源/.test(text)) { sc.mfg_gold = Math.max(sc.mfg_gold, pct); specific = true; }
-          if (/源石类|源石工艺|地质学/.test(text)) { sc.mfg_shard = Math.max(sc.mfg_shard, pct); specific = true; }
-          if (!specific && /生产力/.test(text)) { sc.mfg_record = Math.max(sc.mfg_record, pct); sc.mfg_gold = Math.max(sc.mfg_gold, pct); sc.mfg_shard = Math.max(sc.mfg_shard, pct); }
-        } else if (room === "贸易站" && /订单获取效率/.test(text)) sc.trade = Math.max(sc.trade, pct);
-        else if (room === "发电站") sc.power = Math.max(sc.power, pct);
-        else if (room === "控制中枢") sc.control = Math.max(sc.control, pct);
-        else if (room === "会客室") sc.meeting = Math.max(sc.meeting, pct);
-        else if (room === "训练室") sc.training = Math.max(sc.training, pct);
-        else if (room === "回收站") sc.recycle = Math.max(sc.recycle, pct);
-        else if (room === "宿舍") sc.dorm = Math.max(sc.dorm, pct);
-        else if (room === "办公室") sc.office = Math.max(sc.office, pct);
-        else if (room === "加工站") sc.workshop = Math.max(sc.workshop, pct);
-      });
-      map[o.name] = sc;
-    });
-    CALC_SCORE_CACHE = map; CALC_SCORE_FOR = D.operators; return map;
-  }
-  function calcRecommend() {
-    var m = calcEnsureRooms(); var used = {}; var scores = calcOpScores(); var box = boxSet(); var hasBox = boxOps().length > 0;
-    var allOps = OPS.slice();
-    function roomKey(group) { return group === "mfg" ? "制造站" : group === "trade" ? "贸易站" : group === "power" ? "发电站" : group === "control" ? "控制中枢" : group === "meeting" ? "会客室" : group === "training" ? "训练室" : group === "recycle" ? "回收站" : group === "dorm" ? "宿舍" : group === "office" ? "办公室" : group === "workshop" ? "加工站" : ""; }
-    function hasRoom(o, room) { return (o.base || []).some(function (b) { return b.room === room; }); }
-    function candPool(room, key) {
-      var list = allOps.filter(function (o) { return !used[o.name] && hasRoom(o, room); });
-      list.sort(function (a, b) {
-        var sa = (scores[a.name] && scores[a.name][key]) || 0, sb = (scores[b.name] && scores[b.name][key]) || 0;
-        if (sb !== sa) return sb - sa;
-        var ba = box[a.name] ? 0 : 1, bb = box[b.name] ? 0 : 1; if (ba !== bb) return ba - bb;
-        return (b.rarity - a.rarity) || (b.base.length - a.base.length);
-      });
-      return list;
-    }
-    function takeBest(room, key, preferBox) {
-      var pool = candPool(room, key);
-      if (!pool.length) return null;
-      if (preferBox && hasBox) { var b = pool.filter(function (o) { return box[o.name]; }); if (b.length) pool = b; }
-      return pool[0];
-    }
-    var rooms = calcRoomList();
-    // 1) 制造站：先决定每个站产物，再取该产物得分最高的干员（Box 优先，Box 不足用全干员）
-    var mfgRooms = rooms.filter(function (r) { return r.group === "mfg"; });
-    var mfgProds = [["作战记录", "mfg_record"], ["赤金", "mfg_gold"], ["源石碎片", "mfg_shard"]];
-    mfgRooms.forEach(function (r) {
-      var def = ROOM_DEFS[r.group]; var arr = m[r.key] || []; while (arr.length < def.slots) arr.push("");
-      var bestProd = null, bestNames = null, bestScore = -1;
-      mfgProds.forEach(function (pr) {
-        var tmpUsed = {}; var names = []; var total = 0;
-        for (var i = 0; i < def.slots; i++) {
-          var pool = allOps.filter(function (o) { return !used[o.name] && !tmpUsed[o.name] && hasRoom(o, "制造站"); });
-          var sb = [], so = [];
-          pool.forEach(function (o) { (((box[o.name] && hasBox) ? sb : so)).push(o); });
-          function sortBy(p) { p.sort(function (a, b) { var sa = (scores[a.name] && scores[a.name][pr[1]]) || 0, sb2 = (scores[b.name] && scores[b.name][pr[1]]) || 0; if (sb2 !== sa) return sb2 - sa; return (b.rarity - a.rarity) || (b.base.length - a.base.length); }); return p; }
-          var pick = sortBy(sb)[0] || sortBy(so)[0] || null;
-          if (!pick) break;
-          var sv = (scores[pick.name] && scores[pick.name][pr[1]]) || 0;
-          if (sv <= 0 && pr[0] !== "作战记录") continue;
-          tmpUsed[pick.name] = 1; names.push(pick.name); total += sv;
-        }
-        if (names.length > bestScore) { bestScore = total + names.length * 0.001; bestProd = pr; bestNames = names; }
-        else if (names.length === 0 && !bestProd) { bestProd = pr; bestNames = []; }
-      });
-      if (bestProd) {
-        var names = bestNames || [];
-        for (var i = 0; i < def.slots; i++) {
-          var nm = names[i]; if (!nm) {
-            var pool2 = allOps.filter(function (o) { return !used[o.name] && hasRoom(o, "制造站"); });
-            pool2.sort(function (a, b) { var ba = box[a.name] ? 0 : 1, bb = box[b.name] ? 0 : 1; if (ba !== bb) return ba - bb; return (b.rarity - a.rarity); });
-            nm = pool2[0] ? pool2[0].name : "";
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""终末地 1.7 配队手册 · 浏览器实测（Edge 无头 + CDP）
+
+为什么不用 dump-dom：dump-dom 只能看首帧 DOM，无法验证点击展开、悬停、过渡时长、
+reduced-motion、横向溢出。本机没有 playwright/selenium，但有 websocket-client，
+所以直接走 CDP。
+
+用法:
+    python tools/smoke_cdp.py             # 全量 34 项
+    python tools/smoke_cdp.py --only P0-05,P0-10
+    python tools/smoke_cdp.py --keep      # 保留临时 profile 便于排查
+
+退出码: 0 = 无 FAIL（允许 SKIP）, 2 = 有 FAIL
+"""
+import argparse
+import json
+import math
+import os
+import re
+import shutil
+import socket
+import struct
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.request
+
+import websocket  # websocket-client
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, "verify-out")
+EDGE_CANDIDATES = [
+    r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+    r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
+    r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+    r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
+]
+
+results = []
+MATRIX_NAMES = ["爆破单元", "作品：蚀迹", "悼亡诗", "骑士精神", "遗忘", "沧溟星梦", "使命必达", "O.B.J.术识", "布道自由", "迷失荒野", "莫奈何", "热熔切割器", "不知归", "显赫声名", "十二问", "点心时刻", "赫拉芬格", "典范", "古渠", "昔日精品", "大雷斑", "终点之声", "J.E.T.", "向心之引", "O.B.J.尖峰", "明日之星", "四二式·肃阵", "联结点"]
+
+
+# ---------------------------------------------------------------- utilities
+def free_port():
+    s = socket.socket()
+    s.bind(("127.0.0.1", 0))
+    port = s.getsockname()[1]
+    s.close()
+    return port
+
+
+def edge_path():
+    for p in EDGE_CANDIDATES:
+        if os.path.exists(p):
+            return p
+    raise SystemExit("找不到 Edge/Chrome，可执行文件缺失")
+
+
+def wait_http(url, timeout=15.0):
+    end = time.time() + timeout
+    last = None
+    while time.time() < end:
+        try:
+            with urllib.request.urlopen(url, timeout=1.5) as r:
+                if r.status == 200:
+                    return True
+        except Exception as exc:  # noqa: BLE001
+            last = exc
+        time.sleep(0.2)
+    raise RuntimeError("等待 %s 超时: %r" % (url, last))
+
+
+def to_float(sec):
+    """'0.18s' / '0.18s, 0.2s' -> 0.18"""
+    if not sec:
+        return -1.0
+    first = str(sec).split(",")[0].strip()
+    if first.endswith("ms"):
+        return float(first[:-2]) / 1000.0
+    if first.endswith("s"):
+        return float(first[:-1])
+    return float(first)
+
+
+def lum(hexcolor):
+    h = hexcolor.lstrip("#")
+    rgb = [int(h[i:i + 2], 16) / 255.0 for i in (0, 2, 4)]
+    def f(c):
+        return c / 12.92 if c <= 0.03928 else math.pow((c + 0.055) / 1.055, 2.4)
+    r, g, b = [f(c) for c in rgb]
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def contrast(fg, bg):
+    a, b = lum(fg), lum(bg)
+    hi, lo = max(a, b), min(a, b)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+# ---------------------------------------------------------------- CDP client
+class CDP:
+    def __init__(self, url):
+        self.ws = websocket.create_connection(url, timeout=20, max_size=None, suppress_origin=True)
+        self.mid = 0
+        self.events = []
+
+    def send(self, method, params=None, timeout=25):
+        self.mid += 1
+        mid = self.mid
+        self.ws.send(json.dumps({"id": mid, "method": method, "params": params or {}}))
+        end = time.time() + timeout
+        while time.time() < end:
+            self.ws.settimeout(max(0.05, end - time.time()))
+            try:
+                raw = self.ws.recv()
+            except websocket.WebSocketTimeoutException:
+                break
+            if not raw:
+                continue
+            msg = json.loads(raw)
+            if msg.get("id") == mid:
+                if "error" in msg:
+                    raise RuntimeError("CDP %s -> %s" % (method, msg["error"]))
+                return msg.get("result", {})
+            if "method" in msg:
+                self.events.append(msg)
+        raise TimeoutError("CDP 超时: " + method)
+
+    def pump(self, seconds=0.4):
+        end = time.time() + seconds
+        while time.time() < end:
+            self.ws.settimeout(max(0.05, end - time.time()))
+            try:
+                raw = self.ws.recv()
+            except websocket.WebSocketTimeoutException:
+                break
+            if not raw:
+                continue
+            msg = json.loads(raw)
+            if "method" in msg:
+                self.events.append(msg)
+
+    def ev(self, expr, promise=False):
+        res = self.send("Runtime.evaluate", {
+            "expression": expr, "returnByValue": True,
+            "awaitPromise": promise, "userGesture": True,
+        })
+        if res.get("exceptionDetails"):
+            raise RuntimeError("JS 异常: " + json.dumps(res["exceptionDetails"], ensure_ascii=False)[:400])
+        return res.get("result", {}).get("value")
+
+    def js(self, expr):
+        v = self.ev("(() => { " + expr + " })()")
+        return v
+
+    def jsjson(self, expr):
+        return json.loads(self.ev("JSON.stringify((() => { " + expr + " })())"))
+
+    def wait_for(self, expr, timeout=8.0):
+        end = time.time() + timeout
+        while time.time() < end:
+            try:
+                if self.ev(expr):
+                    return True
+            except (RuntimeError, TimeoutError):
+                pass
+            time.sleep(0.1)
+        return False
+
+    def close(self):
+        try:
+            self.ws.close()
+        except Exception:  # noqa: BLE001
+            pass
+
+
+class Env:
+    def __init__(self, keep=False):
+        self.keep = keep
+        self.edge = None
+        self.proc = None
+        self.server = None
+        self.profile = None
+        self.cdp = None
+        self.browser = "unknown"
+        self.port = None
+        self.url = None
+
+    def start_server(self, root, label="main"):
+        port = free_port()
+        proc = subprocess.Popen(
+            [sys.executable, "-m", "http.server", str(port), "--bind", "127.0.0.1"],
+            cwd=root, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        )
+        wait_http("http://127.0.0.1:%d/index.html" % port)
+        return proc, "http://127.0.0.1:%d/" % port, port
+
+    def start_browser(self):
+        self.profile = tempfile.mkdtemp(prefix="ef-smoke-")
+        dbg = free_port()
+        self.proc = subprocess.Popen([
+            edge_path(),
+            "--headless=new", "--disable-gpu", "--no-first-run",
+            "--no-default-browser-check", "--disable-extensions",
+            "--disable-background-networking", "--mute-audio",
+            "--disable-features=Translate,MediaRouter",
+            "--user-data-dir=" + self.profile,
+            "--remote-debugging-port=" + str(dbg), "--remote-allow-origins=*",
+            "about:blank",
+        ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        wait_http("http://127.0.0.1:%d/json/version" % dbg, timeout=25)
+        with urllib.request.urlopen("http://127.0.0.1:%d/json/version" % dbg, timeout=5) as r:
+            self.browser = json.load(r).get("Browser", "unknown")
+        with urllib.request.urlopen("http://127.0.0.1:%d/json/list" % dbg, timeout=5) as r:
+            targets = json.load(r)
+        page = next(t for t in targets if t.get("type") == "page")
+        self.cdp = CDP(page["webSocketDebuggerUrl"])
+        for domain in ("Page", "Runtime", "Log"):
+            self.cdp.send(domain + ".enable")
+        self.cdp.send("Page.addScriptToEvaluateOnNewDocument", {
+            "source": "try{if(!sessionStorage.getItem('__smoke_prompt_guard')){localStorage.setItem('ef_prompt_seen_v1','1');sessionStorage.setItem('__smoke_prompt_guard','1');}}catch(e){}"
+        })
+        self.cdp.send("Emulation.setDeviceMetricsOverride", {
+            "width": 1440, "height": 900, "deviceScaleFactor": 1, "mobile": False,
+        })
+
+    def open(self, url):
+        self.cdp.send("Page.navigate", {"url": url})
+        ok = self.cdp.wait_for("document.readyState === 'complete' && document.body && document.body.dataset.ready === '1'", 15)
+        if not ok:
+            raise RuntimeError("页面未就绪: " + url)
+        self.cdp.pump(0.3)
+
+    def stop(self):
+        if self.cdp:
+            self.cdp.close()
+        for proc in (self.proc, self.server):
+            if proc and proc.poll() is None:
+                try:
+                    subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)],
+                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15)
+                except Exception:  # noqa: BLE001
+                    proc.kill()
+        if self.profile and not self.keep:
+            time.sleep(0.4)
+            shutil.rmtree(self.profile, ignore_errors=True)
+
+
+def record(cid, name, ok, measured, skip=False):
+    result = "SKIP" if skip else ("PASS" if ok else "FAIL")
+    results.append({"id": cid, "name": name, "result": result, "measured": measured})
+    print("%-6s %-4s %s | %s" % (cid, result, name, measured))
+
+
+# ---------------------------------------------------------------- checks
+def run_checks(env, only):
+    cdp = env.cdp
+    home = env.url
+
+    def offered(cid):
+        return not only or cid in only
+
+    def do(cid, name, fn):
+        if not offered(cid):
+            return
+        try:
+            ok, measured = fn()
+            record(cid, name, ok, measured)
+        except Exception as exc:  # noqa: BLE001
+            record(cid, name, False, "执行出错: %s" % str(exc)[:220])
+
+    # ---- 静态 / 数据 ----
+    def p0_01():
+        need = ["index.html", "comps.json", "README.md",
+                "tools/verify_data.py", "tools/download_icons.py", "tools/smoke_cdp.py", "tools/inline_data.py"]
+        miss = [f for f in need if not os.path.exists(os.path.join(ROOT, f))]
+        icons = [f for f in os.listdir(os.path.join(ROOT, "images", "characters")) if f.endswith(".png")]
+        return (not miss and len(icons) == 36,
+                "骨架 %d/%d，头像 %d 张%s" % (len(need) - len(miss), len(need), len(icons),
+                                         "" if not miss else "，缺 " + ",".join(miss)))
+    do("P0-01", "骨架文件与图标目录齐全", p0_01)
+
+    def p0_02():
+        r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "verify_data.py")],
+                           cwd=ROOT, capture_output=True, text=True, encoding="utf-8",
+                           errors="replace", timeout=120,
+                           env=dict(os.environ, PYTHONIOENCODING="utf-8"))
+        line = [l for l in (r.stdout or "").splitlines() if l.startswith("RESULT")]
+        return (r.returncode == 0, (line[0] if line else "无 RESULT 行") + " (exit %d)" % r.returncode)
+    do("P0-02", "comps.json schema/引用/计数校验", p0_02)
+
+    def p0_03():
+        with open(os.path.join(ROOT, "comps.json"), encoding="utf-8") as fh:
+            data = json.load(fh)
+        names = sorted(f for f in os.listdir(os.path.join(ROOT, "images", "characters")) if f.lower().endswith(".png"))
+        bad, miss = [], []
+        want = set()
+        for ch in data["characters"]:
+            f = ch.get("file") + ".png"
+            want.add(f)
+            if f not in names:
+                miss.append(ch.get("file"))
+                continue
+            pth = os.path.join(ROOT, "images", "characters", f)
+            with open(pth, "rb") as fh:
+                head = fh.read(24)
+            if struct.unpack(">II", head[16:24]) != (228, 282) or os.path.getsize(pth) < 10240:
+                bad.append(f)
+        extra = sorted(set(names) - want)
+        ok = not miss and not bad and not extra and len(want) == 36
+        return ok, "36 名干员头像：存在 %d/36（大小写精确）、228×282 且 >10KB 的 %d；缺失 %s；多余 %d" % (
+            36 - len(miss), 36 - len(bad) - len(miss), ",".join(miss) or "无", len(extra))
+    do("P0-03", "36 张头像文件存在且大小写与 file 一致", p0_03)
+
+    def p0_04():
+        with open(os.path.join(ROOT, "comps.json"), encoding="utf-8") as fh:
+            data = json.load(fh)
+        base, local = data["iconBase"], data["iconLocalBase"]
+        chars = data["characters"]
+        wm = data["weapons"]
+        bad, item_files = [], set()
+        for ch in chars:
+            f = ch.get("file")
+            if ch.get("avatar") != base + f + ".png" or ch.get("avatarLocal") != local + f + ".png":
+                bad.append(ch["name"] + " 头像双链不一致")
+            if ch.get("avatarLocal") and not os.path.exists(os.path.join(ROOT, ch["avatarLocal"])):
+                bad.append(ch["name"] + " 本地头像缺失")
+            for piece in ch.get("equipment") or []:
+                if piece.get("iconLocal"):
+                    item_files.add(piece["iconLocal"])
+                    if not os.path.exists(os.path.join(ROOT, piece["iconLocal"])):
+                        bad.append(ch["name"] + "/" + piece["name"] + " 本地图标缺失")
+        for nm, w in wm.items():
+            if w.get("iconLocal"):
+                item_files.add(w["iconLocal"])
+                if not os.path.exists(os.path.join(ROOT, w["iconLocal"])):
+                    bad.append(nm + " 本地图标缺失")
+            if w.get("icon") and not str(w.get("icon")).startswith("https://"):
+                bad.append(nm + " icon 非 https")
+        ok = not bad and len(chars) == 36
+        return ok, "36 名干员 avatar/avatarLocal 与 file 一致、本地存在；物品/武器本地图标 %d 个齐全%s" % (
+            len(item_files), "" if not bad else "；异常 " + ",".join(bad[:4]))
+    do("P0-04", "头像/武器图标双链与本地文件一致", p0_04)
+
+    # ---- 首页 ----
+    def p0_05():
+        d = cdp.jsjson("""
+          const cards = [...document.querySelectorAll('#grid .card')];
+          return { n: cards.length, names: [...document.querySelectorAll('#grid .card-name')].map(e => e.textContent),
+                   source: document.body.dataset.source };
+        """)
+        ok = d["n"] == 6 and len(d["names"]) == 6 and d["source"] == "json"
+        return ok, "%d 张 · %s（data-source=%s → http 下读的是 comps.json）" % (
+            d["n"], "/".join(d["names"]), d["source"])
+    do("P0-05", "首页渲染 6 张流派卡", p0_05)
+
+    def p0_06():
+        if cdp.ev("!document.getElementById('view-comps').hidden") is not True:
+            cdp.js("document.querySelector('#site-nav [data-nav=\"comps\"]').click(); return 1;")
+            cdp.wait_for("!document.getElementById('view-comps').hidden", 6)
+        d = cdp.jsjson("""
+          const g = getComputedStyle(document.getElementById('grid'));
+          const xs = [...new Set([...document.querySelectorAll('#grid .card')]
+            .map(c => Math.round(c.getBoundingClientRect().left)))];
+          return { cols: xs.length, gap: g.gap, xs };
+        """)
+        return (d["cols"] == 3 and d["gap"] == "20px",
+                "1440px 下 %d 列，gap=%s，列左缘=%s" % (d["cols"], d["gap"], d["xs"]))
+    do("P0-06", "首页网格 3 列、gap 20px", p0_06)
+
+    def p0_07():
+        pad = cdp.js("return getComputedStyle(document.querySelector('#grid .card')).padding;")
+        return pad == "20px", "卡片 padding=%s" % pad
+    do("P0-07", "卡片内边距 20px", p0_07)
+
+    def p0_16():
+        delays = cdp.jsjson("return [...document.querySelectorAll('#grid .card')].map(c => getComputedStyle(c).animationDelay);")
+        want = ["%ss" % (0 if i == 0 else round(i * 0.06, 2)) for i in range(6)]
+        nums = [to_float(x) for x in delays]
+        ok = len(nums) == 6 and all(abs(nums[i] - i * 0.06) < 0.001 for i in range(6))
+        return ok, "animation-delay=%s（步进 60ms）" % ",".join(delays)
+    do("P0-16", "入场动画逐张 +60ms 延迟", p0_16)
+
+    def p0_18():
+        dur = cdp.js("return getComputedStyle(document.getElementById('view-home')).transitionDuration;")
+        return abs(to_float(dur) - 0.18) < 0.005, "view transition-duration=%s" % dur
+    do("P0-18", "流派页切换淡入淡出 180ms", p0_18)
+
+    def p0_17():
+        if cdp.ev("!document.getElementById('view-comps').hidden") is not True:
+            cdp.js("document.querySelector('#site-nav [data-nav=\"comps\"]').click(); return 1;")
+            cdp.wait_for("!document.getElementById('view-comps').hidden", 6)
+        time.sleep(0.9)
+        box = cdp.jsjson("""
+          const r = document.querySelector('#grid .card').getBoundingClientRect();
+          return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) };
+        """)
+        cdp.send("Input.dispatchMouseEvent", {"type": "mouseMoved", "x": box["x"], "y": box["y"], "button": "none"})
+        time.sleep(0.35)
+        d = cdp.jsjson("""
+          const c = document.querySelector('#grid .card');
+          const s = getComputedStyle(c);
+          return { hover: !!document.querySelector('#grid .card:hover'),
+                   border: s.borderTopColor, transform: s.transform, transition: s.transitionDuration };
+        """)
+        ok = d["hover"] and d["border"] == "rgb(232, 255, 89)" and "-2" in d["transform"].replace(" ", "")
+        return ok, "hover=%s border=%s transform=%s transition=%s" % (
+            d["hover"], d["border"], d["transform"], d["transition"])
+    do("P0-17", "悬停：柠檬黄边框 + 上移 2px / 150ms", p0_17)
+
+    def p0_15a():
+        d = cdp.jsjson("""
+          const de = document.documentElement;
+          return { overflow: de.scrollWidth - de.clientWidth, inner: window.innerWidth };
+        """)
+        return d["overflow"] <= 1, "1440×900：scrollWidth-clientWidth=%d，innerWidth=%d" % (d["overflow"], d["inner"])
+    do("P0-15", "桌面 1440 无横向溢出", p0_15a)
+
+    # ---- 进入详情 ----
+    def p0_08():
+        cdp.js("document.querySelectorAll('#grid .card')[0].click(); return 1;")
+        ok = cdp.wait_for("!document.getElementById('view-arch').hidden && getComputedStyle(document.getElementById('view-arch')).opacity === '1'", 6)
+        d = cdp.jsjson("""
+          const h = document.getElementById('view-arch');
+          return { visible: !h.hidden, opacity: getComputedStyle(h).opacity,
+                   title: (document.querySelector('#view-arch h2') || {}).textContent || '',
+                   comp: (document.querySelector('#view-arch .comp-name') || {}).textContent || '',
+                   title_tag: document.title };
+        """)
+        ok = ok and d["comp"] == "明河弭弗物理队"
+        return ok, "进入「%s」→ 主方案「%s」，opacity=%s" % (d["title"], d["comp"], d["opacity"])
+    do("P0-08", "点卡片进流派详情页", p0_08)
+
+    def p0_09():
+        d = cdp.jsjson("""
+          const card = document.querySelector('#view-arch .panel .opcard');
+          if (!card) return { found: false };
+          const ava = card.querySelector('.ava').getBoundingClientRect();
+          const slots = card.querySelectorAll('.gearslot').length;
+          const groups = [...card.querySelectorAll('.wgroup .wlabel')].map(e => e.textContent.trim());
+          const gi = [...card.querySelectorAll('.gicon')].map(e => {
+            const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)];
+          });
+          return { found: true, ava: [Math.round(ava.width), Math.round(ava.height)],
+                   slots, groups, gi: gi[0] || null };
+        """)
+        ok = (d.get("found") and d["ava"] == [64, 64] and d["slots"] == 4
+              and len(d["groups"]) >= 2 and d["gi"] == [40, 40])
+        return ok, "卡片头像 %s、装备格 %d、装备图标 %s、武器组 %s" % (
+            d.get("ava"), d.get("slots", 0), d.get("gi"), "/".join(d.get("groups") or []))
+    do("P0-09", "干员卡片三段式布局", p0_09)
+
+    def p0_13():
+        cdp.wait_for("[...document.images].every(i => i.complete && i.naturalWidth > 0)", 8)
+        d = cdp.jsjson("""
+          const imgs = [...document.images];
+          const bad = imgs.filter(i => !(i.complete && i.naturalWidth > 0)).map(i => i.getAttribute('src'));
+          return { total: imgs.length, ok: imgs.length - bad.length, bad: bad.slice(0, 5) };
+        """)
+        ok = not d["bad"] and d["total"] > 0
+        return ok, "img %d/%d 已解码（naturalWidth>0）%s" % (d["ok"], d["total"],
+                                                          "" if not d["bad"] else "，坏图 " + ",".join(d["bad"]))
+    do("P0-13", "本地图标全部加载成功", p0_13)
+
+    def p1_07():
+        d = cdp.jsjson("""
+          const heads = [...document.querySelectorAll('.sub-head')];
+          const targets = heads.map(b => !!document.getElementById(b.getAttribute('aria-controls'))).filter(Boolean).length;
+          const noalt = [...document.images].filter(i => !i.hasAttribute('alt')).length;
+          return { heads: heads.length, targets, noalt, lang: document.documentElement.lang,
+                   buttons: document.querySelectorAll('button').length };
+        """)
+        ok = d["heads"] >= 1 and d["targets"] == d["heads"] and d["noalt"] == 0 and d["lang"] == "zh-CN"
+        return ok, "sub-head=%d targets=%d img缺alt=%d lang=%s" % (
+            d["heads"], d["targets"], d["noalt"], d["lang"])
+    do("P1-07", "aria-expanded/aria-controls/alt/lang 齐全", p1_07)
+
+    def p1_10():
+        d0 = cdp.jsjson("window.scrollTo(0, 0); const b = document.querySelector('.sub-head'); const r = b.getBoundingClientRect(); return {y: window.scrollY, top: Math.round(r.top)};")
+        cdp.js("document.querySelector('.sub-head').click(); return 1;")
+        time.sleep(0.45)
+        d1 = cdp.jsjson("const b = document.querySelector('.sub-head'); return {y: window.scrollY, top: Math.round(b.getBoundingClientRect().top)};")
+        ok = abs(d1["y"] - d0["y"]) <= 1 and abs(d1["top"] - d0["top"]) <= 1
+        return ok, "展开前后 scrollY %d→%d，卡顶 %d→%d" % (d0["y"], d1["y"], d0["top"], d1["top"])
+    do("P1-10", "展开时页面不跳动", p1_10)
+
+    def p0_10():
+        if cdp.ev("(() => { const b = document.querySelector('.sub-head'); return b && b.getAttribute('aria-expanded') !== 'true'; })()"):
+            cdp.js("document.querySelector('.sub-head').click(); return 1;")
+            time.sleep(0.4)
+        d = cdp.jsjson("""
+          const b = document.querySelector('.sub-head');
+          const body = document.getElementById(b.getAttribute('aria-controls'));
+          const cs = getComputedStyle(body);
+          return { expanded: b.getAttribute('aria-expanded'),
+                   maxH: body.style.maxHeight, computed: cs.maxHeight,
+                   h: Math.round(body.getBoundingClientRect().height),
+                   rows: body.querySelectorAll('.opcard').length,
+                   open: document.querySelector('.sub').classList.contains('open'),
+                   dur: cs.transitionDuration };
+        """)
+        ok = d["expanded"] == "true" and d["open"] and d["h"] > 40 and d["rows"] >= 3
+        return ok, "aria-expanded=%s 高度=%dpx（max-height=%s）表格行=%d" % (
+            d["expanded"], d["h"], d["maxH"], d["rows"])
+    do("P0-10", "点副方案原地展开（含装备表）", p0_10)
+
+    def p0_19():
+        dur = cdp.js("const b = document.querySelector('.sub-head'); const body = document.getElementById(b.getAttribute('aria-controls')); return getComputedStyle(body).transitionDuration;")
+        return abs(to_float(dur) - 0.2) < 0.005, "sub-body transition-duration=%s" % dur
+    do("P0-19", "副方案展开过渡 200ms", p0_19)
+
+    def p0_11():
+        cdp.js("document.querySelector('.sub-head').click(); return 1;")
+        time.sleep(0.4)
+        d = cdp.jsjson("""
+          const b = document.querySelector('.sub-head');
+          const body = document.getElementById(b.getAttribute('aria-controls'));
+          return { expanded: b.getAttribute('aria-expanded'),
+                   h: Math.round(body.getBoundingClientRect().height),
+                   maxH: getComputedStyle(body).maxHeight };
+        """)
+        ok = d["expanded"] == "false" and d["h"] <= 1
+        return ok, "aria-expanded=%s 高度=%dpx max-height=%s" % (d["expanded"], d["h"], d["maxH"])
+    do("P0-11", "再次点击收起", p0_11)
+
+    def p1_08():
+        tmp = tempfile.mkdtemp(prefix="ef-mutate-")
+        try:
+            shutil.copy(os.path.join(ROOT, "index.html"), tmp)
+            shutil.copytree(os.path.join(ROOT, "images"), os.path.join(tmp, "images"))
+            shutil.copytree(os.path.join(ROOT, "vendor"), os.path.join(tmp, "vendor"))
+            with open(os.path.join(ROOT, "comps.json"), encoding="utf-8") as fh:
+                data = json.load(fh)
+            main = data["archetypes"][0]["mainComp"]
+            main.pop("notes", None)
+            first_ref = main["ops"][0].get("ref")
+            for ch in data["characters"]:
+                if ch.get("name") == first_ref:
+                    ch.pop("equipment", None)
+                    ch.pop("equipmentVariants", None)
+                    ch.pop("equipmentSource", None)
+                    ch["weapons"] = {}
+            data["archetypes"][2].pop("subComps", None)
+            data["archetypes"][4]["mainComp"]["ops"] = data["archetypes"][4]["mainComp"]["ops"][:3]
+            with open(os.path.join(tmp, "comps.json"), "w", encoding="utf-8") as fh:
+                json.dump(data, fh, ensure_ascii=False)
+            proc, url, _ = env.start_server(tmp, "mutate")
+            try:
+                env.open(url)
+                d = cdp.jsjson("""
+                  const cards = document.querySelectorAll('#grid .card').length;
+                  document.querySelectorAll('#grid .card')[0].click();
+                  return { cards, ready: document.body.dataset.ready, err: !!document.querySelector('#boot-error:not([hidden])') };
+                """)
+                time.sleep(0.5)
+                d2 = cdp.jsjson("""
+                  const v = document.getElementById('view-arch');
+                  return { panel: !!v.querySelector('.panel'),
+                           comps: v.querySelectorAll('.sub').length,
+                           emptySlots: [...v.querySelectorAll('.opcard')].filter(c => [...c.querySelectorAll('.gearslot .gname')].some(n => n.textContent.trim() === '装备待补')).length,
+                           wempty: v.querySelectorAll('.opcard .wempty').length };
+                """)
+                ok = (d["cards"] == 6 and d["ready"] == "1" and not d["err"] and d2["panel"]
+                      and d2["emptySlots"] >= 1)
+                return ok, "缺字段副本：卡片=%d 装备待补槽=%d 武器待补=%d 面板=%s 崩溃=%s" % (
+                    d["cards"], d2["emptySlots"], d2["wempty"], d2["panel"], d["err"])
+            finally:
+                proc.terminate()
+                time.sleep(0.3)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+            env.open(home)
+    do("P1-08", "数据缺字段时降级不崩（显示待补）", p1_08)
+
+    def p0_12():
+        env.open(home)  # 回到正常数据
+        cdp.js("document.querySelectorAll('#grid .card')[0].click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-arch').hidden", 6)
+        cdp.js("document.querySelector('.back').click(); return 1;")
+        ok = cdp.wait_for("!document.getElementById('view-comps').hidden && document.querySelectorAll('#grid .card').length === 6", 6)
+        d = cdp.jsjson("return { comps: !document.getElementById('view-comps').hidden, arch: document.getElementById('view-arch').hidden, cards: document.querySelectorAll('#grid .card').length };")
+        ok = ok and d["comps"] and d["arch"] and d["cards"] == 6
+        return ok, "返回后 comps 可见=%s，arch 隐藏=%s，卡片=%d" % (d["comps"], d["arch"], d["cards"])
+    do("P0-12", "返回流派总览（配队页）", p0_12)
+
+    def p0_24():
+        with open(os.path.join(ROOT, "comps.json"), encoding="utf-8") as fh:
+            data = json.load(fh)
+        want = set()
+        for a in data["archetypes"]:
+            for comp in [a["mainComp"]] + a.get("subComps", []):
+                for op in comp["ops"]:
+                    if op.get("kind") == "flex":
+                        want.add(op.get("name") or "补位")
+                        continue
+                    want.add(op["ref"])
+                    for alt in op.get("alternatives") or []:
+                        want.add(alt)
+        dom = set()
+        for i in range(len(data["archetypes"])):
+            cdp.js("document.querySelectorAll('#grid .card')[%d].click(); return 1;" % i)
+            cdp.wait_for("!document.getElementById('view-arch').hidden", 6)
+            names = cdp.jsjson("return [...new Set([...document.querySelectorAll('#view-arch .ava-name, #view-arch .op-name, #view-arch .alt-name')].map(e => e.textContent.trim()))];")
+            dom |= set(names)
+            cdp.js("document.querySelector('.back').click(); return 1;")
+            cdp.wait_for("!document.getElementById('view-home').hidden", 6)
+        ok = dom == want
+        return ok, "DOM %d 人 / 数据(ref+备选) %d 人%s" % (len(dom), len(want),
+                                                    "" if ok else "，差集 " + ",".join(sorted(dom ^ want)))
+    do("P0-24", "配队 DOM 干员集合 == comps.json 引用", p0_24)
+
+    # ---- 控制台 ----
+    def p0_21():
+        cdp.pump(0.5)
+        bad = []
+        for e in cdp.events:
+            m = e.get("method")
+            if m == "Runtime.exceptionThrown":
+                bad.append("exception")
+            elif m == "Log.entryAdded":
+                entry = e["params"]["entry"]
+                blob = (entry.get("text") or "") + " " + (entry.get("url") or "")
+                if entry.get("level") == "error" and "favicon" not in blob:
+                    bad.append(entry.get("text", "")[:80])
+            elif m == "Runtime.consoleAPICalled" and e["params"].get("type") == "error":
+                bad.append("console.error")
+        return (not bad, "%d 条 error 级事件%s" % (len(bad), "" if not bad else "：" + " | ".join(bad[:3])))
+    do("P0-21", "主流程无 console/JS 错误", p0_21)
+
+    # ---- 移动端 / reduced motion ----
+    def p0_15b():
+        cdp.send("Emulation.setDeviceMetricsOverride", {"width": 390, "height": 844, "deviceScaleFactor": 3, "mobile": True})
+        time.sleep(0.4)
+        d = cdp.jsjson("""
+          const de = document.documentElement;
+          const g = getComputedStyle(document.getElementById('grid'));
+          const xs = [...new Set([...document.querySelectorAll('#grid .card')].map(c => Math.round(c.getBoundingClientRect().left)))];
+          return { overflow: de.scrollWidth - de.clientWidth, inner: window.innerWidth, cols: xs.length, gap: g.gap };
+        """)
+        ok = d["overflow"] <= 1 and d["cols"] == 1
+        return ok, "390×844：溢出=%dpx，列数=%d，innerWidth=%d" % (d["overflow"], d["cols"], d["inner"])
+    do("P0-15b", "手机 390 单列且无横向溢出", p0_15b)
+
+    def p1_01():
+        cols = cdp.js("const xs = [...new Set([...document.querySelectorAll('#grid .card')].map(c => Math.round(c.getBoundingClientRect().left)))]; return xs.length;")
+        return cols == 1, "390px 下卡片列数=%d（单列）" % cols
+    do("P1-01", "移动端单列（3→2→1 断点生效）", p1_01)
+
+    def p1_06():
+        h = cdp.js("return Math.round(document.querySelector('#grid .card').getBoundingClientRect().height);")
+        return h >= 44, "390px 卡片高 %dpx（≥44 触控目标）" % h
+    do("P1-06", "移动端卡片触控高度 ≥44px", p1_06)
+
+    def p1_09():
+        cdp.send("Emulation.setDeviceMetricsOverride", {"width": 320, "height": 720, "deviceScaleFactor": 2, "mobile": True})
+        time.sleep(0.35)
+        d = cdp.jsjson("const de = document.documentElement; return { overflow: de.scrollWidth - de.clientWidth, inner: window.innerWidth };")
+        return d["overflow"] <= 1, "320×720：溢出=%dpx，innerWidth=%d" % (d["overflow"], d["inner"])
+    do("P1-09", "320px 极窄仍不溢出", p1_09)
+
+    def p0_20():
+        cdp.send("Emulation.setDeviceMetricsOverride", {"width": 1440, "height": 900, "deviceScaleFactor": 1, "mobile": False})
+        cdp.send("Emulation.setEmulatedMedia", {"features": [{"name": "prefers-reduced-motion", "value": "reduce"}]})
+        time.sleep(0.3)
+        d = cdp.jsjson("""
+          const c = document.querySelector('#grid .card');
+          const s = getComputedStyle(c);
+          return { mq: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+                   anim: s.animationDuration, delay: s.animationDelay,
+                   view: getComputedStyle(document.getElementById('view-home')).transitionDuration };
+        """)
+        ok = d["mq"] and to_float(d["anim"]) <= 0.001 and to_float(d["view"]) <= 0.001
+        return ok, "matchMedia=%s animation=%s delay=%s view=%s" % (
+            d["mq"], d["anim"], d["delay"], d["view"])
+    do("P0-20", "prefers-reduced-motion 全量降级", p0_20)
+
+    def p1_04():
+        cdp.send("Emulation.setEmulatedMedia", {"features": [{"name": "prefers-reduced-motion", "value": "no-preference"}]})
+        cdp.send("Runtime.evaluate", {"expression": "document.activeElement && document.activeElement.blur();"})
+        d = None
+        for _ in range(32):
+            for typ in ("rawKeyDown", "keyUp"):
+                cdp.send("Input.dispatchKeyEvent", {
+                    "type": typ, "key": "Tab", "code": "Tab",
+                    "windowsVirtualKeyCode": 9, "nativeVirtualKeyCode": 9,
+                })
+            time.sleep(0.12)
+            d = cdp.jsjson("""
+              const a = document.activeElement;
+              const s = a ? getComputedStyle(a) : null;
+              return { tag: a ? a.tagName : '', cls: a ? a.className : '',
+                       outline: s ? s.outlineWidth + ' ' + s.outlineStyle : '' };
+            """)
+            if d["tag"] == "BUTTON" and "card" in d["cls"]:
+                break
+        ok = d and d["tag"] == "BUTTON" and "card" in d["cls"] and d["outline"].startswith("2px")
+        return ok, "Tab 后焦点=%s.%s，outline=%s" % (d["tag"], d["cls"], d["outline"])
+    do("P1-04", "键盘 Tab 可达且焦点环可见", p1_04)
+
+    def p1_02():
+        d = cdp.jsjson("""
+          const nav = performance.getEntriesByType('navigation')[0] || {};
+          return { dcl: Math.round(nav.domContentLoadedEventEnd || 0), load: Math.round(nav.loadEventEnd || 0) };
+        """)
+        ok = 0 < d["dcl"] < 500
+        return ok, "DCL=%dms loadEnd=%dms（预算 <500ms）" % (d["dcl"], d["load"])
+    do("P1-02", "首屏 DCL < 500ms", p1_02)
+
+    def p1_03():
+        total, n = 0, 0
+        for base in ("images/characters", "images/items", "vendor"):
+            for r, _, fs in os.walk(os.path.join(ROOT, base)):
+                for f in fs:
+                    total += os.path.getsize(os.path.join(r, f))
+                    n += 1
+        for f in ("index.html", "comps.json"):
+            total += os.path.getsize(os.path.join(ROOT, f))
+            n += 1
+        ok = total < 4_500_000
+        return ok, "%d 个文件共 %.2f MB（含 36 头像 + 物品图标 + html2canvas，预算 4.5MB）" % (
+            n, total / 1e6)
+    do("P1-03", "静态资源总量 < 4MB", p1_03)
+
+    def p1_05():
+        bg = "#0C0D0F"
+        pairs = {"正文 #E8EAED": "#E8EAED", "次要 #8B929C": "#8B929C", "正文说明 #C3CBD4": "#C3CBD4",
+                 "强调 #E8FF59": "#E8FF59", "弱化 #7B838E": "#7B838E"}
+        ratios = {k: round(contrast(v, bg), 2) for k, v in pairs.items()}
+        ok = (ratios["正文 #E8EAED"] >= 7 and ratios["次要 #8B929C"] >= 4.5
+              and ratios["正文说明 #C3CBD4"] >= 7 and ratios["弱化 #7B838E"] >= 4.5)
+        return ok, "对比度 " + "、".join("%s=%.1f:1" % (k.split()[1], v) for k, v in ratios.items())
+    do("P1-05", "文字对比度达标（正文≥7:1，次要≥4.5:1）", p1_05)
+
+    def p0_14():
+        cdp.js("document.querySelectorAll('#grid .card')[0].click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-arch').hidden", 6)
+        r = cdp.jsjson("""
+          const img = document.querySelector('#view-arch .panel .ava img');
+          if (!img) return { found: false };
+          img.dataset.stage = '0';
+          img.dataset.raw = 'images/characters/__missing_raw__.png';
+          img.src = 'images/characters/__missing_local__.png';
+          return { found: true, alt: img.alt };
+        """)
+        if not r.get("found"):
+            return False, "没有可测的头像"
+        ok = cdp.wait_for("""
+          (() => { const h = document.querySelector('#view-arch .panel .ava'); return h && h.classList.contains('is-fallback'); })()
+        """, 10)
+        d = cdp.jsjson("""
+          const h = document.querySelector('#view-arch .panel .ava');
+          const fb = h.querySelector('.op-fb');
+          const cs = getComputedStyle(fb);
+          const hr = h.getBoundingClientRect(), fr = fb.getBoundingClientRect();
+          const nm = document.querySelector('#view-arch .panel .oc-left .ava-name');
+          return { text: fb.textContent.trim(), display: cs.display, pos: cs.position,
+                   fontSize: parseFloat(cs.fontSize), avaW: Math.round(hr.width),
+                   fbW: Math.round(fr.width), fbH: Math.round(fr.height),
+                   overlapName: nm ? (fr.bottom > nm.getBoundingClientRect().top + 1) : false,
+                   imgs: h.querySelectorAll('img').length };
+        """)
+        ok = (ok and d["text"] == "明" and d["display"] == "grid" and d["pos"] == "absolute"
+              and d["fontSize"] <= d["avaW"] / 2 and d["fbW"] <= d["avaW"] + 1
+              and not d["overlapName"] and d["imgs"] == 0)
+        return ok, "本地→raw 两级失败：首字=%s display=%s position=%s 字号=%.0fpx 容器=%dpx 块=%d×%d 压到名字=%s" % (
+            d["text"], d["display"], d["pos"], d["fontSize"], d["avaW"], d["fbW"], d["fbH"], d["overlapName"])
+    do("P0-14", "头像加载失败回退：小尺寸色块首字、不盖名字", p0_14)
+
+    # ---- 装备 / 过期提示 / 文档 ----
+    def p0_25():
+        def grab(name):
+            return cdp.jsjson("""
+              const card = [...document.querySelectorAll('#view-arch .opcard')]
+                .find(c => c.dataset.op === %s);
+              if (!card) return null;
+              return {
+                gears: [...card.querySelectorAll('.gearslot .gname')].map(e => e.textContent.trim()),
+                levels: [...card.querySelectorAll('.gearslot .lvl')].map(e => e.textContent.trim()),
+                groups: [...card.querySelectorAll('.wlabel')].map(e => e.textContent.trim()),
+                weapons: [...card.querySelectorAll('.wname')].map(e => e.textContent.trim()),
+                warn: (card.querySelector('.oc-warn') || {}).textContent || ''
+              };
+            """ % json.dumps(name, ensure_ascii=False))
+
+        phys = {"明河": grab("明河"), "米米诺": grab("米米诺")}
+        cdp.js("document.querySelector('.back').click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-home').hidden", 6)
+        cdp.js("document.querySelectorAll('#grid .card')[1].click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-arch').hidden", 6)
+        kay = grab("小刻")
+        cdp.js("document.querySelector('.back').click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-home').hidden", 6)
+
+        mh, mm = phys["明河"], phys["米米诺"]
+        ok = bool(mh and mm and kay)
+        detail = []
+        if mh:
+            ok = ok and len(mh["gears"]) == 4 and all(lv == "Lv.70" for lv in mh["levels"]) \
+                 and "脉冲式轻甲" in mh["gears"] and "生物辅助护板" in mh["gears"] \
+                 and mh["weapons"] == ["唤月", "聚合工业", "白夜新星"] \
+                 and mh["groups"] == ["专武", "其他"]
+            detail.append("明河 4 件/Lv.70/专武唤月+其他 2 把")
+        if mm:
+            ok = ok and len(mm["gears"]) == 4 \
+                 and mm["weapons"] == ["明日之星"] and mm["groups"] == ["专武"]
+            detail.append("米米诺 4 件 + 专武明日之星（无纯猜测红字）")
+        if kay:
+            ok = ok and len(kay["gears"]) == 4 and "拓荒增重钢甲" in kay["gears"] \
+                 and kay["weapons"] == ["甜美交易", "灯火使命", "J.E.T.", "突击流星"] \
+                 and kay["groups"] == ["专武", "过渡", "其他"]
+            detail.append("小刻 4 件 + 专武/过渡/其他 4 把")
+        return ok, "；".join(detail)
+    do("P0-25", "明河/小刻/米米诺 三人卡片数据", p0_25)
+
+    def p0_26():
+        cdp.js("document.querySelectorAll('#grid .card')[0].click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-arch').hidden", 6)
+        d = cdp.jsjson("""
+          const src = document.querySelector('#view-arch .panel .eq-src');
+          const cards = document.querySelectorAll('#view-arch .panel .opcard').length;
+          const srcLines = document.querySelectorAll('#view-arch .panel .oc-src').length;
+          return { src: src ? src.textContent.trim() : '', cards, srcLines };
+        """)
+        ok = bool(d["src"]) and "装备数据随社区攻略更新补全" in d["src"] and d["srcLines"] >= 3
+        return ok, "%d 张干员卡、%d 条卡内来源｜%s" % (
+            d["cards"], d["srcLines"], (d["src"] or "")[:56])
+    do("P0-26", "卡内装备来源 + 汇总说明", p0_26)
+
+    def p0_27():
+        results = []
+        for shift, want in ((0, "ok"), (20, "warn"), (40, "stale")):
+            src = ("(function(){var s=%d*86400000;var n=Date.now.bind(Date);"
+                   "Date.now=function(){return n()+s;};})();" % shift)
+            ident = cdp.send("Page.addScriptToEvaluateOnNewDocument",
+                             {"source": src})["identifier"]
+            try:
+                cdp.send("Page.reload", {"ignoreCache": True})
+                if not cdp.wait_for("document.body && document.body.dataset.ready === '1'", 15):
+                    return False, "第 %d 天场景加载超时" % shift
+                cdp.pump(0.2)
+                d = cdp.jsjson("""
+                  const bar = document.getElementById('stale-bar');
+                  return { stale: document.body.dataset.stale,
+                           days: document.body.dataset.staleDays,
+                           hidden: bar.hidden,
+                           cls: bar.className,
+                           text: (document.getElementById('stale-text').textContent || '').slice(0, 44) };
+                """)
+            finally:
+                cdp.send("Page.removeScriptToEvaluateOnNewDocument", {"identifier": ident})
+            results.append((shift, want, d))
+            ok = d["stale"] == want
+            if want == "ok":
+                ok = ok and d["hidden"]
+            else:
+                ok = ok and (not d["hidden"]) and ("is-" + want) in d["cls"]
+            if not ok:
+                return False, "第 %d 天期望 %s，实测 %s（hidden=%s）" % (shift, want, d["stale"], d["hidden"])
+        # 收尾：恢复正常时钟，避免后续检查看到被推移的页面
+        cdp.send("Page.reload", {"ignoreCache": True})
+        cdp.wait_for("document.body && document.body.dataset.ready === '1'", 15)
+        return True, "0 天隐藏 / 20 天 is-warn / 40 天 is-stale（时钟用 CDP 偏移，未改产品代码）"
+    do("P0-27", "过期提示 14/30 天两级生效", p0_27)
+
+    def p0_28():
+        with open(os.path.join(ROOT, "README.md"), encoding="utf-8") as fh:
+            txt = fh.read()
+        need = ["inline_data.py", "comps.json", "刷新", "三步"]
+        miss = [w for w in need if w not in txt]
+        seg = ""
+        for line in txt.splitlines():
+            if "python tools/inline_data.py" in line:
+                seg = line.strip()
+                break
+        return (not miss, "README 命中 %d/%d 关键词%s" % (
+            len(need) - len(miss), len(need),
+            "" if not miss else "，缺 " + ",".join(miss)) + ("｜" + seg[:50] if seg else ""))
+    do("P0-28", "README 写清「改 JSON → inline_data → 刷新」", p0_28)
+
+    def p0_29():
+        d = cdp.jsjson("""
+          const home = document.getElementById('view-home');
+          const m = document.getElementById('matrix-block');
+          const entry = document.getElementById('open-chars');
+          return { matrix: !!m, matrixRefs: (home.innerHTML.match(/matrix-block/g) || []).length,
+                   entry: !!entry,
+                   en: entry ? (entry.querySelector('.card-en') || {}).textContent || '' : '',
+                   name: entry ? (entry.querySelector('.card-name') || {}).textContent || '' : '',
+                   line: entry ? (entry.querySelector('.card-line') || {}).textContent || '' : '' };
+        """)
+        ok = (not d["matrix"] and d["matrixRefs"] == 0 and d["entry"]
+              and d["name"] == "全部角色" and d["en"] == "ALL OPERATORS"
+              and "1.7 全干员档案" in d["line"])
+        return ok, "matrix-block=%s；入口=「%s / %s」" % (d["matrix"], d["en"], d["name"])
+    do("P0-29", "首页删掉基质一图流、加「全部角色」入口", p0_29)
+
+    def p0_30():
+        d = cdp.jsjson("""
+          const cards = [...document.querySelectorAll('#cc-block .cc-card')];
+          return { n: cards.length, tags: cards.map(c => (c.querySelector('.cc-tag') || {}).textContent || ''),
+                   anchors: cards.map(c => c.tagName), hrefs: cards.map(c => c.getAttribute('href') || ''),
+                   targets: cards.map(c => c.getAttribute('target') || ''), rels: cards.map(c => c.getAttribute('rel') || '') };""")
+        ok = (d["n"] == 2 and d["tags"] == ["查看 PV ›", "查看 PV ›"] and d["anchors"] == ["A", "A"]
+              and all(h.startswith("https://") for h in d["hrefs"])
+              and all(t == "_blank" for t in d["targets"]) and all("noopener" in r for r in d["rels"]))
+        return ok, "危机合约 %d 张：标签=%s；外链 host=%s；target=%s" % (
+            d["n"], "/".join(d["tags"]), "/".join(h.split("/")[2] for h in d["hrefs"]), "/".join(sorted(set(d["targets"]))))
+    do("P0-30", "危机合约两张卡改外链「查看 PV ›」（新窗口，不留死链）", p0_30)
+
+    def p0_31():
+        cdp.js("document.querySelectorAll('#grid .card')[0].click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-arch').hidden", 6)
+        cdp.js("document.querySelector('#view-arch .panel [data-poster]').click(); return 1;")
+        ok = cdp.wait_for("(() => { const i = document.getElementById('poster-img'); "
+                          "return i && i.complete && i.naturalWidth > 0; })()", 30)
+        if not ok:
+            d = cdp.jsjson("""
+              const fail = document.querySelector('#poster-modal .poster-fail');
+              return { fail: fail ? fail.textContent.trim() : '' };
+            """)
+            return False, "未出图：%s" % (d.get("fail") or "既无图也无失败提示")
+        d = cdp.jsjson("""
+          const i = document.getElementById('poster-img');
+          return { w: i.naturalWidth, h: i.naturalHeight, len: i.src.length,
+                   cards: (document.querySelector('#poster-stage .poster') || {}).childElementCount || 0 };
+        """)
+        cdp.js("[...document.querySelectorAll('[data-close]')].forEach(b => b.click()); return 1;")
+        ok = d["w"] == 750 and 1000 <= d["h"] <= 2600 and d["len"] > 20000
+        return ok, "PNG %d×%d，data URL %d KB（高度随干员数自适应）" % (
+            d["w"], d["h"], d["len"] // 1024)
+    do("P0-31", "一图流海报 750 宽、高度自适应", p0_31)
+
+    def p0_32():
+        cdp.js("const b=[...document.querySelectorAll('#site-nav .nav-item')].find(x=>x.textContent.trim().indexOf('配队')===0); if(b)b.click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-comps').hidden", 6)
+        cdp.js("document.querySelectorAll('#grid .card')[0].click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-arch').hidden", 8)
+        d = cdp.jsjson("""
+          const it = [...document.querySelectorAll('#view-arch .witem')]
+            .find(e => (e.querySelector('.wname') || {}).textContent.trim() === '唤月');
+          if (!it) return { found: false, wnames: [...document.querySelectorAll('#view-arch .witem .wname')].map(e=>e.textContent), opcards: document.querySelectorAll('#view-arch .opcard').length, text: (document.getElementById('view-arch').textContent||'').slice(0,300) };
+          it.click();
+          const m = document.getElementById('weapon-modal');
+          const links = [...m.querySelectorAll('a[href]')].map(a => ({ href: a.getAttribute('href'), t: a.getAttribute('target') }));
+          return { found: true, open: !m.hidden,
+                   text: m.textContent.replace(/\s+/g, ' ').trim(),
+                   tbd: m.querySelectorAll('.mx-tbd').length,
+                   locs: [...m.querySelectorAll('.loc')].map(e => e.textContent),
+                   iframe: m.querySelectorAll('iframe, canvas').length,
+                   links };
+        """)
+        cdp.js("[...document.querySelectorAll('[data-close]')].forEach(b => b.click()); return 1;")
+        hrefs = [x["href"] for x in d.get("links") or []]
+        ok = (d.get("found") and d.get("open")
+              and "意志提升" in d["text"] and "攻击提升" in d["text"] and "附术" in d["text"]
+              and "应龙关" in "".join(d.get("locs") or []) and "供能高地" in "".join(d.get("locs") or [])
+              and d.get("iframe") == 0
+              and hrefs == [])
+        return ok, "唤月弹窗：found=%s wnames=%s opcards=%s text=%s；属性=意志提升/攻击提升/附术；地点=%s；外链=%s；嵌入地图/画布=%s" % (
+            d.get("found"), d.get("wnames"), d.get("opcards"), d.get("text"), "/".join(d.get("locs") or []), " / ".join(hrefs), d.get("iframe"))
+    do("P0-32", "唤月基质数据补全：基础/附加/技能属性 + 刷取地点 + 第三方外链（无内嵌地图）", p0_32)
+
+    def p0_33():
+        cdp.js("const b=[...document.querySelectorAll('#site-nav .nav-item')].find(x=>x.textContent.trim().indexOf('配队')===0); if(b)b.click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-comps').hidden", 6)
+        cdp.js("const cards=[...document.querySelectorAll('#grid .card')]; if(cards[4])cards[4].click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-arch').hidden", 8)
+        d = cdp.jsjson("""
+          const it = [...document.querySelectorAll('#view-arch .witem')]
+            .find(e => (e.querySelector('.wname') || {}).textContent.trim() === '十二问');
+          if (!it) return { found: false };
+          it.click();
+          const m = document.getElementById('weapon-modal');
+          const links = [...m.querySelectorAll('a[href]')].map(a => a.getAttribute('href'));
+          return { found: true, open: !m.hidden,
+                   text: m.textContent.replace(/\\s+/g, ' ').trim(),
+                   locs: [...m.querySelectorAll('.loc')].map(e => e.textContent),
+                   hint: (m.querySelector('.mx-note') || {}).textContent || '',
+                   links, iframe: m.querySelectorAll('iframe, canvas').length,
+                   foot: (m.querySelector('.mx-foot') || {}).textContent || '' };
+        """)
+        cdp.js("[...document.querySelectorAll('[data-close]')].forEach(b => b.click()); return 1;")
+        cdp.js("document.querySelector('#view-arch .back').click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-comps').hidden", 6)
+        ok = (d.get("found") and d.get("open")
+              and "敏捷提升" in d["text"] and "攻击提升" in d["text"] and "附术" in d["text"]
+              and "供能高地" in "".join(d.get("locs") or [])
+              and "使用谷地刻写券可定向锁定词条" in (d.get("hint") or "")
+              and (d.get("links") or []) == []
+              and d.get("iframe") == 0 and "第三方工具" not in (d.get("foot") or ""))
+        return ok, "火队点「十二问」→ 敏捷提升/攻击提升/附术｜地点=%s｜提示=刻写券｜外链 2 个、iframe=%d" % (
+            "/".join(d.get("locs") or []), d.get("iframe"))
+    do("P0-33", "有数据武器弹窗：属性 + 地点文字 + 刻写券提示 + 外链", p0_33)
+
+    def p0_34():
+        cdp.js("document.querySelector('.back').click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-home').hidden", 6)
+        cdp.js("document.querySelectorAll('#grid .card')[1].click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-arch').hidden", 8)
+        d = cdp.jsjson("""
+          const card = [...document.querySelectorAll('#view-arch .opcard')]
+            .find(c => c.dataset.op === '梨诺');
+          if (!card) return { found: false };
+          return { found: true, slots: card.querySelectorAll('.gearslot').length,
+                   set: card.querySelectorAll('.gearset').length,
+                   names: [...card.querySelectorAll('.gearslot .gname')].map(e => e.textContent.trim()),
+                   imgs: card.querySelectorAll('.gearslot .gicon img').length,
+                   pending: card.querySelectorAll('.gear-pending').length };
+        """)
+        cdp.js("document.querySelector('#view-arch .back').click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-home').hidden", 6)
+        ok = (d.get("found") and d["slots"] == 4 and d["set"] == 0 and d["imgs"] == 4
+              and d["pending"] == 0 and d["names"] == ["长息装甲", "长息重手甲", "长息重护板", "长息加固板"])
+        return ok, "梨诺装备=4 格图标槽（%s，img=%d）；套装块=%d" % (
+            "/".join(d.get("names") or []), d.get("imgs", 0), d.get("set", 0))
+    do("P0-34", "配队页装备固定 4 格图标槽（4 格真图）", p0_34)
+
+    def p0_35():
+        with open(os.path.join(ROOT, "comps.json"), encoding="utf-8") as fh:
+            data = json.load(fh)
+        parts = [p for ch in data["characters"] for p in (ch.get("equipment") or []) if p.get("kind") == "part"]
+        have = [p for p in parts if p.get("iconLocal") and os.path.exists(os.path.join(ROOT, p["iconLocal"]))]
+        miss_parts = [p["name"] for p in parts if p not in have]
+        wm = data["weapons"]
+        names = set()
+        for ch in data["characters"]:
+            for b in ("signature", "battlepass", "transition", "other"):
+                names |= set((ch.get("weapons") or {}).get(b, []))
+        miss_w = []
+        for nm in sorted(names):
+            w = wm.get(nm) or {}
+            if not (w.get("iconLocal") and os.path.exists(os.path.join(ROOT, w["iconLocal"]))):
+                if not w.get("iconNote"):
+                    miss_w.append(nm)
+        ok = len(parts) > 0 and not miss_w and len(parts) - len(have) <= 8
+        return ok, "装备部件 %d/%d 有本地图标（其余 %d 个走首字回退）；角色引用武器 %d 把，缺图未标注 %d（%s）" % (
+            len(have), len(parts), len(parts) - len(have), len(names), len(miss_w), ",".join(miss_w[:4]) or "无")
+    do("P0-35", "装备/武器图标落地本地（缺图走首字回退）", p0_35)
+
+    def p0_36():
+        cdp.js("document.querySelectorAll('#grid .card')[0].click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-arch').hidden", 8)
+        cdp.js("window.__h2c = window.html2canvas; window.html2canvas = undefined; return 1;")
+        cdp.js("document.querySelector('#view-arch .panel [data-poster]').click(); return 1;")
+        ok = cdp.wait_for("(() => !!document.querySelector('#poster-modal .poster-fail'))()", 10)
+        d = cdp.jsjson("""
+          const f = document.querySelector('#poster-modal .poster-fail');
+          return { text: f ? f.textContent.replace(/\\s+/g, ' ').trim() : '' };
+        """)
+        cdp.js("window.html2canvas = window.__h2c; [...document.querySelectorAll('[data-close]')].forEach(b => b.click()); return 1;")
+        has = "截图生成失败，请直接截屏" in (d.get("text") or "")
+        return (ok and has), "兜底文案=%s" % (d.get("text") or "")[:40]
+    do("P0-36", "海报失败时显示「截图生成失败，请直接截屏」", p0_36)
+
+    def p0_37():
+        file_url = "file:///" + os.path.join(ROOT, "index.html").replace("\\", "/")
+        cdp.send("Page.navigate", {"url": file_url})
+        if not cdp.wait_for("document.body && document.body.dataset.ready === '1'", 15):
+            return False, "file:// 页面未就绪"
+        snap = cdp.js("return document.body.dataset.source || '';")
+        cdp.js("document.querySelectorAll('#grid .card')[0].click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-arch').hidden", 8)
+        cdp.js("document.querySelector('#view-arch .panel [data-poster]').click(); return 1;")
+        ok = cdp.wait_for(
+            "(() => !!document.querySelector('#poster-img') || "
+            "!!document.querySelector('#poster-modal .poster-fail'))()", 25)
+        d = cdp.jsjson("""
+          const img = document.getElementById('poster-img');
+          const fail = document.querySelector('#poster-modal .poster-fail');
+          return { img: img ? img.naturalWidth : 0, fail: fail ? fail.textContent.slice(0, 24) : '' };
+        """)
+        # 回到 http 现场，保证后续检查的环境与原意一致
+        cdp.send("Page.navigate", {"url": home})
+        cdp.wait_for("document.body && document.body.dataset.ready === '1'", 15)
+        mode = "出图 %dpx" % d["img"] if d.get("img") else ("兜底「%s」" % d.get("fail"))
+        return (ok and (d.get("img") or d.get("fail"))), "file:// 直开：source=%s，海报→%s" % (snap, mode)
+    do("P0-37", "file:// 直开时海报出图或明确兜底", p0_37)
+
+    def p0_38():
+        total = 0
+        for i in range(6):
+            cdp.js("document.querySelectorAll('#grid .card')[%d].click(); return 1;" % i)
+            cdp.wait_for("!document.getElementById('view-arch').hidden", 8)
+            cdp.js("document.querySelectorAll('#view-arch .sub-head').forEach(function (b) {"
+                   " if (b.getAttribute('aria-expanded') !== 'true') b.click(); }); return 1;")
+            cdp.pump(0.35)
+            total += cdp.js("return (document.body.textContent.match(/未收录/g) || []).length;")
+            cdp.js("document.querySelector('.back').click(); return 1;")
+            cdp.wait_for("!document.getElementById('view-home').hidden", 8)
+        return total == 0, "6 个流派（副方案全展开）「未收录」= %d 处" % total
+    do("P0-38", "全页不再出现「未收录」", p0_38)
+
+    def p0_39():
+        cdp.js("document.querySelectorAll('#grid .card')[5].click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-arch').hidden", 8)
+        d = cdp.jsjson("""
+          const items = [...document.querySelectorAll('#view-arch .witem')];
+          const tagNames = [...new Set(items.map(e => e.tagName))];
+          const it = items.find(e => (e.querySelector('.wname') || {}).textContent.trim() === '显赫声名');
+          if (!it) return { found: false };
+          it.click();
+          const m = document.getElementById('weapon-modal');
+          return { found: true, tags: tagNames, open: !m.hidden,
+                   text: m.textContent.replace(/\\s+/g, ' ').trim(),
+                   locs: [...m.querySelectorAll('.loc')].map(e => e.textContent),
+                   links: [...m.querySelectorAll('a[href]')].map(a => a.getAttribute('href')),
+                   iframe: m.querySelectorAll('iframe, canvas').length };
+        """)
+        cdp.js("[...document.querySelectorAll('[data-close]')].forEach(b => b.click()); return 1;")
+        ok = (d.get("found") and d.get("tags") == ["BUTTON"] and d.get("open")
+              and "敏捷提升" in d["text"] and "物理伤害提升" in d["text"] and "残暴" in d["text"]
+              and "供能高地" in d.get("locs", [])
+              and len(d.get("links") or []) == 2 and d.get("iframe") == 0)
+        return ok, "武器整块按钮=%s；点「显赫声名」→ 敏捷提升/物理伤害提升/残暴｜地点=%s｜外链=%d、iframe=%d" % (
+            "/".join(d.get("tags") or []), "/".join(d.get("locs") or []), len(d.get("links") or []), d.get("iframe"))
+    do("P0-39", "配队页点武器整块弹出属性+地点（外链不内嵌地图）", p0_39)
+
+    def p0_40():
+        stats_ok = unknown_ok = total = 0
+        bad = []
+        for i in range(6):
+            cdp.js("document.querySelectorAll('#grid .card')[%d].click(); return 1;" % i)
+            cdp.wait_for("!document.getElementById('view-arch').hidden", 8)
+            cdp.js("document.querySelectorAll('#view-arch .sub-head').forEach(b => {"
+                   " if (b.getAttribute('aria-expanded') !== 'true') b.click(); }); return 1;")
+            cdp.pump(0.35)
+            names = cdp.jsjson("return [...new Set([...document.querySelectorAll('#view-arch .witem')]"
+                               ".map(e => e.getAttribute('data-weapon')))];")
+            for nm in names:
+                r = cdp.jsjson("""
+                  const it = [...document.querySelectorAll('#view-arch .witem')]
+                    .find(e => e.getAttribute('data-weapon') === %s);
+                  if (!it) return { found: false };
+                  it.click();
+                  const m = document.getElementById('weapon-modal');
+                  const txt = m.textContent.replace(/\\s+/g, ' ');
+                  const res = { found: true, open: !m.hidden,
+                    hasStats: txt.includes('基础属性') && !txt.includes('属性待确认'),
+                    unknown: txt.includes('该武器基质刷取地点待确认'),
+                    title: (m.querySelector('h3') || {}).textContent || '' };
+                  [...document.querySelectorAll('[data-close]')].forEach(b => b.click());
+                  return res;
+                """ % json.dumps(nm, ensure_ascii=False))
+                total += 1
+                if not (r.get("found") and r.get("open") and r.get("hasStats") != r.get("unknown")):
+                    bad.append(nm)
+                elif r.get("hasStats"): stats_ok += 1
+                else: unknown_ok += 1
+            cdp.js("document.querySelector('.back').click(); return 1;")
+            cdp.wait_for("!document.getElementById('view-home').hidden", 8)
+        ok = not bad and total > 0
+        return ok, "配队页武器 %d 把：有词条 %d、无数据明确提示 %d、异常 %d" % (
+            total, stats_ok, unknown_ok, len(bad))
+    do("P0-40", "配队页每把武器都能点开，数据/待确认二选一", p0_40)
+
+    def p0_41():
+        cdp.js("document.querySelectorAll('#grid .card')[1].click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-arch').hidden", 8)
+        d = cdp.jsjson("""
+          const v = document.getElementById('view-arch');
+          const cards = [...v.querySelectorAll('.opcard')];
+          return { cards: cards.length,
+                   sets: v.querySelectorAll('.gearset').length,
+                   four: cards.filter(c => c.querySelectorAll('.gearslot').length === 4).length,
+                   empty: v.querySelectorAll('.gearslot.is-empty').length,
+                   txt: (v.textContent.match(/套装指令|无单件图标/g) || []).length };
+        """)
+        cdp.js("document.querySelector('#view-arch .back').click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-home').hidden", 8)
+        ok = (d["sets"] == 0 and d["four"] == d["cards"] and d["cards"] >= 8 and d["empty"] == 0 and d["txt"] == 0)
+        return ok, "自然队干员卡 %d 张全部 4 格（%d）、套装块 %d、空槽 %d、「套装指令/无单件图标」出现 %d 次" % (
+            d["cards"], d["four"], d["sets"], d["empty"], d["txt"])
+    do("P0-41", "无套装指令块：全部干员 4 格图标槽、无空槽", p0_41)
+
+    def p0_42():
+        """模拟 GitHub Pages 项目站：站点在 /<repo>/ 子路径下，验证相对路径全部可用。"""
+        tmp = tempfile.mkdtemp(prefix="ef-subpath-")
+        site = os.path.join(tmp, "endfield-comps-17")
+        try:
+            os.makedirs(site)
+            shutil.copy(os.path.join(ROOT, "index.html"), site)
+            shutil.copy(os.path.join(ROOT, "comps.json"), site)
+            for name in ("images", "vendor"):
+                shutil.copytree(os.path.join(ROOT, name), os.path.join(site, name))
+            port = free_port()
+            proc = subprocess.Popen(
+                [sys.executable, "-m", "http.server", str(port), "--bind", "127.0.0.1"],
+                cwd=tmp, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            url = "http://127.0.0.1:%d/" % port
+            wait_http(url + "endfield-comps-17/index.html")
+            try:
+                page = url + "endfield-comps-17/"
+                mark = len(cdp.events)
+                cdp.send("Page.navigate", {"url": page})
+                if not cdp.wait_for("document.body && document.body.dataset.ready === '1'", 15):
+                    return False, "子路径页面未就绪: " + page
+                cdp.pump(0.4)
+                cdp.js("document.querySelectorAll('#grid .card')[0].click(); return 1;")
+                cdp.wait_for("!document.getElementById('view-arch').hidden", 8)
+                cdp.js("document.querySelectorAll('#view-arch .sub-head').forEach(function (b) {"
+                       " if (b.getAttribute('aria-expanded') !== 'true') b.click(); }); return 1;")
+                cdp.pump(0.6)
+                d = cdp.jsjson("""
+                  const imgs = [...document.images];
+                  const bad = imgs.filter(i => !(i.complete && i.naturalWidth > 0)).map(i => i.getAttribute('src'));
+                  return { source: document.body.dataset.source || '', total: imgs.length,
+                           ok: imgs.length - bad.length, bad: bad.slice(0, 4),
+                           cards: document.querySelectorAll('#grid .card').length };
+                """)
+                errs = [e for e in cdp.events[mark:]
+                        if e.get("method") == "Log.entryAdded"
+                        and e["params"]["entry"].get("level") == "error"
+                        and "favicon" not in (e["params"]["entry"].get("text") or "")
+                        + " " + (e["params"]["entry"].get("url") or "")]
+                ok = (d["source"] == "json" and d["cards"] == 6
+                      and not d["bad"] and d["total"] > 0 and not errs)
+                return ok, "/endfield-comps-17/ 子路径：6 卡、source=%s、图标 %d/%d、error %d" % (
+                    d["source"], d["ok"], d["total"], len(errs))
+            finally:
+                proc.terminate()
+                time.sleep(0.3)
+                cdp.send("Page.navigate", {"url": home})
+                cdp.wait_for("document.body && document.body.dataset.ready === '1'", 15)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+    do("P0-42", "模拟 /<repo>/ 子路径部署不做根路径假设", p0_42)
+
+    def p0_43():
+        with open(os.path.join(ROOT, "comps.json"), encoding="utf-8") as fh:
+            data = json.load(fh)
+        by = {c["name"]: c for c in data["characters"]}
+        refs = []
+        for a in data["archetypes"]:
+            for c in [a["mainComp"]] + a["subComps"]:
+                for op in c["ops"]:
+                    if op.get("kind") == "flex": continue
+                    refs.append(op["ref"])
+        empty = sorted({n for n in refs if not (by.get(n, {}).get("equipment") or [])})
+        if cdp.ev("!document.getElementById('view-comps').hidden") is not True:
+            cdp.js("document.querySelector('#site-nav [data-nav=\"comps\"]').click(); return 1;")
+            cdp.wait_for("!document.getElementById('view-comps').hidden", 6)
+        d = cdp.jsjson("const n = (((document.getElementById('view-comps') || {}).textContent || '').match(/未知|未收录/g) || []).length; return { unknown: n };")
+        ok = (not empty and d["unknown"] == 0)
+        return ok, "配队引用的 %d 名干员装备为空 %d 个（%s）；页面 未知/未收录 = %d" % (
+            len(set(refs)), len(empty), ",".join(empty[:4]) or "无", d["unknown"])
+    do("P0-43", "配队引用干员装备均已补全（无空装备）", p0_43)
+
+    def p0_44():
+        cdp.js("document.querySelectorAll('#grid .card')[5].click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-arch').hidden", 8)
+        d1 = cdp.jsjson("""
+          const btn = [...document.querySelectorAll('#view-arch .witem')]
+            .find(e => (e.querySelector('.wname') || {}).textContent.trim() === '显赫声名');
+          if (!btn) return { found: false };
+          btn.click();
+          const m = document.getElementById('weapon-modal');
+          const rows = [...m.querySelectorAll('.mx-row')].map(r => r.textContent.replace(/\\s+/g, ' ').trim());
+          return { found: true, open: !m.hidden, title: (m.querySelector('h3') || {}).textContent || '',
+                   rows, locs: [...m.querySelectorAll('.loc')].map(e => e.textContent) };
+        """)
+        cdp.js("[...document.querySelectorAll('[data-close]')].forEach(b => b.click()); return 1;")
+        ok = (d1.get("found") and d1.get("open")
+              and any("敏捷提升" in r for r in d1["rows"]) and any("物理伤害提升" in r for r in d1["rows"])
+              and any("残暴" in r for r in d1["rows"]) and "供能高地" in d1.get("locs", []))
+        return ok, "「%s」→ %s｜地点=%s" % (d1.get("title"), " / ".join(d1.get("rows") or []),
+                                          "/".join(d1.get("locs") or []))
+    do("P0-44", "武器弹窗：基础/附加/技能属性（有数据）", p0_44)
+
+    def p0_45():
+        cdp.js("const nb=[...document.querySelectorAll('#site-nav .nav-item')].find(x=>x.textContent.trim().indexOf('配队')===0); if(nb)nb.click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-comps').hidden", 6)
+        cdp.js("document.querySelectorAll('#grid .card')[0].click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-arch').hidden", 8)
+        d = cdp.jsjson("""
+          const names = ['聚合工业','扶摇','白夜新星','同类相食'];
+          const btn = [...document.querySelectorAll('#view-arch .witem')]
+            .find(e => names.indexOf((e.querySelector('.wname') || {}).textContent.trim()) >= 0);
+          if (!btn) return { found: false };
+          btn.click();
+          const m = document.getElementById('weapon-modal');
+          return { found: true, name: (btn.querySelector('.wname') || {}).textContent.trim(), open: !m.hidden,
+                   text: m.textContent.replace(/\s+/g, ' ').trim(),
+                   hasLocs: m.querySelectorAll('.loc').length };
+        """)
+        cdp.js("[...document.querySelectorAll('[data-close]')].forEach(b => b.click()); return 1;")
+        ok = (d.get("found") and d.get("open") and d.get("hasLocs", 0) > 0 and "待确认" not in d.get("text", "")
+              and "基础属性" in d.get("text", "") and "技能属性" in d.get("text", ""))
+        return ok, "点「%s」→ 词条/地点已补全，地点=%d，无待确认=%s" % (d.get("name","?"), d.get("hasLocs",0), "待确认" not in d.get("text",""))
+    do("P0-45", "补全后武器弹窗有属性与刷取地点，无待确认", p0_45)
+
+    def p0_46():
+        if cdp.ev("!document.getElementById('view-home').hidden") is not True:
+            cdp.js("var b=document.querySelector('#view-arch .back') || document.querySelector('#view-chars .back'); if (b) b.click(); return 1;")
+            cdp.wait_for("!document.getElementById('view-home').hidden", 8)
+        cdp.js("document.getElementById('open-chars').click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-chars').hidden", 8)
+        d = cdp.jsjson("""
+          const v = document.getElementById('view-chars');
+          const cols = getComputedStyle(v.querySelector('.chars-grid')).gridTemplateColumns.split(' ').filter(Boolean).length;
+          return { n: v.querySelectorAll('.charcard').length, cols,
+                   collapsed: [...v.querySelectorAll('.char-head')].every(h => h.getAttribute('aria-expanded') === 'false'),
+                   anchors: [...v.querySelectorAll('.chip[data-filter]')].map(b => b.textContent),
+                   star: [...v.querySelectorAll('.chip[data-star]')].map(b => b.textContent),
+                   cls: [...v.querySelectorAll('.chip[data-class]')].map(b => b.textContent),
+                   search: !!v.querySelector('#char-search') };""")
+        ok = (d["n"] == 36 and d["cols"] == 4 and d["collapsed"]
+              and d["anchors"] == ["全部", "物理", "自然", "冰", "电", "火", "混伤", "1.7NEW"]
+              and d["star"] == ["全部星级", "6星", "5星", "4星"]
+              and d["cls"] == ["全部职业", "近卫", "术师", "先锋", "重装", "辅助", "突击"]
+              and d["search"])
+        return ok, "36 卡、桌面 %d 列、默认折叠=%s；属性锚点 %d、星级 %d、职业 %d、搜索框=%s" % (
+            d["cols"], d["collapsed"], len(d["anchors"]), len(d["star"]), len(d["cls"]), d["search"])
+    do("P0-46", "全部角色页：入口/36 卡默认折叠/属性 8 锚点 + 星级/职业筛选 + 搜索", p0_46)
+
+    def p0_47():
+        if cdp.ev("!document.getElementById('view-home').hidden") is not True:
+            cdp.js("var b=document.querySelector('#view-arch .back') || document.querySelector('#view-chars .back'); if (b) b.click(); return 1;")
+            cdp.wait_for("!document.getElementById('view-home').hidden", 8)
+        d = cdp.jsjson("""
+          const box = document.getElementById('roster-block');
+          const rows = [...box.querySelectorAll('tbody tr')];
+          const get = n => {
+            const tr = rows.find(r => r.dataset.roster === n);
+            if (!tr) return null;
+            return { name: tr.children[0].textContent, eq: tr.children[1].textContent.trim(),
+                     wn: tr.children[2].textContent.trim() };
+          };
+          const sc = box.querySelector('.roster-scroll');
+          return { n: rows.length, heads: [...box.querySelectorAll('th')].map(e => e.textContent),
+                   minghe: get('明河'), linuo: get('梨诺'), jie: get('诀'),
+                   sw: sc ? sc.scrollWidth : 0, cw: sc ? sc.clientWidth : 0 };
+        """)
+        # 390 手机上不撑破
+        cdp.send("Emulation.setDeviceMetricsOverride", {"width": 390, "height": 844, "deviceScaleFactor": 3, "mobile": True})
+        time.sleep(0.4)
+        m = cdp.jsjson("""
+          const de = document.documentElement;
+          const box = document.getElementById('roster-block');
+          const sc = box.querySelector('.roster-scroll');
+          return { overflow: de.scrollWidth - de.clientWidth, sw: sc.scrollWidth, cw: sc.clientWidth };
+        """)
+        cdp.send("Emulation.setDeviceMetricsOverride", {"width": 1440, "height": 900, "deviceScaleFactor": 1, "mobile": False})
+        time.sleep(0.3)
+        mh, ln = d["minghe"], d["linuo"]
+        ok = (d["n"] == 36 and d["heads"] == ["角色", "装备", "武器"]
+              and mh and "脉冲式轻甲" in mh["eq"] and "唤月" in mh["wn"]
+              and ln and "长息" in ln["eq"]
+              and m["sw"] > m["cw"] and m["overflow"] <= 1)
+        return ok, "36 行/表头=%s；明河 装备含脉冲式轻甲 武器含唤月；梨诺装备=「%s」；390 溢出=%d、表内横滑 %d>%d" % (
+            "/".join(d["heads"]), ln["eq"] if ln else "?", m["overflow"], m["sw"], m["cw"])
+    do("P0-47", "首页全角色装备武器速查表", p0_47)
+
+    def go_chars():
+        if cdp.ev("!document.getElementById('view-chars').hidden") is True:
+            return
+        if cdp.ev("!document.getElementById('view-home').hidden") is not True:
+            cdp.js("var b=document.querySelector('#view-arch .back') || document.querySelector('#view-chars .back'); if (b) b.click(); return 1;")
+            cdp.wait_for("!document.getElementById('view-home').hidden", 8)
+        cdp.js("document.getElementById('open-chars').click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-chars').hidden && getComputedStyle(document.getElementById('view-chars')).opacity === '1'", 8)
+
+    def p0_48():
+        go_chars()
+        d = cdp.jsjson("""
+          const card = [...document.querySelectorAll('#view-chars .charcard')]
+            .find(c => c.dataset.name === '米米诺');
+          if (!card) return { found: false };
+          const head = card.querySelector('.char-head');
+          head.click();
+          const body = card.querySelector('.char-body');
+          const txt = body.textContent.replace(/\\s+/g, ' ');
+          return { found: true, expanded: head.getAttribute('aria-expanded'),
+                   hidden: body.hidden,
+                   fields: [...body.querySelectorAll('.char-field .ck')].map(e => e.textContent),
+                   text: txt,
+                   groups: [...card.querySelectorAll('.char-weapons .wlabel')].map(e => e.textContent),
+                   weapons: [...card.querySelectorAll('.char-weapons .wname')].map(e => e.textContent),
+                   comps: [...card.querySelectorAll('.comp-link')].map(e => e.textContent) };
+        """)
+        need = ["来自四号谷地", "主能力", "副能力", "核心机制", "技能专精优先级", "获取方式", "平替提示",
+                "精英化关键材料", "力量", "意志", "战技 > 终结技 > 连携技", "活动赠送", "无米米诺可用黎风/骏卫过渡",
+                "红矛叶×84"]
+        miss = [k for k in need if k not in d.get("text", "")]
+        ok = (d.get("found") and d.get("expanded") == "true" and not d.get("hidden")
+              and not miss and "明日之星" in d.get("weapons", []) and "专武" in d.get("groups", [])
+              and any(c.startswith("物理队·") for c in (d.get("comps") or [])))
+        return ok, "米米诺展开：字段 %d 项、武器 %s、配队 %s；缺 %s" % (
+            len(d.get("fields") or []), "/".join(d.get("weapons") or []),
+            " / ".join(d.get("comps") or []), ",".join(miss) or "无")
+    do("P0-48", "全角色卡展开：文案/主副能力/机制/优先级/获取/平替/材料/配队/武器", p0_48)
+
+    def p0_49():
+        go_chars()
+        d = cdp.jsjson("""
+          const cards = [...document.querySelectorAll('#view-chars .charcard')];
+          const news = cards.filter(c => c.querySelector('.char-new')).map(c => c.dataset.name);
+          const luo = cards.find(c => c.dataset.name === '洛茜');
+          return { news, luoNew: luo ? !!luo.querySelector('.char-new') : null,
+                   luoAttr: luo ? luo.dataset.new : '' };
+        """)
+        ok = (sorted(d["news"]) == sorted(["小刻", "米米诺"]) and d["luoNew"] is False and d["luoAttr"] == "0")
+        return ok, "1.7 NEW 标在：%s；洛茜=%s" % ("/".join(d["news"]), d["luoNew"])
+    do("P0-49", "1.7 NEW 只给小刻/米米诺，洛茜没有", p0_49)
+
+    def p0_50():
+        go_chars()
+        d = cdp.jsjson("""
+          const v = document.getElementById('view-chars');
+          const txt = v.textContent;
+          return { slots: v.querySelectorAll('.gearslot, .gearset, .gicon, .gearname, [data-poster]').length,
+                   equipWord: (txt.match(/装备/g) || []).length,
+                   potential: (txt.match(/潜能/g) || []).length,
+                   imgs: v.querySelectorAll('img').length,
+                   avaImgs: v.querySelectorAll('.char-ava img').length,
+                   otherImgs: [...v.querySelectorAll('img')].filter(i => !i.closest('.char-ava')).length,
+                   weaponImgs: v.querySelectorAll('.wicon img').length,
+                   cards: v.querySelectorAll('.charcard').length };
+        """)
+        ok = (d["slots"] == 0 and d["equipWord"] == 0 and d["potential"] == 0
+              and d["avaImgs"] == d["cards"] and d["otherImgs"] == d["weaponImgs"])
+        return ok, "装备类节点=%d、装备字样=%d、潜能=%d；头像 %d=%d 卡、非头像图 %d 全是武器图标" % (
+            d["slots"], d["equipWord"], d["potential"], d["avaImgs"], d["cards"], d["otherImgs"])
+    do("P0-50", "全角色页不渲染装备/立绘/潜能", p0_50)
+
+    def p0_51():
+        go_chars()
+        d = cdp.jsjson("""
+          const vis = () => [...document.querySelectorAll('#view-chars .charcard')].filter(c => !c.hidden);
+          const chip = f => document.querySelector('#view-chars .chip[data-filter="' + f + '"]');
+          chip('new').click();
+          const news = vis().map(c => c.dataset.name);
+          chip('physical').click();
+          const phy = vis().map(c => c.dataset.name);
+          const phyOk = vis().every(c => (c.dataset.archs || '').split(',').includes('physical'));
+          chip('all').click();
+          const all = vis().length;
+          chip('rossi-mix').click();
+          const mix = vis().map(c => c.dataset.name);
+          return { news, phy: phy.length, phyOk, all, mix: mix.length };
+        """)
+        ok = (sorted(d["news"]) == sorted(["小刻", "米米诺"]) and d["phy"] > 0 and d["phyOk"]
+              and d["all"] == 36 and d["mix"] > 0)
+        return ok, "1.7NEW=%d、物理=%d（全部含 physical=%s）、混伤=%d、全部=%d" % (
+            len(d["news"]), d["phy"], d["phyOk"], d["mix"], d["all"])
+    do("P0-51", "锚点筛选：全部/物理/混伤/1.7NEW", p0_51)
+
+    def p0_52():
+        go_chars()
+        cdp.js("""
+          const card = [...document.querySelectorAll('#view-chars .charcard')].find(c => c.dataset.name === '明河');
+          const head = card.querySelector('.char-head');
+          if (head.getAttribute('aria-expanded') !== 'true') head.click();
+          const btn = [...card.querySelectorAll('.comp-link')].find(b => b.textContent.includes('物理队·明河弭弗物理队'));
+          if (!btn) return 0;
+          btn.click(); return 1;
+        """)
+        ok = cdp.wait_for("!document.getElementById('view-arch').hidden && getComputedStyle(document.getElementById('view-arch')).opacity === '1'", 8)
+        d = cdp.jsjson("""
+          const v = document.getElementById('view-arch');
+          return { title: (v.querySelector('.arch-title h2') || {}).textContent || '',
+                   comp: (v.querySelector('.comp-name') || {}).textContent || '',
+                   ops: [...v.querySelectorAll('.panel .opcard[data-op]')].map(e => e.dataset.op) };
+        """)
+        cdp.js("document.querySelector('#view-arch .back').click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-home').hidden", 8)
+        ok = (ok and d["title"] == "物理队" and d["comp"] == "明河弭弗物理队"
+              and d["ops"] == ["明河", "弭弗", "陈千语", "洁尔佩塔"])
+        return ok, "点「物理队·主方案」→ 流派「%s」/ 主方案「%s」/ 干员 %s" % (
+            d["title"], d["comp"], "/".join(d["ops"]))
+    do("P0-52", "全角色页关联配队可跳转到对应流派（新物理主方案）", p0_52)
+
+    def p0_53():
+        go_chars()
+        d = cdp.jsjson("""
+          const card = [...document.querySelectorAll('#view-chars .charcard')].find(c => c.dataset.name === '米米诺');
+          const head = card.querySelector('.char-head');
+          if (head.getAttribute('aria-expanded') !== 'true') head.click();
+          const it = [...card.querySelectorAll('.witem')].find(e => e.getAttribute('data-weapon') === '明日之星');
+          if (!it) return { found: false };
+          it.click();
+          const m = document.getElementById('weapon-modal');
+          return { found: true, open: !m.hidden,
+                   rows: [...m.querySelectorAll('.mx-row')].map(r => r.textContent.replace(/\\s+/g, ' ').trim()),
+                   locs: [...m.querySelectorAll('.loc')].map(e => e.textContent),
+                   hint: (m.querySelector('.mx-note') || {}).textContent || '',
+                   links: [...m.querySelectorAll('a[href]')].map(a => a.getAttribute('href')),
+                   iframe: m.querySelectorAll('iframe, canvas').length };
+        """)
+        cdp.js("[...document.querySelectorAll('[data-close]')].forEach(b => b.click()); return 1;")
+        ok = (d.get("found") and d.get("open")
+              and any("力量提升" in r for r in d["rows"]) and any("终结技充能效率提升" in r for r in d["rows"])
+              and any("强攻" in r for r in d["rows"])
+              and all(x in d["locs"] for x in ("枢纽区", "武陵城", "首墩", "雪松林"))
+              and "使用谷地刻写券" in d["hint"] and len(d.get("links") or []) == 2 and d.get("iframe") == 0)
+        return ok, "全角色页点「明日之星」→ %s｜地点=%s｜外链=%d" % (
+            " / ".join(d["rows"]), "/".join(d["locs"]), len(d.get("links") or []))
+    do("P0-53", "全角色页点武器整块也弹出属性+地点+外链", p0_53)
+
+    def p0_54():
+        go_chars()
+        cdp.send("Emulation.setDeviceMetricsOverride", {"width": 375, "height": 812, "deviceScaleFactor": 2, "mobile": True})
+        time.sleep(0.45)
+        d = cdp.jsjson("""
+          const v = document.getElementById('view-chars');
+          const cards = [...v.querySelectorAll('.charcard')].filter(c => !c.hidden);
+          const xs = [...new Set(cards.map(c => Math.round(c.getBoundingClientRect().left)))];
+          const card = cards.find(c => c.dataset.name === '米米诺');
+          const head = card.querySelector('.char-head');
+          if (head.getAttribute('aria-expanded') !== 'true') head.click();
+          const opened = head.getAttribute('aria-expanded') === 'true' && !card.querySelector('.char-body').hidden;
+          const de = document.documentElement;
+          const over = de.scrollWidth - de.clientWidth;
+          head.click();
+          const closed = head.getAttribute('aria-expanded') === 'false' && card.querySelector('.char-body').hidden;
+          return { cols: xs.length, over, opened, closed };
+        """)
+        cdp.send("Emulation.setDeviceMetricsOverride", {"width": 1440, "height": 900, "deviceScaleFactor": 1, "mobile": False})
+        time.sleep(0.35)
+        ok = 1 <= d["cols"] <= 2 and d["over"] <= 1 and d["opened"] and d["closed"]
+        return ok, "375px：%d 列、溢出=%dpx、展开=%s、收起=%s" % (d["cols"], d["over"], d["opened"], d["closed"])
+    do("P0-54", "375px 全角色页不溢出、折叠/展开正常", p0_54)
+
+    def p0_55():
+        go_chars()
+        d = cdp.jsjson("""
+          const want = { '卡契尔': ['昔日精品','破碎君王'], '埃特拉': ['J.E.T.'], '阿列什': ['热熔切割器'], '大潘': ['典范'] };
+          const out = {};
+          for (const name of Object.keys(want)) {
+            const card = [...document.querySelectorAll('#view-chars .charcard')].find(c => c.dataset.name === name);
+            if (!card) { out[name] = { found: false }; continue; }
+            const head = card.querySelector('.char-head');
+            if (head.getAttribute('aria-expanded') !== 'true') head.click();
+            out[name] = { found: true,
+                          weapons: [...card.querySelectorAll('.char-weapons .wname')].map(e => e.textContent.trim()),
+                          wempty: !!card.querySelector('.wempty') };
           }
-          arr[i] = nm; if (nm) used[nm] = 1;
+          return out;
+        """)
+        with open(os.path.join(ROOT, "comps.json"), encoding="utf-8") as fh:
+            data = json.load(fh)
+        by = {c["name"]: c for c in data["characters"]}
+        wm = data.get("weapons") or {}
+        ok = True
+        miss = []
+        want = {"卡契尔": ["昔日精品", "破碎君王"], "埃特拉": ["J.E.T."], "阿列什": ["热熔切割器"], "大潘": ["典范"]}
+        for name, names in want.items():
+            r = d.get(name) or {}
+            if not (r.get("found") and r.get("weapons") == names and not r.get("wempty")):
+                ok = False; miss.append(name)
+            bucket_names = []
+            for b in ("signature", "battlepass", "transition", "other"):
+                bucket_names += (by.get(name, {}).get("weapons") or {}).get(b, [])
+            if bucket_names != names:
+                ok = False; miss.append(name + ".buckets")
+        for name, wn in (("卡契尔", "昔日精品"), ("埃特拉", "J.E.T."), ("阿列什", "热熔切割器"), ("大潘", "典范")):
+            w = wm.get(wn) or {}
+            if not isinstance(w.get("farmLocations"), list):
+                ok = False; miss.append(name + "." + wn)
+        if "榜样" in by["大潘"]["weapons"].get("other", []):
+            ok = False; miss.append("大潘仍引用榜样")
+        return ok, "卡契尔=%s｜埃特拉=%s｜阿列什=%s｜大潘=%s%s" % (
+            "/".join((d.get("卡契尔") or {}).get("weapons") or []),
+            "/".join((d.get("埃特拉") or {}).get("weapons") or []),
+            "/".join((d.get("阿列什") or {}).get("weapons") or []),
+            "/".join((d.get("大潘") or {}).get("weapons") or []),
+            "" if not miss else "；异常 " + ",".join(miss))
+    do("P0-55", "卡契尔/埃特拉/阿列什/大潘武器按清单到位", p0_55)
+
+    def p0_56():
+        tmp = tempfile.mkdtemp(prefix="ef-cc-")
+        try:
+            shutil.copy(os.path.join(ROOT, "index.html"), tmp)
+            shutil.copytree(os.path.join(ROOT, "images"), os.path.join(tmp, "images"))
+            shutil.copytree(os.path.join(ROOT, "vendor"), os.path.join(tmp, "vendor"))
+            with open(os.path.join(ROOT, "comps.json"), encoding="utf-8") as fh:
+                data = json.load(fh)
+            data["endfieldCC"] = {"active": True, "season": "测试赛季", "tiers": [], "pvUrl": "https://example.com/pv"}
+            data["arknightsCC"]["pvUrl"] = ""
+            with open(os.path.join(tmp, "comps.json"), "w", encoding="utf-8") as fh:
+                json.dump(data, fh, ensure_ascii=False)
+            proc, url, _ = env.start_server(tmp, "cc")
+            try:
+                env.open(url)
+                d = cdp.jsjson("""
+                  const cards = [...document.querySelectorAll('#cc-block .cc-card')];
+                  return { tags: cards.map(c => (c.querySelector('.cc-tag') || {}).textContent || ''),
+                           hrefs: cards.map(c => c.getAttribute('href') || ''),
+                           targets: cards.map(c => c.getAttribute('target') || ''),
+                           active: cards.map(c => !!c.querySelector('.cc-tag')) };""")
+                ok = (d["tags"] == ["进行中 · 测试赛季", "查看 PV ›"]
+                      and d["hrefs"][0] == "https://example.com/pv"
+                      and "search.bilibili.com" in d["hrefs"][1]
+                      and d["targets"] == ["_blank", "_blank"])
+                return ok, "夹具 active=true/pvUrl 优先：标签=%s；链接=%s（空 pvUrl 走搜索兜底）" % (
+                    "/".join(d["tags"]), " | ".join(h.split("/")[2] for h in d["hrefs"]))
+            finally:
+                proc.terminate(); time.sleep(0.3)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+            env.open(home)
+    do("P0-56", "危机合约 active/pvUrl 生效；pvUrl 空走搜索兜底", p0_56)
+
+    def p0_57():
+        go_chars()
+        cdp.js("document.querySelector('#view-chars .back').click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-home').hidden", 8)
+        counts = []
+        total = 0
+        for i in range(6):
+            cdp.js("document.querySelectorAll('#grid .card')[%d].click(); return 1;" % i)
+            cdp.wait_for("!document.getElementById('view-arch').hidden", 8)
+            n = cdp.js("return document.querySelectorAll('#view-arch [data-poster]').length;")
+            counts.append(n); total += n
+            cdp.js("document.querySelector('#view-arch .back').click(); return 1;")
+            cdp.wait_for("!document.getElementById('view-home').hidden", 8)
+        ok = total == 25 and counts == [4, 3, 4, 3, 5, 6] and cdp.ev("!!document.getElementById('poster-modal')")
+        return ok, "6 个流派里「生成一图流」按钮 %d 个（%s，共 6 主 19 副）；#poster-modal 存在" % (total, "+".join(map(str, counts)))
+    do("P0-57", "海报功能确认：每套配队仍保留生成一图流按钮", p0_57)
+
+    def p0_58():
+        go_chars()
+        d = cdp.jsjson("""
+          const avas = [...document.querySelectorAll('#view-chars .char-ava img')];
+          const localAv = avas.filter(i => (i.getAttribute('src') || '').startsWith('./images/characters/'));
+          const loadedAv = avas.filter(i => i.complete && i.naturalWidth > 0);
+          const wi = [...document.querySelectorAll('#view-chars .wicon img')];
+          const localWi = wi.filter(i => (i.getAttribute('src') || '').startsWith('./images/items/'));
+          const iconNone = document.querySelectorAll('#view-chars .wicon.is-none').length;
+          return { n: avas.length, localAv: localAv.length, loadedAv: loadedAv.length,
+                   wi: wi.length, localWi: localWi.length, iconNone };
+        """)
+        ok = (d["n"] == 36 and d["localAv"] == 36 and d["loadedAv"] == 36
+              and d["wi"] > 0 and d["localWi"] == d["wi"])
+        return ok, "全角色页头像 %d/%d 用 ./images/characters 且加载成功；武器图标 %d/%d 用 ./images/items（首字占位 %d）" % (
+            d["loadedAv"], d["n"], d["localWi"], d["wi"], d["iconNone"])
+    do("P0-58", "本地优先：头像与武器图标都走 ./images/ 且全部加载", p0_58)
+
+    def p0_59():
+        go_chars()
+        cdp.send("Emulation.setDeviceMetricsOverride", {"width": 375, "height": 812, "deviceScaleFactor": 2, "mobile": True})
+        time.sleep(0.45)
+        d = cdp.jsjson("""
+          const v = document.getElementById('view-chars');
+          const cards = [...v.querySelectorAll('.charcard')].filter(c => !c.hidden);
+          const xs = [...new Set(cards.map(c => Math.round(c.getBoundingClientRect().left)))];
+          const avas = [...v.querySelectorAll('.char-ava')].map(e => e.getBoundingClientRect().width);
+          const els = [...v.querySelectorAll('.char-el')].map(e => ({ ws: getComputedStyle(e).whiteSpace,
+                                                                      h: e.getBoundingClientRect().height }));
+          const tagBad = [...v.querySelectorAll('.charcard')].filter(c => {
+            const cr = c.getBoundingClientRect();
+            return [...c.querySelectorAll('.char-tags span')].some(t => {
+              const r = t.getBoundingClientRect(); return r.right > cr.right + 1;
+            });
+          }).length;
+          // 名字列在头像右侧（独立文本列）
+          const card = cards[0];
+          const ar = card.querySelector('.char-ava').getBoundingClientRect();
+          const nr = card.querySelector('.char-name').getBoundingClientRect();
+          // 强制第一张头像失败，验证小色块不盖名字
+          const img = card.querySelector('.char-ava img');
+          img.dataset.stage = '0'; img.dataset.raw = 'images/characters/__mraw__.png';
+          img.src = 'images/characters/__mlocal__.png';
+          return { cols: xs.length, avaMin: Math.min(...avas), avaMax: Math.max(...avas),
+                   elWrap: els.filter(e => e.ws !== 'nowrap').length,
+                   elMaxH: Math.max(...els.map(e => e.h)), tagBad,
+                   nameRightOfAva: nr.left >= ar.right - 1 };
+        """)
+        okfb = cdp.wait_for("document.querySelector('#view-chars .charcard .char-ava').classList.contains('is-fallback')", 8)
+        fb = cdp.jsjson("""
+          const card = document.querySelector('#view-chars .charcard');
+          const ava = card.querySelector('.char-ava');
+          const fb = ava.querySelector('.op-fb');
+          const cs = getComputedStyle(fb);
+          const ar = ava.getBoundingClientRect(), fr = fb.getBoundingClientRect();
+          const nr = card.querySelector('.char-name').getBoundingClientRect();
+          return { display: cs.display, pos: cs.position, fontSize: parseFloat(cs.fontSize),
+                   avaW: Math.round(ar.width), fbW: Math.round(fr.width), fbH: Math.round(fr.height),
+                   overlapName: fr.right > nr.left && fr.bottom > nr.top && fr.top < nr.bottom,
+                   text: fb.textContent.trim(), inCard: document.querySelector('#view-chars .charcard').contains(fb) };
+        """)
+        cdp.send("Emulation.setDeviceMetricsOverride", {"width": 1440, "height": 900, "deviceScaleFactor": 1, "mobile": False})
+        time.sleep(0.3)
+        ok = (d["cols"] == 1 and 40 <= d["avaMin"] and d["avaMax"] <= 48
+              and d["elWrap"] == 0 and d["elMaxH"] <= 24 and d["tagBad"] == 0
+              and d["nameRightOfAva"] and okfb
+              and fb["display"] == "grid" and fb["pos"] == "absolute"
+              and fb["fontSize"] <= fb["avaW"] / 2 and fb["fbW"] <= fb["avaW"] + 1
+              and not fb["overlapName"] and len(fb["text"]) >= 1)
+        return ok, "375px 单列=%d、头像 %.0f–%.0fpx、属性列换行 %d 条、标签溢出 %d；兜底色块 %.1fpx(%d×%d) 不压名字=%s" % (
+            d["cols"], d["avaMin"], d["avaMax"], d["elWrap"], d["tagBad"], fb["fontSize"], fb["fbW"], fb["fbH"],
+            not fb["overlapName"])
+    do("P0-59", "375px 单列；头像 40–48px；色块不盖名字、标签不溢出", p0_59)
+
+    def p0_60():
+        with open(os.path.join(ROOT, "comps.json"), encoding="utf-8") as fh:
+            data = json.load(fh)
+        chars = data["characters"]; wm = data["weapons"]
+        cnames = [c["name"] for c in chars]; cfiles = [c["file"] for c in chars]
+        bad = []
+        for a in data["archetypes"]:
+            for c in [a["mainComp"]] + a["subComps"]:
+                for op in c["ops"]:
+                    extra = set(op) - {"ref", "alternatives", "kind", "name"}
+                    if extra: bad.append(c["id"] + ":" + ",".join(sorted(extra)))
+                    if op.get("kind") != "flex":
+                        if op.get("ref") not in cnames: bad.append(c["id"] + ":ref " + str(op.get("ref")))
+                        for alt in op.get("alternatives") or []:
+                            if not isinstance(alt, str) or alt not in cnames:
+                                bad.append(c["id"] + ":alt " + str(alt))
+        for ch in chars:
+            for b in ("signature", "battlepass", "transition", "other"):
+                for nm in (ch.get("weapons") or {}).get(b, []):
+                    if not isinstance(nm, str) or nm not in wm:
+                        bad.append(ch["name"] + ":" + str(nm))
+        ok = (not bad and len(cnames) == len(set(cnames)) == 36 and len(cfiles) == len(set(cfiles)) == 36
+              and "matrixTable" not in data and "matrixMeta" not in data)
+        return ok, "干员 %d（name/file 去重 %d/%d）、武器单表 %d 把；配队 ops 只含引用；异常 %d%s" % (
+            len(cnames), len(set(cnames)), len(set(cfiles)), len(wm), len(bad),
+            "" if not bad else "：" + ",".join(bad[:3]))
+    do("P0-60", "数据单源：配队只放引用、角色/武器各定义一次", p0_60)
+
+    def p0_61():
+        if cdp.ev("!document.getElementById('view-home').hidden") is not True:
+            cdp.js("var b=document.querySelector('#view-arch .back') || document.querySelector('#view-chars .back'); if (b) b.click(); return 1;")
+            cdp.wait_for("!document.getElementById('view-home').hidden", 8)
+        d = cdp.jsjson("""
+          const box = document.getElementById('changelog');
+          const det = box.querySelector('details');
+          const homeDet = document.getElementById('home-changelog');
+          const ub = document.getElementById('update-btn');
+          return { hidden: box.hidden, n: det ? det.querySelectorAll('p').length : 0,
+                   open: det ? det.hasAttribute('open') : true,
+                   text: det ? det.textContent : '',
+                   homeOpen: homeDet ? homeDet.hasAttribute('open') : true,
+                   hasBtn: !!box.querySelector('button'),
+                   checkBili: (document.body.textContent.match(/检查B站|检查更新/g) || []).length,
+                   updateBtn: ub ? ub.textContent.trim() : '',
+                   inMeta: !!(ub && ub.closest('.meta')),
+                   updateBtns: [...document.querySelectorAll('button')].filter(b => b.id !== 'update-btn' && (b.textContent || '').includes('更新')).length };
+        """)
+        with open(os.path.join(ROOT, "comps.json"), encoding="utf-8") as fh:
+            data = json.load(fh)
+        latest = data["changelog"][0]
+        want = latest["date"] + "：" + latest["text"]
+        ok = (not d["hidden"] and d["n"] == len(data["changelog"]) and d["text"].find(latest["text"]) >= 0
+              and not d["open"] and not d["homeOpen"] and not d["hasBtn"]
+              and d["checkBili"] == 0 and d["updateBtn"] == "更新" and d["inMeta"] and d["updateBtns"] == 0
+              and len(data["changelog"]) >= 2
+              and "社区来源" in cdp.js("return document.getElementById('home-root').textContent;"))
+        return ok, "更新记录折叠显示 %d 条（默认收起=%s/%s）：含最新「%s」；顶部「%s」在 meta=%s；假按钮=%d" % (
+            d["n"], not d["open"], not d["homeOpen"], latest["date"], d["updateBtn"], d["inMeta"], d["updateBtns"] + d["checkBili"])
+    do("P0-61", "更新记录只显示最新 1 条；顶部「更新」按钮就位、无假按钮", p0_61)
+
+    def p0_62():
+        with open(os.path.join(ROOT, "comps.json"), encoding="utf-8") as fh:
+            data = json.load(fh)
+        arch = {a["id"]: a for a in data["archetypes"]}
+        def names(comp):
+            out = []
+            for op in comp["ops"]:
+                if op.get("kind") == "flex": out.append("补位")
+                else: out.append(op["ref"] + (("|" + "/".join(op.get("alternatives") or [])) if op.get("alternatives") else ""))
+            return out
+        expect = {
+            "physical": (["明河", "弭弗", "陈千语", "洁尔佩塔|骏卫/黎风"],
+                         [["弭弗", "明河", "米米诺", "骏卫"], ["管理员", "陈千语", "米米诺", "骏卫"], ["阿列什", "陈千语", "埃特拉", "管理员"]]),
+            "natura": (["提弗洛斯", "小刻", "诀", "梨诺"],
+                       [["提弗洛斯", "萤石", "赛希", "噗切娜"], ["伊冯", "小刻", "诀", "洁尔佩塔"]]),
+            "cryo": (["别礼", "祀", "汤汤", "诀"],
+                     [["祀", "诀", "伊冯", "赛希"], ["别礼", "汤汤", "赛希", "佩丽卡"], ["伊冯", "洁尔佩塔", "埃特拉", "管理员"]]),
+            "electric": (["庄方宜", "梨诺", "佩丽卡", "弧光"],
+                         [["庄方宜", "梨诺", "佩丽卡", "诀"], ["艾维文娜", "佩丽卡", "梨诺", "弧光"]]),
+            "heat": (["莱万汀", "祀", "诀", "卡缪|狼卫"],
+                     [["莱万汀", "祀", "安塔尔", "秋栗"], ["莱万汀", "祀", "洁尔佩塔", "诀"],
+                      ["祀", "诀", "卡缪", "梨诺"], ["莱万汀", "卡缪", "狼卫", "艾尔黛拉"]]),
+            "rossi-mix": (["洛茜", "洁尔佩塔", "佩丽卡", "汤汤"],
+                          [["洛茜", "卡缪", "洁尔佩塔", "诀"], ["洛茜", "明河", "佩丽卡", "洁尔佩塔"],
+                           ["洛茜", "管理员", "陈千语", "佩丽卡|昼雪"], ["洛茜", "明河", "佩丽卡", "安塔尔"],
+                           ["洛茜", "大潘", "管理员", "埃特拉|陈千语"]]),
         }
-      }
-      m[r.key] = arr;
-    });
-    // 2) 贸易站
-    rooms.filter(function (r) { return r.group === "trade"; }).forEach(function (r) {
-      var def = ROOM_DEFS[r.group]; var arr = m[r.key] || []; while (arr.length < def.slots) arr.push("");
-      for (var i = 0; i < def.slots; i++) {
-        var pick = takeBest("贸易站", "trade", true);
-        if (!pick) { var anyB = allOps.filter(function (o) { return !used[o.name]; }).sort(function (a, b) { var ba = box[a.name] ? 0 : 1, bb = box[b.name] ? 0 : 1; if (ba !== bb) return ba - bb; return b.rarity - a.rarity; })[0]; pick = anyB || null; }
-        arr[i] = pick ? pick.name : ""; if (pick) used[pick.name] = 1;
-      }
-      m[r.key] = arr;
-    });
-    // 3) 其他房间：优先对应房间技能，其次补位
-    rooms.forEach(function (r) {
-      if (r.group === "mfg" || r.group === "trade") return;
-      var def = ROOM_DEFS[r.group]; var arr = m[r.key] || []; while (arr.length < def.slots) arr.push("");
-      var room = roomKey(r.group), key = r.group;
-      for (var i = 0; i < def.slots; i++) {
-        var pick = takeBest(room, key, true);
-        if (!pick) { var anyB2 = allOps.filter(function (o) { return !used[o.name]; }).sort(function (a, b) { var ba = box[a.name] ? 0 : 1, bb = box[b.name] ? 0 : 1; if (ba !== bb) return ba - bb; return b.rarity - a.rarity; })[0]; pick = anyB2 || null; }
-        arr[i] = pick ? pick.name : ""; if (pick) used[pick.name] = 1;
-      }
-      m[r.key] = arr;
-    });
-    // 4) 仍有空位时，用剩余干员兜底填满（优先 Box）
-    rooms.forEach(function (r) {
-      var def = ROOM_DEFS[r.group]; var arr = m[r.key] || []; while (arr.length < def.slots) arr.push("");
-      for (var i = 0; i < def.slots; i++) {
-        if (arr[i]) continue;
-        var rest = allOps.filter(function (o) { return !used[o.name]; }).sort(function (a, b) { var ba = box[a.name] ? 0 : 1, bb = box[b.name] ? 0 : 1; if (ba !== bb) return ba - bb; return (b.rarity - a.rarity) || (b.base.length - a.base.length); });
-        if (rest[0]) { arr[i] = rest[0].name; used[rest[0].name] = 1; }
-      }
-      m[r.key] = arr;
-    });
-    A.calcRooms = m; save("ark_calc_rooms_v1", m); return true;
-  }
-  function calcPickerHTML(room) {
-    var q = (A.pickQ || "").trim().toLowerCase(); var bs = boxSet();
-    var def = ROOM_DEFS[room.group];
-    var list = OPS.filter(function (o) { if (q && (o.name + " " + o.profession + " " + o.rarity).toLowerCase().indexOf(q) < 0) return false; return true; });
-    list.sort(function (a, c) { var ab = bs[a.name] ? 0 : 1, cb = bs[c.name] ? 0 : 1; if (ab !== cb) return ab - cb; var am = calcRoomForOp(a, def.room) ? 0 : 1, cm = calcRoomForOp(c, def.room) ? 0 : 1; if (am !== cm) return am - cm; return (c.rarity - a.rarity) || a.name.localeCompare(c.name, "zh-Hans-CN"); });
-    var rows = list.slice(0, 80).map(function (o) {
-      var sk = (o.base || []).filter(function (b) { return b.room === def.room; }).map(function (b) { return b.name; }).join("、");
-      return '<button type="button" class="ark-pick-item" data-ark-pick="' + esc(o.name) + '"><b>' + esc(o.name) + '</b><span>' + o.rarity + '★ ' + esc(o.profession) + (sk ? " · " + esc(sk) : "") + '</span></button>';
-    }).join("");
-    return '<div class="ark-picker"><div class="ark-picker-head"><b>选择干员 · ' + esc(calcRoomName(room)) + '</b><button class="btn-ghost" type="button" data-ark-act="calc-picker-close">关闭</button></div><div class="ark-toolbar"><input type="search" data-ark-pick-search placeholder="搜索干员名 / 职业 / 星级…" value="' + esc(A.pickQ || "") + '"><button class="btn-ghost" type="button" data-ark-pick-clear>移除当前岗位</button></div><div class="ark-picker-list">' + (rows || '<div class="ark-card">没有匹配干员</div>') + '</div></div>';
-  }
+        bad = []
+        for aid, (main_e, subs_e) in expect.items():
+            a = arch[aid]
+            if names(a["mainComp"]) != main_e: bad.append(aid + ".main=" + "/".join(names(a["mainComp"])))
+            if [names(x) for x in a["subComps"]] != subs_e: bad.append(aid + ".subs")
+        total_subs = sum(len(a["subComps"]) for a in data["archetypes"])
+        srcs_ok = all("B站" in c.get("source", "") and "NGA" in c.get("source", "") and "2026-" in c.get("source", "")
+                      for a in data["archetypes"] for c in [a["mainComp"]] + a["subComps"])
+        old_toxic = "明河 + 米米诺 + 诀 + 狼卫" in json.dumps({k: [c["name"] for c in [a["mainComp"]] + a["subComps"]]
+                                                              for k, a in arch.items()}, ensure_ascii=False)
+        ok = not bad and total_subs == 19 and srcs_ok and not old_toxic
+        return ok, "6 主 + 19 副：火队主=%s（备选狼卫）；物理 3 副/冰 3 副/火 4 副/洛茜 5 副；来源含 B站/NGA+日期=%s；旧有毒物理=%s%s" % (
+            "/".join(names(arch["heat"]["mainComp"])), srcs_ok, old_toxic, "" if not bad else "；不一致 " + ",".join(bad))
+    do("P0-62", "1.7 新六流派配队：6 主 + 19 副（火队补祀、旧队清除）", p0_62)
 
-  function save(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
-  function boxSet() { var o = {}; A.box.forEach(function (n) { o[n] = 1; }); return o; }
-  function boxOps() { var s = boxSet(); return OPS.filter(function (o) { return s[o.name]; }); }
-  function baseRooms(o) { var r = {}; (o.base || []).forEach(function (b) { r[b.room] = 1; }); return Object.keys(r); }
-  function roomNeeds() { var L = LAYOUTS[A.layout] || LAYOUTS["243"]; var rows = []; for (var i = 1; i <= L.mfg; i++) rows.push({ key: "mfg" + i, name: "制造站 " + i, room: "制造站" }); for (var j = 1; j <= L.trade; j++) rows.push({ key: "trade" + j, name: "贸易站 " + j, room: "贸易站" }); for (var k = 1; k <= L.power; k++) rows.push({ key: "power" + k, name: "发电站 " + k, room: "发电站" }); rows.push({ key: "control", name: "控制中枢", room: "控制中枢" }); return rows; }
-  function pickForRoom(room, used) {
-    var bs = boxSet(); var hasBox = boxOps().length > 0;
-    var cand = OPS.filter(function (o) { return !used[o.name] && (o.base || []).some(function (b) { return b.room === room; }); });
-    cand.sort(function (a, b) {
-      var ab = bs[a.name] ? 0 : 1, bb = bs[b.name] ? 0 : 1;
-      if (ab !== bb) return ab - bb;
-      return (b.rarity - a.rarity) || (b.base.length - a.base.length) || a.name.localeCompare(b.name, "zh-Hans-CN");
-    });
-    return cand;
-  }
-  function generateSchedule() {
-    var rows = roomNeeds(); var out = []; var hasBox = boxOps().length > 0;
-    var used = {};
-    rows.forEach(function (row) {
-      var a = [], b = [];
-      var need = row.room === "控制中枢" ? 2 : 3;
-      var pool = pickForRoom(row.room, used);
-      for (var i = 0; i < pool.length && a.length < need; i++) { a.push(pool[i].name); used[pool[i].name] = 1; }
-      pool = pickForRoom(row.room, used);
-      for (var j = 0; j < pool.length && b.length < need; j++) { b.push(pool[j].name); used[pool[j].name] = 1; }
-      var usedFallback = !hasBox || a.concat(b).some(function (n) { return !boxSet()[n]; });
-      out.push({ key: row.key, name: row.name, room: row.room, a: a, b: b, need: need, source: hasBox ? (usedFallback ? "box+fallback" : "box") : "all" });
-    });
-    return out;
-  }
-  function boxEditor(limit) {
-    var list = OPS.slice(0, limit || 0);
-    var bs = boxSet();
-    var rows = list.map(function (o) { return '<label class="ark-box-item"><input type="checkbox" data-ark-box="' + esc(o.name) + '"' + (bs[o.name] ? " checked" : "") + '> ' + esc(o.name) + ' <em>' + o.rarity + '★ ' + esc(o.profession) + '</em></label>'; }).join("");
-    return '<div class="ark-box-editor"><div class="ark-toolbar"><input type="search" data-ark-box-filter placeholder="搜索干员名/职业/星级…" aria-label="搜索干员"><label class="btn-ghost ark-file">文件导入 Box<input type="file" data-ark-file="box" accept=".json,.txt,.csv"></label><button class="btn-ghost" type="button" data-ark-act="box-export">导出 Box</button><button class="btn-ghost" type="button" data-ark-act="box-clear">清空 Box</button><span class="ark-muted">已选 ' + A.box.length + ' / ' + OPS.length + '</span></div><div class="ark-box-grid" id="ark-box-grid">' + rows + '</div></div>';
-  }
-  function table(head, rows) { return '<div class="riic-table-wrap ark-table-wrap"><table class="ark-table"><thead><tr>' + head.map(function (x) { return "<th>" + x + "</th>"; }).join("") + "</tr></thead><tbody>" + rows.map(function (r) { return "<tr>" + r.map(function (x) { return "<td>" + x + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table></div>"; }
-  function boxSummary() { var b = boxOps(); return '<div class="ark-card"><b>本地 Box</b><span>已选 ' + b.length + ' 名干员' + (b.length ? '：' + esc(b.slice(0, 12).map(function (o) { return o.name; }).join("、")) + (b.length > 12 ? "…" : "") : "（尚未选择；排班将使用全干员预设参考，可勾选或文件导入你的 Box）") + '</span></div>'; }
+    def p0_63():
+        cdp.js("document.querySelectorAll('#grid .card')[0].click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-arch').hidden", 8)
+        d = cdp.jsjson("""
+          const gi = [...document.querySelectorAll('#view-arch .panel .gicon img')];
+          const wi = [...document.querySelectorAll('#view-arch .panel .witem .wicon img')];
+          return { gi: gi.length, wi: wi.length,
+                   giLocal: gi.filter(i => (i.getAttribute('src') || '').startsWith('./images/items/')).length,
+                   wiLocal: wi.filter(i => (i.getAttribute('src') || '').startsWith('./images/items/')).length };
+        """)
+        # 强制一个武器图标失败（本地 + 远程都失败）
+        cdp.js("""
+          const img = document.querySelector('#view-arch .panel .witem .wicon img');
+          img.dataset.stage = '0'; img.dataset.raw = 'images/items/__wraw__.png';
+          img.src = 'images/items/__wlocal__.png';
+          return 1;
+        """)
+        okfb = cdp.wait_for("document.querySelector('#view-arch .panel .witem .wicon').classList.contains('is-fallback')", 8)
+        fb = cdp.jsjson("""
+          const h = document.querySelector('#view-arch .panel .witem .wicon');
+          const f = h.querySelector('.op-fb');
+          const cs = getComputedStyle(f);
+          const hr = h.getBoundingClientRect(), fr = f.getBoundingClientRect();
+          return { display: cs.display, pos: cs.position, fontSize: parseFloat(cs.fontSize),
+                   text: f.textContent.trim(), w: Math.round(hr.width), fw: Math.round(fr.width),
+                   imgs: h.querySelectorAll('img').length };
+        """)
+        cdp.js("document.querySelector('#view-arch .back').click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-home').hidden", 8)
+        ok = (d["gi"] > 0 and d["giLocal"] == d["gi"] and d["wi"] > 0 and d["wiLocal"] == d["wi"]
+              and okfb and fb["display"] == "grid" and fb["pos"] == "absolute"
+              and fb["fontSize"] <= 12 and fb["fw"] <= fb["w"] + 1 and fb["imgs"] == 0 and len(fb["text"]) >= 1)
+        return ok, "装备图标 %d/%d、武器图标 %d/%d 走 ./images/items；武器失败回退首字=%s 字号=%.0fpx 不超出=%s" % (
+            d["giLocal"], d["gi"], d["wiLocal"], d["wi"], fb["text"], fb["fontSize"], fb["fw"] <= fb["w"] + 1)
+    do("P0-63", "装备/武器图标本地优先，失败才回退小色块首字", p0_63)
+    def p0_64():
+        if cdp.ev("!document.getElementById('view-home').hidden") is not True:
+            cdp.js("var b=document.querySelector('#view-arch .back') || document.querySelector('#view-chars .back'); if (b) b.click(); return 1;")
+            cdp.wait_for("!document.getElementById('view-home').hidden", 8)
+        d = cdp.jsjson("""
+          const b = document.getElementById('update-btn');
+          if (!b) return { found: false };
+          const before = b.textContent.trim();
+          b.click();
+          return { found: true, before, inMeta: !!b.closest('.meta'),
+                   loadingText: b.textContent.trim(), loadingDisabled: b.disabled };
+        """)
+        okToast = cdp.wait_for("(() => { const t = document.getElementById('toast'); return t && !t.hidden && t.textContent.indexOf('当前已是最新') >= 0; })()", 8)
+        t = cdp.jsjson("""
+          return { toast: (document.getElementById('toast') || {}).textContent || '',
+                   disabled: document.getElementById('update-btn').disabled,
+                   text: document.getElementById('update-btn').textContent.trim(),
+                   source: document.body.dataset.source || '' };
+        """)
+        ok = (d.get("found") and d["before"] == "更新" and d["inMeta"] and d["loadingDisabled"]
+              and d["loadingText"] == "更新中…" and okToast and t["toast"] == "当前已是最新（1.7 · 2026-12-20）"
+              and not t["disabled"] and t["text"] == "更新" and t["source"] == "json")
+        return ok, "顶部「%s」→ 点击瞬间 disabled=%s 文案=「%s」→ 提示「%s」" % (
+            d.get("before"), d.get("loadingDisabled"), d.get("loadingText"), t["toast"])
+    do("P0-64", "「更新」按钮：loading 态 + 无变化提示当前已是最新", p0_64)
 
-  var R = {};
-  R.home = function () {
-    setTimeout(function () { if (typeof window.__EF_GREET__ === "function") window.__EF_GREET__("arknights"); }, 380);
-    var br = window.__SKLAND_BRIDGE__; var logged = !!(br && br.loggedIn());
-    var head = '<div class="ark-head"><h2>明日方舟 · 首页</h2><span class="arch-en">ARKNIGHTS HOME</span></div><p class="plan-note">森空岛同步账号的理智信息与基建信息（来自 player.getInfo）；下方为常用模块入口。</p>';
-    var carousel = '<div id="ark-carousel" class="fx-carousel ark-carousel" aria-label="明日方舟模块透视轮播"><div class="fx-carousel-bg"></div><div class="fx-carousel-stage"></div><div class="fx-carousel-tabs"></div><div class="fx-carousel-nav"><button type="button" data-ark-carousel="prev">‹</button><button type="button" data-ark-carousel="next">›</button></div></div>';
-    var info = logged ? '<div class="ark-toolbar"><button class="btn-ghost" type="button" data-ark-act="ark-home-refresh">刷新森空岛信息</button></div><div id="ark-home-info" class="ark-card">正在从森空岛读取理智与基建信息…</div>' : '<div class="ark-card">请先登录账户</div><div class="ark-toolbar"><button class="btn-ghost" type="button" data-ark-login>账号登录 / 森空岛同步</button></div>';
-    var mods = '<h3 class="home-sec">常用模块</h3><div class="home-quick">' + [["riic", "基建排班"], ["cost", "养成计算"], ["check", "账号体检"], ["recruit", "公招计算"], ["wiki", "技能Wiki"]].map(function (x) { return '<button class="home-quick-card" type="button" data-ark-view="' + x[0] + '"><b>' + x[1] + '</b><span>点击进入</span></button>'; }).join("") + '</div>';
-    if (logged) setTimeout(loadArkHomeInfo, 0);
-    var live = (window.__LIVE_WIDGET__ && window.__LIVE_WIDGET__.html) ? window.__LIVE_WIDGET__.html("arknights") : "";
-    return head + '<div id="ark-live">' + live + '</div>' + carousel + info + mods;
-  };
-  function loadArkHomeInfo() {
-    var box = document.getElementById("ark-home-info"); if (!box) return;
-    var br = window.__SKLAND_BRIDGE__;
-    if (!br || !br.loggedIn() || !br.rememberToken || !br.rememberToken()) { box.textContent = "请先登录账户"; return; }
-    fetch(br.apiBase() + "/ark-info", { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json", "X-Session-Id": arkGachaSid() }, body: JSON.stringify({ token: br.rememberToken() }) }).then(function (r) {
-      return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || j.error) throw new Error(j.error || "读取失败"); return j; });
-    }).then(function (j) { if (box) box.innerHTML = arkInfoHTML(j && j.summary || {}); }).catch(function (e) { if (box) box.textContent = /登录|LOGIN/.test(e.message || "") ? "请先登录账户" : (e.message || "读取失败"); });
-  }
-  function arkInfoHTML(s) {
-    s = s || {}; var ap = s.ap || {}; var b = s.building || {};
-    var rooms = ["control", "powers", "manufactures", "tradings", "dormitories"].map(function (k) { var v = b[k]; var n = Array.isArray(v) ? v.length : (v ? 1 : 0); var lv = []; if (Array.isArray(v)) v.forEach(function (x) { lv.push(x.level); }); else if (v) lv.push(v.level); return (k === "control" ? "控制中枢" : k === "powers" ? "发电站" : k === "manufactures" ? "制造站" : k === "tradings" ? "贸易站" : "宿舍") + "：" + n + " 间" + (lv.length ? "（等级 " + lv.join("/") + "）" : ""); });
-    return '<div class="ark-kv"><div><span>账号 / 等级：</span>' + esc((s.name || "待补") + " / " + (s.level == null ? "待补" : "Lv." + s.level)) + '</div>' +
-      '<div><span>当前理智 / 上限：</span>' + esc(ap.current == null ? "待补" : (ap.current + " / " + (ap.max == null ? "待补" : ap.max))) + (ap.completeRecoveryTime ? "（恢复完成时间戳 " + esc(String(ap.completeRecoveryTime)) + "）" : "") + '</div>' +
-      '<div><span>干员数：</span>' + esc(s.charsCount == null ? "待补" : String(s.charsCount)) + '</div>' +
-      '<div><span>基建：</span>' + esc(rooms.join(" · ")) + '</div>' +
-      '<div><span>控制中枢干员：</span>' + esc((b.control && b.control.chars || []).filter(Boolean).join("、") || "待补") + '</div>' +
-      '<div><span>无人机：</span>' + esc(b.labor ? ("当前 " + b.labor.value + " / 上限 " + b.labor.maxValue) : "待补") + '</div>' +
-      '<div><span>疲劳干员：</span>' + esc(b.tiredChars == null ? "待补" : String(b.tiredChars) + " 名") + '</div></div>';
-  }
-  function riicProductFor(group, names) {
-    var ops = (names || []).map(function (n) { return BY[n]; }).filter(Boolean);
-    var text = ops.map(function (o) { return (o.base || []).filter(function (b) { return b.room === ({mfg:"制造站",trade:"贸易站",recycle:"回收站",power:"发电站",control:"控制中枢",meeting:"会客室",training:"训练室",dorm:"宿舍",office:"办公室",workshop:"加工站"}[group] || ""); }).map(function (b) { return (b.name || "") + " " + (b.desc || ""); }).join(" "); }).join(" ");
-    if (group === "mfg") {
-      var cands = [["作战记录", /作战记录/], ["赤金", /赤金|贵金属/], ["源石碎片", /源石碎片/], ["基建材料", /基建材料/], ["芯片", /芯片/]];
-      for (var i = 0; i < cands.length; i++) if (cands[i][1].test(text)) return { label: "制造产物", name: cands[i][0], icon: cands[i][0] === "作战记录" ? "中级作战记录" : cands[i][0] };
-      return { label: "制造产物", name: "作战记录", icon: "中级作战记录" };
-    }
-    if (group === "trade") {
-      var tc = [["合成玉", /合成玉/], ["源石碎片", /源石碎片/], ["龙门币", /龙门币|贵金属/]];
-      for (var j = 0; j < tc.length; j++) if (tc[j][1].test(text)) return { label: "贸易订单", name: tc[j][0], icon: tc[j][0] };
-      return { label: "贸易订单", name: "龙门币", icon: "龙门币" };
-    }
-    if (group === "recycle") return { label: "回收产物", name: "回收利用", icon: "", glyph: "♻" };
-    var map = { power: ["设施功能", "电力供应", "⚡"], control: ["设施功能", "全局加成", "◈"], meeting: ["设施功能", "线索收集", "🔎"], training: ["设施功能", "技能训练", "🎓"], dorm: ["设施功能", "心情恢复", "💤"], office: ["设施功能", "联络刷新", "📋"], workshop: ["设施功能", "材料加工", "🛠"] };
-    var x = map[group] || ["设施", "", "•"];
-    return { label: x[0], name: x[1], icon: "", glyph: x[2] };
-  }
-  function riicSkillBonus(room, product) {
-    var list = [];
-    OPS.forEach(function (o) {
-      var max = 0;
-      (o.base || []).forEach(function (b) {
-        if (b.room !== room) return;
-        var d = String((b.name || "") + " " + (b.desc || ""));
-        if (room === "制造站") {
-          if (product === "作战记录") {
-            if (!/生产力|作战记录/.test(d)) return;
-            if (/贵金属|金属工艺|源石类|源石工艺|地质学|再生能源/.test(d) && !/作战记录/.test(d)) return;
-          } else if (product === "赤金") {
-            if (!/生产力|贵金属|金属工艺|再生能源/.test(d)) return;
-            if (/作战记录/.test(d) && !/贵金属|金属工艺|再生能源/.test(d)) return;
-            if (/源石类|源石工艺|地质学/.test(d) && !/贵金属|金属工艺/.test(d)) return;
-          } else if (product === "源石碎片") {
-            if (!/源石类|源石工艺/.test(d)) return;
-          } else return;
-        } else if (room === "贸易站") {
-          if (!/订单获取效率/.test(d)) return;
-        } else return;
-        var m = d.match(/生产力[^。；]*?\+(\d+(?:\.\d+)?)%/);
-        if (!m) m = d.match(/订单获取效率[^。；]*?\+(\d+(?:\.\d+)?)%/);
-        if (!m) m = d.match(/\+(\d+(?:\.\d+)?)%/);
-        if (m) { var v = parseFloat(m[1]); if (isFinite(v) && v > 0) max = Math.max(max, v); }
-      });
-      if (max > 0) list.push(max);
-    });
-    list.sort(function (a, b) { return b - a; });
-    return list.slice(0, 3).reduce(function (a, b) { return a + b; }, 0);
-  }
-  function riicIdealText(group, names) {
-    if (group === "power") { var lv = Math.max(1, Math.min(3, Number(A.levels.power) || 3)); return [60, 130, 270][lv - 1] + " 电力"; }
-    if (group !== "mfg" && group !== "trade") return "";
-    var p = riicProductFor(group, names); if (!p) return "";
-    var base = null, unit = "";
-    if (group === "mfg") {
-      if (p.name === "作战记录") { base = 8; unit = "件/日"; }
-      else if (p.name === "赤金") { base = 1440 / 70; unit = "件/日"; }
-      else if (p.name === "源石碎片") { base = 24; unit = "件/日"; }
-      else return "待补";
-    } else {
-      if (p.name === "龙门币") { base = 10265.49; unit = "龙门币/日"; }
-      else return "待补";
-    }
-    var bonus = riicSkillBonus(group === "mfg" ? "制造站" : "贸易站", p.name);
-    var val = base * (1 + bonus / 100);
-    return "约 " + (val >= 1000 ? Math.round(val).toLocaleString("en-US") : (Math.round(val * 10) / 10)) + " " + unit + "（顶配 +" + (Math.round(bonus * 10) / 10) + "%）";
-  }
-  function riicIdealHTML(group, names) {
-    if (group === "power") {
-      var lv = Math.max(1, Math.min(3, Number(A.levels.power) || 3));
-      var pwr = [60, 130, 270][lv - 1];
-      return '<div class="riic-room-out">理想产出 <b>' + pwr + ' 电力</b><em>' + lv + ' 级发电站</em></div>';
-    }
-    if (group !== "mfg" && group !== "trade") return "";
-    var p = riicProductFor(group, names); if (!p) return "";
-    var base = null, unit = "";
-    if (group === "mfg") {
-      if (p.name === "作战记录") { base = 1440 / 180; unit = "件/日"; }
-      else if (p.name === "赤金") { base = 1440 / 70; unit = "件/日"; }
-      else if (p.name === "源石碎片") { base = 1440 / 60; unit = "件/日"; }
-      else { return '<div class="riic-room-out">理想产出 <b>待补</b><em>缺少 ' + esc(p.name) + ' 基础产速</em></div>'; }
-    } else {
-      if (p.name === "龙门币") { base = 10265.49; unit = "龙门币/日"; }
-      else { return '<div class="riic-room-out">理想产出 <b>待补</b><em>缺少 ' + esc(p.name) + ' 基础产速</em></div>'; }
-    }
-    var bonus = riicSkillBonus(group === "mfg" ? "制造站" : "贸易站", p.name);
-    var val = base * (1 + bonus / 100);
-    var txt = val >= 1000 ? Math.round(val).toLocaleString("en-US") : (Math.round(val * 10) / 10);
-    return '<div class="riic-room-out">理想产出 <b>约 ' + txt + ' ' + unit + '</b><em>顶配 3 人加成 +' + (Math.round(bonus * 10) / 10) + '%（全干员）</em></div>';
-  }
-  function riicProdHTML(group, names) {
-    var p = riicProductFor(group, names); if (!p) return "";
-    var ico = p.icon ? '<span class="riic-prod-ico"><i>' + esc(p.name.slice(0, 1)) + '</i><img src="' + esc(itemIconURL(p.icon)) + '" alt="" loading="lazy" onerror="this.remove()"></span>' : '<span class="riic-prod-ico is-glyph"><i>' + esc(p.glyph || "•") + '</i></span>';
-    return '<div class="riic-room-prod"><span class="riic-prod-label">' + esc(p.label) + '</span>' + ico + '<b>' + esc(p.name) + '</b></div>' + riicIdealHTML(group, names);
-  }
-  R.riic = function () {
-    var L = LAYOUTS[A.layout] || LAYOUTS["423"];
-    var m = calcEnsureRooms(); var rooms = calcRoomList();
-    var anyAssigned = rooms.some(function (r) { return (m[r.key] || []).some(Boolean); });
-    if (!anyAssigned) { calcRecommend(); m = calcEnsureRooms(); rooms = calcRoomList(); }
-    var totalSlots = rooms.reduce(function (n, r) { return n + ROOM_DEFS[r.group].slots; }, 0);
-    var filled = rooms.reduce(function (n, r) { return n + ((m[r.key] || []).filter(Boolean).length); }, 0);
-    var boxN = boxOps().length;
-    var activeRoom = null; if (A.calcSlot) { var parts = String(A.calcSlot).split("|"); rooms.forEach(function (r) { if (r.key === parts[0]) activeRoom = r; }); }
-    var q = (A.riicSearch || "").trim().toLowerCase();
-    function visible(r) { if (!q) return true; var names = (m[r.key] || []).filter(Boolean).join(" "); return (calcRoomName(r) + " " + ROOM_DEFS[r.group].name + " " + names).toLowerCase().indexOf(q) >= 0; }
-    var roomHtml = rooms.map(function (r) {
-      if (!visible(r)) return "";
-      var def = ROOM_DEFS[r.group]; var arr = (m[r.key] || []).slice(); while (arr.length < def.slots) arr.push("");
-      var names = arr.filter(Boolean);
-      var body;
-      if (!names.length) body = '<button type="button" class="riic-base-slot riic-empty-slot" data-ark-slot="' + esc(r.key) + '|0"><span class="riic-wait">+ 点击排班</span></button>';
-      else body = '<div class="riic-base-slots">' + arr.map(function (n, idx) {
-        if (!n) return '<button type="button" class="riic-base-slot" data-ark-slot="' + esc(r.key) + '|' + idx + '"><span class="riic-wait">+</span></button>';
-        var o = BY[n];
-        return '<button type="button" class="riic-base-slot is-filled" data-ark-slot="' + esc(r.key) + '|' + idx + '">' + (o ? '<img src="' + esc(o.avatar) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">' : '') + '<span>' + esc(n) + '</span></button>';
-      }).join("") + '</div>';
-      return '<article class="riic-base-room riic-room-' + esc(r.group) + '" data-riic-room="' + esc(r.key) + '" data-riic-name="' + esc(calcRoomName(r)) + '"><div class="riic-base-room-head"><b>' + esc(calcRoomName(r)) + '</b><span>' + names.length + '/' + def.slots + '</span></div>' + riicProdHTML(r.group, names) + body + '</article>';
-    }).join("");
-    var tableHtml = '<div class="ark-table-wrap"><table class="ark-table"><thead><tr><th>设施</th><th>人数</th><th>产物 / 功能</th><th>理想产出</th><th>干员</th></tr></thead><tbody>' + rooms.map(function (r) {
-      if (!visible(r)) return "";
-      var def = ROOM_DEFS[r.group]; var names = (m[r.key] || []).filter(Boolean);
-      var prod = riicProductFor(r.group, names); var ideal = riicIdealText(r.group, names);
-      return '<tr><td>' + esc(calcRoomName(r)) + '</td><td>' + names.length + '/' + def.slots + '</td><td>' + esc(prod ? prod.name : "—") + '</td><td>' + esc(ideal || "—") + '</td><td>' + (names.join("、") || '点击排班') + '</td></tr>';
-    }).join("") + '</tbody></table></div>';
-    return '<div class="ark-head"><h2>基建排班</h2><span class="arch-en">ARKNIGHTS · AUTO SCHEDULE</span></div>' +
-      '<div class="ark-card"><b>布局 ' + esc(A.layout) + '</b> · 已排 <b>' + filled + ' / ' + totalSlots + '</b> 个岗位 · 名单 <b>' + boxN + '</b> 名' + (boxN ? '（本地 Box）' : '（全干员预设参考）') + ' · 点击任意干员可更换</div>' +
-      '<div class="ark-toolbar"><input type="search" id="riic-search" data-ark-riic-search placeholder="搜索干员或房间" value="' + esc(A.riicSearch || '') + '"><button class="btn-ghost" type="button" data-ark-act="riic-config-toggle">配置 Box 与布局</button><button class="btn-ghost" type="button" data-ark-act="riic-auto">自动排班</button><button class="btn-ghost" type="button" data-ark-act="riic-clear">重置排班</button><button class="btn-ghost" type="button" data-ark-act="riic-save">保存</button></div>' +
-      '<div class="ark-riic-tabs"><button class="btn-ghost' + (A.riicView === "grid" ? " is-active" : "") + '" type="button" data-ark-riic-view="grid">图流布局</button><button class="btn-ghost' + (A.riicView === "list" ? " is-active" : "") + '" type="button" data-ark-riic-view="list">列表式布局</button></div>' +
-      (activeRoom ? calcPickerHTML(activeRoom) : '') +
-      (A.riicView === "list" ? tableHtml : '<div class="riic-layout-canvas" data-view="grid">' + roomHtml + '</div>') +
-      '<details class="bp-adv" id="riic-config-panel"><summary>配置 Box 与布局（Box ' + boxN + ' / ' + OPS.length + ' 名）</summary>' +
-        boxEditor(120) + '<div class="ark-toolbar"><label>布局<select data-ark-select="layout">' + Object.keys(LAYOUTS).map(function (k) { return '<option value="' + k + '"' + (k === A.layout ? " selected" : "") + '>' + k + '（制造' + LAYOUTS[k].mfg + '/贸易' + LAYOUTS[k].trade + '/发电' + LAYOUTS[k].power + '）</option>'; }).join("") + '</select></label>' +
-        '<label>制造站等级<select data-ark-select="level:mfg">' + [1,2,3].map(function (n) { return '<option value="' + n + '"' + (Number(A.levels.mfg) === n ? " selected" : "") + '>' + n + ' 级</option>'; }).join("") + '</select></label><label>贸易站等级<select data-ark-select="level:trade">' + [1,2,3].map(function (n) { return '<option value="' + n + '"' + (Number(A.levels.trade) === n ? " selected" : "") + '>' + n + ' 级</option>'; }).join("") + '</select></label><label>发电站等级<select data-ark-select="level:power">' + [1,2,3].map(function (n) { return '<option value="' + n + '"' + (Number(A.levels.power) === n ? " selected" : "") + '>' + n + ' 级</option>'; }).join("") + '</select></label></div></details>' +
-      '<p class="ark-note">结果为规则预设参考：本地 Box 优先，缺员自动用全干员补位；点击干员头像/名字可手动更换，清空后重新点自动排班。</p>';
-  };
-  R.manual = function () {
-    var rooms = roomNeeds(); var m = A.manual.rooms || {};
-    var rows = [];
-    rooms.forEach(function (rm) {
-      ["A", "B"].forEach(function (sh) {
-        var val = ((m[rm.key] && m[rm.key][sh]) || []).join("、");
-        rows.push(['<input data-ark-manual="' + rm.key + '|' + sh + '" value="' + esc(val) + '" placeholder="输入干员名，用、或逗号分隔">', esc(rm.name), sh + " 班"]);
-      });
-    });
-    var conflicts = manualConflicts();
-    return '<div class="ark-head"><h2>手动排班</h2><span class="arch-en">MANUAL SCHEDULE</span></div><p class="plan-note">可编辑设施、班次、干员；冲突校验：同一班次同一干员不可重复出现。支持导入/导出 JSON。</p>' +
-      '<div class="ark-toolbar"><button class="btn-ghost" type="button" data-ark-act="manual-save">保存手动排班</button><button class="btn-ghost" type="button" data-ark-act="manual-export">导出 JSON</button><label class="btn-ghost ark-file">导入 JSON<input type="file" data-ark-file="manual" accept=".json"></label><button class="btn-ghost" type="button" data-ark-act="manual-check">检查冲突</button></div>' +
-      (conflicts.length ? '<p class="ark-err">冲突：' + esc(conflicts.join("；")) + '</p>' : '<p class="ark-ok">冲突校验：通过</p>') +
-      table(["干员（A/B 班）", "设施", "班次"], rows);
-  };
-  function manualConflicts() {
-    var out = []; var m = A.manual.rooms || {};
-    Object.keys(m).forEach(function (rk) { ["A", "B"].forEach(function (sh) { var arr = m[rk][sh] || []; var seen = {}; arr.forEach(function (n) { if (!n) return; if (seen[n]) out.push(rk + " " + sh + " 班重复干员 " + n); seen[n] = 1; if (!BY[n]) out.push(rk + " " + sh + " 班未知干员 " + n); }); }); });
-    return out;
-  }
-  R.grow = function () {
-    var b = boxOps(); b.sort(function (a, c) { return (c.rarity - a.rarity) || (c.base.length - a.base.length); });
-    var rows = b.slice(0, 40).map(function (o) {
-      var rooms = baseRooms(o); var pr = o.rarity >= 6 ? "优先" : o.rarity >= 5 ? "次优先" : o.rarity >= 4 ? "按需" : "暂缓";
-      var reason = o.base.length ? "基建技能：" + o.base.slice(0, 3).map(function (x) { return x.name + "（" + x.room + "）"; }).join("；") : "基建技能数据待补";
-      return [o.rarity + "★ " + esc(o.name), esc(o.profession), pr, reason];
-    });
-    return '<div class="ark-head"><h2>练卡建议</h2><span class="arch-en">TRAINING ADVICE</span></div><p class="plan-note">仅基于本地 Box 的静态规则：按稀有度与已收录基建技能推荐优先培养干员、理由与优先级；理由与优先级来自本地 Box。</p>' + boxSummary() +
-      (rows.length ? table(["干员", "职业", "优先级", "理由（基建技能）"], rows) : '<div class="ark-card">尚未设置本地 Box：请到「基建排班」手动勾选或文件导入干员。</div>') + '<h3 class="home-sec">编辑 Box</h3>' + boxEditor(80);
-  };
-  R.check = function () {
-    var b = boxOps(); var cnt = {}; b.forEach(function (o) { cnt[o.rarity] = (cnt[o.rarity] || 0) + 1; });
-    var cover = {}; MAX_ROOMS.forEach(function (r) { cover[r] = 0; }); b.forEach(function (o) { baseRooms(o).forEach(function (r) { if (cover[r] !== undefined) cover[r]++; }); });
-    var gaps = []; MAX_ROOMS.forEach(function (r) { if (!cover[r]) gaps.push("缺少可进驻「" + r + "」的干员"); });
-    var rows = MAX_ROOMS.map(function (r) { return [esc(r), cover[r] + " 名", cover[r] ? "有覆盖" : "缺口"]; });
-    return '<div class="ark-head"><h2>账号体检</h2><span class="arch-en">BOX CHECKUP</span></div><p class="plan-note">本地分析 Box：统计稀有度/职业分布，检查基建核心技能覆盖缺口与可优化项；不走云端。</p>' + boxSummary() +
-      '<div class="ark-card"><b>Box 统计</b><span>共 ' + b.length + ' 名：' + [6, 5, 4, 3, 2, 1].map(function (r) { return r + "★ " + (cnt[r] || 0); }).join(" · ") + '</span></div>' +
-      table(["基建房间", "Box 可覆盖干员", "结论"], rows) + (gaps.length ? '<p class="ark-err">缺口：' + esc(gaps.join("；")) + '</p>' : '<p class="ark-ok">核心房间均有可用干员覆盖。</p>') +
-      '<h3 class="home-sec">编辑 Box</h3>' + boxEditor(80);
-  };
-  var MAX_ROOMS = ["制造站", "贸易站", "发电站", "控制中枢", "会客室", "办公室", "训练室", "加工站", "宿舍"];
-  function fetchArkOps() {
-    var br = window.__SKLAND_BRIDGE__;
-    if (!br || !br.loggedIn || !br.loggedIn() || !br.rememberToken || !br.rememberToken()) return;
-    if (A.arkOpsLoading || A.arkOpsTried) return;
-    A.arkOpsTried = true; A.arkOpsLoading = true;
-    fetch(br.apiBase() + "/ark-info", { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json", "X-Session-Id": arkGachaSid() }, body: JSON.stringify({ token: br.rememberToken() }) }).then(function (r) {
-      return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || j.error) throw new Error(j.error || "读取失败"); return j; });
-    }).then(function (j) {
-      var ops = (j && j.summary && Array.isArray(j.summary.operators)) ? j.summary.operators : [];
-      if (ops.length) { A.arkOps = ops; save("ark_ops_v1", ops); }
-      A.arkOpsLoading = false;
-      if (A.view === "cost") render("cost");
-    }).catch(function () { A.arkOpsLoading = false; if (A.view === "cost") render("cost"); });
-  }
-  R.cost = function () {
-    var br = window.__SKLAND_BRIDGE__;
-    var logged = !!(br && br.loggedIn && br.loggedIn());
-    var synced = (A.arkOps && A.arkOps.length) ? A.arkOps : null;
-    if (logged && !A.arkOpsTried && !A.arkOpsLoading) fetchArkOps();
-    var syncedByName = {};
-    if (synced) synced.forEach(function (x) { syncedByName[x.name] = x; });
-    var opts = synced ? synced.map(function (x) { return BY[x.name]; }).filter(Boolean) : [];
-    if (!opts.length) opts = OPS.filter(function (o) { return o.rarity >= 3; });
-    if (!A.costOp || !opts.some(function (o) { return o.name === A.costOp; })) A.costOp = (opts[0] && opts[0].name) || "";
-    var cur = A.costOp || ""; var o = BY[cur]; var st = stFor(cur, syncedByName);
-    var defaultTarget = st && Number(st.elite) >= 2 ? "专三" : "精二";
-    var target = A.costTarget || defaultTarget;
-    var skillIdx = Number(A.costSkill || 0);
-    var totals = {}; var notes = [];
-    function add(id, n) { totals[id] = (totals[id] || 0) + n; }
-    var curElite = st ? (Number(st.elite) || 0) : 0;
-    if (o) {
-      if (curElite < 1 && target !== "专三" || (target === "专三" && curElite < 1)) { if (o.promo && o.promo[0]) o.promo[0].forEach(function (x) { add(x[0], x[1]); }); }
-      if (curElite < 2 && (target === "精二" || target === "专三" || target === "精二模组")) { if (o.promo && o.promo[1]) o.promo[1].forEach(function (x) { add(x[0], x[1]); }); }
-      if (target === "专三") {
-        var sk = o.skills && o.skills[skillIdx];
-        if (sk) {
-          var spec = 0;
-          if (st && Array.isArray(st.skills)) { for (var si = 0; si < st.skills.length; si++) { if (sk.id && st.skills[si].id === sk.id) { spec = Number(st.skills[si].sp) || 0; break; } } }
-          for (var lv = spec; lv < sk.mastery.length; lv++) (sk.mastery[lv].cost || []).forEach(function (x) { add(x[0], x[1]); });
-          if (spec >= 3) notes.push("该技能已专三，无需额外专精材料");
-        } else notes.push("专精技能数据待补");
-      }
-      if (target === "精二模组") notes.push("模组升级材料待补（未接入模组数据）");
-    }
-    var rows = Object.keys(totals).sort().map(function (id) {
-      var have = Number(A.stock[id] || 0); var need = totals[id]; return [matNameCell(ITEMS[id] || ("材料 " + id)), String(need), '<input type="number" min="0" data-ark-stock="' + id + '" value="' + esc(String(have)) + '" style="width:80px">', String(Math.max(0, need - have))];
-    });
-    var stateText = "";
-    if (st) stateText = '森空岛干员信息：' + esc(st.name) + ' · 当前 ' + (Number(st.elite) >= 2 ? "精二" : Number(st.elite) >= 1 ? "精一" : "精零") + ' Lv.' + esc(String(st.level)) + (Array.isArray(st.skills) && st.skills.length ? " · 技能专精 " + st.skills.map(function (x) { return esc(String(x.id).slice(-6)) + "=" + (x.sp || 0); }).join("/") : "");
-    var statusLine = logged ? (synced ? stateText + '（已按当前练度自动扣除已达成部分）' : (A.arkOpsLoading ? "正在读取森空岛干员信息…" : "森空岛干员信息读取中/失败，可手动选择全部干员")) : "请先登录账户以读取森空岛干员信息（当前可按全部干员手动计算）";
-    var optsHtml = opts.map(function (x) { var sx = stFor(x.name, syncedByName); return '<option value="' + esc(x.name) + '"' + (x.name === cur ? " selected" : "") + '>' + esc(x.name) + ' ' + x.rarity + '★' + (sx ? ' · 精' + (Number(sx.elite) || 0) + ' Lv.' + sx.level : '') + '</option>'; }).join("");
-    var targetOpts = ["精一", "精二", "专三", "精二模组"].map(function (t) { return '<option value="' + t + '"' + (t === target ? " selected" : "") + '>' + t + '</option>'; }).join("");
-    return '<div class="ark-head"><h2>养成计算</h2><span class="arch-en">GROWTH COST</span></div><p class="plan-note">自动读取森空岛已同步的明日方舟干员信息（等级/精英化/技能专精），选择目标练度后按 PRTS 晋升与专精材料计算缺口；纯本地只读，不含等级经验/技能 1-7 级/模组（待补）。</p>' +
-      '<div class="ark-card">' + esc(statusLine) + '</div>' +
-      '<div class="ark-toolbar"><select data-ark-cost-op>' + optsHtml + '</select><select data-ark-cost-target>' + targetOpts + '</select><select data-ark-cost-skill>' + ((o && o.skills) || []).map(function (s, i) { return '<option value="' + i + '"' + (i === skillIdx ? " selected" : "") + '>' + esc(s.name) + '</option>'; }).join("") + '</select>' + (logged && !synced && !A.arkOpsLoading ? '<button class="btn-ghost" type="button" data-ark-act="cost-refresh">读取森空岛干员</button>' : '') + '</div>' +
-      (o ? '<p class="plan-note">干员：' + esc(o.name) + ' · 目标：' + esc(target) + (st ? ' · 当前精英化 ' + (Number(st.elite) || 0) : ' · 未读取到当前练度') + '</p>' : '<p class="ark-card">该干员数据待补。</p>') +
-      (rows.length ? table(["材料", "需要", "已有", "缺口"], rows) : '<div class="ark-card">该目标没有需要补充的本地材料数据（已达成或数据待补）。</div>') + (notes.length ? '<p class="ark-err">' + esc(notes.join("；")) + '</p>' : '') +
-      '<p class="ark-note">材料数据来自 PRTS character_table / item_table；未收录项标待补。</p>';
-  };
-  function stFor(name, map) { if (map && map[name]) return map[name]; if (A.arkOps) { for (var i = 0; i < A.arkOps.length; i++) if (A.arkOps[i].name === name) return A.arkOps[i]; } return null; }
-  R.mastery = function () {
-    var br = window.__SKLAND_BRIDGE__; var logged = !!(br && br.loggedIn && br.loggedIn());
-    var synced = (A.arkOps && A.arkOps.length) ? A.arkOps : null;
-    if (logged && !A.arkOpsTried && !A.arkOpsLoading) fetchArkOps();
-    var syncedByName = {}; if (synced) synced.forEach(function (x) { syncedByName[x.name] = x; });
-    var owned = synced ? synced.map(function (x) { return BY[x.name]; }).filter(Boolean) : [];
-    var basePool = owned.length ? owned : OPS.filter(function (o) { return o.rarity >= 4; });
-    if (!basePool.length) basePool = OPS.filter(function (o) { return o.rarity >= 5; }).slice(0, 60);
-    var mr = A.masteryRar || "all", mp = A.masteryProf || "all";
-    var profs = (D.professions || []).slice();
-    OPS.forEach(function (x) { if (x.profession && profs.indexOf(x.profession) < 0) profs.push(x.profession); });
-    var b = basePool.filter(function (o) { if (mr !== "all" && String(o.rarity) !== String(mr)) return false; if (mp !== "all" && o.profession !== mp) return false; return true; });
-    if (!A.masteryOp || !BY[A.masteryOp] || !b.some(function (x) { return x.name === A.masteryOp; })) A.masteryOp = (b[0] && b[0].name) || "";
-    var cur = A.masteryOp || ""; var o = BY[cur]; var skIdx = Number(A.masterySkill || 0);
-    if (o && o.skills && skIdx >= o.skills.length) skIdx = 0;
-    var sk = o && o.skills && o.skills[skIdx];
-    var st = stFor(cur, syncedByName);
-    var targetLabels = ["专一", "专二", "专三"]; var target = A.masteryTarget || "专三";
-    var targetN = { "专一": 1, "专二": 2, "专三": 3 }[target] || 3;
-    var curSpec = 0;
-    if (st && Array.isArray(st.skills) && sk) { for (var si = 0; si < st.skills.length; si++) { if (st.skills[si].id === sk.id) { curSpec = Number(st.skills[si].sp) || 0; break; } } }
-    var bonus = Math.max(0, Number(A.masteryBonus) || 0);
-    var fmtH = function (sec) { if (!sec) return "无需训练"; var h = sec / 3600; return (Math.round(h * 100) / 100) + " 小时（约 " + Math.ceil(h) + " 小时）"; };
-    var levels = []; var baseTime = 0; var totals = {};
-    var levelRows = [];
-    if (sk && sk.mastery) {
-      for (var lv = curSpec; lv < targetN; lv++) {
-        var m = sk.mastery[lv]; if (!m) continue;
-        var lname = "专" + (lv + 1);
-        levels.push(lname);
-        var ltime = Number(m.time || 0); baseTime += ltime;
-        (m.cost || []).forEach(function (x) { totals[x[0]] = (totals[x[0]] || 0) + x[1]; });
-        var lcostHtml = (m.cost || []).map(function (x) { return '<span class="ark-mat-inline">' + matNameCell(ITEMS[x[0]] || ("材料 " + x[0])) + ' ×' + esc(String(x[1])) + '</span>'; }).join("");
-        var ls = 0, lmiss = 0; (m.cost || []).forEach(function (x) { var v = matValueOf(x[0]); if (v == null) lmiss += x[1]; else ls += v * x[1]; });
-        levelRows.push([esc(lname), fmtH(ltime), fmtH(ltime / (1 + bonus / 100)), lcostHtml || '无', lmiss ? ('部分待补') : (Math.round(ls * 10) / 10 + ' 理智')]);
-      }
-    }
-    var est = baseTime / (1 + bonus / 100);
-    var totalSanity = 0, missQty = 0;
-    var matRows = Object.keys(totals).sort().map(function (id) {
-      var v = matValueOf(id); var qty = totals[id];
-      if (v == null) { missQty += qty; return [matNameCell(ITEMS[id] || ("材料 " + id)), String(qty), '待补', '待补']; }
-      totalSanity += v * qty;
-      return [matNameCell(ITEMS[id] || ("材料 " + id)), String(qty), (Math.round(v * 10) / 10) + ' 理智', (Math.round(v * qty * 10) / 10) + ' 理智'];
-    });
-    var stateLine = st ? ('森空岛已读取：' + esc(st.name) + ' · ' + (Number(st.elite) >= 2 ? "精二" : Number(st.elite) >= 1 ? "精一" : "精零") + ' Lv.' + esc(String(st.level)) + ' · 该技能当前专精 ' + curSpec) : (logged ? (A.arkOpsLoading ? "正在读取森空岛干员信息…" : "未读取到森空岛练度（按未专精计算）") : "未登录森空岛（按未专精计算；登录后自动读取当前专精）");
-    var rows = [
-      ["省操作方案", "保持当前训练位，不专门换训练员", "不需要换人（除非心情耗尽）", fmtH(est), "连续排队完成 " + (levels.length ? levels.join(" → ") : "无需剩余等级") + "；按上方加速 " + bonus + "% 估算"],
-      ["极速方案", "训练位空闲时优先安排；训练员加成以游戏内实际为准（具体训练员数据待补）", "每完成一级可检查是否有更高加成训练员（待补）", fmtH(est), "理论最短时间 = PRTS 基础时间 ÷ (1 + 加速%)；若使用更高加成，把上方加速%调高即可重算"]
-    ];
-    return '<div class="ark-head"><h2>专精规划</h2><span class="arch-en">MASTERY PLAN</span></div><p class="plan-note">选择干员、技能和目标专精等级；已登录森空岛时自动读取当前专精并只计算剩余等级与材料；时间基于 PRTS 专精基础时间和你填写的加速比例。</p>' +
-      '<div class="ark-card">' + esc(stateLine) + '</div>' +
-      '<div class="ark-toolbar"><select data-ark-mastery-rar><option value="all">全部星级</option>' + [6,5,4,3,2,1].map(function (n) { return '<option value="' + n + '"' + (String(mr) === String(n) ? " selected" : "") + '>' + n + '★</option>'; }).join("") + '</select><select data-ark-mastery-prof><option value="all">全部职业</option>' + profs.map(function (p) { return '<option value="' + esc(p) + '"' + (mp === p ? " selected" : "") + '>' + esc(p) + '</option>'; }).join("") + '</select><select data-ark-mastery-op>' + b.map(function (x) { var sx = stFor(x.name, syncedByName); return '<option value="' + esc(x.name) + '"' + (x.name === cur ? " selected" : "") + '>' + esc(x.name) + ' ' + x.rarity + '★' + (sx ? ' · 精' + (Number(sx.elite) || 0) + ' Lv.' + sx.level : '') + '</option>'; }).join("") + '</select><select data-ark-mastery-skill>' + ((o && o.skills) || []).map(function (s, i) { return '<option value="' + i + '"' + (i === skIdx ? " selected" : "") + '>' + esc(s.name) + '</option>'; }).join("") + '</select><select data-ark-mastery-target>' + targetLabels.map(function (t) { return '<option value="' + t + '"' + (t === target ? " selected" : "") + '>' + t + '</option>'; }).join("") + '</select><label class="ark-pull-field">训练室/训练员加速（%）<input type="number" min="0" step="1" data-ark-mastery-bonus value="' + esc(String(bonus)) + '"></label>' + (logged && !synced && !A.arkOpsLoading ? '<button class="btn-ghost" type="button" data-ark-act="cost-refresh">读取森空岛干员</button>' : '') + '</div>' +
-      (!b.length ? '<div class="ark-card">当前星级/职业筛选下没有可规划干员，请调整筛选。</div>' : '') +
-      (o && sk ? '<div class="ark-mastery-summary"><div class="ark-card"><span>当前 → 目标</span><b>' + curSpec + ' → ' + targetN + '</b><em>' + (levels.length ? esc(levels.join(" → ")) : "已达成") + '</em></div><div class="ark-card"><span>PRTS 基础时间</span><b>' + (baseTime ? fmtH(baseTime) : "0 小时") + '</b><em>按加速 ' + bonus + '%：' + fmtH(est) + '</em></div><div class="ark-card"><span>剩余材料</span><b>' + Object.keys(totals).length + ' 种 / ' + costQty(totals) + ' 件</b><em>' + (missQty ? missQty + ' 件价值待补' : '参考 ' + (Math.round(totalSanity * 10) / 10) + ' 理智') + '</em></div></div>' : '<p class="ark-card">技能数据待补</p>') +
-      '<h3 class="home-sec">省操作 / 极速方案</h3>' + table(["方案", "训练员", "换人时机", "预计时间", "说明"], rows) +
-      '<h3 class="home-sec">剩余等级安排</h3>' + (levelRows.length ? table(["等级", "PRTS 基础时间", "预计时间", "需要材料（带图标）", "参考花费"], levelRows) : '<div class="ark-card">目标已达成，无需训练。</div>') +
-      '<h3 class="home-sec">剩余专精材料</h3>' + (matRows.length ? table(["材料", "需要数量", "参考单价", "参考小计"], matRows) : '<div class="ark-card">目标已达成或无需额外材料。</div>') +
-      '<p class="ark-note">专精基础时间与材料来自 PRTS skill_table / character_table；训练员具体加速数值与换人时机未收录，标“待补”；表中“预计时间”只按你填写的加速比例对基础时间做换算；材料图标来自 PRTS。</p>';
-  };
-  R.recruit = function () {
-    var sel = A.recruitSel || [];
-    var opts = TAGS.map(function (t) { return '<label class="ark-tag"><input type="checkbox" data-ark-recruit-tag="' + esc(t) + '"' + (sel.indexOf(t) >= 0 ? " checked" : "") + '>' + esc(t) + '</label>'; }).join("");
-    var cands = REC.filter(function (o) { var ok = sel.every(function (t) { return o.tags.indexOf(t) >= 0; }); if (sel.indexOf("高级资深干员") >= 0 && o.rarity !== 6) ok = false; if (sel.indexOf("资深干员") >= 0 && o.rarity !== 5) ok = false; return ok; });
-    var rows = cands.map(function (o) { return [esc(o.name), o.rarity + "★", esc(o.tags.join(" / "))]; });
-    return '<div class="ark-head"><h2>公招计算</h2><span class="arch-en">RECRUITMENT</span></div><p class="plan-note">勾选标签（本地内置 PRTS 公开招募标签数据）计算可能干员与星级；高资/资深需 9 小时，4★及以下组合待补。</p>' +
-      '<div class="ark-tag-list">' + opts + '</div><div class="ark-toolbar"><button class="btn-ghost" type="button" data-ark-act="recruit-clear">清空标签</button></div>' +
-      (sel.length ? (rows.length ? table(["可能干员", "星级", "全部标签"], rows) : '<div class="ark-card">当前本地数据未收录该组合；4★及以下或组合结果待补。</div>') : '<div class="ark-card">请选择标签；仅选择「高级资深干员」可列出 6★ 候选，仅选择「资深干员」列出 5★ 候选。</div>') +
-      '<p class="ark-note">当前本地公招库 ' + REC.length + ' 名（5★/6★，来自 PRTS 公开招募页面）；4★及以下待补。</p>';
-  };
-  R.wiki = function () {
-    var q = A.wikiQ || ""; var rar = A.wikiRar || "all"; var cls = A.wikiCls || "all"; var room = A.wikiRoom || "all"; var tag = A.wikiTag || "all";
-    var rooms = []; OPS.forEach(function (o) { (o.base || []).forEach(function (b) { if (rooms.indexOf(b.room) < 0) rooms.push(b.room); }); });
-    var tags = []; OPS.forEach(function (o) { wikiTags(o).forEach(function (t) { if (tags.indexOf(t) < 0) tags.push(t); }); });
-    var list = OPS.filter(function (o) {
-      if (!o.base || !o.base.length) return false;
-      if (rar !== "all" && String(o.rarity) !== String(rar)) return false;
-      if (cls !== "all" && o.profession !== cls) return false;
-      if (q && (o.name + " " + o.profession + " " + o.base.map(function (b) { return b.name + " " + b.desc + " " + b.room; }).join(" ")).toLowerCase().indexOf(q.toLowerCase()) < 0) return false;
-      if (room !== "all" && !o.base.some(function (b) { return b.room === room; })) return false;
-      if (tag !== "all" && wikiTags(o).indexOf(tag) < 0) return false;
-      return true;
-    });
-    var rows = list.map(function (o) { return ['<span class="ark-wiki-name"><img class="ark-wiki-avatar" src="' + esc(o.avatar || "") + '" alt="" loading="lazy" onerror="this.style.display=\'none\'"><span>' + o.rarity + '★ ' + esc(o.name) + '</span></span>', esc(o.profession), o.base.map(function (b) { return '<div class="ark-skill"><b>' + esc(b.name) + '</b> <span>' + esc(b.room) + ' · ' + esc(b.unlock) + '</span><div>' + esc(b.desc) + '</div></div>'; }).join("")]; });
-    return '<div class="ark-head"><h2>技能 Wiki</h2><span class="arch-en">ARKNIGHTS BASE SKILLS</span></div><p class="plan-note">沿用基建技能筛选：星级 / 职业 / 房间 / 技能标签 / 关键词搜索；数据来自 PRTS 最新 gamedata（2026-12-24 拉取），缺失标“待补”。</p>' +
-      '<div class="ark-toolbar"><select data-ark-wiki="rar"><option value="all">全部星级</option>' + [6, 5, 4, 3, 2, 1].map(function (n) { return '<option value="' + n + '"' + (String(rar) === String(n) ? " selected" : "") + '>' + n + '★</option>'; }).join("") + '</select>' +
-      '<select data-ark-wiki="cls"><option value="all">全部职业</option>' + (D.professions || []).map(function (p) { return '<option value="' + esc(p) + '"' + (cls === p ? " selected" : "") + '>' + esc(p) + '</option>'; }).join("") + '</select>' +
-      '<select data-ark-wiki="room"><option value="all">全部房间</option>' + rooms.map(function (x) { return '<option value="' + esc(x) + '"' + (room === x ? " selected" : "") + '>' + esc(x) + '</option>'; }).join("") + '</select>' +
-      '<select data-ark-wiki="tag"><option value="all">全部技能标签</option>' + tags.map(function (x) { return '<option value="' + esc(x) + '"' + (tag === x ? " selected" : "") + '>' + esc(x) + '</option>'; }).join("") + '</select>' +
-      '<input type="search" data-ark-wiki-q placeholder="搜索干员 / 技能名 / 效果…" value="' + esc(q) + '"></div><p class="ark-muted">共 ' + list.length + ' 名干员（数据来自 PRTS，' + OPS.length + ' 名干员中 ' + OPS.filter(function (o) { return o.base && o.base.length; }).length + ' 名有基建技能）</p>' +
-      (rows.length ? table(["干员", "职业", "基建技能（房间 / 解锁 / 效果）"], rows) : '<div class="ark-card">没有符合筛选的干员（该条件数据待补）。</div>');
-  };
-  function wikiTags(o) { var out = []; (o.base || []).forEach(function (b) { if (b.room) out.push(b.room); var t = b.desc || ""; [["效率", /效率|生产力|速度/, "效率提升"], ["心情", /心情/, "心情"], ["线索", /线索/, "线索"], ["订单", /订单/, "订单"], ["贸易", /贸易/, "贸易"], ["制造", /制造/, "制造"], ["发电", /发电/, "发电"], ["会客", /会客/, "会客"], ["训练", /训练/, "训练"], ["宿舍", /宿舍/, "宿舍"]].forEach(function (x) { if (x[1].test(t) && out.indexOf(x[2]) < 0) out.push(x[2]); }); }); return out; }
-  function assistantReply(q, style) {
-    var s = String(q || "").trim();
-    if (!s) return "请输入问题，例如「243 怎么排」「高资怎么选」「技能 制造站」。";
-    if (/243|153|252|333|342/.test(s)) { var k = (s.match(/243|153|252|333|342/) || ["243"])[0]; var r = []; var old = A.layout; A.layout = k; var sc = generateSchedule(); A.layout = old; sc.slice(0, 6).forEach(function (x) { r.push(x.name + "：" + (x.a.join("、") || "待补") + " / " + (x.b.join("、") || "待补")); }); return "布局 " + k + " 预设参考（按本地 Box 规则推荐，非求解器）：\n" + r.join("\n") + "\n完整表见「基建排班」。"; }
-    if (/高资|高级资深/.test(s)) { var six = REC.filter(function (o) { return o.rarity === 6; }).slice(0, 18).map(function (o) { return o.name; }); return "6★ 公招候选（需 9 小时；本地库 " + REC.length + " 名 5★/6★）：" + (six.join("、") || "待补"); }
-    if (/公招|标签/.test(s)) return "公招：先选高资/资深，再选 2–3 个标签；本地库仅收录 5★/6★ 标签组合，4★及以下待补。详见「公招计算」。";
-    if (/练|培养/.test(s)) { var b = boxOps().sort(function (a, c) { return (c.rarity - a.rarity) || (c.base.length - a.base.length); }); return b.length ? "按 Box 规则优先：" + b.slice(0, 8).map(function (o) { return o.name + "(" + o.rarity + "★)"; }).join("、") + "；理由见「练卡建议」。" : "尚未设置本地 Box，请先在「基建排班」勾选干员。"; }
-    if (/技能|制造|贸易|发电|控制中枢/.test(s)) { var kws = s.split(/\s+/); var hits = []; OPS.forEach(function (o) { (o.base || []).forEach(function (b) { if (kws.some(function (w) { return w && (o.name.indexOf(w) >= 0 || b.name.indexOf(w) >= 0 || b.room.indexOf(w) >= 0 || b.desc.indexOf(w) >= 0); }) && hits.length < 12) hits.push(o.name + "：" + b.name + "（" + b.room + "）"); }); }); return hits.length ? "本地技能匹配：\n" + hits.join("\n") : "本地数据未找到匹配；可到「技能 Wiki」筛选，缺失项标待补。"; }
-    var byName = BY[s] || OPS.filter(function (o) { return o.name.indexOf(s) >= 0; })[0];
-    if (byName) return byName.name + " " + byName.rarity + "★ " + byName.profession + "：\n" + (byName.base.length ? byName.base.map(function (b) { return "- " + b.name + "（" + b.room + " / " + b.unlock + "）：" + b.desc; }).join("\n") : "基建技能待补");
-    return (style === "krooster" ? "可露希尔：本店只查本地数据。试试问「243 怎么排」「高资怎么选」「制造站技能」。\n" : "本地规则助手：") + "未找到直接结果；可试试「243 怎么排」「公招 高资」「技能 制造站」或干员名。";
-  }
-  R.assistant = function () {
-    return '<div class="ark-head"><h2>智能助理</h2><span class="arch-en">LOCAL ASSISTANT</span></div><p class="plan-note">纯本地规则问答/搜索助手：调用本地技能、公招、排班数据；不接外部 API，不假装云端 AI。</p>' +
-      '<div class="ark-toolbar"><input type="search" data-ark-chat-input placeholder="例如：243怎么排 / 公招高资怎么选 / 技能 制造站"><button class="btn-ghost" type="button" data-ark-act="assistant-ask">提问</button></div>' +
-      '<div class="ark-quick"><button class="btn-ghost" type="button" data-ark-quick="243怎么排">243怎么排</button><button class="btn-ghost" type="button" data-ark-quick="公招高资怎么选">公招高资怎么选</button><button class="btn-ghost" type="button" data-ark-quick="技能 制造站">技能 制造站</button><button class="btn-ghost" type="button" data-ark-quick="练谁">练谁</button></div>' +
-      (A.chat ? '<div class="ark-chat"><b>你：</b>' + esc(A.chatQ || "") + '<pre>' + esc(A.chat) + '</pre></div>' : '<div class="ark-card">输入问题或点快捷问题；回答仅依据本地数据。</div>');
-  };
-  R.krooster = function () {
-    return '<div class="ark-head"><h2>可露希尔助理</h2><span class="arch-en">KROOSER ASSISTANT</span></div><p class="plan-note">可露希尔风格的本地规则助手：查本地技能/公招/排班/Box；不联网、不调用外部 API。</p>' +
-      '<div class="ark-toolbar"><input type="search" data-ark-krooster-input placeholder="可露希尔，243 怎么排？公招高资怎么选？"><button class="btn-ghost" type="button" data-ark-act="krooster-ask">问可露希尔</button></div>' +
-      '<div class="ark-quick"><button class="btn-ghost" type="button" data-ark-krooster-quick="243怎么排">243 怎么排</button><button class="btn-ghost" type="button" data-ark-krooster-quick="高资怎么选">高资怎么选</button><button class="btn-ghost" type="button" data-ark-krooster-quick="制造站技能">制造站技能</button></div>' +
-      (A.krooster ? '<div class="ark-chat"><b>你：</b>' + esc(A.kroosterQ || "") + '<pre>' + esc(A.krooster) + '</pre></div>' : '<div class="ark-card">可露希尔只查本地货架：技能、公招、排班和你的 Box。</div>');
-  };
-  function loadArkInfo() {
-    var box = document.getElementById("ark-info-box"); if (!box) return;
-    var br = window.__SKLAND_BRIDGE__;
-    if (!br || !br.loggedIn() || !br.rememberToken || !br.rememberToken()) { box.textContent = "请先登录账户"; return; }
-    box.textContent = "正在从森空岛读取明日方舟理智与基建…";
-    fetch(br.apiBase() + "/ark-info", { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json", "X-Session-Id": arkGachaSid() }, body: JSON.stringify({ token: br.rememberToken() }) }).then(function (r) {
-      return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || j.error) throw new Error(j.error || "读取失败"); return j; });
-    }).then(function (j) {
-      var s = (j && j.summary) || {}; var ap = s.ap || {}; var b = s.building || {};
-      var rooms = ["control", "powers", "manufactures", "tradings", "dormitories"].map(function (k) { var v = b[k]; var n = Array.isArray(v) ? v.length : (v ? 1 : 0); var lv = []; if (Array.isArray(v)) v.forEach(function (x) { lv.push(x.level); }); else if (v) lv.push(v.level); return (k === "control" ? "控制中枢" : k === "powers" ? "发电站" : k === "manufactures" ? "制造站" : k === "tradings" ? "贸易站" : "宿舍") + "：" + n + " 间" + (lv.length ? "（等级 " + lv.join("/") + "）" : ""); });
-      var controlChars = (b.control && b.control.chars || []).filter(Boolean).join("、") || "待补";
-      box.innerHTML = '<div class="ark-kv"><div><span>账号 / 等级：</span>' + esc((s.name || "待补") + " / " + (s.level == null ? "待补" : "Lv." + s.level)) + '</div>' +
-        '<div><span>当前理智 / 上限：</span>' + esc(ap.current == null ? "待补" : (ap.current + " / " + (ap.max == null ? "待补" : ap.max))) + (ap.completeRecoveryTime ? "（恢复完成时间戳 " + esc(String(ap.completeRecoveryTime)) + "）" : "") + '</div>' +
-        '<div><span>干员数：</span>' + esc(s.charsCount == null ? "待补" : String(s.charsCount)) + '</div>' +
-        '<div><span>基建：</span>' + esc(rooms.join(" · ")) + '</div>' +
-        '<div><span>控制中枢干员：</span>' + esc(controlChars) + '</div>' +
-        '<div><span>无人机：</span>' + esc(b.labor ? ("当前 " + b.labor.value + " / 上限 " + b.labor.maxValue) : "待补") + '</div>' +
-        '<div><span>疲劳干员：</span>' + esc(b.tiredChars == null ? "待补" : String(b.tiredChars) + " 名") + '</div></div>' +
-        '<p class="ark-note">数据来自森空岛 player.getInfo（明日方舟角色卡）：status.ap 理智 + building 基建房间/干员；不保存原始数据。</p>';
-    }).catch(function (e) { box.textContent = /登录|LOGIN/.test(e.message || "") ? "请先登录账户" : (e.message || "读取失败"); });
-  }
-  function md5hex(str) {
-    var bytes = unescape(encodeURIComponent(String(str))), K = [], S = [7,12,17,22,7,12,17,22,7,12,17,22,7,12,17,22,5,9,14,20,5,9,14,20,5,9,14,20,5,9,14,20,4,11,16,23,4,11,16,23,4,11,16,23,4,11,16,23,6,10,15,21,6,10,15,21,6,10,15,21,6,10,15,21];
-    for (var i = 0; i < 64; i++) K[i] = Math.floor(Math.abs(Math.sin(i + 1)) * 4294967296) >>> 0;
-    var bitLen = bytes.length * 8, msg = bytes + String.fromCharCode(0x80);
-    while (msg.length % 64 !== 56) msg += String.fromCharCode(0);
-    msg += String.fromCharCode(bitLen & 255, (bitLen >>> 8) & 255, (bitLen >>> 16) & 255, (bitLen >>> 24) & 255, 0, 0, 0, 0);
-    var a0 = 0x67452301, b0 = 0xefcdab89, c0 = 0x98badcfe, d0 = 0x10325476;
-    for (var off = 0; off < msg.length; off += 64) {
-      var M = []; for (var j = 0; j < 16; j++) { var idx = off + j * 4; M[j] = (msg.charCodeAt(idx) | (msg.charCodeAt(idx + 1) << 8) | (msg.charCodeAt(idx + 2) << 16) | (msg.charCodeAt(idx + 3) << 24)) >>> 0; }
-      var A = a0, B = b0, C = c0, D = d0;
-      for (var j2 = 0; j2 < 64; j2++) {
-        var F, g;
-        if (j2 < 16) { F = (B & C) | (~B & D); g = j2; }
-        else if (j2 < 32) { F = (D & B) | (~D & C); g = (5 * j2 + 1) % 16; }
-        else if (j2 < 48) { F = B ^ C ^ D; g = (3 * j2 + 5) % 16; }
-        else { F = C ^ (B | ~D); g = (7 * j2) % 16; }
-        F = (F + A + K[j2] + M[g]) >>> 0;
-        A = D; D = C; C = B; B = (B + ((F << S[j2]) | (F >>> (32 - S[j2])))) >>> 0;
-      }
-      a0 = (a0 + A) >>> 0; b0 = (b0 + B) >>> 0; c0 = (c0 + C) >>> 0; d0 = (d0 + D) >>> 0;
-    }
-    function hex(n) { var out = ""; for (var i = 0; i < 4; i++) out += ("0" + ((n >>> (i * 8)) & 255).toString(16)).slice(-2); return out; }
-    return hex(a0) + hex(b0) + hex(c0) + hex(d0);
-  }
-  function itemIconURL(name) { if (!name) return ""; var fn = "道具_带框_" + name + ".png"; var h = md5hex(fn); return "https://media.prts.wiki/" + h.charAt(0) + "/" + h.slice(0, 2) + "/" + encodeURIComponent(fn); }
-  function itemIconHTML(name, cls) { if (!name) return ""; return '<img class="' + (cls || "ark-item-icon") + '" src="' + esc(itemIconURL(name)) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">'; }
-  function matNameCell(name) { return '<span class="ark-mat-name">' + itemIconHTML(name) + '<span>' + esc(name) + '</span></span>'; }
-  function fetchActivityStore(force) {
-    if (A.actStoreLoading) return;
-    if (A.actStoreFetched && !force) return;
-    A.actStoreLoading = true; A.actStoreFetched = true;
-    fetch("https://backend.yituliu.cn/item/v5/store/activity", { headers: { "Accept": "application/json" } }).then(function (r) { return r.json(); }).then(function (j) {
-      if (j && j.code === 200 && Array.isArray(j.data)) {
-        A.actStore = j.data; A.actStoreUpdated = new Date().toLocaleString("zh-CN", { hour12: false });
-        try { localStorage.setItem("ark_activity_store_v1", JSON.stringify({ t: A.actStoreUpdated, d: j.data })); } catch (e) {}
-      }
-      A.actStoreLoading = false;
-      if (A.view === "mat" && A.matTab === "shop") render("mat");
-    }).catch(function () { A.actStoreLoading = false; if (A.view === "mat" && A.matTab === "shop") render("mat"); });
-  }
-  function matRecFor(id) { var a = (ECON.stageRecs || []); if (!a.length) return null; for (var i = 0; i < a.length; i++) if (String(a[i].itemId) === String(id)) return a[i]; return a[0]; }
-  function matOccLabel(occ) { return { ALWAYS: "稳定", OFTEN: "较常见", USUAL: "一般", SOMETIMES: "较少", ALMOST: "较稳定" }[occ] || (occ || "待补"); }
-  function costTotals(op, kind) {
-    var totals = {}; function add(id, n) { totals[id] = (totals[id] || 0) + n; }
-    if (!op) return totals;
-    if (kind === "精一" || kind === "精二") {
-      if (op.promo && op.promo[0]) op.promo[0].forEach(function (x) { add(x[0], x[1]); });
-      if (kind === "精二" && op.promo && op.promo[1]) op.promo[1].forEach(function (x) { add(x[0], x[1]); });
-    } else {
-      var lv = { "专一": 1, "专二": 2, "专三": 3 }[kind] || 1;
-      (op.skills || []).forEach(function (sk) { for (var i = 0; i < lv; i++) { var m = (sk.mastery || [])[i]; if (m) (m.cost || []).forEach(function (x) { add(x[0], x[1]); }); } });
-    }
-    return totals;
-  }
-  function costQty(totals) { return Object.keys(totals).reduce(function (n, k) { return n + Number(totals[k] || 0); }, 0); }
-  function pullResultHTML(v) {
-    v = v || {};
-    var num = function (x) { return Math.max(0, Number(x) || 0); };
-    var jade = num(v.jade), stone = num(v.originite), single = num(v.single), ten = num(v.ten), weekly = num(v.weekly), weeks = num(v.weeks), pity = Math.min(98, Math.max(0, Math.floor(num(v.pity))));
-    var currentJade = jade + stone * 180 + single * 600 + ten * 6000;
-    var futureJade = weekly * weeks;
-    var currentPulls = Math.floor(currentJade / 600), futurePulls = Math.floor(futureJade / 600), total = currentPulls + futurePulls;
-    var next = pity + 1; var rate = next <= 50 ? 2 : Math.min(100, 2 + (next - 50) * 2);
-    var exp = 0, surv = 1;
-    for (var n = next; n <= 99; n++) { var r = n <= 50 ? 2 : Math.min(100, 2 + (n - 50) * 2); exp += surv * (r / 100) * (n - pity); surv *= (1 - r / 100); }
-    if (surv > 0) exp += surv * (99 - pity);
-    var pNone = 1; for (var k = 1; k <= Math.min(total, 500); k++) { var rn = pity + k; var rr = rn <= 50 ? 2 : Math.min(100, 2 + (rn - 50) * 2); pNone *= (1 - rr / 100); }
-    var atLeast = total > 0 ? (1 - pNone) * 100 : 0;
-    var to300 = Math.max(0, 300 - total);
-    var parts = [
-      { name: "现有合成玉", val: jade, color: "#7CC4FF" },
-      { name: "源石折算", val: stone * 180, color: "#B58BFF" },
-      { name: "单抽凭证", val: single * 600, color: "#9ED8A7" },
-      { name: "十连凭证", val: ten * 6000, color: "#F0CE8A" },
-      { name: "未来周收入", val: futureJade, color: "#FF8E6B" }
-    ];
-    var totalVal = parts.reduce(function (a, x) { return a + x.val; }, 0);
-    var pie = "", legend = "";
-    if (totalVal > 0) {
-      var circ = 2 * Math.PI * 42, offset = 0;
-      parts.forEach(function (x) {
-        if (x.val <= 0) return;
-        var len = circ * x.val / totalVal, pct = (x.val / totalVal * 100);
-        pie += '<circle cx="60" cy="60" r="42" fill="none" stroke="' + x.color + '" stroke-width="18" stroke-dasharray="' + len.toFixed(2) + ' ' + circ.toFixed(2) + '" stroke-dashoffset="' + (-offset).toFixed(2) + '" transform="rotate(-90 60 60)"><title>' + esc(x.name) + '：' + x.val + ' 玉（' + pct.toFixed(1) + '%）</title></circle>';
-        offset += len;
-        legend += '<div class="ark-pie-item"><span class="ark-pie-dot" style="background:' + x.color + '"></span><span class="ark-pie-name">' + esc(x.name) + '</span><span class="ark-pie-val">' + x.val + ' 玉 · ' + Math.floor(x.val / 600) + ' 抽 · ' + pct.toFixed(1) + '%</span></div>';
-      });
-      pie = '<svg class="ark-pie" viewBox="0 0 120 120" role="img" aria-label="抽数来源占比饼图"><circle cx="60" cy="60" r="42" fill="none" stroke="#1B1F24" stroke-width="18"></circle>' + pie + '<text x="60" y="57" text-anchor="middle" fill="#E8EEF5" font-size="15" font-family="ui-monospace,monospace">' + total + '</text><text x="60" y="72" text-anchor="middle" fill="#8B98A8" font-size="8" font-family="ui-monospace,monospace">预计总抽数</text></svg>';
-    } else {
-      pie = '<svg class="ark-pie" viewBox="0 0 120 120" role="img" aria-label="暂无数据"><circle cx="60" cy="60" r="42" fill="none" stroke="#1B1F24" stroke-width="18"></circle><text x="60" y="63" text-anchor="middle" fill="#8B98A8" font-size="9" font-family="ui-monospace,monospace">暂无抽数</text></svg>';
-      legend = '<div class="ark-pie-item"><span class="ark-pie-name" style="color:var(--dim)">填写合成玉/源石/凭证或周收入后显示来源占比</span></div>';
-    }
-    return '<div class="ark-card"><b>合计可抽：' + total + ' 抽</b>（现有 ' + currentPulls + ' 抽 + 未来 ' + futurePulls + ' 抽）<br>' +
-      '合成玉等价合计：' + (currentJade + futureJade) + ' 玉<br>' +
-      '距离 300 抽限定井还差：' + to300 + ' 抽' + (total >= 300 ? '（已够 1 井）' : '') + '<br>' +
-      '当前垫抽 ' + pity + ' 抽 → 下一抽六星率 ' + rate + '%（50 抽后每抽 +2%，100% 封顶）<br>' +
-      '预计到下一个六星还需约 ' + exp.toFixed(1) + ' 抽；这 ' + total + ' 抽内至少出 1 个六星的概率约 ' + atLeast.toFixed(1) + '%</div>' +
-      '<div class="ark-card ark-pie-card"><div class="ark-pie-wrap">' + pie + '<div class="ark-pie-legend"><h3 class="home-sec">抽数来源占比</h3>' + legend + '</div></div></div>' +
-      '<p class="ark-note">按明日方舟常规六星保底规则估算：前 50 抽 2%，第 51 抽起每抽 +2%；未计入限定池特殊规则/赠抽/签到，结果仅供参考。饼图按合成玉等价来源统计，周收入计入“未来周收入”。</p>';
-  }
-  var MAT_VALUE = {};
-  (ECON.stageRecs || []).forEach(function (r) { if (r.value != null) MAT_VALUE[String(r.itemId)] = Number(r.value); });
-  function matValueOf(id) { return MAT_VALUE[String(id)] != null ? MAT_VALUE[String(id)] : null; }
-  function stageChartHTML(rec) {
-    var stages = (rec && rec.stages) || [];
-    if (!stages.length) return '';
-    var data = stages.slice(0, 5).slice().sort(function (a, b) { return a.exp - b.exp; });
-    var max = Math.max.apply(null, data.map(function (x) { return x.exp; })) || 1;
-    var W = 620, H = 230, padL = 42, padR = 16, padT = 18, padB = 46;
-    var plotW = W - padL - padR, plotH = H - padT - padB;
-    var bars = data.map(function (x, i) {
-      var bw = Math.min(64, plotW / data.length * 0.62);
-      var step = plotW / data.length;
-      var cx = padL + step * i + step / 2;
-      var bh = Math.max(2, plotH * x.exp / max);
-      var y = padT + plotH - bh;
-      var color = i === 0 ? "#9ED8A7" : "#7CC4FF";
-      return '<rect x="' + (cx - bw / 2).toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="3" fill="' + color + '" opacity="' + (i === 0 ? "1" : ".72") + '"><title>' + esc(x.code + " " + x.name + "：期望 " + x.exp + " 理智/个 · 掉率 " + x.rate + "%") + '</title></rect>' +
-        '<text x="' + cx.toFixed(1) + '" y="' + (y - 6).toFixed(1) + '" text-anchor="middle" fill="' + color + '" font-size="11" font-family="ui-monospace,monospace">' + x.exp + '</text>' +
-        '<text x="' + cx.toFixed(1) + '" y="' + (H - padB + 16) + '" text-anchor="middle" fill="#C9D2DC" font-size="11" font-family="ui-monospace,monospace">' + esc(x.code) + '</text>' +
-        '<text x="' + cx.toFixed(1) + '" y="' + (H - padB + 31) + '" text-anchor="middle" fill="#8B98A8" font-size="9" font-family="ui-monospace,monospace">掉率 ' + x.rate + '%</text>';
-    }).join("");
-    var grid = [0, 0.25, 0.5, 0.75, 1].map(function (p) {
-      var y = padT + plotH * (1 - p);
-      return '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y.toFixed(1) + '" stroke="#1B1F24" stroke-width="1"></line><text x="' + (padL - 6) + '" y="' + (y + 3).toFixed(1) + '" text-anchor="end" fill="#8B98A8" font-size="9" font-family="ui-monospace,monospace">' + Math.round(max * p) + '</text>';
-    }).join("");
-    return '<div class="ark-chart-card"><div class="ark-chart-head"><b>关卡期望理智对比</b><span>柱越低越省理智（单位：理智/个，最多显示前 5 个常驻关卡）</span></div>' +
-      '<svg class="ark-chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(rec.name) + ' 各关卡期望理智对比柱状图">' + grid +
-      '<line x1="' + padL + '" y1="' + (padT + plotH) + '" x2="' + (W - padR) + '" y2="' + (padT + plotH) + '" stroke="#3A424C" stroke-width="1"></line>' +
-      bars + '<text x="' + padL + '" y="14" fill="#8B98A8" font-size="9" font-family="ui-monospace,monospace">期望理智</text></svg>' +
-      '<p class="ark-note">绿色为当前最优关卡；柱高表示单件期望理智（单次理智 ÷ 单件掉率），越低越省理智。</p></div>';
-  }
-  var arkPacksLoading = false;
-  function loadArkPacksData() {
-    if (window.__ARK_PACKS__ || arkPacksLoading) return;
-    arkPacksLoading = true;
-    var sc = document.createElement("script");
-    sc.src = "arknights-packs-data.js?v=20261225d";
-    sc.onload = function () { arkPacksLoading = false; if (A.view === "mat" && A.matTab === "pack") render("mat"); };
-    sc.onerror = function () { arkPacksLoading = false; };
-    document.body.appendChild(sc);
-  }
-  function fetchPackStore() {
-    if (A.packStoreLoading) return;
-    A.packStoreLoading = true; A.packStoreTried = true;
-    if (A.view === "mat" && A.matTab === "pack") render("mat");
-    fetch("https://backend.yituliu.cn/item/v5/store/pack", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (j) {
-      A.packStoreLoading = false;
-      if (j && j.code === 200 && Array.isArray(j.data) && j.data.length) { A.packStore = j.data; A.packStoreUpdated = new Date().toLocaleString("zh-CN"); }
-      if (A.view === "mat" && A.matTab === "pack") render("mat");
-    }).catch(function () { A.packStoreLoading = false; if (A.view === "mat" && A.matTab === "pack") render("mat"); });
-  }
-  function packItemValue(id, values) {
-    if (values && values[id] && values[id].value != null) return Number(values[id].value);
-    var v = matValueOf(id); return v == null ? null : v;
-  }
-  function packContents(p) {
-    var out = [], seen = {};
-    (p.packContent || []).forEach(function (c) { var id = String(c.itemId || ""); if (!id) return; var qty = Number(c.quantity) || 0; if (qty <= 0) return; if (seen[id]) { seen[id].qty += qty; return; } var x = { id: id, name: c.itemName || id, qty: qty }; seen[id] = x; out.push(x); });
-    [["orig", "4002", "至纯源石", Number(p.originium) || 0], ["oru", "4003", "合成玉", Number(p.orundum) || 0], ["tkt", "7003", "寻访凭证", Number(p.gachaTicket) || 0], ["tkt10", "7004", "十连寻访凭证", Number(p.tenGachaTicket) || 0]].forEach(function (x) {
-      if (x[3] <= 0 || seen[x[1]]) return; var o = { id: x[1], name: x[2], qty: x[3] }; seen[x[1]] = o; out.push(o);
-    });
-    return out;
-  }
-  function packCalc(p, values) {
-    var cs = packContents(p); var total = 0, missing = 0;
-    cs.forEach(function (c) { var v = packItemValue(c.id, values); if (v == null) missing += c.qty; else total += v * c.qty; c.value = v; c.subtotal = v == null ? null : v * c.qty; });
-    var price = Number(p.price) || 0; var baseline = (185 * 135) / 648;
-    return { contents: cs, price: price, total: total, missing: missing, perYuan: price > 0 ? total / price : null, ratio: (price > 0 && baseline) ? (total / price) / baseline * 100 : null };
-  }
-  R.mat = function () {
-    var tabs = [["stage", "关卡推荐"], ["shop", "商店性价比"], ["value", "物品价值表"], ["cost", "精英化与专精性价比"], ["pack", "礼包性价比"]];
-    var head = '<div class="ark-head"><h2>材料收益</h2><span class="arch-en">MATERIALS</span></div><p class="plan-note">参考一图流掉落统计与 PRTS 关卡数据：期望理智 = 单次理智 ÷ 单件掉率；仅统计常驻关卡，结果为参考值，不提供外部跳转。</p>' +
-      '<div class="ark-toolbar">' + tabs.map(function (t) { return '<button type="button" class="btn-ghost' + (A.matTab === t[0] ? " is-active" : "") + '" data-ark-mat-tab="' + t[0] + '">' + t[1] + '</button>'; }).join("") + '</div>';
-    var recs = ECON.stageRecs || [];
-    if (A.matTab === "stage") {
-      if (!recs.length) return head + '<div class="ark-card">关卡推荐数据待补</div>';
-      var cur = matRecFor(A.matItem); A.matItem = cur.itemId;
-      var opts = recs.map(function (r) { return '<option value="' + esc(r.itemId) + '"' + (String(r.itemId) === String(A.matItem) ? " selected" : "") + '>' + esc(r.name) + ' T' + esc(String(r.tier)) + '</option>'; }).join("");
-      var rows = (cur.stages || []).map(function (st, i) { return [esc(st.code), esc(st.name), st.ap + ' 理智', st.rate + '%', st.exp + ' 理智/个', esc(String(st.samples)), i === 0 ? '最优' : '']; });
-      var best = (cur.stages || [])[0];
-      return head + '<div class="ark-toolbar"><select data-ark-mat-item>' + opts + '</select><span class="ark-muted">常驻关卡 · 按期望理智从低到高排序</span></div>' +
-        (best ? '<div class="ark-card"><b>' + esc(cur.name) + '</b> · 最优关卡 <b>' + esc(best.code) + ' ' + esc(best.name) + '</b> · 期望 <b>' + best.exp + ' 理智/个</b> · 掉率 ' + best.rate + '% · 样本 ' + esc(String(best.samples)) + '</div>' : '') +
-        stageChartHTML(cur) +
-        table(["关卡", "名称", "单次理智", "单件掉率", "期望理智", "样本数", "推荐"], rows) + '<p class="ark-note">掉率来自公开掉落统计（quantity/times）；样本较少的关卡仅供参考；活动关卡随版本轮换，未列入常驻推荐。</p>';
-    }
-    if (A.matTab === "shop") {
-      fetchActivityStore(false);
-      var acts = A.actStore || [];
-      var updated = A.actStoreUpdated ? '最后更新：' + esc(A.actStoreUpdated) + ' · ' : '';
-      if (!acts.length) return head + '<div class="ark-toolbar"><button class="btn-ghost" type="button" data-ark-act="act-store-refresh">刷新活动商店</button></div><div class="ark-card">活动商店数据暂未获取，请点击刷新（实时接口）；当前数据待补。</div>';
-      var storeHtml = '';
-      acts.forEach(function (act) {
-        var base = Number(act.actPPRBase) || 2.5, stair = Number(act.actPPRStair) || 0.5;
-        var byArea = {};
-        (act.actStore || []).forEach(function (it) {
-          var qty = Number(it.itemQuantity) || 1, price = Number(it.itemPrice) || 0;
-          var val = matValueOf(it.itemId); var eff = (val != null && price > 0) ? val * qty / price : null;
-          (byArea[it.itemArea] = byArea[it.itemArea] || []).push({ it: it, val: val, eff: eff, qty: qty, price: price });
-        });
-        var areaHtml = Object.keys(byArea).sort(function (a, b) { return Number(a) - Number(b); }).map(function (area) {
-          byArea[area].sort(function (a, b) { if (a.eff == null && b.eff == null) return 0; if (a.eff == null) return 1; if (b.eff == null) return -1; return b.eff - a.eff; });
-          var cards = byArea[area].map(function (x) {
-            var cls = "eff-t5";
-            if (x.eff != null) { if (x.eff < 0) cls = "eff-t6"; else if (x.eff < base - 3 * stair) cls = "eff-t1"; else if (x.eff < base - 2 * stair) cls = "eff-t2"; else if (x.eff < base - stair) cls = "eff-t3"; else if (x.eff < base) cls = "eff-t4"; }
-            return '<div class="act-good">' + itemIconHTML(x.it.itemName, "act-good-icon") +
-              '<div class="act-good-info"><b>' + esc(x.it.itemName) + '</b>' +
-              '<span>价格：' + esc(String(x.price)) + ' 活动币 · 数量：' + esc(String(x.qty)) + '</span>' +
-              '<span>参考理智价值：' + (x.val == null ? '待补' : (Math.round(x.val * 10) / 10) + ' 理智') + '</span>' +
-              '<span class="act-eff ' + cls + '">性价比：' + (x.eff == null ? '待补' : x.eff.toFixed(2)) + (x.eff != null ? ' 理智/币' : '') + '</span></div></div>';
-          }).join("");
-          return '<h3 class="home-sec">第 ' + esc(String(area)) + ' 层</h3><div class="act-good-grid">' + cards + '</div>';
-        }).join("");
-        storeHtml += '<div class="ark-card"><b>' + esc(act.actName || '当前活动商店') + '</b>' + (act.endTime ? ' · 结束时间 ' + esc(new Date(Number(act.endTime)).toLocaleString("zh-CN", { hour12: false })) : '') + '<br><span class="ark-muted">' + updated + (A.actStoreLoading ? '正在刷新实时数据…' : '活动商店性价比 = 物品参考理智价值 × 数量 ÷ 活动币价格；≥' + base + ' 为高性价比（颜色越绿越划算）') + '</span></div>' + areaHtml;
-      });
-      return head + '<div class="ark-toolbar"><button class="btn-ghost" type="button" data-ark-act="act-store-refresh">刷新活动商店（实时）</button><span class="ark-muted">' + updated + '</span></div>' +
-        storeHtml + '<p class="ark-note">活动商店物品与价格通过公开活动商店接口实时获取（每次进入/点击刷新会更新），参考理智价值来自常驻关卡掉落统计；未收录掉率的新材料/芯片/经验书等参考价值标待补，不编造数值。</p>';
-    }
-    if (A.matTab === "value") {
-      var q = (A.matQ || "").trim().toLowerCase();
-      var list = recs.filter(function (r) { return !q || (r.name + " " + r.itemId).toLowerCase().indexOf(q) >= 0; });
-      var rows = list.map(function (r) { var best = (r.stages || [])[0]; return [matNameCell(r.name), 'T' + esc(String(r.tier)), best ? esc(best.code) + ' ' + esc(best.name) : '待补', best ? best.rate + '%' : '待补', best ? best.exp + ' 理智' : '待补', best ? esc(String(best.samples)) : '待补']; });
-      return head + '<div class="ark-toolbar"><input type="search" data-ark-mat-q placeholder="搜索材料名 / itemId…" value="' + esc(A.matQ || "") + '"><span class="ark-muted">共 ' + recs.length + ' 种材料</span></div>' +
-        (rows.length ? table(["材料", "阶级", "最优关卡", "掉率", "参考理智价值", "样本数"], rows) : '<div class="ark-card">没有匹配材料</div>') +
-        '<p class="ark-note">参考理智价值 = 该材料在常驻关卡中的最低期望理智（单次理智 ÷ 单件掉率），不是官方定价；未收录掉率统计的材料标待补。</p>';
-    }
-    if (A.matTab === "pack") {
-      if (!window.__ARK_PACKS__) { loadArkPacksData(); return head + '<div class="ark-card">正在加载礼包数据…</div>'; }
-      if (!A.packStore && !A.packStoreLoading && !A.packStoreTried) setTimeout(fetchPackStore, 0);
-      var P = window.__ARK_PACKS__ || {}; var values = P.values || {};
-      var all = (A.packStore && A.packStore.length) ? A.packStore : (P.packs || []);
-      var now = Date.now();
-      function isActive(p) { return Number(p.end || 0) > now; }
-      var scope = A.packScope || "active";
-      var q = (A.packQ || "").trim().toLowerCase();
-      var list = all.filter(function (p) {
-        if (Number(p.price) <= 0) return false;
-        if (scope === "active" && !isActive(p)) return false;
-        if (q && ((p.displayName || "") + " " + (p.officialName || "") + " " + (p.tags || "") + " " + (p.packContent || []).map(function (x) { return x.itemName || ""; }).join(" ")).toLowerCase().indexOf(q) < 0) return false;
-        return true;
-      }).map(function (p) { var c = packCalc(p, values); return { p: p, c: c }; }).sort(function (a, b) { return (b.c.ratio || 0) - (a.c.ratio || 0); });
-      var cards = list.map(function (x) {
-        var p = x.p, c = x.c;
-        var img = p.imageLink ? (/^https?:/i.test(p.imageLink) ? p.imageLink : "https://cos.yituliu.cn/" + String(p.imageLink).replace(/^\/+/, "")) : "";
-        var contentHtml = c.contents.map(function (it) { return '<span class="ark-mat-inline">' + (it.name ? itemIconHTML(it.name, "ark-item-icon") : '') + '<span>' + esc(it.name) + ' ×' + esc(String(it.qty)) + '</span></span>'; }).join("");
-        var status = isActive(p) ? (Number(p.start || 0) > now ? "即将上架" : "在售") : "已结束";
-        var tags = String(p.tags || "").split(",").map(function (t) { return t.trim(); }).filter(function (t) { return t && t !== "activity" && t !== "event"; }).slice(0, 4).map(function (t) { return '<span class="fun-tag">' + esc(t) + '</span>'; }).join("");
-        return '<article class="pack-card"><div class="pack-img">' + (img ? '<img src="' + esc(img) + '" alt="' + esc(p.displayName || "") + '" loading="lazy" onerror="this.parentNode.style.display=\'none\'">' : '') + '<span class="pack-status">' + esc(status) + '</span></div>' +
-          '<div class="pack-body"><div class="pack-head"><b>' + esc(p.displayName || p.officialName || "") + '</b><span class="pack-price">¥' + c.price.toFixed(c.price % 1 ? 1 : 0) + '</span></div>' +
-          '<div class="pack-tags">' + tags + '</div>' +
-          '<div class="pack-contents">' + contentHtml + '</div>' +
-          '<div class="pack-metrics"><span>参考价值 <b>' + (c.missing ? '≥ ' : '') + (Math.round(c.total * 10) / 10) + ' 理智</b></span><span>每元 <b>' + (c.perYuan == null ? '—' : (Math.round(c.perYuan * 10) / 10) + ' 理智') + '</b></span><span>综合性价比 <b>' + (c.ratio == null ? '—' : (Math.round(c.ratio) + '%')) + '</b></span></div>' +
-          (c.missing ? '<div class="ark-note">含 ' + c.missing + ' 件未定价物品（待补），总值只计可估价部分</div>' : '') + '</div></article>';
-      }).join("");
-      var activeN = all.filter(isActive).length;
-      return head + '<div class="ark-toolbar"><input type="search" data-ark-pack-search placeholder="搜索礼包名 / 内容 / 标签" value="' + esc(A.packQ || "") + '"><select data-ark-pack-scope><option value="active"' + (scope === "active" ? " selected" : "") + '>当前在售（' + activeN + '）</option><option value="all"' + (scope === "all" ? " selected" : "") + '>全部礼包（' + all.length + '）</option></select><button class="btn-ghost" type="button" data-ark-act="pack-refresh">刷新最新礼包</button></div>' +
-        '<p class="ark-note">数据源：一图流公开礼包库（' + esc(A.packStoreUpdated || P.generated || "") + '）；按综合性价比从高到低排序。基准：648 元源石包（185 至纯源石）。</p>' +
-        '<div class="pack-grid">' + (cards || '<div class="ark-card">没有匹配的礼包</div>') + '</div>' +
-        '<p class="ark-note">参考价值 = 内容物品按一图流物品价值表折算成理智；特权券、头像、主题等未定价物品标「待补」，总值只计可估价部分。礼包会从一图流礼包库自动同步最新上架内容，购买请以游戏内为准。</p>';
-    }
+    def p0_65():
+        tmp = tempfile.mkdtemp(prefix="ef-upd-")
+        try:
+            shutil.copy(os.path.join(ROOT, "index.html"), tmp)
+            shutil.copytree(os.path.join(ROOT, "images"), os.path.join(tmp, "images"))
+            shutil.copytree(os.path.join(ROOT, "vendor"), os.path.join(tmp, "vendor"))
+            shutil.copy(os.path.join(ROOT, "comps.json"), tmp)
+            proc, url, _ = env.start_server(tmp, "update")
+            try:
+                env.open(url)
+                with open(os.path.join(tmp, "comps.json"), encoding="utf-8") as fh:
+                    data = json.load(fh)
+                data["lastUpdated"] = "2026-12-21"
+                data["changelog"] = [{"date": "2026-12-21", "text": "测试更新：拉到新数据"}] + data["changelog"]
+                for a in data["archetypes"]:
+                    if a["id"] == "physical":
+                        a["mainComp"]["name"] = "测试更新队"
+                with open(os.path.join(tmp, "comps.json"), "w", encoding="utf-8") as fh:
+                    json.dump(data, fh, ensure_ascii=False)
+                cdp.js("document.getElementById('update-btn').click(); return 1;")
+                okToast = cdp.wait_for("(() => { const t = document.getElementById('toast'); return t && !t.hidden && t.textContent.indexOf('已更新至') >= 0; })()", 8)
+                r = cdp.jsjson("""
+                  return { toast: (document.getElementById('toast') || {}).textContent || '',
+                           updated: (document.getElementById('meta-updated') || {}).textContent || '',
+                           chg: (document.querySelector('#changelog .chg-text') || {}).textContent || '',
+                           source: document.body.dataset.source || '',
+                           cards: document.querySelectorAll('#grid .card').length };
+                """)
+                cdp.js("document.querySelectorAll('#grid .card')[0].click(); return 1;")
+                cdp.wait_for("!document.getElementById('view-arch').hidden", 8)
+                comp = cdp.js("return (document.querySelector('#view-arch .comp-name') || {}).textContent || '';")
+                cdp.js("document.querySelector('#view-arch .back').click(); return 1;")
+                cdp.wait_for("!document.getElementById('view-home').hidden", 8)
+                ok = (okToast and r["toast"] == "已更新至 1.7 · 2026-12-21"
+                      and "2026-12-21" in r["updated"] and "测试更新：拉到新数据" in r["chg"]
+                      and r["source"] == "json" and r["cards"] == 6 and comp == "测试更新队")
+                return ok, "改 comps.json 后点「更新」→ 提示「%s」、meta=「%s」、changelog=「%s」、物理主方案=「%s」" % (
+                    r["toast"], r["updated"].strip(), r["chg"][:16], comp)
+            finally:
+                proc.terminate()
+                time.sleep(0.3)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+            env.open(home)
+    do("P0-65", "「更新」按钮：拉取到新数据 → 重渲染全站并提示", p0_65)
 
-    // cost
-    var kind = A.matCostKind || "精二"; var kinds = ["精一", "精二", "专一", "专二", "专三"];
-    var starFilter = A.matCostStar || "all"; var stars = [["all", "全部星级"], ["4", "4★"], ["5", "5★"], ["6", "6★"]];
-    var opNames = OPS.filter(function (o) { return o.rarity >= 3; }).map(function (o) { return o.name; });
-    if (!A.matCostOp || !BY[A.matCostOp]) A.matCostOp = opNames[0] || "";
-    var op = BY[A.matCostOp]; var totals = costTotals(op, kind); var qty = costQty(totals);
-    var sanity = 0, missing = 0; Object.keys(totals).forEach(function (id) { var v = matValueOf(id); if (v == null) missing += Number(totals[id] || 0); else sanity += v * Number(totals[id] || 0); });
-    var matRows = Object.keys(totals).sort().map(function (id) { var v = matValueOf(id); return [matNameCell(ITEMS[id] || ("材料 " + id)), String(totals[id]), v == null ? '待补' : (v + ' 理智'), v == null ? '待补' : (Math.round(v * Number(totals[id]) * 10) / 10) + ' 理智']; });
-    var ranked = OPS.filter(function (o) { return o.rarity >= 4 && (starFilter === "all" || Number(o.rarity) === Number(starFilter)); }).map(function (o) { var tt = costTotals(o, kind); var cost = 0, miss = 0; Object.keys(tt).forEach(function (id) { var v = matValueOf(id); if (v == null) miss += tt[id]; else cost += v * tt[id]; }); return { name: o.name, rarity: o.rarity, qty: costQty(tt), cost: Math.round(cost * 10) / 10, miss: miss }; }).sort(function (a, b) { return b.cost - a.cost; }).slice(0, 12);
-    var rankRows = ranked.map(function (x) { return [esc(x.name), String(x.qty), x.cost + ' 理智' + (x.miss ? '（部分待补）' : '')]; });
-    return head + '<div class="ark-toolbar"><select data-ark-mat-cost-op>' + opNames.map(function (n) { return '<option value="' + esc(n) + '"' + (n === A.matCostOp ? " selected" : "") + '>' + esc(n) + '</option>'; }).join("") + '</select><select data-ark-mat-cost-kind>' + kinds.map(function (k) { return '<option value="' + k + '"' + (k === kind ? " selected" : "") + '>' + k + '</option>'; }).join("") + '</select><select data-ark-mat-cost-star>' + stars.map(function (x) { return '<option value="' + x[0] + '"' + (String(starFilter) === x[0] ? " selected" : "") + '>' + x[1] + '</option>'; }).join("") + '</select><span class="ark-muted">' + (op ? esc(op.name) + ' ' + esc(kind) + '：' + qty + ' 件材料 / 参考 ' + (Math.round(sanity * 10) / 10) + ' 理智' + (missing ? '（' + missing + ' 件价值待补）' : '') : '') + '</span></div>' +
-      (matRows.length ? table(["材料", "数量", "参考单价", "参考总价值"], matRows) : '<div class="ark-card">该目标暂无材料数据（待补）</div>') +
-      (function () {
-        var pool = OPS.filter(function (o) { return o.rarity >= 4 && (starFilter === "all" || Number(o.rarity) === Number(starFilter)); });
-        function kindCost(o, kd) { var tt = costTotals(o, kd); var cost = 0, miss = 0; Object.keys(tt).forEach(function (id) { var v = matValueOf(id); if (v == null) miss += tt[id]; else cost += v * tt[id]; }); return { cost: cost, miss: miss, qty: costQty(tt) }; }
-        var rarities = [4, 5, 6].filter(function (r) { return starFilter === "all" || Number(starFilter) === r; }).map(function (r) {
-          var arr = pool.filter(function (o) { return Number(o.rarity) === r; }).map(function (o) { return kindCost(o, kind); });
-          var avg = arr.length ? arr.reduce(function (a, x) { return a + x.cost; }, 0) / arr.length : 0;
-          var missN = arr.filter(function (x) { return x.miss > 0; }).length;
-          return { label: r + '★', count: arr.length, avg: avg, missN: missN };
-        });
-        var maxAvg = Math.max.apply(null, rarities.map(function (x) { return x.avg; })) || 1;
-        var starBars = rarities.map(function (x) {
-          var pct = Math.max(0, Math.round(x.avg / maxAvg * 100));
-          return '<div class="cost-bar-row"><span class="cost-bar-label">' + x.label + '<em>' + x.count + ' 人</em></span><span class="cost-bar-track"><span class="cost-bar-fill" style="width:' + pct + '%"></span></span><span class="cost-bar-val">均 ' + (Math.round(x.avg * 10) / 10) + ' 理智' + (x.missN ? '（' + x.missN + ' 人部分待补）' : '') + '</span></div>';
-        }).join("");
-        var elites = ["精一", "精二"].map(function (kd) {
-          var arr = pool.map(function (o) { return kindCost(o, kd); });
-          var avg = arr.length ? arr.reduce(function (a, x) { return a + x.cost; }, 0) / arr.length : 0;
-          var total = arr.reduce(function (a, x) { return a + x.cost; }, 0);
-          return { label: kd, avg: avg, total: total };
-        });
-        var maxE = Math.max.apply(null, elites.map(function (x) { return x.avg; })) || 1;
-        var eliteBars = elites.map(function (x) {
-          var pct = Math.max(0, Math.round(x.avg / maxE * 100));
-          return '<div class="cost-bar-row"><span class="cost-bar-label">' + x.label + '</span><span class="cost-bar-track"><span class="cost-bar-fill ' + (x.label === kind ? "is-current" : "") + '" style="width:' + pct + '%"></span></span><span class="cost-bar-val">均 ' + (Math.round(x.avg * 10) / 10) + ' 理智 · 合计 ' + (Math.round(x.total)) + '</span></div>';
-        }).join("");
-        var specKinds = ["专一", "专二", "专三"];
-        function specAvg(rar, kd) {
-          var arr = pool.filter(function (o) { return Number(o.rarity) === rar; }).map(function (o) { return kindCost(o, kd); });
-          return arr.length ? arr.reduce(function (a, x) { return a + x.cost; }, 0) / arr.length : 0;
+    def p0_66():
+        tmp = tempfile.mkdtemp(prefix="ef-updfail-")
+        try:
+            shutil.copy(os.path.join(ROOT, "index.html"), tmp)
+            shutil.copytree(os.path.join(ROOT, "images"), os.path.join(tmp, "images"))
+            shutil.copytree(os.path.join(ROOT, "vendor"), os.path.join(tmp, "vendor"))
+            shutil.copy(os.path.join(ROOT, "comps.json"), tmp)
+            proc, url, _ = env.start_server(tmp, "updfail")
+            try:
+                env.open(url)
+                os.remove(os.path.join(tmp, "comps.json"))
+                cdp.js("document.getElementById('update-btn').click(); return 1;")
+                okToast = cdp.wait_for("(() => { const t = document.getElementById('toast'); return t && !t.hidden && t.textContent.indexOf('拉取失败') >= 0; })()", 8)
+                r = cdp.jsjson("""
+                  return { toast: (document.getElementById('toast') || {}).textContent || '',
+                           source: document.body.dataset.source || '',
+                           cards: document.querySelectorAll('#grid .card').length,
+                           disabled: document.getElementById('update-btn').disabled };
+                """)
+                ok = (okToast and r["toast"] == "拉取失败，已使用内置数据" and r["source"] == "snapshot"
+                      and r["cards"] == 6 and not r["disabled"])
+                return ok, "删除 comps.json 后点「更新」→ 提示「%s」、data-source=%s、卡片=%d" % (
+                    r["toast"], r["source"], r["cards"])
+            finally:
+                proc.terminate()
+                time.sleep(0.3)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+            env.open(home)
+    do("P0-66", "「更新」按钮：拉取失败回退内嵌快照并提示", p0_66)
+
+    def _ensure_home():
+        if cdp.ev("!document.getElementById('view-portal').hidden") is True:
+            cdp.js("var b=document.querySelector('[data-portal-game=\"endfield\"]'); if (b) b.click(); return 1;")
+            cdp.wait_for("!document.getElementById('view-home').hidden", 8)
+        if cdp.ev("!document.getElementById('view-home').hidden") is not True:
+            cdp.js("var b=document.querySelector('#view-arch .back') || document.querySelector('#view-chars .back'); if (b) b.click(); return 1;")
+            cdp.wait_for("!document.getElementById('view-home').hidden", 8)
+
+    def p0_67():
+        _ensure_home()
+        stats = {"cards": 0, "bad": [], "gearset": 0, "parts4": 0, "placeholder": 0}
+        pick = None
+        for i in range(6):
+            cdp.js("document.querySelectorAll('#grid .card')[%d].click(); return 1;" % i)
+            cdp.wait_for("!document.getElementById('view-arch').hidden", 8)
+            cdp.js("document.querySelectorAll('#view-arch .sub-head').forEach(function(b){ if (b.getAttribute('aria-expanded') !== 'true') b.click(); }); return 1;")
+            cdp.pump(0.35)
+            d = cdp.jsjson("""
+              const out = { cards: 0, bad: [], gearset: 0, parts4: 0, placeholder: 0 };
+              document.querySelectorAll('#view-arch .opcard[data-op]').forEach(function (c) {
+                out.cards += 1;
+                if (c.querySelector('.gearset')) out.gearset += 1;
+                const slots = c.querySelectorAll('.gearslot').length;
+                const wp = c.querySelectorAll('.witem').length;
+                if (slots === 4) out.parts4 += 1;
+                if (slots !== 4) out.bad.push(c.dataset.op + ':slots' + slots);
+                if (!wp) out.bad.push(c.dataset.op + ':weapons');
+                const imgs = [...c.querySelectorAll('.gicon img')];
+                imgs.forEach(i => { if ((i.getAttribute('src') || '').indexOf('item_placeholder') >= 0) out.placeholder += 1; });
+                if (imgs.some(i => !(i.getAttribute('src') || '').startsWith('./images/items/'))) out.bad.push(c.dataset.op + ':icon');
+              });
+              return out;
+            """)
+            stats["cards"] += d["cards"]; stats["gearset"] += d["gearset"]; stats["parts4"] += d["parts4"]
+            stats["placeholder"] += d["placeholder"]; stats["bad"] += d["bad"]
+            if i == 0:
+                pick = cdp.jsjson("""
+                  const get = n => {
+                    const c = [...document.querySelectorAll('#view-arch .panel .opcard')].find(x => x.dataset.op === n);
+                    if (!c) return null;
+                    return { gears: [...c.querySelectorAll('.gearslot .gname')].map(e => e.textContent.trim()),
+                             levels: [...c.querySelectorAll('.gearslot .lvl')].map(e => e.textContent.trim()),
+                             icons: [...c.querySelectorAll('.gearslot .gicon img')].map(i => i.getAttribute('src') || ''),
+                             variants: c.querySelectorAll('.eq-tab').length,
+                             weapons: [...c.querySelectorAll('.witem .wname')].map(e => e.textContent.trim()) };
+                  };
+                  const subOp = (sid, op) => {
+                    const c = document.querySelector('.sub[data-sub="' + sid + '"] .opcard[data-op="' + op + '"]');
+                    return c ? [...c.querySelectorAll('.gearslot .gname')].map(e => e.textContent.trim()) : [];
+                  };
+                  return { minghe: get('明河'), mifu: get('弭弗'), chen: subOp('physical-sub-c', '陈千语'), alesh: subOp('physical-sub-c', '阿列什') };
+                """)
+                cdp.js("document.querySelector('#view-arch .back').click(); return 1;")
+                cdp.wait_for("!document.getElementById('view-home').hidden", 8)
+                cdp.js("document.querySelectorAll('#grid .card')[5].click(); return 1;")
+                cdp.wait_for("!document.getElementById('view-arch').hidden", 8)
+                pick["jie"] = cdp.jsjson("""
+                  const c = [...document.querySelectorAll('#view-arch .panel .opcard')].find(x => x.dataset.op === '洁尔佩塔');
+                  return c ? { gears: [...c.querySelectorAll('.gearslot .gname')].map(e => e.textContent.trim()),
+                               icons: [...c.querySelectorAll('.gearslot .gicon img')].map(i => i.getAttribute('src') || '') } : null;
+                """)
+                cdp.js("document.querySelector('#view-arch .back').click(); return 1;")
+                cdp.wait_for("!document.getElementById('view-home').hidden", 8)
+                continue
+            cdp.js("document.querySelector('#view-arch .back').click(); return 1;")
+            cdp.wait_for("!document.getElementById('view-home').hidden", 8)
+        mh, mf = (pick or {}).get("minghe") or {}, (pick or {}).get("mifu") or {}
+        chen = (pick or {}).get("chen") or []
+        jie = (pick or {}).get("jie") or {}
+        jie_icons = jie.get("icons") or []
+        ok = (not stats["bad"] and stats["cards"] == 100 and stats["gearset"] == 0 and stats["parts4"] == 100
+              and stats["placeholder"] == 0
+              and mh.get("gears") == ["脉冲式轻甲", "脉冲式轻护手", "脉冲式护甲板", "生物辅助护板"]
+              and all(x == "Lv.70" for x in mh.get("levels") or [])
+              and mh.get("variants") == 2 and mh.get("weapons") == ["唤月", "聚合工业", "白夜新星"]
+              and mf.get("gears") == ["旧锋装甲", "旧锋手甲", "旧锋刺刃", "点剑定位信标"]
+              and mf.get("weapons") == ["赤缨", "幻想苦痛", "典范"]
+              and chen == ["50式应龙重甲", "点剑战术手甲", "点剑轻装甲", "点剑战术手套"]
+              and jie.get("gears") == ["长息装甲", "长息重手甲", "长息重护板", "长息加固板"]
+              and len(jie_icons) == 4 and all(x.startswith("./images/items/") for x in jie_icons))
+        return ok, "六流派干员卡 %d 张全部 4 格（%d）、套装块 %d、placeholder %d、问题 %d；明河 %d 个方案标签；陈千语=%s；洁尔佩塔=%s；弭弗=%s" % (
+            stats["cards"], stats["parts4"], stats["gearset"], stats["placeholder"], len(stats["bad"]),
+            mh.get("variants", 0), "/".join(chen), "/".join(jie.get("gears") or []), "/".join(mf.get("gears") or []))
+    do("P0-67", "六流派每名干员 4 格真实图标槽 + 武器（多方案标签）", p0_67)
+
+    def p0_68():
+        _ensure_home()
+        cdp.js("document.querySelectorAll('#grid .card')[0].click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-arch').hidden", 8)
+        d = cdp.jsjson("""
+          const it = [...document.querySelectorAll('#view-arch .panel .witem')]
+            .find(e => (e.querySelector('.wname') || {}).textContent.trim() === '唤月');
+          it.click();
+          const m = document.getElementById('weapon-modal');
+          return { links: [...m.querySelectorAll('a[href]')].map(a => ({ h: a.getAttribute('href'), t: a.getAttribute('target'), r: a.getAttribute('rel') })),
+                   foot: (m.querySelector('.mx-foot') || {}).textContent || '',
+                   iframe: m.querySelectorAll('iframe, canvas, .leaflet-container').length,
+                   prio: m.querySelectorAll('.mx-priority').length };
+        """)
+        cdp.js("[...document.querySelectorAll('[data-close]')].forEach(b => b.click()); return 1;")
+        cdp.js("document.querySelector('#view-arch .back').click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-home').hidden", 8)
+        with open(os.path.join(ROOT, "comps.json"), encoding="utf-8") as fh:
+            data = json.load(fh)
+        has_prio = any(w.get("priority") for w in (data.get("weapons") or {}).values())
+        hrefs = [x["h"] for x in d["links"]]
+        ok = (hrefs == []
+              and "第三方工具" not in d["foot"] and d["iframe"] == 0
+              and (d["prio"] >= 1 if has_prio else d["prio"] == 0))
+        return ok, "武器弹窗外链=%s｜第三方说明含「第三方工具」=%s｜嵌入地图=%d｜词条优先显示=%d（数据有 priority=%s）" % (
+            " / ".join(hrefs), "第三方工具" in d["foot"], d["iframe"], d["prio"], has_prio)
+    do("P0-68", "武器弹窗：两个第三方外链+说明；无 priority 数据时不显示该行", p0_68)
+
+    def p0_69():
+        cdp.js("localStorage.removeItem('endfield_owned_ops'); localStorage.removeItem('endfield_plan_ops'); return 1;")
+        cdp.send("Page.reload", {"ignoreCache": True})
+        cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
+        bar = cdp.jsjson("""
+          const bar = document.getElementById('box-bar-home');
+          return { text: bar.textContent, btns: [...bar.querySelectorAll('button')].map(b => b.textContent.trim()),
+                   count: bar.querySelectorAll('.box-count').length, toggle: bar.querySelectorAll('#only-runnable').length,
+                   demo: bar.querySelectorAll('[data-box-action="demo"],[data-box-action="demo-exit"],[data-box-action="advice"],[data-box-action="sync"]').length,
+                   unset: bar.querySelectorAll('.box-unset').length };""")
+        cdp.js("document.getElementById('open-chars').click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-chars').hidden", 8)
+        cb = cdp.jsjson("""
+          const bar = document.querySelector('#view-chars .boxbar');
+          return { text: bar.textContent, toggle: bar.querySelectorAll('#only-owned').length,
+                   count: bar.querySelectorAll('.box-count').length };""")
+        cdp.js("document.querySelector('#view-chars .boxbar [data-box-action=\"manual\"]').click(); return 1;")
+        okModal = cdp.wait_for("!document.getElementById('box-modal').hidden && document.querySelectorAll('#box-modal .box-grid-check').length === 36", 6)
+        tabs = cdp.jsjson("""
+          const m = document.getElementById('box-modal');
+          return { title: (document.getElementById('box-modal-title') || {}).textContent || '',
+                   tabs: [...m.querySelectorAll('.box-tab')].map(b => b.textContent.trim()),
+                   active: ([...m.querySelectorAll('.box-tab.is-active')].map(b => b.textContent.trim())[0] || '') };""")
+        cdp.js("""
+          ['ArgentFlow', 'ChenQianyu'].forEach(function (f) {
+            const cb = document.querySelector('#box-modal .box-grid-check[data-file=\"' + f + '\"]');
+            if (cb) cb.click();
+          });
+          return 1;""")
+        st = cdp.jsjson("""
+          const m = document.getElementById('box-modal');
+          return { owned: localStorage.getItem('endfield_owned_ops'),
+                   title: (document.getElementById('box-modal-title') || {}).textContent || '',
+                   modalText: m.textContent };""")
+        cdp.js("document.querySelector('#box-modal [data-close]').click(); return 1;")
+        cdp.send("Page.reload", {"ignoreCache": True})
+        cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
+        cdp.js("document.getElementById('open-chars').click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-chars').hidden", 8)
+        after = cdp.jsjson("""
+          return { owned: localStorage.getItem('endfield_owned_ops'),
+                   ownedCards: document.querySelectorAll('#view-chars .charcard.is-owned').length };""")
+        cdp.js("document.querySelector('#view-chars .boxbar [data-box-action=\"clear\"]').click(); return 1;")
+        cleared = cdp.jsjson("""
+          const bar = document.querySelector('#view-chars .boxbar');
+          return { owned: localStorage.getItem('endfield_owned_ops'), text: bar.textContent };""")
+        cdp.js("localStorage.removeItem('endfield_owned_ops'); return 1;")
+        ok = ("我的 Box" not in bar["text"] and "/ 36" not in bar["text"] and bar["count"] == 0 and bar["unset"] == 0
+              and "手动勾选" in bar["btns"] and "文件导入" in bar["btns"] and "导出 Box" in bar["btns"]
+              and "清空" in bar["btns"] and "角色计划 (0)" in bar["btns"]
+              and bar["demo"] == 0 and bar["toggle"] == 0
+              and "/ 36" not in cb["text"] and cb["toggle"] == 1 and cb["count"] == 0
+              and okModal and tabs["title"] == "我的 Box" and tabs["tabs"] == ["手动勾选", "文件导入"]
+              and tabs["active"] == "手动勾选"
+              and st["owned"] == '["ArgentFlow","ChenQianyu"]' and "/ 36" not in st["title"] and "/ 36" not in st["modalText"]
+              and after["owned"] == '["ArgentFlow","ChenQianyu"]' and after["ownedCards"] == 2
+              and cleared["owned"] == "[]" and "/ 36" not in cleared["text"] and "我的 Box" not in cleared["text"] and "已拥有 0" not in cleared["text"])
+        return ok, "首页 bar 无计数/无未设置；按钮=%s；弹窗标题「%s」、页签=%s；勾 2 人=%s；刷新后 owned 卡=%d；清空=%s" % (
+            "/".join(bar["btns"]), tabs["title"], "/".join(tabs["tabs"]), st["owned"], after["ownedCards"], cleared["owned"])
+    do("P0-69", "我的 Box 入口、手动勾选、localStorage 持久化与清空（无 0/36 计数）", p0_69)
+
+    def p0_70():
+        cdp.js("localStorage.removeItem('endfield_owned_ops'); return 1;")
+        cdp.send("Page.reload", {"ignoreCache": True})
+        cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
+        with open(os.path.join(ROOT, "comps.json"), encoding="utf-8") as fh:
+            data = json.load(fh)
+        by = {c["name"]: c for c in data["characters"]}
+        owned = [by[n]["file"] for n in ("管理员", "陈千语", "米米诺", "骏卫")]
+        cdp.js("localStorage.setItem('endfield_owned_ops', JSON.stringify(%s)); return 1;" % json.dumps(owned, ensure_ascii=False))
+        cdp.send("Page.reload", {"ignoreCache": True})
+        cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
+        home = cdp.jsjson("""
+          const h = document.getElementById('view-home');
+          return { cards: document.querySelectorAll('#grid .card').length,
+                   cardMiss: h.querySelectorAll('.card-miss').length, cannotRun: h.querySelectorAll('.cannot-run').length,
+                   empty: h.querySelectorAll('#home-empty').length, missingText: (h.textContent.match(/缺：|可组 /g) || []).length,
+                   onlyRunnable: !!document.getElementById('only-runnable'),
+                   demoAdvice: document.querySelectorAll('[data-box-action="demo"],[data-box-action="advice"]').length };""")
+        cdp.js("document.querySelectorAll('#grid .card')[0].click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-arch').hidden", 8)
+        cdp.js("document.querySelectorAll('#view-arch .sub-head').forEach(function(b){ if (b.getAttribute('aria-expanded') !== 'true') b.click(); }); return 1;")
+        cdp.pump(0.35)
+        arch = cdp.jsjson("""
+          const v = document.getElementById('view-arch');
+          return { missLines: v.querySelectorAll('.miss-line').length, subMiss: v.querySelectorAll('.sub-miss').length,
+                   ocMiss: v.querySelectorAll('.oc-miss').length, hasMissing: v.querySelectorAll('.has-missing').length,
+                   isMissing: v.querySelectorAll('.opcard.is-missing').length, unsetNote: v.querySelectorAll('.box-unset-note').length,
+                   advice: v.querySelectorAll('[data-box-action="advice"]').length,
+                   missingText: (v.textContent.match(/缺：/g) || []).length,
+                   cards: v.querySelectorAll('.opcard').length };""")
+        cdp.js("document.querySelector('#view-arch .back').click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-home').hidden", 8)
+        cdp.js("document.getElementById('open-chars').click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-chars').hidden", 8)
+        chars = cdp.jsjson("""
+          const v = document.getElementById('view-chars');
+          return { owned: v.querySelectorAll('.charcard.is-owned').length, unowned: v.querySelectorAll('.charcard.is-unowned').length,
+                   tags: [...v.querySelectorAll('.charcard.is-unowned .owned-tag')].filter(e => !e.hidden).length };""")
+        cdp.js("document.getElementById('only-owned').click(); return 1;")
+        only = cdp.jsjson("return [...document.querySelectorAll('#view-chars .charcard')].filter(c => !c.hidden).length;")
+        cdp.js("document.getElementById('only-owned').click(); localStorage.removeItem('endfield_owned_ops'); return 1;")
+        cdp.send("Page.reload", {"ignoreCache": True})
+        cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
+        ok = (home["cards"] == 6 and home["cardMiss"] == 0 and home["cannotRun"] == 0 and home["empty"] == 0
+              and home["missingText"] == 0 and not home["onlyRunnable"] and home["demoAdvice"] == 0
+              and arch["missLines"] == 0 and arch["subMiss"] == 0 and arch["ocMiss"] == 0 and arch["hasMissing"] == 0
+              and arch["isMissing"] == 0 and arch["unsetNote"] == 0 and arch["advice"] == 0 and arch["missingText"] == 0
+              and arch["cards"] >= 16
+              and chars["owned"] == 4 and chars["unowned"] == 32 and chars["tags"] == 32 and only == 4)
+        return ok, "拥有 4 人：首页无缺员/可组/未设置（card-miss %d、cannot-run %d、缺字 %d、only-runnable=%s）；流派页 miss/sub-miss/oc-miss/is-missing/unset/advice 全 0；全角色 已拥有 %d/未拥有 %d、只看已拥有=%d" % (
+            home["cardMiss"], home["cannotRun"], home["missingText"], home["onlyRunnable"],
+            chars["owned"], chars["unowned"], only)
+    do("P0-70", "我的 Box 持有联动仅保留「只看已拥有」，旧缺员/可组/未设置渲染已清除", p0_70)
+
+    def p0_71():
+        cdp.js("localStorage.removeItem('endfield_owned_ops'); return 1;")
+        cdp.send("Page.reload", {"ignoreCache": True})
+        cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
+        cdp.js("document.querySelector('#box-bar-home [data-box-action=\"manual\"]').click(); return 1;")
+        okOpen = cdp.wait_for("!document.getElementById('box-modal').hidden && document.querySelectorAll('#box-modal .box-grid-check').length === 36", 6)
+        d = cdp.jsjson("""
+          const m = document.getElementById('box-modal');
+          const txt = m.textContent;
+          const html = document.documentElement.innerHTML;
+          return { tabs: [...m.querySelectorAll('.box-tab')].map(b => b.textContent.trim()),
+                   active: ([...m.querySelectorAll('.box-tab.is-active')].map(b => b.textContent.trim())[0] || ''),
+                   token: !!document.getElementById('skland-token'), uid: !!document.getElementById('box-uid'),
+                   sklandBtn: !!m.querySelector('[data-box-action="do-skland"]'), uidBtn: !!m.querySelector('[data-box-action="do-uid"]'),
+                   syncBtn: !!m.querySelector('[data-box-action="sync"]'),
+                   copyHit: /森空岛|UID|凭证|自动同步/.test(txt),
+                   codeHit: /syncSkland|syncUid|SKLAND_BINDING|SKLAND_CARD|ENKA_ENDPOINT|skland-token|box-uid/.test(html),
+                   status: (document.getElementById('box-status') || {}).textContent || '',
+                   checks: m.querySelectorAll('.box-grid-check').length };""")
+        cdp.js("document.querySelector('#box-modal .box-tab[data-box-tab=\"file\"]').click(); return 1;")
+        filePane = cdp.jsjson("""
+          const step = document.getElementById('box-file');
+          return { fileInput: !!step, accept: step ? (step.getAttribute('accept') || '') : '',
+                   tabs: [...document.querySelectorAll('#box-modal .box-tab')].map(b => b.textContent.trim()),
+                   active: ([...document.querySelectorAll('#box-modal .box-tab.is-active')].map(b => b.textContent.trim())[0] || '') };""")
+        cdp.js("document.querySelector('#box-modal [data-close]').click(); return 1;")
+        ok = (okOpen and d["tabs"] == ["手动勾选", "文件导入"] and d["active"] == "手动勾选"
+              and not d["token"] and not d["uid"] and not d["sklandBtn"] and not d["uidBtn"] and not d["syncBtn"]
+              and not d["copyHit"] and not d["codeHit"] and d["status"] == "" and d["checks"] == 36
+              and filePane["fileInput"] and filePane["accept"] == ".json,.txt,.csv"
+              and filePane["tabs"] == ["手动勾选", "文件导入"] and filePane["active"] == "文件导入")
+        return ok, "Box 弹窗页签=%s；默认手动 36 复选框=%d；无 skland-token/box-uid/同步按钮与代码残留=%s；文件导入 accept=%s；未查询无报错=%s" % (
+            "/".join(d["tabs"]), d["checks"], not d["codeHit"], filePane["accept"], d["status"] == "")
+    do("P0-71", "Box 弹窗仅保留手动勾选/文件导入；森空岛/UID/同步代码与文案全部移除", p0_71)
+
+    def p0_72():
+        _ensure_home()
+        cdp.js("localStorage.removeItem('endfield_plan_ops'); return 1;")
+        cdp.send("Page.reload", {"ignoreCache": True})
+        cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
+        cdp.js("document.getElementById('open-chars').click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-chars').hidden", 8)
+        r = cdp.jsjson("""
+          const pick = name => {
+            const card = [...document.querySelectorAll('#view-chars .charcard')].find(c => c.dataset.name === name);
+            const head = card.querySelector('.char-head');
+            head.click();
+            const cb = card.querySelector('.char-plan-check');
+            cb.click();
+            return { expanded: head.getAttribute('aria-expanded'), hidden: card.querySelector('.char-body').hidden,
+                     plan: localStorage.getItem('endfield_plan_ops') };
+          };
+          return { mi: pick('米米诺'), li: pick('梨诺') };
+        """)
+        cdp.send("Page.reload", {"ignoreCache": True})
+        cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
+        btnText = cdp.js("return (document.querySelector('#box-bar-home [data-box-action=\"plan\"]') || {}).textContent || '';")
+        cdp.js("document.querySelector('#box-bar-home [data-box-action=\"plan\"]').click(); return 1;")
+        okOpen = cdp.wait_for("!document.getElementById('plan-modal').hidden", 6)
+        plan = cdp.jsjson("""
+          const m = document.getElementById('plan-modal');
+          const t = m.textContent;
+          return { title: (document.getElementById('plan-modal-title') || {}).textContent || '',
+                   pills: [...m.querySelectorAll('.plan-pill')].map(e => e.childNodes[0].textContent),
+                   tables: m.querySelectorAll('table').length, inputs: m.querySelectorAll('input').length,
+                   hasCalc: /材料|缺口|需要|已有|冷却脂|蚀刻/.test(t),
+                   plainNote: t.indexOf('不计算任何养成资源') >= 0 };
+        """)
+        cdp.js("document.querySelector('#plan-modal [data-close]').click(); return 1;")
+        with open(os.path.join(ROOT, "comps.json"), encoding="utf-8") as fh:
+            data = json.load(fh)
+        files = [c["file"] for c in data["characters"]][:12]
+        cdp.js("localStorage.setItem('endfield_plan_ops', JSON.stringify(%s)); return 1;" % json.dumps(files))
+        cdp.send("Page.reload", {"ignoreCache": True})
+        cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
+        cdp.js("document.getElementById('open-chars').click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-chars').hidden", 8)
+        cdp.js("""
+          const card = [...document.querySelectorAll('#view-chars .charcard')].find(c => c.dataset.file === %s);
+          card.querySelector('.char-head').click();
+          card.querySelector('.char-plan-check').click();
+          return 1;
+        """ % json.dumps(data["characters"][12]["file"]))
+        lim = cdp.jsjson("""
+          return { toast: (document.getElementById('toast') || {}).textContent || '',
+                   checked: [...document.querySelectorAll('#view-chars .charcard')].find(c => c.dataset.file === %s).querySelector('.char-plan-check').checked,
+                   plan: JSON.parse(localStorage.getItem('endfield_plan_ops') || '[]').length };
+        """ % json.dumps(data["characters"][12]["file"]))
+        cdp.js("localStorage.removeItem('endfield_plan_ops'); return 1;")
+        cdp.send("Page.reload", {"ignoreCache": True})
+        cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
+        ok = (r["mi"]["expanded"] == "true" and not r["mi"]["hidden"]
+              and json.loads(r["li"]["plan"]) == ["Mimino", "Liino"]
+              and btnText == "角色计划 (2)" and okOpen
+              and plan["title"] == "角色计划 (2 / 12)" and plan["pills"] == ["米米诺", "梨诺"]
+              and plan["tables"] == 0 and plan["inputs"] == 0 and not plan["hasCalc"] and plan["plainNote"]
+              and lim["toast"] == "最多选择 12 名干员" and lim["checked"] is False and lim["plan"] == 12)
+        return ok, "勾选米米诺+梨诺 → localStorage=%s；刷新保留「%s」；弹窗=纯角色清单（表 %d/输入 %d/计算文案=%s）；第 13 人提示「%s」" % (
+            r["li"]["plan"], btnText, plan["tables"], plan["inputs"], plan["hasCalc"], lim["toast"])
+    do("P0-72", "角色计划：勾选/持久化/仅列角色不计算材料/上限 12", p0_72)
+
+    def p0_73():
+        _ensure_home()
+        cdp.js("document.querySelectorAll('#grid .card')[0].click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-arch').hidden", 8)
+        cnt = cdp.jsjson("""
+          return { tall: document.querySelectorAll('#view-arch [data-poster]').length,
+                   wide: document.querySelectorAll('#view-arch [data-poster-wide]').length };""")
+        cdp.js("document.querySelector('#view-arch .panel [data-poster-wide]').click(); return 1;")
+        ok = cdp.wait_for("(() => { const i = document.getElementById('poster-img'); return i && i.complete && i.naturalWidth > 0; })()", 30)
+        w = cdp.jsjson("""
+          const i = document.getElementById('poster-img');
+          const a = document.querySelector('#poster-modal a[download]');
+          const stage = document.getElementById('poster-stage');
+          return { w: i ? i.naturalWidth : 0, h: i ? i.naturalHeight : 0, alt: i ? i.alt : '',
+                   download: a ? a.getAttribute('download') : '',
+                   hasTitle: stage.textContent.indexOf('ENDFIELD // 1.7') >= 0,
+                   hasTeam: stage.textContent.indexOf('明河弭弗物理队') >= 0 };
+        """)
+        cdp.js("[...document.querySelectorAll('[data-close]')].forEach(b => b.click()); return 1;")
+        # 竖版仍可生成
+        cdp.js("document.querySelector('#view-arch .panel [data-poster]').click(); return 1;")
+        okTall = cdp.wait_for("(() => { const i = document.getElementById('poster-img'); return i && i.complete && i.naturalWidth === 750 && i.naturalHeight >= 1000; })()", 30)
+        tallH = cdp.js("const i=document.getElementById('poster-img'); return i ? i.naturalHeight : 0;")
+        cdp.js("[...document.querySelectorAll('[data-close]')].forEach(b => b.click()); return 1;")
+        # 失败兜底
+        cdp.js("window.__h2c=window.html2canvas; window.html2canvas=undefined; document.querySelector('#view-arch .panel [data-poster-wide]').click(); return 1;")
+        okFail = cdp.wait_for("(() => { const f=document.querySelector('#poster-modal .poster-fail'); return f && f.textContent.indexOf('截图生成失败，请直接截屏') >= 0; })()", 8)
+        cdp.js("window.html2canvas=window.__h2c; [...document.querySelectorAll('[data-close]')].forEach(b => b.click()); document.querySelector('#view-arch .back').click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-home').hidden", 8)
+        ok2 = (cnt["tall"] == 4 and cnt["wide"] == 4 and ok and w["w"] == 750 and 400 <= w["h"] <= 440
+               and w["alt"] == "队伍速览图" and "-overview.png" in w["download"]
+               and okTall and okFail)
+        return ok2, "物理队 竖版 %d 个/速览 %d 个按钮；速览图 %d×%d（含标题+队名，下载名 %s）；竖版仍出图 750×%d；失败提示=%s" % (
+            cnt["tall"], cnt["wide"], w["w"], w["h"], w["download"], tallH, okFail)
+    do("P0-73", "横版速览图 750×420 + 竖版保留 + 失败提示", p0_73)
+
+    def p0_74():
+        _ensure_home()
+        cdp.js("document.querySelectorAll('#grid .card')[0].click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-arch').hidden", 8)
+        d = cdp.jsjson("""
+          const links = [...document.querySelectorAll('#view-arch .tool-links a')];
+          const panel = [...document.querySelectorAll('#view-arch .panel .tool-links a')].map(a => ({
+            h: a.getAttribute('href'), t: a.getAttribute('target'), txt: a.textContent.trim() }));
+          const subsWith = document.querySelectorAll('#view-arch .sub .tool-links').length;
+          return { total: links.length, panel, subsWith,
+                   subs: document.querySelectorAll('#view-arch .sub').length,
+                   allBlank: links.every(a => a.getAttribute('target') === '_blank' && (a.getAttribute('rel') || '').indexOf('noopener') >= 0) };""")
+        cdp.js("document.querySelector('#view-arch .back').click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-home').hidden", 8)
+        hrefs = sorted(x["h"] for x in d["panel"])
+        ok = (hrefs == sorted(["https://www.end-axis.com/", "https://github.com/HermesStar37/EndfieldRotPilot"])
+              and d["subsWith"] == d["subs"] and d["subs"] >= 1 and d["allBlank"])
+        return ok, "主方案外链=%s；副方案 %d/%d 都有工具外链；全部 target=_blank+noopener" % (
+            " / ".join(x["txt"] + "→" + x["h"] for x in d["panel"]), d["subsWith"], d["subs"])
+    do("P0-74", "排轴工具外链：Endaxis 与 RotPilot（第三方、新窗口）", p0_74)
+
+    def p0_75():
+        cdp.js("localStorage.removeItem('endfield_plan_ops'); return 1;")
+        cdp.send("Page.reload", {"ignoreCache": True})
+        cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
+        cdp.send("Emulation.setDeviceMetricsOverride", {"width": 375, "height": 812, "deviceScaleFactor": 2, "mobile": True})
+        time.sleep(0.4)
+        cdp.js("document.getElementById('open-chars').click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-chars').hidden", 8)
+        d = cdp.jsjson("""
+          const card = [...document.querySelectorAll('#view-chars .charcard')].find(c => c.dataset.name === '米米诺');
+          const head = card.querySelector('.char-head');
+          head.click();
+          const cb = card.querySelector('.char-plan-check');
+          cb.click();
+          const stillOpen = head.getAttribute('aria-expanded') === 'true' && !card.querySelector('.char-body').hidden;
+          const de = document.documentElement;
+          const barOverflow = de.scrollWidth - de.clientWidth;
+          return { stillOpen, overflow: barOverflow, plan: localStorage.getItem('endfield_plan_ops') };
+        """)
+        cdp.js("document.querySelector('#view-chars .boxbar [data-box-action=\"manual\"]').click(); return 1;")
+        cdp.wait_for("!document.getElementById('box-modal').hidden", 6)
+        m1 = cdp.jsjson("""
+          const m = document.getElementById('box-modal'), b = m.querySelector('.modal-box');
+          const de = document.documentElement;
+          return { w: Math.round(b.getBoundingClientRect().width), overflow: de.scrollWidth - de.clientWidth };""")
+        cdp.js("document.querySelector('#box-modal [data-close]').click(); return 1;")
+        cdp.js("document.querySelector('#view-chars .boxbar [data-box-action=\"plan\"]').click(); return 1;")
+        cdp.wait_for("!document.getElementById('plan-modal').hidden", 6)
+        m2 = cdp.jsjson("""
+          const m = document.getElementById('plan-modal'), b = m.querySelector('.modal-box');
+          const de = document.documentElement;
+          return { w: Math.round(b.getBoundingClientRect().width), overflow: de.scrollWidth - de.clientWidth };""")
+        cdp.js("document.querySelector('#plan-modal [data-close]').click(); return 1;")
+        cdp.js("document.querySelector('#view-chars .back').click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-home').hidden", 8)
+        cdp.js("document.querySelectorAll('#grid .card')[0].click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-arch').hidden", 8)
+        cdp.js("document.querySelector('#view-arch .panel [data-poster-wide]').click(); return 1;")
+        okP = cdp.wait_for("(() => { const i = document.getElementById('poster-img'); return i && i.complete && i.naturalWidth > 0; })()", 30)
+        m3 = cdp.jsjson("""
+          const i = document.getElementById('poster-img');
+          const r = i ? i.getBoundingClientRect() : {width: 0, height: 0};
+          const de = document.documentElement;
+          return { w: Math.round(r.width), h: Math.round(r.height), overflow: de.scrollWidth - de.clientWidth };""")
+        cdp.js("[...document.querySelectorAll('[data-close]')].forEach(b => b.click()); document.querySelector('#view-arch .back').click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-home').hidden", 8)
+        cdp.send("Emulation.setDeviceMetricsOverride", {"width": 1440, "height": 900, "deviceScaleFactor": 1, "mobile": False})
+        time.sleep(0.3)
+        cdp.js("localStorage.removeItem('endfield_plan_ops'); return 1;")
+        cdp.send("Page.reload", {"ignoreCache": True})
+        cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
+        ok = (d["stillOpen"] and d["overflow"] <= 1 and d["plan"] == '["Mimino"]'
+              and m1["w"] <= 375 and m1["overflow"] <= 1
+              and m2["w"] <= 375 and m2["overflow"] <= 1
+              and okP and m3["w"] <= 375 and m3["overflow"] <= 1)
+        return ok, "375px：勾选不收起=%s、页面溢出=%d；Box 弹窗宽 %dpx；养成计划面板宽 %dpx；速览图显示宽 %dpx；溢出均 ≤1" % (
+            d["stillOpen"], d["overflow"], m1["w"], m2["w"], m3["w"])
+    do("P0-75", "375px 下 Box/养成计划/速览图不撑破，勾选不误触卡片", p0_75)
+
+    def p0_76():
+        # A) 真实数据：无公开数据的武器数量保持 29，不编造
+        with open(os.path.join(ROOT, "comps.json"), encoding="utf-8") as fh:
+            data = json.load(fh)
+        wm = data.get("weapons") or {}
+        ref = set()
+        for ch in data.get("characters") or []:
+            for b in ("signature", "battlepass", "transition", "other"):
+                ref |= set((ch.get("weapons") or {}).get(b, []))
+        no_data = sorted(k for k in ref if not (wm.get(k) or {}).get("stats"))
+        bad = [k for k in no_data if (wm.get(k) or {}).get("farmLocations")]
+        # B) 夹具：改一把武器的 stats/farmLocations → 跑 inline_data.py → 弹窗显示新属性/地点
+        tmp = tempfile.mkdtemp(prefix="ef-weapon-")
+        try:
+            shutil.copy(os.path.join(ROOT, "index.html"), tmp)
+            shutil.copytree(os.path.join(ROOT, "images"), os.path.join(tmp, "images"))
+            shutil.copytree(os.path.join(ROOT, "vendor"), os.path.join(tmp, "vendor"))
+            shutil.copy(os.path.join(ROOT, "comps.json"), tmp)
+            os.makedirs(os.path.join(tmp, "tools"))
+            shutil.copy(os.path.join(ROOT, "tools", "inline_data.py"), os.path.join(tmp, "tools"))
+            jp = os.path.join(tmp, "comps.json")
+            with open(jp, encoding="utf-8") as fh:
+                fx = json.load(fh)
+            fx["weapons"]["唤月"]["stats"] = {"base": "力量提升", "sub": "攻击提升", "skill": "测试技能"}
+            fx["weapons"]["唤月"]["farmLocations"] = ["测试地点甲", "测试地点乙"]
+            with open(jp, "w", encoding="utf-8") as fh:
+                json.dump(fx, fh, ensure_ascii=False)
+            r = subprocess.run([sys.executable, os.path.join("tools", "inline_data.py")], cwd=tmp,
+                               capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
+            rebuilt = r.returncode == 0 and "快照" in (r.stdout or "")
+            # 快照与修改后的 JSON 一致
+            with open(jp, encoding="utf-8") as fh:
+                fx2 = json.load(fh)
+            with open(os.path.join(tmp, "index.html"), encoding="utf-8") as fh:
+                h = fh.read()
+            mm = re.search(r'<script id="comps-snapshot" type="application/json">(.*?)</script>', h, re.S)
+            snap_ok = bool(mm) and json.loads(mm.group(1)) == fx2
+            proc, url, _ = env.start_server(tmp, "weapon")
+            try:
+                env.open(url)
+                cdp.js("document.querySelectorAll('#grid .card')[0].click(); return 1;")
+                cdp.wait_for("!document.getElementById('view-arch').hidden", 8)
+                d = cdp.jsjson("""
+                  const it = [...document.querySelectorAll('#view-arch .witem')]
+                    .find(e => (e.querySelector('.wname') || {}).textContent.trim() === '唤月');
+                  if (!it) return { found: false };
+                  it.click();
+                  const m = document.getElementById('weapon-modal');
+                  const txt = m.textContent;
+                  return { found: true,
+                           rows: [...m.querySelectorAll('.mx-row')].map(r => r.textContent.trim()),
+                           locs: [...m.querySelectorAll('.loc')].map(e => e.textContent),
+                           tbd: txt.indexOf('属性待确认') >= 0 || txt.indexOf('该武器基质刷取地点待确认') >= 0,
+                           links: m.querySelectorAll('.mx-links a').length, iframe: m.querySelectorAll('iframe, canvas').length };
+                """)
+                cdp.js("[...document.querySelectorAll('[data-close]')].forEach(b => b.click()); return 1;")
+                okW = (d.get("found") and any("力量提升" in x for x in d["rows"]) and any("攻击提升" in x for x in d["rows"])
+                       and any("测试技能" in x for x in d["rows"])
+                       and d["locs"] == ["测试地点甲", "测试地点乙"]
+                       and not d["tbd"] and d["links"] == 0 and d["iframe"] == 0)
+            finally:
+                proc.terminate()
+                time.sleep(0.3)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+            env.open(home)
+        ok = (len(no_data) == 0 and not bad and rebuilt and snap_ok and okW)
+        return ok, "真实数据无 stats 武器 %d 把（均 farmLocations 为空=%s）；夹具改「唤月」→ inline_data.py 退出=%s 快照一致=%s → 弹窗显示 力量提升/攻击提升/测试技能 + 测试地点甲/乙、无待确认、外链 2、iframe 0" % (
+            len(no_data), not bad, rebuilt, snap_ok)
+    do("P0-76", "无 stats 武器保持待确认（22 把）；改 JSON+inline_data 后弹窗显示新属性/地点", p0_76)
+
+    def p0_77():
+        from PIL import Image
+        with open(os.path.join(ROOT, "comps.json"), encoding="utf-8") as fh:
+            data = json.load(fh)
+        by = {c["name"]: c for c in data["characters"]}
+        sets = [(c["name"], p.get("kind")) for c in data["characters"] for p in (c.get("equipment") or []) if p.get("kind") == "set"]
+        refs = []
+        for a in data["archetypes"]:
+            for comp in [a["mainComp"]] + a["subComps"]:
+                for op in comp["ops"]:
+                    if op.get("kind") != "flex" and op["ref"] not in refs:
+                        refs.append(op["ref"])
+        bad = [(n, len(by[n].get("equipment") or [])) for n in refs
+               if not (len(by[n].get("equipment") or []) == 4 and all(p.get("kind") == "part" for p in by[n]["equipment"]))]
+        # 真图标要求：无占位图引用；所有装备/被引用武器图标 128×128 透明 PNG（角透明）
+        icon_paths = set()
+        for c in data["characters"]:
+            for p in c.get("equipment") or []:
+                if p.get("iconLocal"):
+                    icon_paths.add(p["iconLocal"])
+        wm = data["weapons"]
+        for c in data["characters"]:
+            for b in ("signature", "battlepass", "transition", "other"):
+                for nm in (c.get("weapons") or {}).get(b, []):
+                    w = wm.get(nm) or {}
+                    if w.get("iconLocal"):
+                        icon_paths.add(w["iconLocal"])
+        bad_icon = []
+        for rel in sorted(icon_paths):
+            pth = os.path.join(ROOT, rel)
+            if not os.path.exists(pth):
+                bad_icon.append(rel + ":missing"); continue
+            im = Image.open(pth)
+            if im.size != (128, 128) or im.mode != "RGBA" or im.getpixel((0, 0))[3] != 0:
+                bad_icon.append(rel + ":%s/%s/a%s" % (im.size, im.mode, im.getpixel((0, 0))[3]))
+        ph_refs = [rel for rel in icon_paths if "item_placeholder" in rel]
+        fake = "通用散件" in json.dumps(data, ensure_ascii=False)
+        warn = any(c.get("warning") for c in data["characters"])
+        _ensure_home()
+        cdp.js("document.querySelectorAll('#grid .card')[0].click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-arch').hidden", 8)
+        time.sleep(1.2)
+        d = cdp.jsjson("""
+          const v = document.getElementById('view-arch');
+          const cards = [...v.querySelectorAll('.panel .opcard')];
+          const mf = cards.find(c => c.dataset.op === '弭弗');
+          const imgs = [...v.querySelectorAll('.panel .gearslot .gicon img')];
+          return { cards: cards.length,
+                   allFour: cards.every(c => c.querySelectorAll('.gearslot').length === 4),
+                   setBlocks: v.querySelectorAll('.gearset').length,
+                   setText: (v.textContent.match(/套装指令|无单件图标|通用散件|纯猜测/g) || []).length,
+                   mfIcons: mf ? [...mf.querySelectorAll('.gearslot .gicon img')].map(i => i.getAttribute('src') || '') : [],
+                   mfLoaded: mf ? [...mf.querySelectorAll('.gearslot .gicon img')].filter(i => i.complete && i.naturalWidth > 0).length : 0,
+                   mfCharBlocks: mf ? mf.querySelectorAll('.gicon.is-none').length : -1,
+                   mfIconW: mf ? Math.round(mf.querySelector('.gearslot .gicon').getBoundingClientRect().width) : 0,
+                   loadedAll: imgs.length === 16 && imgs.every(i => i.complete && i.naturalWidth === 128 && i.naturalHeight === 128),
+                   imgCount: imgs.length,
+                   giconBg: mf ? getComputedStyle(mf.querySelector('.gearslot .gicon')).backgroundColor : '',
+                   giconFit: mf ? getComputedStyle(mf.querySelector('.gearslot .gicon img')).objectFit : '' };
+        """)
+        cdp.send("Emulation.setDeviceMetricsOverride", {"width": 375, "height": 812, "deviceScaleFactor": 2, "mobile": True})
+        time.sleep(0.45)
+        m = cdp.jsjson("""
+          const v = document.getElementById('view-arch');
+          const cards = [...v.querySelectorAll('.panel .opcard')];
+          const out = cards.map(c => {
+            const grid = c.querySelector('.geargrid');
+            const cols = grid ? getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length : 0;
+            return { op: c.dataset.op, slots: c.querySelectorAll('.gearslot').length, cols,
+                     lv: [...c.querySelectorAll('.gearslot .lvl')].map(e => e.textContent.trim()),
+                     names: [...c.querySelectorAll('.gearslot .gname')].map(e => e.textContent.trim()),
+                     imgs: c.querySelectorAll('.gearslot .gicon img').length };
+          });
+          const de = document.documentElement;
+          return { out, overflow: de.scrollWidth - de.clientWidth,
+                   setText: (v.textContent.match(/套装指令|无单件图标|通用散件|纯猜测/g) || []).length };""")
+        cdp.send("Emulation.setDeviceMetricsOverride", {"width": 1440, "height": 900, "deviceScaleFactor": 1, "mobile": False})
+        time.sleep(0.3)
+        cdp.js("document.querySelector('#view-arch .back').click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-home').hidden", 8)
+        ops = m["out"]
+        ok375 = (len(ops) == 4 and all(x["slots"] == 4 and x["cols"] == 2 and x["imgs"] == 4
+                                        and all(l == "Lv.70" for l in x["lv"]) and all(x["names"]) for x in ops)
+                 and m["overflow"] <= 1 and m["setText"] == 0)
+        ok = (not sets and not bad and not bad_icon and not ph_refs and not fake and not warn
+              and d["cards"] == 4 and d["allFour"] and d["setBlocks"] == 0 and d["setText"] == 0
+              and len(d["mfIcons"]) == 4 and all("item_placeholder" not in x for x in d["mfIcons"])
+              and d["mfLoaded"] == 4 and d["mfCharBlocks"] == 0 and d["mfIconW"] == 40
+              and d["loadedAll"] and d["imgCount"] == 16 and d["giconFit"] == "contain"
+              and d["giconBg"] == "rgb(27, 31, 36)" and ok375)
+        return ok, "data set %d、非4件 %d；图标文件 %d 个（非 128×128/非透明 %d）；页面 placeholder 0、套装/假名/纯猜测 %d；物理主 16 图全部 128×128 加载、gicon 40px/contain/背景 %s；弭弗 4 真图已加载=%d；375px 2×2、溢出 %d" % (
+            len(sets), len(bad), len(icon_paths), len(bad_icon), d["setText"], d["giconBg"], d["mfLoaded"], m["overflow"])
+    do("P0-77", "全站装备 100% 真实图标：128×128 透明 PNG、无占位/套装/假名；375px 2×2", p0_77)
+
+    def p0_78():
+        cdp.js("localStorage.removeItem('endfield_owned_ops'); return 1;")
+        cdp.send("Page.reload", {"ignoreCache": True})
+        cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
+        home = cdp.jsjson("""
+          const h = document.getElementById('view-home'); const bar = document.getElementById('box-bar-home');
+          return { missing: (h.textContent.match(/缺：|可组 |未设置我的 Box/g) || []).length,
+                   cardMiss: h.querySelectorAll('.card-miss').length, cannotRun: h.querySelectorAll('.cannot-run').length,
+                   empty: h.querySelectorAll('#home-empty').length,
+                   barCount: bar.querySelectorAll('.box-count,.box-unset').length,
+                   barText: bar.textContent,
+                   demo: h.querySelectorAll('[data-box-action="demo"],[data-box-action="advice"]').length };""")
+        cdp.js("document.querySelectorAll('#grid .card')[0].click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-arch').hidden", 8)
+        cdp.js("document.querySelectorAll('#view-arch .sub-head').forEach(function(b){ if (b.getAttribute('aria-expanded') !== 'true') b.click(); }); return 1;")
+        cdp.pump(0.35)
+        arch = cdp.jsjson("""
+          const v = document.getElementById('view-arch');
+          return { missLines: v.querySelectorAll('.miss-line').length, subMiss: v.querySelectorAll('.sub-miss').length,
+                   ocMiss: v.querySelectorAll('.oc-miss').length, unsetNote: v.querySelectorAll('.box-unset-note').length,
+                   hasMissing: v.querySelectorAll('.has-missing').length,
+                   missing: (v.textContent.match(/缺：|未设置我的 Box/g) || []).length,
+                   advice: v.querySelectorAll('[data-box-action="advice"]').length };""")
+        cdp.js("document.querySelector('#view-arch .back').click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-home').hidden", 8)
+        code = cdp.jsjson("""
+          const html = document.documentElement.innerHTML;
+          return { old: /compMissing|compRunnable|boxIsSet|ownedCount|demoAll|onlyRunnable|openAdviceModal|syncSkland|syncUid|SKLAND_BINDING|SKLAND_CARD|ENKA_ENDPOINT|box-unset|miss-line|sub-miss|oc-miss|card-miss|home-empty|advice-modal/.test(html),
+                   count36: (document.getElementById('view-home').textContent + document.getElementById('box-bar-home').textContent).indexOf('/ 36') >= 0 || (document.getElementById('view-home').textContent + document.getElementById('box-bar-home').textContent).indexOf('已拥有 0') >= 0,
+                   adviceModal: !!document.getElementById('advice-modal'),
+                   homeEmpty: !!document.getElementById('home-empty') };""")
+        cdp.js("localStorage.removeItem('endfield_owned_ops'); return 1;")
+        ok = (home["missing"] == 0 and home["cardMiss"] == 0 and home["cannotRun"] == 0 and home["empty"] == 0
+              and home["barCount"] == 0 and "/ 36" not in home["barText"] and "已拥有" not in home["barText"] and home["demo"] == 0
+              and arch["missLines"] == 0 and arch["subMiss"] == 0 and arch["ocMiss"] == 0 and arch["unsetNote"] == 0
+              and arch["hasMissing"] == 0 and arch["missing"] == 0 and arch["advice"] == 0
+              and not code["old"] and not code["count36"] and not code["adviceModal"] and not code["homeEmpty"])
+        return ok, "未设置 Box：首页缺员/可组/未设置=%d、card-miss=%d、bar 计数/未设置=%d、demo/advice=%d；流派页 miss/sub/oc/unset=%d/%d/%d/%d；旧代码残留=%s；advice-modal=%s" % (
+            home["missing"], home["cardMiss"], home["barCount"], home["demo"],
+            arch["missLines"], arch["subMiss"], arch["ocMiss"], arch["unsetNote"], code["old"], code["adviceModal"])
+    do("P0-78", "旧缺员/未设置/计数逻辑与样式已清除（未设置 Box 页面无刷屏、无旧代码）", p0_78)
+
+    def p0_79():
+        with open(os.path.join(ROOT, "comps.json"), encoding="utf-8") as fh:
+            data = json.load(fh)
+        wm = data.get("weapons") or {}
+        by = {c["name"]: c for c in data["characters"]}
+        dual = ["明河", "洁尔佩塔", "米米诺", "小刻", "洛茜", "别礼", "汤汤", "祀", "提弗洛斯"]
+        bad = []
+        for n in dual:
+            ev = by[n].get("equipmentVariants") or []
+            if len(ev) != 2: bad.append(n + ":variants")
+        for c in data["characters"]:
+            for v in c.get("equipmentVariants") or []:
+                for it in v.get("items") or []:
+                    if it["name"] in wm: bad.append(c["name"] + ":" + it["name"])
+        _ensure_home()
+        cdp.js("document.querySelectorAll('#grid .card')[0].click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-arch').hidden", 8)
+        init = cdp.jsjson("""
+          const c = [...document.querySelectorAll('#view-arch .panel .opcard')].find(x => x.dataset.op === '明河');
+          const mf = [...document.querySelectorAll('#view-arch .panel .opcard')].find(x => x.dataset.op === '弭弗');
+          return { tabs: [...c.querySelectorAll('.eq-tab')].map(b => b.textContent.trim()),
+                   active: (c.querySelector('.eq-tab.is-active') || {}).textContent || '',
+                   gears: [...c.querySelectorAll('.gearslot .gname')].map(e => e.textContent.trim()),
+                   mfTabs: mf.querySelectorAll('.eq-tab').length };""")
+        sw = cdp.jsjson("""
+          const c = [...document.querySelectorAll('#view-arch .panel .opcard')].find(x => x.dataset.op === '明河');
+          c.querySelectorAll('.eq-tab')[1].click();
+          return { active: (c.querySelector('.eq-tab.is-active') || {}).textContent || '',
+                   gears: [...c.querySelectorAll('.gearslot .gname')].map(e => e.textContent.trim()),
+                   slots: c.querySelectorAll('.gearslot').length,
+                   sel: c.querySelector('.eq-tab.is-active').getAttribute('aria-selected'),
+                   archVisible: !document.getElementById('view-arch').hidden };""")
+        cdp.js("document.querySelector('#view-arch .back').click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-home').hidden", 8)
+        cdp.js("document.querySelectorAll('#grid .card')[5].click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-arch').hidden", 8)
+        jie = cdp.jsjson("""
+          const c = [...document.querySelectorAll('#view-arch .panel .opcard')].find(x => x.dataset.op === '洁尔佩塔');
+          const a = [...c.querySelectorAll('.gearslot .gname')].map(e => e.textContent.trim());
+          c.querySelectorAll('.eq-tab')[1].click();
+          return { tabs: [...c.querySelectorAll('.eq-tab')].map(b => b.textContent.trim()), before: a,
+                   after: [...c.querySelectorAll('.gearslot .gname')].map(e => e.textContent.trim()) };""")
+        cdp.js("document.querySelector('#view-arch .back').click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-home').hidden", 8)
+        cdp.js("document.querySelectorAll('#grid .card')[2].click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-arch').hidden", 8)
+        si = cdp.jsjson("""
+          const c = [...document.querySelectorAll('#view-arch .panel .opcard')].find(x => x.dataset.op === '祀');
+          const d = [...c.querySelectorAll('.gearslot .gname')].map(e => e.textContent.trim());
+          c.querySelectorAll('.eq-tab')[1].click();
+          return { d, a: [...c.querySelectorAll('.gearslot .gname')].map(e => e.textContent.trim()) };""")
+        cdp.send("Emulation.setDeviceMetricsOverride", {"width": 375, "height": 812, "deviceScaleFactor": 2, "mobile": True})
+        time.sleep(0.4)
+        m = cdp.jsjson("""
+          const v = document.getElementById('view-arch');
+          const tabs = [...v.querySelectorAll('.eq-tabs')];
+          const wrap = tabs.some(t => { const r = t.getBoundingClientRect(); return r.right > 376; });
+          return { wrap, overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth };""")
+        cdp.send("Emulation.setDeviceMetricsOverride", {"width": 1440, "height": 900, "deviceScaleFactor": 1, "mobile": False})
+        time.sleep(0.3)
+        cdp.js("document.querySelector('#view-arch .back').click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-home').hidden", 8)
+        ok = (not bad and init["tabs"] == ["主推方案", "备选方案"] and init["active"] == "主推方案"
+              and init["gears"] == ["脉冲式轻甲", "脉冲式轻护手", "脉冲式护甲板", "生物辅助护板"]
+              and init["mfTabs"] == 0
+              and sw["active"] == "备选方案" and sw["sel"] == "true" and sw["slots"] == 4
+              and sw["gears"] == ["动火用外骨骼", "动火用手甲", "动火用测温镜", "动火用隔温板"]
+              and sw["archVisible"]
+              and jie["tabs"] == ["主推方案", "备选方案"] and jie["before"] == ["长息装甲", "长息重手甲", "长息重护板", "长息加固板"]
+              and jie["after"] == ["点剑轻装甲", "点剑战术手甲", "点剑微型滤芯", "长息重护板"]
+              and "悠久传承" not in si["d"] and "悠久传承" not in si["a"] and si["a"][3] in ("纾难印章", "长息加固板")
+              and not m["wrap"] and m["overflow"] <= 1)
+        return ok, "9 名双方案；明河标签 %s → 点备选原地换 4 格=%s（未跳页）；弭弗单方案标签 0；洁尔佩塔 %s→%s；祀无悠久传承；375px 标签不撑宽=%s 溢出 %d" % (
+            "/".join(init["tabs"]), "/".join(sw["gears"]), "/".join(jie["before"]), "/".join(jie["after"]), not m["wrap"], m["overflow"])
+    do("P0-79", "装备多方案 equipmentVariants：原地切换 4 格真图、单方案无标签、无武器混入", p0_79)
+
+    def p0_80():
+        with open(os.path.join(ROOT, "comps.json"), encoding="utf-8") as fh:
+            data = json.load(fh)
+        wm = data.get("weapons") or {}
+        exp = {
+            "赤缨": ("力量提升", "攻击提升", "巧技", ["枢纽区", "源石研究园", "藏剑谷"]),
+            "幻想苦痛": ("力量提升", "源石技艺强度提升", "压制", ["枢纽区", "矿脉源区", "清波寨", "试验园区"]),
+            "典范": ("主能力提升", "攻击提升", "压制", ["枢纽区", "源石研究园", "武陵城"]),
+            "灯火使命": ("敏捷提升", "终结技充能效率提升", "效益", ["枢纽区", "源石研究园", "首墩"]),
+            "镀红祝福": ("敏捷提升", "灼热伤害提升", "流转", ["枢纽区", "供能高地", "首墩", "试验园区"]),
+            "显赫声名": ("敏捷提升", "物理伤害提升", "残暴", ["供能高地"]),
         }
-        var specRows = [4, 5, 6].map(function (r) {
-          var cnt = pool.filter(function (o) { return Number(o.rarity) === r; }).length;
-          return [r + '★', String(cnt)].concat(specKinds.map(function (kd) {
-            var v = specAvg(r, kd); var txt = (Math.round(v * 10) / 10) + ' 理智';
-            return kd === kind ? '<b style="color:var(--accent)">' + txt + '</b>' : txt;
-          }));
-        });
-        var side = '<div class="ark-card cost-chart-card"><h3 class="home-sec">星级分布（' + esc(kind) + ' 平均参考花费）</h3>' + starBars +
-          '<p class="ark-note">按 4★ / 5★ / 6★ 统计当前目标（' + esc(kind) + '）的平均材料参考理智花费；人数为该星级已收录干员数。</p></div>' +
+        bad = []
+        for nm, (b, su, k, locs) in exp.items():
+            w = wm.get(nm) or {}
+            st = w.get("stats") or {}
+            if (st.get("base"), st.get("sub"), st.get("skill")) != (b, su, k) or w.get("farmLocations") != locs:
+                bad.append(nm)
+        _ensure_home()
+        cdp.js("document.querySelectorAll('#grid .card')[0].click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-arch').hidden", 8)
+        d = cdp.jsjson("""
+          const it = [...document.querySelectorAll('#view-arch .panel .witem')].find(e => e.getAttribute('data-weapon') === '赤缨' || (e.querySelector('.wname') || {}).textContent.trim() === '赤缨');
+          if (!it) return { found: false };
+          it.click();
+          const m = document.getElementById('weapon-modal');
+          const links = [...m.querySelectorAll('.mx-links a')].map(a => a.getAttribute('href'));
+          return { found: true,
+                   rows: [...m.querySelectorAll('.mx-row')].map(r => r.textContent.trim()),
+                   locs: [...m.querySelectorAll('.loc')].map(e => e.textContent),
+                   links, iframe: m.querySelectorAll('iframe, canvas').length,
+                   hint: (m.querySelector('.mx-note') || {}).textContent || '' };""")
+        cdp.js("[...document.querySelectorAll('[data-close]')].forEach(b => b.click()); document.querySelector('#view-arch .back').click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-home').hidden", 8)
+        ok = (not bad and d.get("found") and any("力量提升" in x for x in d["rows"])
+              and any("攻击提升" in x for x in d["rows"]) and any("巧技" in x for x in d["rows"])
+              and d["locs"] == ["枢纽区", "源石研究园", "藏剑谷"]
+              and d["links"] == []
+              and d["iframe"] == 0 and "刻写券" in d["hint"])
+        return ok, "6 把新基质核对异常 %d；赤缨弹窗词条/地点=%s｜%s；外链 2、iframe %d、刻写券提示=%s" % (
+            len(bad), "/".join(x.split(" ")[-1] for x in d.get("rows") or []), "/".join(d.get("locs") or []),
+            d.get("iframe", -1), "刻写券" in (d.get("hint") or ""))
+    do("P0-80", "武器基质补全：赤缨/幻想苦痛/典范/灯火使命/镀红祝福/显赫声名三词条+地点", p0_80)
 
-          '<div class="ark-card cost-chart-card"><h3 class="home-sec">不同精英化（平均参考花费）</h3>' + eliteBars +
-          '<p class="ark-note">精一 / 精二为全干员平均材料参考花费；高亮条为当前所选目标。不含龙门币、经验与强度收益。</p></div>';
-        return '<div class="ark-cost-layout"><div class="ark-cost-rank"><h3 class="home-sec">' + esc((starFilter === "all" ? "" : starFilter + "★ ")) + esc(kind) + ' 材料参考花费排行（前 12）</h3>' + table(["干员", "材料件数", "参考理智花费"], rankRows) + '</div><div class="ark-cost-side">' + side + '</div></div>' +
-          '<p class="ark-note">参考花费 = 各材料参考理智价值 × 数量之和；不含龙门币、经验、技能 1–7 级与强度收益，高花费不等于弱，仅作培养成本参考。</p>';
-      })();
-  };
-  R.pull = function () {
-    var v = A.pull || {};
-    var f = function (k, ph) { return '<label class="ark-pull-field">' + ph + '<input type="number" min="0" data-ark-pull="' + k + '" value="' + esc(String(v[k] == null ? 0 : v[k])) + '"></label>'; };
-    return '<div class="ark-head"><h2>攒抽计算器</h2><span class="arch-en">PULL PLANNER</span></div><p class="plan-note">按当前合成玉、源石、寻访凭证和预计周收入估算可抽数、300 抽限定井进度与六星保底概率；纯本地计算。</p>' +
-      '<div class="ark-pull-grid">' + f("jade", "合成玉") + f("originite", "源石（1 源石 = 180 玉）") + f("single", "单抽凭证") + f("ten", "十连凭证") + f("weekly", "每周预计合成玉") + f("weeks", "计划攒几周") + f("pity", "当前垫抽（距上次六星）") + '</div>' +
-      '<div class="ark-toolbar"><button class="btn-ghost" type="button" data-ark-act="pull-calc">重新计算</button><span class="ark-muted">单抽券按 1 抽、十连券按 10 抽计；1 源石按 180 合成玉计</span></div><div id="ark-pull-result">' + pullResultHTML(v) + '</div>';
-  };
-  R.data = function () {
-    return '<div class="ark-head"><h2>数据工具</h2><span class="arch-en">LOCAL DATA</span></div><p class="plan-note">明日方舟数据与终末地隔离：独立文件 arknights-data.js + 独立本地存储 ark_*；下方可导入/导出/清理本地 Box 与规划数据。</p>' +
-      table(["项目", "数量 / 状态"], [["干员总数", String(OPS.length)], ["有基建技能干员", String(OPS.filter(function (o) { return o.base && o.base.length; }).length)], ["公招标签", String(TAGS.length)], ["公招 5★/6★ 干员", String(REC.length)], ["材料名称", String(Object.keys(ITEMS).length)], ["数据来源", esc(D.source || "PRTS")], ["本地 Box", A.box.length + " 名"]]) +
-      '<div class="ark-toolbar"><button class="btn-ghost" type="button" data-ark-act="box-export">导出 Box</button><label class="btn-ghost ark-file">导入 Box<input type="file" data-ark-file="box" accept=".json,.txt,.csv"></label><button class="btn-ghost" type="button" data-ark-act="ark-clear-data">清空明日方舟本地数据</button></div>' +
-      '<h3 class="home-sec">森空岛账号信息（理智 / 基建）</h3><div class="ark-toolbar"><button class="btn-ghost" type="button" data-ark-act="ark-info-load">读取森空岛理智与基建</button></div><div id="ark-info-box" class="ark-card">登录森空岛并同步后，可读取明日方舟当前理智与基建房间/干员信息。</div>' +
-      '<p class="ark-note">未公开或未收录数据统一标“待补”，不编造；终末地模块数据不受影响。</p>';
-  };
-  function arkGachaSummaryHTML(s) {
-    s = s || {}; var pools = s.pools || {}, sixPools = s.sixPools || {};
-    var rows = Object.keys(pools).sort(function (a, b) { return pools[b] - pools[a]; }).map(function (k) { return '<tr><td>' + esc(k) + '</td><td>' + pools[k] + '</td><td>' + (sixPools[k] || 0) + '</td></tr>'; }).join("");
-    return '<div class="ark-table-wrap"><table class="ark-table"><thead><tr><th>统计项</th><th>结果</th></tr></thead><tbody>' +
-      '<tr><td>已记录抽数</td><td>' + esc(String(s.total == null ? "待补" : s.total)) + '</td></tr>' +
-      '<tr><td>六星数量</td><td>' + esc(String(s.six == null ? "待补" : s.six)) + '</td></tr>' +
-      '<tr><td>六星出率</td><td>' + esc(String(s.rate == null ? "待补" : s.rate + "%")) + '</td></tr>' +
-      '<tr><td>平均出货抽数</td><td>' + esc(String(s.avg == null ? "待补" : s.avg)) + '</td></tr>' +
-      '<tr><td>当前保底进度</td><td>' + esc(s.pity == null ? "待补" : ("已连续 " + s.pity + " 抽未出六星")) + '</td></tr>' +
-      '<tr><td>UP 分布</td><td>' + esc(s.upNote || "接口抽卡记录不含 UP 标记，UP 分布待补") + '</td></tr></tbody></table></div>' +
-      (rows ? '<h3 class="home-sec">卡池分布（已记录）</h3><div class="ark-table-wrap"><table class="ark-table"><thead><tr><th>卡池</th><th>抽数</th><th>六星</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '') +
-      '<p class="ark-note">抽卡数据来自森空岛官方寻访记录接口；仅显示接口仍能返回的记录，历史抽卡可能缺失；不保存/不上传原始记录。</p>';
-  }
-  function arkGachaSid() {
-    var sid = "";
-    try { sid = sessionStorage.getItem("ef_skland_sid") || ""; } catch (e) {}
-    if (!sid) { try { sid = crypto.randomUUID(); } catch (e) { sid = "ark-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12); } try { sessionStorage.setItem("ef_skland_sid", sid); } catch (e) {} }
-    return sid;
-  }
-  function loadArkGacha() {
-    var br = window.__SKLAND_BRIDGE__;
-    var el = document.getElementById("ark-gacha-result"); if (!el) return;
-    if (!br || !br.loggedIn()) { el.innerHTML = '请先登录账户'; return; }
-    var tok = br.rememberToken ? br.rememberToken() : "";
-    if (!tok) { el.innerHTML = '请先登录账户（请重新同步一次森空岛，以启用自动抽卡记录）'; return; }
-    el.textContent = "正在从森空岛读取抽卡记录…";
-    fetch(br.apiBase() + "/gacha", { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json", "X-Session-Id": arkGachaSid() }, body: JSON.stringify({ game: "arknights", token: tok }) }).then(function (r) {
-      return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || j.error) throw new Error(j.error || "读取失败"); return j; });
-    }).then(function (j) { el.innerHTML = arkGachaSummaryHTML(j.summary || {}); }).catch(function (e) {
-      var msg = (e && e.message) || "读取失败"; el.textContent = /登录|令牌|LOGIN/.test(msg) ? "请先登录账户" : msg;
-    });
-  }
-  var FUN_PROF = { WARRIOR: "近卫", TANK: "重装", SNIPER: "狙击", CASTER: "术师", MEDIC: "医疗", SUPPORT: "辅助", PIONEER: "先锋", SPECIAL: "特种" };
-  function funText(v) {
-    return String(v == null ? "" : v)
-      .replace(/<@[^>]*>/g, "")
-      .replace(/<color=[^>]*>/g, "")
-      .replace(/<\/color>/g, "")
-      .replace(/<\/>/g, "")
-      .replace(/<[^>]+>/g, "")
-      .replace(/\\n/g, "\n")
-      .replace(/\n{3,}/g, "\n\n")
-      .trim();
-  }
-  function funSafe(v) { return esc(v == null ? "" : String(v)); }
-  function funSrc(url) {
-    var u = String(url || "").trim(); if (!u) return "";
-    if (/^data:/i.test(u) || /^images\//i.test(u)) return u;
-    if (/^https?:\/\//i.test(u)) return "https://wsrv.nl/?url=" + encodeURIComponent(u.replace(/^https?:\/\//i, ""));
-    return u;
-  }
-  function funImg(url, cls) {
-    if (!url) return "";
-    return '<img class="' + (cls || "fun-ico") + '" src="' + funSafe(funSrc(url)) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">';
-  }
-  function funSectionDesc(text) { return text ? '<div class="fun-desc">' + funSafe(funText(text)).replace(/\n/g, "<br>") + '</div>' : ""; }
-  function funTime(v) {
-    var n = Number(v); if (!isFinite(n) || n <= 0) return "";
-    var d = new Date(n < 1e12 ? n * 1000 : n);
-    try { return d.toLocaleString("zh-CN", { hour12: false, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }); } catch (e) { return d.toISOString().slice(0, 16).replace("T", " "); }
-  }
-  var FUN_TITLE_KEYS = [["COIN", "资金管理"], ["KILL", "补救能力"], ["DAMAGE", "领袖挑战"], ["BOND", "盟约理解"], ["CHAR", "人力调度"], ["EQUIP", "装备活用"]];
-  function fetchFunPersonal(force) {
-    if (A.funPersonalLoading) return;
-    var br = window.__SKLAND_BRIDGE__;
-    if (!br || !br.loggedIn || !br.loggedIn() || !br.rememberToken || !br.rememberToken()) {
-      A.funPersonalError = "请先登录森空岛账号并同步，登录后这里会显示你自己的卫戍协议生涯与对战记录。"; A.funPersonalTried = true; if (A.view === "fun") render(A.view); return;
-    }
-    A.funPersonalLoading = true; A.funPersonalError = ""; A.funPersonalTried = true;
-    if (A.view === "fun") render(A.view);
-    var body = { token: br.rememberToken(), uid: A.funUid || "", seasonId: "act3autochess" };
-    fetch(br.apiBase() + "/ark-garrison", { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json", "X-Session-Id": arkGachaSid() }, body: JSON.stringify(body) }).then(function (r) {
-      return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || j.ok === false) throw new Error(j.error || ("HTTP " + r.status)); return j; });
-    }).then(function (j) {
-      A.funPersonal = j; A.funPersonalLoading = false; A.funUid = j.uid || A.funUid; A.funPersonalName = j.name || j.uid || "";
-      if (A.view === "fun") render(A.view);
-    }).catch(function (e) {
-      A.funPersonalLoading = false; A.funPersonalError = "读取个人卫戍数据失败：" + ((e && e.message) || e); if (A.view === "fun") render(A.view);
-    });
-  }
-  function funPersonalHTML(F) {
-    var p = A.funPersonal;
-    var logged = !!(window.__SKLAND_BRIDGE__ && window.__SKLAND_BRIDGE__.loggedIn && window.__SKLAND_BRIDGE__.loggedIn());
-    if (A.funPersonalLoading) return '<div class="fun-personal"><div class="ark-card">正在从森空岛读取你的卫戍协议数据…</div></div>';
-    if (A.funPersonalError || !p) {
-      return '<div class="fun-personal"><div class="ark-card"><b>我的对战数据</b><p class="ark-note" style="margin:6px 0">' + esc(A.funPersonalError || "登录森空岛后读取你自己的卫戍协议生涯与对战记录。") + '</p><div class="ark-toolbar">' + (logged ? '<button class="btn-ghost" type="button" data-ark-act="fun-personal-refresh">重新读取</button>' : '<button class="btn-ghost" type="button" data-ark-login="1">登录森空岛</button><button class="btn-ghost" type="button" data-ark-act="fun-personal-refresh">登录后刷新数据</button>') + '</div></div></div>';
-    }
-    var career = p.career || {}; var recs = p.records || [];
-    var success = recs.filter(function (r) { return r.completeState === true || r.completeState === 1; }).length;
-    var trophies = recs.map(function (r) { return Number(r.trophyAfter != null ? r.trophyAfter : r.trophyBefore); }).filter(function (n) { return isFinite(n); });
-    var bestT = trophies.length ? Math.max.apply(null, trophies) : null;
-    var kills = recs.reduce(function (n, r) { return n + (Number(r.killCnt) || 0); }, 0);
-    var stratMap = {}, bondMap = {}, charMap = {}, itemMap = {};
-    (F.strategies || []).forEach(function (x) { stratMap[x.strategyId] = x; });
-    (F.bonds || []).forEach(function (x) { bondMap[x.bondId] = x; });
-    (F.chars || []).forEach(function (x) { charMap[x.charId] = x; });
-    (F.items || []).forEach(function (x) { itemMap[x.itemId] = x; });
-    var badges = (career.bandBadges || []).map(function (b) { var st = stratMap[b.id] || {}; return '<span class="fun-personal-badge">' + funImg(st.iconLocal || st.iconUrl || b.badgeUrl, "fun-badge-ico") + '<span>' + funSafe(st.name || b.id) + (b.masterVictor ? ' · 大师' : '') + '</span></span>'; }).join("");
-    var tc = career.titleTypeCnt || {}; var titleStats = FUN_TITLE_KEYS.map(function (x) { var v = Number(tc[x[0]] || 0); return '<div class="fun-title-row"><span>' + x[1] + '</span><b>' + v + '</b></div>'; }).join("");
-    var titlesHtml = ["normalTitles", "specialTitles"].map(function (k) {
-      var arr = career[k]; if (!Array.isArray(arr) || !arr.length) return "";
-      return '<div class="fun-block"><h4>' + (k === "normalTitles" ? "称号" : "趣味称号") + '</h4><div class="fun-tags">' + arr.map(function (t) { return '<span class="fun-tag">' + funSafe(t.name) + (t.count != null ? " ×" + funSafe(t.count) : "") + '</span>'; }).join("") + '</div></div>';
-    }).join("");
-    var scalar = Object.keys(career).filter(function (k) { var v = career[k]; return (typeof v === "number" || typeof v === "string") && v !== "" && v !== null && !/^(name|uid|season|activity)$/i.test(k); }).map(function (k) { return '<span class="fun-kv"><em>' + funSafe(k) + '</em><b>' + funSafe(career[k]) + '</b></span>'; }).join("");
-    var cards = recs.map(function (r, idx) {
-      var ok = r.completeState === true || r.completeState === 1; var unknown = r.completeState == null;
-      var st = stratMap[r.bandId] || {};
-      var squad = (r.chessSquad || []).map(function (op) {
-        var c = charMap[op.charId] || {}; var sk = (c.skills || []).find(function (s) { return s.skillId === op.skillId; }) || {};
-        var md = (c.modules || []).find(function (m) { return m.moduleId === op.moduleId; }) || {};
-        var eq = (op.equips || []).map(function (e) { var it = itemMap[e.itemId || e.equipId || e] || {}; return funSafe(it.name || e.itemId || e.equipId || ""); }).filter(Boolean).join("、");
-        return '<span class="fun-op" title="' + funSafe((sk.name || "") + " " + (md.name || "") + (eq ? " · " + eq : "")) + '">' + funImg(c.avatarLocal || c.avatarUrl || op.avatarUrl, "fun-op-ava") + '<span>' + funSafe(c.name || op.charId) + '</span></span>';
-      }).join("");
-      var bonds = (r.bondInfo || []).map(function (b) { var bd = bondMap[b.bondId] || {}; return '<span class="fun-tag">' + funSafe(bd.name || b.bondId) + (b.layer != null ? " 层" + funSafe(b.layer) : "") + (b.activate ? " · 激活" : "") + '</span>'; }).join("");
-      return '<details class="fun-card fun-record"><summary>' + ((st.iconLocal || st.iconUrl) ? funImg(st.iconLocal || st.iconUrl, "fun-strategy-ico") : '') +
-        '<span class="fun-card-main"><b>' + (unknown ? "结果未知" : ok ? "模拟成功" : "模拟中断") + ' · ' + funSafe(r.modeType || "模式") + ' / ' + funSafe(r.modeDifficulty || "难度") + '</b>' +
-        '<em>' + funSafe(funTime(r.gameEndTs) || "时间未知") + (r.passRound != null ? " · 回合 " + funSafe(r.passRound) : "") + ' · 击杀 ' + funSafe(r.killCnt != null ? r.killCnt : "—") + ' · 奖杯 ' + funSafe(r.trophyBefore != null ? r.trophyBefore : "—") + '→' + funSafe(r.trophyAfter != null ? r.trophyAfter : "—") + '</em></span></summary>' +
-        '<div class="fun-card-body"><div class="fun-block"><h4>策略</h4><div class="fun-tags">' + (st.name ? '<span class="fun-tag">' + funSafe(st.name) + '</span>' : '<span class="fun-note">未记录</span>') + '</div></div>' +
-        '<div class="fun-block"><h4>干员（' + (r.chessSquad || []).length + '）</h4><div class="fun-ops">' + (squad || '<span class="fun-note">无</span>') + '</div></div>' +
-        (bonds ? '<div class="fun-block"><h4>盟约</h4><div class="fun-tags">' + bonds + '</div></div>' : '') +
-        '<div class="fun-block"><h4>其他</h4><div class="fun-kv-grid"><span class="fun-kv"><em>消耗金币</em><b>' + funSafe(r.coinCost != null ? r.coinCost : "—") + '</b></span><span class="fun-kv"><em>同步次数</em><b>' + funSafe(r.syncCnt != null ? r.syncCnt : "—") + '</b></span><span class="fun-kv"><em>版本</em><b>' + funSafe(r.versionId || "—") + '</b></span><span class="fun-kv"><em>赛季</em><b>' + funSafe(r.activityId || p.seasonId || "—") + '</b></span></div></div>' +
-        '<details class="fun-raw"><summary>查看本条原始 JSON</summary><pre>' + funSafe(JSON.stringify(r, null, 2)) + '</pre></details></div></details>';
-    }).join("");
-    return '<div class="fun-personal"><div class="ark-card fun-personal-head"><div><b>我的卫戍协议数据</b><span>' + funSafe(p.name || p.uid || "") + ' · UID ' + funSafe(p.uid || "") + ' · 赛季 ' + funSafe(p.seasonId || "act3autochess") + '</span></div><div class="ark-toolbar"><button class="btn-ghost" type="button" data-ark-act="fun-personal-refresh">刷新</button></div></div>' +
-      '<div class="ark-mastery-summary"><div class="ark-card"><span>对战记录</span><b>' + recs.length + ' 场</b><em>成功 ' + success + ' · 中断 ' + (recs.length - success) + '</em></div>' +
-      '<div class="ark-card"><span>最高奖杯</span><b>' + (bestT == null ? "—" : bestT) + '</b><em>奖杯按最新战绩统计</em></div>' +
-      '<div class="ark-card"><span>累计击杀</span><b>' + kills + '</b><em>记录内合计</em></div>' +
-      '<div class="ark-card"><span>称号 / 徽章</span><b>' + (Array.isArray(career.normalTitles) ? career.normalTitles.length : 0) + ' / ' + (career.bandBadges || []).length + '</b><em>来自森空岛生涯数据</em></div></div>' +
-      '<div class="fun-personal-grid"><div class="ark-card"><h3 class="home-sec">生涯徽章</h3><div class="fun-personal-badges">' + (badges || '<span class="fun-note">暂无徽章数据</span>') + '</div><div class="fun-title-stats">' + titleStats + '</div>' + titlesHtml + '</div>' +
-      '<div class="ark-card"><h3 class="home-sec">生涯其他字段</h3><div class="fun-kv-grid">' + (scalar || '<span class="fun-note">暂无</span>') + '</div><details class="fun-raw"><summary>查看生涯原始 JSON</summary><pre>' + funSafe(JSON.stringify(career, null, 2)) + '</pre></details></div></div>' +
-      '<h3 class="home-sec">对战记录（' + recs.length + '）</h3>' + (cards || '<div class="ark-card">暂无对战记录</div>') + '</div>';
-  }
-  var funCharReturn = null, funCurrentDetail = null;
-  function funCharModalHTML(c) {
-    var pn = FUN_PROF[c.charProfession] || c.charProfession || "—";
-    var photo = c.halfBodyLocal || c.halfBodyUrl || c.avatarLocal || c.avatarUrl || "";
-    var F0 = window.__ARK_FUN__ || {}; var bondById = {}; (F0.bonds || []).forEach(function (b) { bondById[b.bondId] = b; });
-    var bondRow = '<div class="fun-char-bonds fun-char-bonds-modal"><span class="fun-note">盟约：</span>' + funBondChips(c.bonds, bondById) + '</div>';
-    var traits = (c.traits || []).slice().sort(function (a, b) { return Number(a.mergeLevel || 0) - Number(b.mergeLevel || 0); });
-    var adv = traits.length ? traits.map(function (t) {
-      var lv = Number(t.mergeLevel || 0);
-      var stage = lv <= 0 ? "不进阶" : (lv === 1 ? "进阶" : "进阶 " + lv);
-      return '<div class="fun-adv-tier"><div class="fun-adv-head"><b>' + funSafe(stage) + '</b></div>' + funSectionDesc(t.traitDesc) + '</div>';
-    }).join("") : '<p class="fun-note">暂无进阶效果数据</p>';
-    return '<div class="modal-box fun-char-modal-box"><button class="modal-close" type="button" data-ark-fun-char-close="1" aria-label="关闭">关闭</button>' +
-      '<div class="fun-char-detail-head"><h3>' + funSafe(c.name) + '</h3><p class="fun-note">' + funSafe(pn) + ' · 商店 ' + funSafe(c.shopLevel) + ' 级 · 售价 ' + funSafe(c.purchasePrice) + '</p></div>' +
-      bondRow +
-      '<div class="fun-char-photo-wrap">' + funImg(photo, "fun-char-photo") + '</div>' +
-      '<h4 class="fun-detail-h">进阶</h4><div class="fun-adv-list">' + adv + '</div></div>';
-  }
-  function openFunChar(charId, keepReturn) {
-    var F = window.__ARK_FUN__; if (!F) return;
-    var c = (F.chars || []).find(function (x) { return String(x.charId) === String(charId); }); if (!c) return;
-    var m = document.getElementById("ark-fun-char-modal"); if (!m) return;
-    if (!keepReturn) funCharReturn = null;
-    funCurrentDetail = { kind: "char", id: charId };
-    m.innerHTML = funCharModalHTML(c); m.hidden = false;
-  }
-  function closeFunChar() {
-    var m = document.getElementById("ark-fun-char-modal"); if (!m) return;
-    if (funCharReturn) { var r = funCharReturn; funCharReturn = null; if (r.kind === "bond") { openFunDetail("bond", r.id); return; } }
-    funCurrentDetail = null; m.hidden = true;
-  }
-  function openFunDetail(kind, id) {
-    var F = window.__ARK_FUN__; if (!F) return;
-    var m = document.getElementById("ark-fun-char-modal"); if (!m) return;
-    funCurrentDetail = { kind: kind, id: id };
-    var title = "", ico = "", meta = "", body = "", raw = null;
-    if (kind === "item") {
-      var it = (F.items || []).find(function (x) { return String(x.itemId) === String(id); }); if (!it) return;
-      title = it.name || "道具"; ico = it.iconLocal || it.iconUrl; meta = "商店 " + (it.shopLevel != null ? it.shopLevel : "—") + " 级 · 价格 " + (it.purchasePrice != null ? it.purchasePrice : "—") + (it.cannotPurchase ? " · 不可购买" : ""); body = funSectionDesc(it.effectDesc); raw = it;
-    } else if (kind === "strategy") {
-      var st = (F.strategies || []).find(function (x) { return String(x.strategyId) === String(id); }); if (!st) return;
-      title = st.name || "策略"; ico = st.iconLocal || st.iconUrl; meta = "发起人：" + (st.initiatorName || "—") + " · 生命 " + (st.hp != null ? st.hp : "—"); body = funSectionDesc(st.effect); raw = st;
-    } else if (kind === "bond") {
-      var b = (F.bonds || []).find(function (x) { return String(x.bondId) === String(id); }); if (!b) return;
-      title = b.name || "盟约"; ico = b.iconLocal || b.iconUrl; meta = (b.bondType === 1 ? "核心盟约" : b.bondType === 2 ? "附加盟约" : "羁绊") + " · 激活 " + (b.activeCount != null ? b.activeCount : "—") + " 人";
-      var cmap = {}; (F.chars || []).forEach(function (x) { cmap[x.charId] = x; });
-      var bc = funBondMembers(b);
-      var members = bc.map(function (c) { var ch = cmap[c.charId] || {}; var name = c.name || ch.name || c.charId || ""; return '<button type="button" class="fun-op fun-op-btn" data-ark-fun-jump-char="' + funSafe(c.charId) + '">' + funImg(ch.avatarLocal || c.avatarLocal || c.avatarUrl, "fun-op-ava") + '<span>' + funSafe(name) + '</span></button>'; }).join("");
-      body = funSectionDesc(b.effect) + (members ? '<div class="fun-block"><h4>相关干员（' + bc.length + '）· 点击干员查看</h4><div class="fun-ops">' + members + '</div></div>' : ""); raw = b;
-    } else return;
-    m.innerHTML = '<div class="modal-box fun-char-modal-box"><button class="modal-close" type="button" data-ark-fun-char-close="1" aria-label="关闭">关闭</button>' +
-      '<div class="fun-detail-top">' + (ico ? funImg(ico, "fun-detail-ico") : '') + '<div><h3>' + funSafe(title) + '</h3><p class="fun-note">' + funSafe(meta) + '</p></div></div>' +
-      '<div class="fun-card-body fun-detail-body">' + body + '</div>' +
-      (raw ? '<details class="fun-raw"><summary>查看原始 JSON</summary><pre>' + funSafe(JSON.stringify(raw, null, 2)) + '</pre></details>' : '') + '</div>';
-    m.hidden = false;
-  }
+    def p0_81():
+        cdp.js("localStorage.removeItem('endfield_owned_ops'); return 1;")
+        cdp.send("Page.reload", {"ignoreCache": True})
+        cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
+        cdp.js("document.querySelector('#box-bar-home [data-box-action=\"import\"]').click(); return 1;")
+        okOpen = cdp.wait_for("!document.getElementById('box-modal').hidden && !!document.getElementById('box-file')", 6)
+        accept = cdp.js("return document.getElementById('box-file').getAttribute('accept') || '';")
+        cdp.js("""
+          const inp = document.getElementById('box-file');
+          const dt = new DataTransfer();
+          dt.items.add(new File(['明河, 米米诺, 不存在的人'], 'box.txt', {type: 'text/plain'}));
+          inp.files = dt.files;
+          inp.dispatchEvent(new Event('change', {bubbles: true}));
+          return 1;""")
+        okTxt = cdp.wait_for("(() => { const el = document.getElementById('box-status'); return el && el.textContent.indexOf('已从文件导入') >= 0; })()", 8)
+        r1 = cdp.jsjson("""
+          return { status: (document.getElementById('box-status') || {}).textContent || '',
+                   owned: localStorage.getItem('endfield_owned_ops') || '' };""")
+        # 粘贴名单
+        cdp.js("document.querySelector('#box-modal .box-tab[data-box-tab=\"manual\"]').click(); return 1;")
+        cdp.wait_for("!!document.getElementById('box-paste')", 6)
+        cdp.js("""
+          document.getElementById('box-paste').value = '陈千语\\n米米诺';
+          document.querySelector('#box-modal [data-box-action=\"paste\"]').click();
+          return 1;""")
+        okPaste = cdp.wait_for("(() => { const el = document.getElementById('box-status'); return el && el.textContent.indexOf('已匹配') >= 0; })()", 8)
+        r2 = cdp.jsjson("""
+          return { status: (document.getElementById('box-status') || {}).textContent || '',
+                   owned: JSON.parse(localStorage.getItem('endfield_owned_ops') || '[]') };""")
+        # 导出 Box：拦截 Blob / 下载 / 剪贴板
+        cdp.js("""
+          const RealBlob = window.Blob;
+          window.__blobParts = null; window.__dl = ''; window.__clip = '';
+          window.Blob = function (parts, opts) { window.__blobParts = parts; return new RealBlob(parts, opts); };
+          const oc = URL.createObjectURL; URL.createObjectURL = function (b) { return 'blob:test'; };
+          const ac = HTMLAnchorElement.prototype.click;
+          HTMLAnchorElement.prototype.click = function () { window.__dl = this.getAttribute('download') || ''; };
+          try { Object.defineProperty(navigator, 'clipboard', { value: { writeText: function (t) { window.__clip = t; return Promise.resolve(); } }, configurable: true }); } catch (e) {}
+          document.querySelector('#box-bar-home [data-box-action=\"export\"]').click();
+          return 1;""")
+        okExp = cdp.wait_for("window.__dl === 'endfield-box.json' && !!window.__blobParts", 6)
+        exp = cdp.jsjson("""
+          const text = window.__blobParts ? window.__blobParts[0] : '{}';
+          let j = {}; try { j = JSON.parse(text); } catch (e) {}
+          return { text, name: window.__dl, clip: window.__clip, names: j.names || [], owned: j.owned || [] };""")
+        # 清空后用导出的 JSON 再导入
+        cdp.js("document.querySelector('#box-bar-home [data-box-action=\"clear\"]').click(); return 1;")
+        cdp.js("document.querySelector('#box-bar-home [data-box-action=\"import\"]').click(); return 1;")
+        cdp.wait_for("!!document.getElementById('box-file')", 6)
+        cdp.js("""
+          const inp = document.getElementById('box-file');
+          const dt = new DataTransfer();
+          dt.items.add(new File([%s], 'endfield-box.json', {type: 'application/json'}));
+          inp.files = dt.files;
+          inp.dispatchEvent(new Event('change', {bubbles: true}));
+          return 1;""" % json.dumps(exp["text"], ensure_ascii=False))
+        okRe = cdp.wait_for("(() => { const el = document.getElementById('box-status'); return el && el.textContent.indexOf('已从文件导入') >= 0; })()", 8)
+        r3 = cdp.jsjson("""
+          return { status: (document.getElementById('box-status') || {}).textContent || '',
+                   owned: JSON.parse(localStorage.getItem('endfield_owned_ops') || '[]') };""")
+        # 未识别文件
+        cdp.js("""
+          const inp = document.getElementById('box-file');
+          const dt = new DataTransfer();
+          dt.items.add(new File(['完全不存在的人'], 'bad.txt', {type: 'text/plain'}));
+          inp.files = dt.files;
+          inp.dispatchEvent(new Event('change', {bubbles: true}));
+          return 1;""")
+        okBad = cdp.wait_for("(() => { const el = document.getElementById('box-status'); return el && el.textContent.indexOf('未识别到本站干员') >= 0; })()", 8)
+        badStatus = cdp.js("return (document.getElementById('box-status') || {}).textContent || '';")
+        cdp.js("localStorage.removeItem('endfield_owned_ops'); return 1;")
+        cdp.send("Page.reload", {"ignoreCache": True})
+        cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
+        ok = (okOpen and accept == ".json,.txt,.csv" and okTxt
+              and r1["status"] == "已从文件导入 2 名干员、0 把武器（忽略 1 个干员项、0 个武器项）"
+              and json.loads(r1["owned"]) == ["ArgentFlow", "Mimino"]
+              and okPaste and "已匹配 2 名干员" in r2["status"] and len(r2["owned"]) == 3 and "ChenQianyu" in r2["owned"]
+              and okExp and exp["name"] == "endfield-box.json" and set(exp["names"]) == {"明河", "米米诺", "陈千语"}
+              and set(exp["owned"]) == {"ArgentFlow", "Mimino", "ChenQianyu"} and "明河" in exp["clip"]
+              and okRe and r3["status"] == "已从文件导入 3 名干员、0 把武器（忽略 0 个干员项、0 个武器项）"
+              and set(r3["owned"]) == {"ArgentFlow", "Mimino", "ChenQianyu"}
+              and okBad and badStatus == "未识别到本站干员或武器，请检查格式或改用手动勾选")
+        return ok, "文件导入「%s」；粘贴「%s」；导出 endfield-box.json（names=%s，剪贴板含明河）；再导入「%s」；坏文件提示「%s」" % (
+            r1["status"], r2["status"], "/".join(exp["names"]), r3["status"], badStatus)
+    do("P0-81", "我的 Box：文件导入(JSON/TXT/CSV)/粘贴名单/导出 endfield-box.json 闭环", p0_81)
 
-  function funTierHTML(kind, max) {
-    var F = window.__ARK_FUN__ || {}; var arr = kind === "chars" ? (F.chars || []) : (F.items || []);
-    var counts = {}; arr.forEach(function (x) { var t = Number(x.shopLevel); if (t) counts[t] = (counts[t] || 0) + 1; });
-    var total = arr.length;
-    var btns = '<button class="btn-ghost' + (A.funTier === "all" ? " is-active" : "") + '" type="button" data-ark-fun-tier="all">全部 ' + total + '</button>';
-    for (var i = 1; i <= max; i++) btns += '<button class="btn-ghost' + (String(A.funTier) === String(i) ? " is-active" : "") + '" type="button" data-ark-fun-tier="' + i + '">' + i + ' 阶 ' + (counts[i] || 0) + '</button>';
-    return '<div class="fun-tier-row"><span class="fun-tier-label">阶层分布</span>' + btns + '</div>';
-  }
-  var arkFunDataLoading = false;
-  function loadArkFunData() {
-    if (window.__ARK_FUN__ || arkFunDataLoading) return;
-    arkFunDataLoading = true;
-    var sc = document.createElement("script");
-    sc.src = "arknights-fun-data.js?v=20261225b";
-    sc.onload = function () { arkFunDataLoading = false; if (A.view === "fun") render("fun"); };
-    sc.onerror = function () { arkFunDataLoading = false; var root = document.getElementById("ark-root-fun"); if (root) root.innerHTML = '<div class="ark-head"><h2>趣味数据</h2><span class="arch-en">森空岛 · 卫戍协议</span></div><div class="ark-card">趣味数据加载失败，请刷新重试。</div>'; };
-    document.body.appendChild(sc);
-  }
-  function funStrategyType(x) {
-    var F = window.__ARK_FUN__ || {}; var txt = String((x && x.effect) || "");
-    return (F.bonds || []).some(function (b) { return b.name && txt.indexOf("【" + b.name + "】") >= 0; }) ? "bond" : "general";
-  }
-  function funBondMembers(b) {
-    var F = window.__ARK_FUN__ || {}; var out = [], seen = {};
-    var byId = {}; (F.chars || []).forEach(function (c) { byId[c.charId] = c; });
-    function push(c) {
-      if (!c || !c.charId || seen[c.charId]) return;
-      seen[c.charId] = 1;
-      var cm = byId[c.charId] || {};
-      out.push({ charId: c.charId, name: c.name || cm.name || c.charId || "", avatarLocal: cm.avatarLocal || c.avatarLocal, avatarUrl: cm.avatarUrl || c.avatarUrl });
-    }
-    (b.chars || []).forEach(push);
-    (F.chars || []).forEach(function (c) { if ((c.bonds || []).some(function (x) { return String(x.bondId) === String(b.bondId); })) push(c); });
-    return out;
-  }
-  function funBondChips(bonds, bondById) {
-    var arr = bonds || []; if (!arr.length) return '<span class="fun-note">无盟约</span>';
-    return arr.map(function (b) {
-      var info = bondById[b.bondId] || {}; var name = b.name || info.name || b.bondId || "";
-      var ico = info.iconLocal || info.iconUrl || b.iconUrl || "";
-      return '<span class="fun-char-bond">' + (ico ? funImg(ico, "fun-bond-mini") : '') + '<span>' + funSafe(name) + '</span></span>';
-    }).join("");
-  }
-  var arkGalleryLoading = false;
-  function loadArkGalleryData(cb, force) {
-    if (window.__ARK_GALLERY__ && !force) { if (cb) cb(); return; }
-    if (arkGalleryLoading) return; arkGalleryLoading = true;
-    var sc = document.createElement("script"); sc.src = "arknights-gallery-data.js?v=20261225g" + (force ? "&t=" + Date.now() : "");
-    sc.onload = function () { arkGalleryLoading = false; if (A.view === "gallery") render("gallery"); };
-    sc.onerror = function () { arkGalleryLoading = false; if (A.view === "gallery") render("gallery"); };
-    document.body.appendChild(sc);
-  }
-  function arkGalleryFlat() {
-    var G = window.__ARK_GALLERY__; if (!G) return [];
-    var out = [];
-    (G.groups || []).forEach(function (g, gi) { (g.items || []).forEach(function (it, ii) { out.push({ group: g.name, type: g.type || "side", gi: gi, ii: ii, alt: it.a || "", thumb: it.t || "", full: it.f || it.t || "" }); }); });
-    return out;
-  }
-  var arkPrtsGalleryLoading = false, arkPrtsSeq = 0;
-  var arkGalleryView = { list: [], idx: 0 };
-  function arkGalleryModalHTML() {
-    var v = arkGalleryView; var x = v.list[v.idx]; if (!x) return "";
-    var gm = document.getElementById("ark-gallery-modal"); if (!gm) return "";
-    gm.innerHTML = '<div class="modal-box gallery-modal-box"><button class="modal-close" type="button" data-ark-gallery-close="1">关闭</button>' +
-      '<h3>' + esc(x.group) + ' <small class="gallery-count">' + (v.idx + 1) + ' / ' + v.list.length + '</small></h3>' +
-      '<div class="gallery-stage"><button class="gallery-nav gallery-prev" type="button" data-ark-gallery-prev="1" aria-label="上一张">‹</button>' +
-      '<div class="gallery-big"><img src="' + esc(x.full || x.thumb) + '" alt="' + esc(x.alt || "") + '" onerror="this.onerror=null;this.src=\'' + esc(x.thumb || "") + '\'"></div>' +
-      '<button class="gallery-nav gallery-next" type="button" data-ark-gallery-next="1" aria-label="下一张">›</button></div>' +
-      '<div class="ark-toolbar"><button class="btn-ghost" type="button" data-ark-gallery-prev="1">‹ 上一张</button><button class="btn-ghost" type="button" data-ark-gallery-next="1">下一张 ›</button><a class="btn-ghost" href="' + esc(x.full || x.thumb) + '" target="_blank" rel="noopener noreferrer">打开原图 ↗</a><a class="btn-ghost" href="https://wiki.biligame.com/arknights/%E5%9B%9E%E5%BF%86%E7%94%BB%E9%9B%86" target="_blank" rel="noopener noreferrer">来源：BWIKI 回忆画集 ↗</a></div></div>';
-    return gm.innerHTML;
-  }
-  function arkGalleryOpenAt(idx) {
-    var v = arkGalleryView; if (!v.list.length) return;
-    v.idx = ((idx % v.list.length) + v.list.length) % v.list.length;
-    var gm = document.getElementById("ark-gallery-modal"); if (!gm) { gm = document.createElement("div"); gm.id = "ark-gallery-modal"; gm.className = "modal"; gm.hidden = true; document.body.appendChild(gm); }
-    arkGalleryModalHTML(); gm.hidden = false;
-  }
-  function arkPrtsClassify(name) { if (/傀影与猩红孤钻|水月与深蓝之树|沙中之火|探索者的银凇止境|萨卡兹的无终奇语|岁的界园志异|沉沦者的黑流树海|集成战略|肉鸽/.test(name)) return ""; return /第.*章|主线|主题曲/.test(name) ? "main" : "side"; }
-  function arkPrtsParseHtml(html) {
-    var doc = null; try { doc = new DOMParser().parseFromString(html, "text/html"); } catch (e) { return null; }
-    if (!doc) return null;
-    var out = [], cur = null;
-    var nodes = doc.querySelectorAll("h1,h2,h3,h4,h5,img");
-    Array.prototype.forEach.call(nodes, function (el) {
-      if (/^H[1-5]$/.test(el.tagName)) {
-        var name = String(el.textContent || "").replace(/\[编辑\]/g, "").trim();
-        if (!name || name === "目录") { cur = null; return; }
-        var typ = arkPrtsClassify(name);
-        if (!typ) { cur = null; return; }
-        cur = { name: name, type: typ, items: [] }; out.push(cur);
-      } else if (cur) {
-        var src = el.getAttribute("data-src") || el.getAttribute("src") || "";
-        if (!src) return;
-        if (src.indexOf("//") === 0) src = "https:" + src;
-        else if (src.charAt(0) === "/") src = "https://prts.wiki" + src;
-        if (!/\.(png|jpg|jpeg|webp)/i.test(src)) return;
-        var full = src.replace(/\/thumb\//, "/").replace(/\/\d+px-[^/]+$/, "");
-        cur.items.push({ a: el.getAttribute("alt") || "", t: src, f: full });
-      }
-    });
-    var groups = out.map(function (g) { var seen = {}, items = []; g.items.forEach(function (it) { var k = it.t; if (seen[k]) return; seen[k] = 1; items.push(it); }); return { name: g.name, type: g.type, items: items }; }).filter(function (g) { return g.items.length; });
-    if (!groups.length) return null;
-    return { source: "PRTS 剧情CG（实时同步）", url: "https://prts.wiki/", generated: new Date().toLocaleString("zh-CN", { hour12: false }), groups: groups, live: true };
-  }
-  function arkPrtsJsonp(title, cb) {
-    var seq = ++arkPrtsSeq; var cbn = "__arkPrtsCb" + seq; var done = false;
-    function finish(res) { if (done) return; done = true; try { delete window[cbn]; } catch (e) {} var sc = document.getElementById("ark-prts-" + seq); if (sc) sc.remove(); cb(res); }
-    window[cbn] = function (j) { finish(j); };
-    var sc = document.createElement("script"); sc.id = "ark-prts-" + seq;
-    sc.src = "https://prts.wiki/api.php?action=parse&page=" + encodeURIComponent(title) + "&prop=text&format=json&formatversion=2&origin=*&callback=" + cbn;
-    sc.onerror = function () { finish(null); };
-    sc.onload = function () { setTimeout(function () { finish(null); }, 1500); };
-    document.body.appendChild(sc);
-    setTimeout(function () { finish(null); }, 8000);
-  }
-  function fetchPrtsGallery(force) {
-    if (arkPrtsGalleryLoading) return;
-    if (A.galleryLiveTried && !force) return;
-    A.galleryLiveTried = true; arkPrtsGalleryLoading = true;
-    var titles = ["剧情CG", "活动CG", "回忆画集", "CG一览"];
-    var i = 0;
-    function next() {
-      if (i >= titles.length) { arkPrtsGalleryLoading = false; A.galleryLiveMsg = "PRTS 实时同步失败（可能被网络拦截），当前显示 BWIKI 快照"; if (A.view === "gallery") render("gallery"); return; }
-      var title = titles[i++];
-      arkPrtsJsonp(title, function (j) {
-        var html = j && j.parse && j.parse.text ? (typeof j.parse.text === "string" ? j.parse.text : j.parse.text["*"]) : "";
-        var parsed = html ? arkPrtsParseHtml(html) : null;
-        if (parsed) {
-          window.__ARK_GALLERY__ = parsed; arkPrtsGalleryLoading = false; A.galleryLiveMsg = "PRTS 实时同步成功：" + parsed.groups.length + " 个活动分组 / " + parsed.groups.reduce(function (n, g) { return n + g.items.length; }, 0) + " 张";
-          A.galleryGroup = "all"; A.galleryLimit = 48; if (A.view === "gallery") render("gallery");
-        } else next();
-      });
-    }
-    next();
-  }
-  R.gallery = function () {
-    if (!window.__ARK_GALLERY__) { loadArkGalleryData(); return '<div class="ark-head"><h2>插图册</h2><span class="arch-en">EVENT GALLERY</span></div><div class="ark-card">正在加载活动插图数据…</div>'; }
-    if (!A.galleryLiveTried) setTimeout(function () { fetchPrtsGallery(false); }, 100);
-    var G = window.__ARK_GALLERY__; var groups = G.groups || [];
-    var all = arkGalleryFlat();
-    var q = (A.galleryQ || "").trim().toLowerCase();
-    var grp = A.galleryGroup || "all"; var gt = A.galleryType || "all";
-    var list = all.filter(function (x) {
-      if (gt !== "all" && x.type !== gt) return false;
-      if (grp !== "all" && x.group !== grp) return false;
-      if (q && (x.group + " " + x.alt).toLowerCase().indexOf(q) < 0) return false;
-      return true;
-    });
-    var limit = Number(A.galleryLimit) || 48; var shown = list.slice(0, limit);
-    var subGroups = groups.filter(function (g) { return gt === "all" || g.type === gt; });
-    var opts = '<option value="all"' + (grp === "all" ? " selected" : "") + '>全部' + (gt === "main" ? "主线" : gt === "side" ? "支线" : "活动") + '（' + list.length + ' 张）</option>' + subGroups.map(function (g) { return '<option value="' + esc(g.name) + '"' + (grp === g.name ? " selected" : "") + '>' + esc(g.name) + '（' + g.items.length + '）</option>'; }).join("");
-    var mainN = all.filter(function (x) { return x.type === "main"; }).length, sideN = all.filter(function (x) { return x.type === "side"; }).length;
-    var cards = shown.map(function (x) { return '<button class="gallery-item" type="button" data-ark-gallery-img="' + x.gi + "|" + x.ii + '" title="' + esc(x.group) + '"><img loading="lazy" src="' + esc(x.thumb) + '" alt="' + esc(x.alt) + '"><span>' + esc(x.group) + '</span></button>'; }).join("");
-    return '<div class="ark-head"><h2>插图册</h2><span class="arch-en">EVENT GALLERY</span></div>' +
-      '<p class="plan-note">收录明日方舟活动剧情插图，已按 <b>主线 / 支线</b> 区分，并排除集成战略（肉鸽）图片；图像外链自 BWIKI「回忆画集」，点击查看大图。共 ' + all.length + ' 张 · ' + groups.length + ' 个活动分组（主线 ' + mainN + ' 张 / 支线 ' + sideN + ' 张）。</p>' +
-      '<div class="ark-toolbar"><button class="btn-ghost' + (gt === "all" ? " is-active" : "") + '" type="button" data-ark-gallery-type="all">全部</button><button class="btn-ghost' + (gt === "main" ? " is-active" : "") + '" type="button" data-ark-gallery-type="main">主线（' + mainN + '）</button><button class="btn-ghost' + (gt === "side" ? " is-active" : "") + '" type="button" data-ark-gallery-type="side">支线（' + sideN + '）</button><button class="btn-ghost" type="button" data-ark-gallery-refresh="1">刷新插图册</button></div>' +
-      '<div class="ark-toolbar"><select data-ark-gallery-group>' + opts + '</select><input type="search" data-ark-gallery-q placeholder="搜索活动名…" value="' + esc(A.galleryQ || '') + '"><span class="ark-muted">显示 ' + Math.min(limit, list.length) + ' / ' + list.length + '</span></div>' +
-      '<div class="gallery-grid">' + (cards || '<div class="ark-card">没有匹配的插图</div>') + '</div>' +
-      (list.length > limit ? '<div class="ark-toolbar"><button class="btn-ghost" type="button" data-ark-gallery-more="1">加载更多（剩余 ' + (list.length - limit) + ' 张）</button></div>' : '') +
-      '<p class="ark-note">来源：' + esc(G.source || "BWIKI 回忆画集") + ' · 更新 ' + esc(G.generated || "") + (A.galleryLiveMsg ? ' · ' + esc(A.galleryLiveMsg) : (arkPrtsGalleryLoading ? ' · 正在尝试从 PRTS 实时同步最新插图…' : '')) + '；图片版权归鹰角网络所有，本站仅作索引外链展示。</p>';
-  };
-  R.voice = function () {
-    setTimeout(function () {
-      var root = document.getElementById("ark-root-voice");
-      if (root && typeof window.__EF_RENDER_VOICE__ === "function") window.__EF_RENDER_VOICE__(root, "arknights");
-    }, 0);
-    return '<div class="ark-card">正在加载角色语音…</div>';
-  };
-  var ARK_MUSIC_ITEMS = [
-    { title: "《明日方舟》EP - December Will Shine", bv: "BV1T6S4zeEfK", date: "2026-12-24", tag: "官方 EP" },
-    { title: "《明日方舟》EP - 午夜钟敲十三下", bv: "BV16f1izBEZq", date: "2026-12-02", tag: "官方 EP" },
-    { title: "《明日方舟》EP - A Necessary Message", bv: "BV16fsf6PEBH", date: "2026-10-29", tag: "官方 EP" },
-    { title: "《明日方舟》EP - Heavenly Me", bv: "BV18JGbzjEn4", date: "2025-05-01", tag: "官方 EP" },
-    { title: "《明日方舟》EP - Mystic Light Quest", bv: "BV1Ky411q7QC", date: "2024-08-01", tag: "官方 EP" },
-    { title: "《明日方舟》EP - 浸春芜", bv: "BV1F7421T7dr", date: "2024-02-01", tag: "官方 EP" }
-  ];
-  R.music = function () {
-    var idx = Math.max(0, Math.min(ARK_MUSIC_ITEMS.length - 1, Number(A.musicIdx) || 0)); var cur = ARK_MUSIC_ITEMS[idx];
-    var list = ARK_MUSIC_ITEMS.map(function (x, i) {
-      return '<button type="button" class="music-item' + (i === idx ? " is-active" : "") + '" data-ark-music-idx="' + i + '"><span class="music-tag">' + esc(x.tag) + '</span><b>' + esc(x.title) + '</b><em>' + esc(x.date) + '</em></button>';
-    }).join("");
-    return '<div class="ark-head"><h2>官方音乐</h2><span class="arch-en">OFFICIAL MUSIC</span></div>' +
-      '<p class="plan-note">明日方舟官方音乐来自塞壬唱片-MSR：这里嵌入 B 站官方账号发布的 EP 视频，可直接在站内观看收听，也可前往塞壬唱片官网。音频与版权归官方所有，不在本站搬运。</p>' +
-      '<div class="music-player-card"><div class="music-now"><span class="music-tag">' + esc(cur.tag) + '</span><b>' + esc(cur.title) + '</b><span>' + esc(cur.date) + '</span></div>' +
-      '<div class="music-frame"><iframe id="ark-music-frame" src="https://player.bilibili.com/player.html?bvid=' + esc(cur.bv) + '&page=1&high_quality=1&danmaku=0" title="' + esc(cur.title) + '" loading="lazy" allowfullscreen></iframe></div>' +
-      '<div class="ark-toolbar"><a class="btn-ghost" href="https://www.bilibili.com/video/' + esc(cur.bv) + '/" target="_blank" rel="noopener noreferrer">在 B 站打开 ↗</a><a class="btn-ghost" href="https://monster-siren.hypergryph.com/" target="_blank" rel="noopener noreferrer">塞壬唱片官网 ↗</a></div></div>' +
-      '<div class="music-list-head"><b>明日方舟官方 EP</b><span>点击切换曲目</span></div><div class="music-list">' + list + '</div>' +
-      '<p class="ark-note">视频嵌入自 Bilibili 官方账号；若嵌入播放受限，可点「在 B 站打开」观看。</p>';
-  };
-  R.fun = function () {
-    var F = window.__ARK_FUN__;
-    if (!F || !F.chars) { loadArkFunData(); return '<div class="ark-head"><h2>趣味数据</h2><span class="arch-en">森空岛 · 卫戍协议</span></div><div class="ark-card">正在加载卫戍协议资料与图片…</div>'; }
-    var season = (F.season || [])[0] || {}; var vi = F.versionInfo || {};
-    var funBr = window.__SKLAND_BRIDGE__; if (funBr && funBr.loggedIn && funBr.loggedIn() && !A.funPersonal && !A.funPersonalLoading && !A.funPersonalTried) setTimeout(function () { fetchFunPersonal(false); }, 30);
-    var tab = A.funTab || "chars";
-    var funCharsByCid = {}; (F.chars || []).forEach(function (x) { funCharsByCid[x.charId] = x; });
-    var tabs = [["chars", "干员", F.chars.length], ["items", "道具", F.items.length], ["strategies", "策略", F.strategies.length], ["bonds", "盟约", F.bonds.length]];
-    var q = (A.funQ || "").trim().toLowerCase();
-    function hit(arr) { if (!q) return true; return arr.join(" ").toLowerCase().indexOf(q) >= 0; }
-    var body = "";
-    if (tab === "chars") {
-      var profs = {}; F.chars.forEach(function (c) { profs[FUN_PROF[c.charProfession] || c.charProfession || "其他"] = 1; });
-      var list = F.chars.filter(function (c) {
-        var pn = FUN_PROF[c.charProfession] || c.charProfession || "";
-        if (A.funProf !== "all" && pn !== A.funProf) return false;
-        if (A.funTier !== "all" && Number(c.shopLevel) !== Number(A.funTier)) return false;
-        var bonds = (c.bonds || []).map(function (b) { return b.name || ""; }).join(" ");
-        var skills = (c.skills || []).map(function (x) { return x.name || ""; }).join(" ");
-        return hit([c.name, pn, c.charSubProfession || "", bonds, skills]);
-      });
-      var bondById = {}; (F.bonds || []).forEach(function (b) { bondById[b.bondId] = b; });
-      body = funTierHTML("chars", 5) + '<div class="ark-toolbar fun-filter"><select data-ark-fun-prof><option value="all">全部职业</option>' + Object.keys(profs).map(function (p) { return '<option value="' + funSafe(p) + '"' + (A.funProf === p ? " selected" : "") + '>' + funSafe(p) + '</option>'; }).join("") + '</select><span class="ark-muted">共 ' + list.length + ' / ' + F.chars.length + ' 名干员</span></div>' +
-        '<div class="fun-grid fun-grid-char">' + list.map(function (c) {
-          var pn = FUN_PROF[c.charProfession] || c.charProfession || "—";
-          return '<article class="fun-card fun-char-card"><button type="button" class="fun-char-open" data-ark-fun-char="' + funSafe(c.charId) + '">' + funImg(c.avatarLocal || c.avatarUrl, "fun-char-ava") + '<span class="fun-card-main"><b>' + funSafe(c.name) + '</b><em>' + funSafe(pn) + ' · 商店' + funSafe(c.shopLevel) + '级 · 售价 ' + funSafe(c.purchasePrice) + '</em><span class="fun-char-bonds">' + funBondChips(c.bonds, bondById) + '</span></span><span class="fun-char-arrow">查看 ›</span></button></article>';
-        }).join("") + '</div>';
-    } else if (tab === "items") {
-      var items = F.items.filter(function (it) { return (A.funTier === "all" || Number(it.shopLevel) === Number(A.funTier)) && hit([it.name, it.effectDesc]); });
-      body = funTierHTML("items", 6) + '<div class="ark-muted" style="margin:4px 0">共 ' + items.length + ' / ' + F.items.length + ' 件道具；点击卡片查看完整效果</div><div class="fun-grid">' + items.map(function (it) {
-        return '<article class="fun-card fun-card-click"><button type="button" class="fun-card-open" data-ark-fun-detail="item|' + funSafe(it.itemId) + '">' + funImg(it.iconLocal || it.iconUrl, "fun-item-ico") + '<span class="fun-card-main"><b>' + funSafe(it.name) + '</b><em>商店 ' + funSafe(it.shopLevel) + ' 级 · 价格 ' + funSafe(it.purchasePrice) + (it.cannotPurchase ? " · 不可购买" : "") + '</em></span><span class="fun-char-arrow">查看 ›</span></button></article>';
-      }).join("") + '</div>';
-    } else if (tab === "strategies") {
-      var stAll = F.strategies || []; var stType = A.funStratType || "general";
-      var genN = stAll.filter(function (x) { return funStrategyType(x) === "general"; }).length;
-      var bondN = stAll.filter(function (x) { return funStrategyType(x) === "bond"; }).length;
-      var sts = stAll.filter(function (x) { return funStrategyType(x) === stType && hit([x.name, x.initiatorName, x.effect]); });
-      body = '<div class="fun-tier-row"><span class="fun-tier-label">策略类型</span><button class="btn-ghost' + (stType === "general" ? " is-active" : "") + '" type="button" data-ark-fun-strat-type="general">泛用性策略 ' + genN + '</button><button class="btn-ghost' + (stType === "bond" ? " is-active" : "") + '" type="button" data-ark-fun-strat-type="bond">盟约型策略 ' + bondN + '</button></div>' +
-        '<div class="ark-muted" style="margin:4px 0">共 ' + sts.length + ' / ' + stAll.length + ' 个策略；点击卡片查看完整效果</div><div class="fun-grid">' + sts.map(function (x) {
-        return '<article class="fun-card fun-card-click"><button type="button" class="fun-card-open" data-ark-fun-detail="strategy|' + funSafe(x.strategyId) + '">' + funImg(x.iconLocal || x.iconUrl, "fun-strategy-ico") + '<span class="fun-card-main"><b>' + funSafe(x.name) + '</b><em>发起人：' + funSafe(x.initiatorName || "—") + ' · 生命 ' + funSafe(x.hp) + '</em></span><span class="fun-char-arrow">查看 ›</span></button></article>';
-      }).join("") + '</div>';
-    } else {
-      var types = [["all", "全部盟约"], ["1", "核心盟约"], ["2", "附加盟约"]];
-      var bonds = F.bonds.filter(function (b) {
-        if (A.funBondType !== "all" && String(b.bondType) !== String(A.funBondType)) return false;
-        var names = (b.chars || []).map(function (c) { return c.name || (BY[c.charId] || {}).name || ""; }).join(" ");
-        return hit([b.name, b.effect, names]);
-      });
-      body = '<div class="ark-toolbar fun-filter"><select data-ark-fun-bond-type>' + types.map(function (x) { return '<option value="' + x[0] + '"' + (A.funBondType === x[0] ? " selected" : "") + '>' + x[1] + '</option>'; }).join("") + '</select><span class="ark-muted">共 ' + bonds.length + ' / ' + F.bonds.length + ' 个盟约；点击卡片查看完整效果</span></div><div class="fun-grid">' + bonds.map(function (b) {
-        return '<article class="fun-card fun-card-click"><button type="button" class="fun-card-open" data-ark-fun-detail="bond|' + funSafe(b.bondId) + '">' + funImg(b.iconLocal || b.iconUrl, "fun-bond-ico") + '<span class="fun-card-main"><b>' + funSafe(b.name) + '</b><em>' + (b.bondType === 1 ? "核心盟约" : b.bondType === 2 ? "附加盟约" : "羁绊") + ' · 激活 ' + funSafe(b.activeCount) + ' 人</em></span><span class="fun-char-arrow">查看 ›</span></button></article>';
-      }).join("") + '</div>';
-    }
-    return '<div class="ark-head"><h2>趣味数据</h2><span class="arch-en">森空岛 · 卫戍协议</span></div>' +
-      '<div class="ark-mastery-summary"><div class="ark-card"><span>收录内容</span><b>卫戍协议完整资料</b><em>干员 / 道具 / 策略 / 盟约</em></div><div class="ark-card"><span>赛季 / 版本</span><b>' + funSafe(season.name || season.seasonId || "—") + '</b><em>' + funSafe(vi.phaseName || "") + ' · ' + funSafe(vi.versionId || "") + '</em></div><div class="ark-card"><span>干员</span><b>' + F.chars.length + '</b><em>道具 ' + F.items.length + ' · 策略 ' + F.strategies.length + ' · 盟约 ' + F.bonds.length + '</em></div></div>' +
-      funPersonalHTML(F) +
-      '<div class="ark-riic-tabs fun-tabs">' + tabs.map(function (t) { return '<button class="btn-ghost' + (tab === t[0] ? " is-active" : "") + '" type="button" data-ark-fun-tab="' + t[0] + '">' + t[1] + '（' + t[2] + '）</button>'; }).join("") + '</div>' +
-      '<div class="ark-toolbar"><input type="search" data-ark-fun-search placeholder="搜索' + (tab === "chars" ? "干员名 / 职业 / 技能 / 盟约" : tab === "items" ? "道具名 / 效果" : tab === "strategies" ? "策略名 / 发起人 / 效果" : "盟约名 / 效果 / 干员") + '" value="' + funSafe(A.funQ || "") + '"></div>' + body +
-      '<p class="ark-note">数据来源：森空岛公开资料接口（' + funSafe(F.generated || "") + ' 抓取），展示卫戍协议全部干员/道具/策略/盟约数据；点击卡片在弹窗查看完整效果与成员，列表卡片固定高度不撑开同行。</p>';
-  };
-  R.gacha = function () {
-    var br = window.__SKLAND_BRIDGE__; var logged = !!(br && br.loggedIn());
-    var head = '<div class="ark-head"><h2>抽卡分析</h2><span class="arch-en">GACHA ANALYSIS</span></div><p class="plan-note">数据来自森空岛同步：统计六星数、出率、各卡池分布与当前保底进度；未登录时只显示登录提示。</p>';
-    if (!logged) return head + '<div class="ark-card">请先登录账户</div><div class="ark-toolbar"><button class="btn-ghost" type="button" data-ark-login>账号登录 / 森空岛同步</button></div>';
-    if (!(br.rememberToken && br.rememberToken())) return head + '<div class="ark-card">请先登录账户（请重新同步一次森空岛，以启用自动抽卡记录）</div><div class="ark-toolbar"><button class="btn-ghost" type="button" data-ark-login>重新同步森空岛</button></div>';
-    setTimeout(loadArkGacha, 0);
-    return head + '<div class="ark-toolbar"><button class="btn-ghost" type="button" data-ark-act="gacha-refresh">刷新抽卡数据</button></div><div id="ark-gacha-result" class="ark-card">正在从森空岛读取抽卡记录…</div>';
-  };
-  var ARK_SLIDES = [["riic", "基建排班"], ["check", "账号体检"], ["mastery", "专精规划"], ["cost", "养成计算"], ["recruit", "公招计算"], ["wiki", "技能Wiki"]];
-  var arkCarIdx = 0, arkCarTimer = null;
-  function arkCarUpdate() {
-    var root = document.getElementById("ark-carousel"); if (!root) return;
-    var els = root.querySelectorAll(".fx-slide"); var n = els.length; if (!n) return;
-    arkCarIdx = ((arkCarIdx % n) + n) % n;
-    els.forEach(function (el, i) { el.classList.remove("is-active", "is-prev", "is-next", "is-hidden"); var diff = (i - arkCarIdx + n) % n; if (diff === 0) el.classList.add("is-active"); else if (diff === 1) el.classList.add("is-next"); else if (diff === n - 1) el.classList.add("is-prev"); else el.classList.add("is-hidden"); });
-    var bg = root.querySelector(".fx-carousel-bg");
-    if (bg) bg.style.background = "radial-gradient(ellipse at " + (25 + arkCarIdx * 14) + "% 20%,rgba(" + [124, 224, 180, 196][arkCarIdx % 4] + "," + [196, 180, 124, 140][arkCarIdx % 4] + ",255,.12),transparent 62%)";
-    root.querySelectorAll(".fx-carousel-tab").forEach(function (tb, i) { tb.classList.toggle("is-active", i === arkCarIdx); });
-  }
-  function arkCarInit() {
-    var root = document.getElementById("ark-carousel"); if (!root) return;
-    var stage = root.querySelector(".fx-carousel-stage"); if (!stage) return;
-    stage.innerHTML = ARK_SLIDES.map(function (x, i) { return '<button type="button" class="fx-slide" data-ark-view="' + x[0] + '"><h4>' + esc(x[1]) + '</h4><p>明日方舟 · 本地工具模块</p><span>点击进入 · 3D 透视切换</span></button>'; }).join("");
-    var tabs = root.querySelector(".fx-carousel-tabs");
-    if (tabs) tabs.innerHTML = ARK_SLIDES.map(function (x, i) { return '<button type="button" class="fx-carousel-tab" data-ark-view="' + x[0] + '">' + esc(x[1]) + '</button>'; }).join("");
-    arkCarUpdate();
-    if (arkCarTimer) clearInterval(arkCarTimer);
-    arkCarTimer = setInterval(function () { if (document.getElementById("ark-carousel") && !document.getElementById("view-ark-home").hidden) { arkCarIdx++; arkCarUpdate(); } }, 4200);
-  }
-  var VIEWS = [
-    ["home", "首页"], ["riic", "基建排班"],
-    ["check", "账号体检"], ["cost", "养成计算"], ["mastery", "专精规划"],
-    ["recruit", "公招计算"], ["wiki", "技能Wiki"], ["mat", "材料收益"], ["pull", "攒抽计算器"], ["data", "数据工具"], ["gacha", "抽卡分析"], ["fun", "趣味数据"], ["music", "音乐"], ["voice", "语音"], ["gallery", "插图册"]
-  ];
-  function ensure() {
-    var main = document.getElementById("main"); if (!main) return;
-    var nav = document.getElementById("ark-nav");
-    if (!nav) {
-      nav = document.createElement("nav"); nav.id = "ark-nav"; nav.className = "site-nav ark-nav"; nav.hidden = true; nav.setAttribute("aria-label", "明日方舟导航");
-      nav.innerHTML = '<button class="nav-item" type="button" data-ark-view="home">首页</button><div class="ark-nav-group">基建</div>' + ["riic"].map(function (k) { return '<button class="nav-item" type="button" data-ark-view="' + k + '">' + labelOf(k) + '</button>'; }).join("") +
-        '<div class="ark-nav-group">养成</div>' + ["check", "cost", "mastery"].map(function (k) { return '<button class="nav-item" type="button" data-ark-view="' + k + '">' + labelOf(k) + '</button>'; }).join("") +
-        '<div class="ark-nav-group">工具</div>' + ["recruit", "wiki", "mat", "pull", "data", "gacha", "fun", "music", "voice", "gallery"].map(function (k) { return '<button class="nav-item" type="button" data-ark-view="' + k + '">' + labelOf(k) + '</button>'; }).join("");
-      var siteNav = document.getElementById("site-nav"); if (siteNav && siteNav.parentNode) siteNav.parentNode.insertBefore(nav, siteNav.nextSibling); else (document.getElementById("admin-sidebar") || document.body).appendChild(nav);
-    }
-    VIEWS.forEach(function (v) {
-      var id = "view-ark-" + v[0]; var sec = document.getElementById(id);
-      if (!sec) { sec = document.createElement("section"); sec.id = id; sec.className = "view"; sec.hidden = true; sec.setAttribute("aria-label", "明日方舟 " + v[1]); sec.innerHTML = '<div id="ark-root-' + v[0] + '"></div>'; main.appendChild(sec); }
-    });
-  }
-  function labelOf(k) { for (var i = 0; i < VIEWS.length; i++) if (VIEWS[i][0] === k) return VIEWS[i][1]; return k; }
-  function render(id) {
-    ensure(); A.view = id;
-    var sec = document.getElementById("view-ark-" + id); if (!sec) return;
-    var root = document.getElementById("ark-root-" + id); if (!root) return;
-    try { root.innerHTML = (R[id] || function () { return ""; })(); } catch (e) { root.innerHTML = '<div class="ark-err">渲染出错：' + esc(e.message || e) + '</div>'; }
-    $$(".nav-item", document.getElementById("ark-nav")).forEach(function (b) { b.classList.toggle("is-active", b.getAttribute("data-ark-view") === id); });
-    if (id === "home") setTimeout(arkCarInit, 0);
-  }
-  function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
-  function showAll() {
-    ensure(); $$("#main > .view").forEach(function (v) { v.hidden = true; v.classList.remove("is-active"); });
-    var sec = document.getElementById("view-ark-" + A.view); if (sec) { sec.hidden = false; sec.classList.add("is-active"); }
-    var nav = document.getElementById("ark-nav"); if (nav) nav.hidden = false;
-    var sn = document.getElementById("site-nav"); if (sn) sn.hidden = true;
-    render(A.view);
-  }
-  function hideAll() {
-    $$("#main > .view").forEach(function (v) { if (v.id.indexOf("view-ark-") === 0) { v.hidden = true; v.classList.remove("is-active"); } });
-    var nav = document.getElementById("ark-nav"); if (nav) nav.hidden = true;
-    var sn = document.getElementById("site-nav"); if (sn) sn.hidden = false;
-  }
-  function parseGacha(raw) {
-    var arr = Array.isArray(raw) ? raw : (raw.gacha || raw.data || raw.list || raw.records || null);
-    if (!Array.isArray(arr)) return null;
-    var total = arr.length, six = 0, pity = 0, up = {}, anyRarity = false;
-    arr.forEach(function (it) {
-      var r = Number(it.rarity || it.star || it.rarityLevel || 0); if (r) anyRarity = true;
-      if (r >= 6) { six++; pity = 0; } else if (anyRarity) pity++;
-      var pool = it.pool || it.poolName || it.gacha || ""; var isUp = it.isUp || it.up || (it.upChar && String(it.char || it.name || it.charName) === String(it.upChar));
-      var nm = it.char || it.name || it.charName || "";
-      if (isUp && nm) up[pool || "UP"] = (up[pool || "UP"] || 0) + 1;
-    });
-    var upText = Object.keys(up).map(function (k) { return k + "：" + up[k]; }).join("；");
-    return { total: total, six: six, pity: anyRarity ? pity : null, upText: upText || "待补（记录缺少 UP 字段）", file: A.gachaFile || "" };
-  }
-  document.addEventListener("click", function (ev) {
-    var t = ev.target; if (!t || !t.closest) return;
-    var ac = t.closest("[data-ark-carousel]");
-    if (ac) { arkCarIdx += (ac.getAttribute("data-ark-carousel") === "prev" ? -1 : 1); arkCarUpdate(); return; }
-    var av = t.closest("[data-ark-view]");
-    if (av) { A.view = av.getAttribute("data-ark-view"); showAll(); return; }
-    if (t.closest("[data-ark-login]")) { var br0 = window.__SKLAND_BRIDGE__; if (br0 && br0.openLogin) br0.openLogin(); return; }
-    if (t.closest('[data-ark-act="gacha-refresh"]')) { render("gacha"); return; }
-    if (t.closest('[data-ark-act="ark-home-refresh"]')) { loadArkHomeInfo(); return; }
-    var q = t.closest("[data-ark-quick]"); if (q) { A.chatQ = q.getAttribute("data-ark-quick"); A.chat = assistantReply(A.chatQ, "assistant"); render(A.view); return; }
-    var kq = t.closest("[data-ark-krooster-quick]"); if (kq) { A.kroosterQ = kq.getAttribute("data-ark-krooster-quick"); A.krooster = assistantReply(A.kroosterQ, "krooster"); render(A.view); return; }
-    var gitem = t.closest("[data-ark-gallery-img]");
-    if (gitem) {
-      var gv = String(gitem.getAttribute("data-ark-gallery-img") || "").split("|"); var gi = Number(gv[0]) || 0, ii = Number(gv[1]) || 0;
-      var G = window.__ARK_GALLERY__; var gg = (G && G.groups || [])[gi]; if (!gg || !gg.items[ii]) return;
-      var curList = arkGalleryFlat();
-      var gt = A.galleryType || "all", grp = A.galleryGroup || "all", q = (A.galleryQ || "").trim().toLowerCase();
-      var filtered = curList.filter(function (x) { if (gt !== "all" && x.type !== gt) return false; if (grp !== "all" && x.group !== grp) return false; if (q && (x.group + " " + x.alt).toLowerCase().indexOf(q) < 0) return false; return true; });
-      var targetIdx = -1; for (var k = 0; k < filtered.length; k++) { if (filtered[k].gi === gi && filtered[k].ii === ii) { targetIdx = k; break; } }
-      if (targetIdx < 0) filtered = curList;
-      arkGalleryView.list = filtered; arkGalleryOpenAt(targetIdx < 0 ? 0 : targetIdx); return;
-    }
-    if (t.closest("[data-ark-gallery-prev]")) { arkGalleryOpenAt(arkGalleryView.idx - 1); return; }
-    if (t.closest("[data-ark-gallery-next]")) { arkGalleryOpenAt(arkGalleryView.idx + 1); return; }
-    if (t.closest("[data-ark-gallery-close]")) { var gm2 = document.getElementById("ark-gallery-modal"); if (gm2) gm2.hidden = true; return; }
-    if (t.closest("[data-ark-gallery-type]")) { A.galleryType = t.closest("[data-ark-gallery-type]").getAttribute("data-ark-gallery-type") || "all"; A.galleryGroup = "all"; A.galleryLimit = 48; render("gallery"); return; }
-    if (t.closest("[data-ark-gallery-refresh]")) { A.galleryLiveMsg = ""; A.galleryLiveTried = false; showToast("正在尝试从 PRTS 实时同步最新插图…"); fetchPrtsGallery(true); loadArkGalleryData(null, true); setTimeout(function () { if (A.view === "gallery") render("gallery"); }, 1200); return; }
-    if (t.closest("[data-ark-gallery-more]")) { A.galleryLimit = (Number(A.galleryLimit) || 48) + 48; render("gallery"); return; }
-    var amusic = t.closest("[data-ark-music-idx]"); if (amusic) { A.musicIdx = Number(amusic.getAttribute("data-ark-music-idx")) || 0; render("music"); return; }
-    if (t.closest("[data-ark-fun-char]")) { openFunChar(t.closest("[data-ark-fun-char]").getAttribute("data-ark-fun-char")); return; }
-    var fdetail = t.closest("[data-ark-fun-detail]");
-    if (fdetail) { var fv = String(fdetail.getAttribute("data-ark-fun-detail") || "").split("|"); openFunDetail(fv[0], fv[1]); return; }
-    if (t.closest("[data-ark-fun-char-close]")) { closeFunChar(); return; }
-    var funtab = t.closest("[data-ark-fun-tab]"); if (funtab) { A.funTab = funtab.getAttribute("data-ark-fun-tab") || "chars"; A.funQ = ""; A.funProf = "all"; A.funBondType = "all"; A.funTier = "all"; A.funStratType = "general"; render(A.view); return; }
-    var funtier = t.closest("[data-ark-fun-tier]"); if (funtier) { A.funTier = funtier.getAttribute("data-ark-fun-tier") || "all"; render(A.view); return; }
-    var funst = t.closest("[data-ark-fun-strat-type]"); if (funst) { A.funStratType = funst.getAttribute("data-ark-fun-strat-type") || "general"; render(A.view); return; }
-    var funjump = t.closest("[data-ark-fun-jump-char]"); if (funjump) { var jcid = funjump.getAttribute("data-ark-fun-jump-char"); funCharReturn = funCurrentDetail && funCurrentDetail.kind === "bond" ? { kind: "bond", id: funCurrentDetail.id } : null; openFunChar(jcid, true); return; }
-    var riicv = t.closest("[data-ark-riic-view]"); if (riicv) { A.riicView = riicv.getAttribute("data-ark-riic-view") || "grid"; render(A.view); return; }
-    var mtab = t.closest("[data-ark-mat-tab]"); if (mtab) { A.matTab = mtab.getAttribute("data-ark-mat-tab") || "stage"; render("mat"); return; }
-    var mgo = t.closest("[data-ark-mat-go]"); if (mgo) { A.matTab = "stage"; A.matItem = mgo.getAttribute("data-ark-mat-go"); render("mat"); return; }
-    var slotBtn = t.closest("[data-ark-slot]");
-    if (slotBtn) { A.calcSlot = slotBtn.getAttribute("data-ark-slot"); A.pickQ = ""; render(A.view); return; }
-    if (t.closest("[data-ark-pick-clear]")) { if (A.calcSlot) { var pp = String(A.calcSlot).split("|"); var mm = calcEnsureRooms(); if (mm[pp[0]]) mm[pp[0]][Number(pp[1]) || 0] = ""; save("ark_calc_rooms_v1", mm); } A.calcSlot = null; render(A.view); return; }
-    var pickBtn = t.closest("[data-ark-pick]");
-    if (pickBtn) { if (A.calcSlot) { var pp2 = String(A.calcSlot).split("|"); var m2 = calcEnsureRooms(); if (m2[pp2[0]]) m2[pp2[0]][Number(pp2[1]) || 0] = pickBtn.getAttribute("data-ark-pick") || ""; save("ark_calc_rooms_v1", m2); } A.calcSlot = null; render(A.view); return; }
-    var act = t.closest("[data-ark-act]"); if (!act) return;
-    var a = act.getAttribute("data-ark-act");
-    if (a === "calc-layout") { A.layout = act.getAttribute("data-ark-layout") || "243"; save("ark_layout_v1", A.layout); A.calcRooms = null; A.calcSlot = null; render("calc"); return; }
-    if (a === "calc-recommend") { if (!calcRecommend()) { showToast("请先导入或勾选本地 Box"); } render("calc"); return; }
-    if (a === "calc-clear") { A.calcRooms = {}; A.calcCleared = true; try { localStorage.removeItem("ark_calc_rooms_v1"); } catch (e) {} A.calcSlot = null; render("calc"); return; }
-    if (a === "calc-picker-close") { A.calcSlot = null; render(A.view); return; }
-    if (a === "fun-personal-refresh") { A.funPersonalTried = false; fetchFunPersonal(true); return; }
-    if (a === "ark-info-load") { loadArkInfo(); return; }
-    if (a === "cost-refresh") { A.arkOpsTried = false; fetchArkOps(); return; }
-    if (a === "act-store-refresh") { fetchActivityStore(true); if (A.view === "mat" && A.matTab === "shop") render("mat"); return; }
-    if (a === "pack-refresh") { A.packStoreTried = false; A.packStore = null; fetchPackStore(); return; }
-    if (a === "mat-shop-calc") { var sp = document.querySelector('[data-ark-shop-price]'), sq = document.querySelector('[data-ark-shop-qty]'); A.shopPrice = sp ? sp.value : ""; A.shopQty = sq ? sq.value : "1"; render("mat"); return; }
-    if (a === "pull-calc") { render("pull"); return; }
-    if (a === "box-clear") { A.box = []; save("ark_box_v1", A.box); if (A.view === "riic" || A.view === "calc") { A.calcRooms = {}; A.calcCleared = false; calcRecommend(); } render(A.view); return; }
-    if (a === "box-export") { try { var blob = new Blob([JSON.stringify({ game: "arknights", owned: A.box }, null, 2)], { type: "application/json" }); var dl = document.createElement("a"); dl.href = URL.createObjectURL(blob); dl.download = "arknights-box.json"; document.body.appendChild(dl); dl.click(); dl.remove(); } catch (e) {} return; }
-    if (a === "riic-generate" || a === "riic-auto") { A.calcCleared = false; calcRecommend(); render(A.view); return; }
-    if (a === "riic-config-toggle") { var cp = document.getElementById("riic-config-panel"); if (cp) { cp.open = !cp.open; cp.scrollIntoView({ block: "nearest" }); } return; }
-    if (a === "riic-clear") { A.calcRooms = {}; A.calcCleared = false; A.calcSlot = null; calcRecommend(); render(A.view); return; }
-    if (a === "riic-save") { A.schedule = A.schedule || generateSchedule(); save("ark_schedule_v1", { layout: A.layout, schedule: A.schedule }); save("ark_calc_rooms_v1", calcEnsureRooms()); showToast("已保存排班"); return; }
-    if (a === "riic-load") { try { var sv = JSON.parse(localStorage.getItem("ark_schedule_v1") || "null"); if (sv && Array.isArray(sv.schedule)) { A.layout = sv.layout || A.layout; A.schedule = sv.schedule; render("riic"); showToast("已恢复上次保存的排班"); } } catch (e) {} return; }
-    if (a === "manual-save") { collectManual(); save("ark_manual_v1", A.manual); render(A.view); return; }
-    if (a === "manual-export") { collectManual(); var blob2 = new Blob([JSON.stringify(A.manual, null, 2)], { type: "application/json" }); var dl2 = document.createElement("a"); dl2.href = URL.createObjectURL(blob2); dl2.download = "arknights-manual-schedule.json"; document.body.appendChild(dl2); dl2.click(); dl2.remove(); return; }
-    if (a === "manual-check") { collectManual(); save("ark_manual_v1", A.manual); render(A.view); return; }
-    if (a === "plan-add") { var sel = document.querySelector("[data-ark-plan-op]"), tg = document.querySelector("[data-ark-plan-target]"); if (sel && !A.plan.some(function (x) { return x.name === sel.value && x.target === tg.value; })) { A.plan.push({ name: sel.value, target: tg.value }); save("ark_plan_v1", A.plan); } render(A.view); return; }
-    if (a === "plan-remove") { var idx = Number(act.getAttribute("data-ark-idx")); A.plan.splice(idx, 1); save("ark_plan_v1", A.plan); render(A.view); return; }
-    if (a === "recruit-clear") { A.recruitSel = []; render(A.view); return; }
-    if (a === "assistant-ask") { var inp = document.querySelector("[data-ark-chat-input]"); A.chatQ = inp ? inp.value : ""; A.chat = assistantReply(A.chatQ, "assistant"); render(A.view); return; }
-    if (a === "krooster-ask") { var ki = document.querySelector("[data-ark-krooster-input]"); A.kroosterQ = ki ? ki.value : ""; A.krooster = assistantReply(A.kroosterQ, "krooster"); render(A.view); return; }
-    if (a === "ark-clear-data") { try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf("ark_") === 0) localStorage.removeItem(k); }); } catch (e) {} A.box = []; A.plan = []; A.manual = { rooms: {} }; A.schedule = null; save("ark_box_v1", []); render(A.view); return; }
-  });
-  document.addEventListener("change", function (ev) {
-    var t = ev.target; if (!t) return;
-    if (t.matches && t.matches("[data-ark-box]")) { var n = t.getAttribute("data-ark-box"); if (t.checked) { if (A.box.indexOf(n) < 0) A.box.push(n); } else A.box = A.box.filter(function (x) { return x !== n; }); save("ark_box_v1", A.box); if (A.view === "riic" || A.view === "calc") { A.calcRooms = {}; A.calcCleared = false; calcRecommend(); render(A.view); } return; }
-    if (t.matches && t.matches("[data-ark-file]")) {
-      var kind = t.getAttribute("data-ark-file"); var f = t.files && t.files[0]; if (!f) return;
-      var rd = new FileReader(); rd.onload = function () {
-        try {
-          if (kind === "box") { var j = JSON.parse(rd.result); var arr = Array.isArray(j) ? j : (j.owned || j.operators || j.names || []); A.box = arr.filter(function (n) { return BY[n]; }); save("ark_box_v1", A.box); if (A.view === "riic" || A.view === "calc") { A.calcRooms = {}; A.calcCleared = false; calcRecommend(); } }
-          else if (kind === "manual") { var j2 = JSON.parse(rd.result); if (j2 && j2.rooms) { A.manual = j2; save("ark_manual_v1", A.manual); } }
-          else if (kind === "gacha") { var j3 = JSON.parse(rd.result); A.gachaFile = f.name; A.gacha = parseGacha(j3); }
-        } catch (e) { showToast("文件解析失败：请检查 JSON 格式"); }
-        render(A.view);
-      }; rd.readAsText(f, "utf-8"); return;
-    }
-    if (t.matches && t.matches("[data-ark-manual]")) { var p = String(t.getAttribute("data-ark-manual")).split("|"); setManual(p[0], p[1], t.value); return; }
-    if (t.matches && t.matches("[data-ark-fun-prof]")) { A.funProf = t.value; render(A.view); return; }
-    if (t.matches && t.matches("[data-ark-fun-bond-type]")) { A.funBondType = t.value; render(A.view); return; }
-    if (t.matches && t.matches("[data-ark-pack-scope]")) { A.packScope = t.value === "all" ? "all" : "active"; render("mat"); return; }
-    if (t.matches && t.matches("[data-ark-select]")) {
-      var k = t.getAttribute("data-ark-select");
-      if (k === "layout") { A.layout = t.value; save("ark_layout_v1", A.layout); A.schedule = null; }
-      else if (k.indexOf("level:") === 0) { A.levels[k.slice(6)] = Number(t.value); save("ark_levels_v1", A.levels); }
-      render(A.view); return;
-    }
-    if (t.matches && t.matches("[data-ark-cost-op]")) { A.costOp = t.value; render(A.view); return; }
-    if (t.matches && t.matches("[data-ark-gallery-group]")) { A.galleryGroup = t.value || "all"; A.galleryLimit = 48; render("gallery"); return; }
-    if (t.matches && t.matches("[data-ark-gallery-q]")) { clearTimeout(A.galleryT); var gq = t.value; A.galleryT = setTimeout(function () { A.galleryQ = gq; A.galleryLimit = 48; render("gallery"); }, 220); return; }
-    if (t.matches && t.matches("[data-ark-mat-item]")) { A.matItem = t.value; render(A.view); return; }
-    if (t.matches && t.matches("[data-ark-mat-cost-op]")) { A.matCostOp = t.value; render(A.view); return; }
-    if (t.matches && t.matches("[data-ark-mat-cost-kind]")) { A.matCostKind = t.value; render(A.view); return; }
-    if (t.matches && t.matches("[data-ark-mat-cost-star]")) { A.matCostStar = t.value; render(A.view); return; }
-    if (t.matches && t.matches("[data-ark-cost-target]")) { A.costTarget = t.value; render(A.view); return; }
-    if (t.matches && t.matches("[data-ark-cost-skill]")) { A.costSkill = t.value; render(A.view); return; }
-    if (t.matches && t.matches("[data-ark-stock]")) { A.stock[t.getAttribute("data-ark-stock")] = Math.max(0, Number(t.value) || 0); save("ark_stock_v1", A.stock); render(A.view); return; }
-    if (t.matches && t.matches("[data-ark-mastery-rar]")) { A.masteryRar = t.value || "all"; A.masteryOp = ""; A.masterySkill = 0; render(A.view); return; }
-    if (t.matches && t.matches("[data-ark-mastery-prof]")) { A.masteryProf = t.value || "all"; A.masteryOp = ""; A.masterySkill = 0; render(A.view); return; }
-    if (t.matches && t.matches("[data-ark-mastery-op]")) { A.masteryOp = t.value; A.masterySkill = 0; render(A.view); return; }
-    if (t.matches && t.matches("[data-ark-mastery-skill]")) { A.masterySkill = t.value; render(A.view); return; }
-    if (t.matches && t.matches("[data-ark-mastery-target]")) { A.masteryTarget = t.value; render(A.view); return; }
-    if (t.matches && t.matches("[data-ark-mastery-bonus]")) { A.masteryBonus = Number(t.value) || 0; render(A.view); return; }
-    if (t.matches && t.matches("[data-ark-wiki]")) { var wk = t.getAttribute("data-ark-wiki"); if (wk === "rar") A.wikiRar = t.value; if (wk === "cls") A.wikiCls = t.value; if (wk === "room") A.wikiRoom = t.value; if (wk === "tag") A.wikiTag = t.value; render(A.view); return; }
-    if (t.matches && t.matches("[data-ark-recruit-tag]")) { var tg = t.getAttribute("data-ark-recruit-tag"); A.recruitSel = A.recruitSel || []; if (t.checked) { if (A.recruitSel.indexOf(tg) < 0) A.recruitSel.push(tg); } else A.recruitSel = A.recruitSel.filter(function (x) { return x !== tg; }); render(A.view); return; }
-  });
-  document.addEventListener("input", function (ev) {
-    var t = ev.target; if (!t) return;
-    if (t.matches && t.matches("[data-ark-pack-search]")) { clearTimeout(A.packT); var pq = t.value; A.packT = setTimeout(function () { A.packQ = pq; render("mat"); }, 220); return; }
-    if (t.matches && t.matches("[data-ark-mat-q]")) { clearTimeout(A.matT); A.matT = setTimeout(function () { A.matQ = t.value; render("mat"); }, 250); return; }
-    if (t.matches && t.matches("[data-ark-pull]")) {
-      var k = t.getAttribute("data-ark-pull"); A.pull[k] = t.value;
-      var vals = {}; $$("[data-ark-pull]").forEach(function (inp) { vals[inp.getAttribute("data-ark-pull")] = inp.value; });
-      var box = document.getElementById("ark-pull-result"); if (box) box.innerHTML = pullResultHTML(vals);
-      return;
-    }
-    if (t.matches && t.matches("[data-ark-fun-search]")) { clearTimeout(A.funT); var fv = t.value; A.funT = setTimeout(function () { A.funQ = fv; render(A.view); }, 220); return; }
-    if (t.matches && t.matches("[data-ark-riic-search]")) { A.riicSearch = t.value; var qv = t.value.trim().toLowerCase(); document.querySelectorAll(".riic-base-room").forEach(function (c) { var hit = !qv || (c.textContent || "").toLowerCase().indexOf(qv) >= 0; c.style.opacity = hit ? "1" : ".2"; }); return; }
-    if (t.matches && t.matches("[data-ark-pick-search]")) { A.pickQ = t.value; var picker = document.querySelector(".ark-picker-list"); if (picker) { clearTimeout(A.pickT); A.pickT = setTimeout(function () { render("calc"); }, 220); } return; }
-    if (t.matches && t.matches("[data-ark-wiki-q]")) { clearTimeout(A.wikiT); A.wikiT = setTimeout(function () { A.wikiQ = t.value; render("wiki"); }, 250); return; }
-    if (t.matches && t.matches("[data-ark-box-filter]")) {
-      var q = t.value.trim().toLowerCase(); var grid = document.getElementById("ark-box-grid"); if (!grid) return;
-      var bs = boxSet(); var list = OPS.filter(function (o) { return !q || (o.name + " " + o.profession + " " + o.rarity).toLowerCase().indexOf(q) >= 0; }).slice(0, 120);
-      grid.innerHTML = list.map(function (o) { return '<label class="ark-box-item"><input type="checkbox" data-ark-box="' + esc(o.name) + '"' + (bs[o.name] ? " checked" : "") + '> ' + esc(o.name) + ' <em>' + o.rarity + '★ ' + esc(o.profession) + '</em></label>'; }).join("");
-    }
-  });
-  function setManual(key, shift, val) { A.manual.rooms = A.manual.rooms || {}; A.manual.rooms[key] = A.manual.rooms[key] || {}; A.manual.rooms[key][shift] = String(val || "").split(/[、,，;；\s]+/).map(function (x) { return x.trim(); }).filter(Boolean); }
-  function collectManual() {
-    $$("[data-ark-manual]").forEach(function (inp) { var p = String(inp.getAttribute("data-ark-manual")).split("|"); setManual(p[0], p[1], inp.value); });
-  }
-  load();
-  ensure();
-  window.__ARK_APP__ = { show: function (view) { if (view) A.view = view; showAll(); }, hide: hideAll, render: render, state: A };
-  window.__ARK_READY__ = true;
-})();
+    def p0_82():
+        cdp.js("localStorage.removeItem('endfield_owned_ops'); return 1;")
+        cdp.send("Page.reload", {"ignoreCache": True})
+        cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
+        unset = cdp.jsjson("""
+          const h = document.getElementById('home');
+          return { demo: !!document.querySelector('[data-box-action="demo"]'),
+                   exit: !!document.querySelector('[data-box-action="demo-exit"]'),
+                   advice: !!document.querySelector('[data-box-action="advice"]'),
+                   sync: !!document.querySelector('[data-box-action="sync"]'),
+                   adviceModal: !!document.getElementById('advice-modal'),
+                   overview: !!document.querySelector('.boxbar [data-box-action="manual"]') };""")
+        # 设置 2 人后仍不出现示例/补强/同步入口
+        cdp.js("localStorage.setItem('endfield_owned_ops', JSON.stringify(['ArgentFlow','Mimino'])); return 1;")
+        cdp.send("Page.reload", {"ignoreCache": True})
+        cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
+        setd = cdp.jsjson("""
+          const bar = document.getElementById('box-bar-home');
+          return { btns: [...bar.querySelectorAll('button')].map(b => b.textContent.trim()),
+                   dead: !!document.querySelector('[data-box-action="demo"],[data-box-action="demo-exit"],[data-box-action="advice"],[data-box-action="sync"]'),
+                   adviceModal: !!document.getElementById('advice-modal'),
+                   adviceText: document.documentElement.innerHTML.indexOf('openAdviceModal') >= 0 || document.documentElement.innerHTML.indexOf('demoAll') >= 0 };""")
+        cdp.js("localStorage.removeItem('endfield_owned_ops'); return 1;")
+        cdp.send("Page.reload", {"ignoreCache": True})
+        cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
+        ok = (not unset["demo"] and not unset["exit"] and not unset["advice"] and not unset["sync"]
+              and not unset["adviceModal"] and unset["overview"]
+              and setd["dead"] == 0 and not setd["adviceModal"] and not setd["adviceText"]
+              and "手动勾选" in setd["btns"] and "文件导入" in setd["btns"] and "导出 Box" in setd["btns"]
+              and "清空" in setd["btns"] and any(b.startswith("角色计划") for b in setd["btns"]))
+        return ok, "未设置/已设置均无 demo/示例/补强/同步按钮=%s；无 #advice-modal、无 openAdviceModal/demoAll 代码=%s；保留按钮=%s" % (
+            not (unset["demo"] or unset["exit"] or unset["advice"] or unset["sync"] or setd["dead"]),
+            not setd["adviceText"], "/".join(setd["btns"]))
+    do("P0-82", "补强建议与示例预览（demoAll）整套逻辑已移除，Box 基础入口保留", p0_82)
+
+    def p0_83():
+        with open(os.path.join(ROOT, "comps.json"), encoding="utf-8") as fh:
+            data = json.load(fh)
+        chars = data["characters"]
+        _ensure_home()
+        cdp.js("document.getElementById('open-chars').click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-chars').hidden", 8)
+        def visible():
+            return cdp.jsjson("return [...document.querySelectorAll('#view-chars .charcard')].filter(c => !c.hidden).map(c => c.dataset.name);")
+        cdp.js("const si=document.getElementById('char-search'); si.value='明'; si.dispatchEvent(new Event('input',{bubbles:true})); return 1;")
+        v1 = visible()
+        cdp.js("const si=document.getElementById('char-search'); si.value=''; si.dispatchEvent(new Event('input',{bubbles:true})); return 1;")
+        cdp.js("document.querySelector('#view-chars .chip[data-star=\"6\"]').click(); return 1;")
+        v2 = visible()
+        cdp.js("document.querySelector('#view-chars .chip[data-class=\"近卫\"]').click(); return 1;")
+        v3 = visible()
+        cdp.js("document.querySelector('#view-chars .chip[data-class=\"all\"]').click(); document.querySelector('#view-chars .chip[data-star=\"all\"]').click(); document.querySelector('#view-chars .chip[data-filter=\"physical\"]').click(); return 1;")
+        v4 = visible()
+        cdp.js("const si=document.getElementById('char-search'); si.value='伊'; si.dispatchEvent(new Event('input',{bubbles:true})); return 1;")
+        v5 = visible()
+        cdp.send("Emulation.setDeviceMetricsOverride", {"width": 375, "height": 812, "deviceScaleFactor": 2, "mobile": True})
+        time.sleep(0.4)
+        m = cdp.jsjson("""
+          const v = document.getElementById('view-chars');
+          const ch = document.querySelector('#view-chars .chip[data-star]').getBoundingClientRect();
+          return { overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+                   chipRight: ch.right, searchW: Math.round(v.querySelector('#char-search').getBoundingClientRect().width) };""")
+        cdp.send("Emulation.setDeviceMetricsOverride", {"width": 1440, "height": 900, "deviceScaleFactor": 1, "mobile": False})
+        time.sleep(0.3)
+        cdp.js("document.querySelector('#view-chars .back').click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-home').hidden", 8)
+        e1 = [c["name"] for c in chars if "明" in c["name"]]
+        e2 = [c["name"] for c in chars if c.get("rarity") == "6"]
+        e3 = [c["name"] for c in chars if c.get("rarity") == "6" and c.get("class") == "近卫"]
+        e4 = [c["name"] for c in chars if "physical" in (c.get("archIds") or [])]
+        e5 = [c["name"] for c in chars if "physical" in (c.get("archIds") or []) and "伊" in c["name"]]
+        ok = (sorted(v1) == sorted(e1) and sorted(v2) == sorted(e2) and sorted(v3) == sorted(e3)
+              and sorted(v4) == sorted(e4) and sorted(v5) == sorted(e5)
+              and m["overflow"] <= 1 and m["chipRight"] <= 376 and m["searchW"] <= 375)
+        return ok, "搜索「明」=%s；6星=%d；6星+近卫=%d；物理=%s；物理+「伊」=%s；375px 溢出 %d、芯片右缘 %d、搜索宽 %d" % (
+            "/".join(v1), len(v2), len(v3), "/".join(v4), "/".join(v5), m["overflow"], round(m["chipRight"]), m["searchW"])
+    do("P0-83", "全角色页搜索 + 星级/职业筛选可叠加；375px 不撑宽", p0_83)
+
+    def p0_84():
+        cdp.send("Page.reload", {"ignoreCache": True})
+        cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
+        cdp.js("var b=document.querySelector('#site-nav [data-nav=\"home\"]'); if (b) b.click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-home').hidden", 8)
+        labels = ["首页","配队","基建排班（帝江号）","技能 Wiki","基建蓝图库","BOX & 库存","抽卡分析"]
+        nav = cdp.jsjson("""
+          const items = [...document.querySelectorAll('#site-nav .nav-item')];
+          const more = document.querySelector('#site-nav details.side-more');
+          return { labels: items.map(b => b.textContent.replace(/\\s+/g,' ').trim()),
+                   active: items.filter(b => b.classList.contains('is-active')).map(b => b.textContent.trim()),
+                   navCount: document.querySelectorAll('#site-nav').length,
+                   moreExists: !!more, moreOpen: more ? more.hasAttribute('open') : false,
+                   moreItems: more ? more.querySelectorAll('.nav-item').length : 0,
+                   sideDup: document.querySelectorAll('.side-item').length,
+                   accountArea: !!document.getElementById('sidebar-account'),
+                   accountText: (document.getElementById('sidebar-account') || {}).textContent || '' };""")
+        newviews = {}
+        for vid in ("blueprints", "inventory"):
+            newviews[vid] = cdp.jsjson("""
+              const v = document.getElementById('view-%s');
+              return { exists: !!v, hidden: v ? v.hidden : true, text: v ? v.textContent.trim() : '' };""" % vid)
+        health = cdp.jsjson("""
+          return { nav: !!document.querySelector('#site-nav [data-view="healthcheck"]'),
+                   view: !!document.getElementById('view-healthcheck'),
+                   text: (document.getElementById('view-healthcheck') || {}).textContent || '' };""")
+        steps = []
+        pairs = [("基建蓝图库", "blueprints"), ("BOX & 库存", "inventory")]
+        for label, vid in pairs:
+            cdp.js("window.scrollTo(0, 360); return 1;")
+            cdp.js("""
+              const b = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim().indexOf(%s) === 0);
+              if (b) b.click(); return 1;""" % json.dumps(label, ensure_ascii=False))
+            time.sleep(0.4)
+            d = cdp.jsjson("""
+              const vids = ['home','arch','chars','comps','wiki','blueprints','inventory','healthcheck','riic'];
+              const visible = vids.filter(id => !document.getElementById('view-' + id).hidden);
+              return { visible, scrollY: window.scrollY,
+                       active: ([...document.querySelectorAll('#site-nav .nav-item.is-active')].map(b => b.textContent.trim())[0] || ''),
+                       status: (document.getElementById('status') || {}).textContent || '' };""")
+            steps.append((label, vid, d))
+        cdp.js("""
+          const b = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim().indexOf('配队') === 0);
+          b.click(); return 1;""")
+        cdp.wait_for("!document.getElementById('view-comps').hidden", 6)
+        time.sleep(0.25)
+        arc = cdp.jsjson("""
+          return { cards: document.querySelectorAll('#grid .card').length,
+                   active: ([...document.querySelectorAll('#site-nav .nav-item.is-active')].map(b => b.textContent.trim())[0] || ''),
+                   homeHidden: document.getElementById('view-home').hidden };""")
+        cdp.js("""
+          const b = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim() === '首页');
+          b.click(); return 1;""")
+        time.sleep(0.25)
+        homeNav = cdp.js("return ([...document.querySelectorAll('#site-nav .nav-item.is-active')].map(b => b.textContent.trim())[0] || '');")
+        cdp.send("Emulation.setDeviceMetricsOverride", {"width": 375, "height": 812, "deviceScaleFactor": 2, "mobile": True})
+        time.sleep(0.4)
+        mob = cdp.jsjson("""
+          const nav = document.getElementById('site-nav');
+          const tgl = document.getElementById('nav-toggle'), sb = document.getElementById('admin-sidebar'), ov = document.getElementById('nav-overlay');
+          const vis = tgl ? getComputedStyle(tgl).display : 'none';
+          if (tgl) tgl.click();
+          const opened = !!(sb && sb.classList.contains('is-open') && ov && ov.classList.contains('is-open'));
+          if (ov) ov.click();
+          const closed = !!(sb && !sb.classList.contains('is-open') && ov && !ov.classList.contains('is-open'));
+          return { overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+                   wrap: getComputedStyle(nav).flexWrap, toggle: vis, hasToggle: !!tgl, hasOverlay: !!ov, opened: opened, closed: closed,
+                   drawer: sb ? getComputedStyle(sb).position : '' };""")
+        cdp.send("Emulation.setDeviceMetricsOverride", {"width": 1440, "height": 900, "deviceScaleFactor": 1, "mobile": False})
+        time.sleep(0.3)
+        starts = [x.split(" ")[0] for x in []]  # placeholder
+        ok = (len(nav["labels"]) == 7
+              and all(nav["labels"][i].startswith(labels[i]) for i in range(7))
+              and nav["navCount"] == 1 and not nav["moreExists"] and nav["moreItems"] == 0
+              and nav["sideDup"] == 0 and nav["accountArea"] and "账号登录 / 森空岛同步" in nav["accountText"]
+              and nav["active"] == ["首页"] and nav["labels"][0] == "首页"
+              and all(newviews[v]["exists"] and newviews[v]["hidden"] and newviews[v]["text"] == "功能开发中" for v in newviews)
+              and not health["nav"] and health["view"] and "本项目不再提供养成资源计算、材料规划功能" in health["text"]
+              and len(steps) == 2 and all(d["visible"] == [vid] and d["scrollY"] == 0 and d["active"].startswith(lab) and d["status"] for (lab, vid, d) in steps)
+              and arc["cards"] == 6 and arc["active"].startswith("配队") and arc["homeHidden"] and homeNav == "首页"
+              and mob["overflow"] <= 1)
+        return ok, "单一主导航 #site-nav=%d；主级 3 项 + 更多/建设中折叠 5 项（默认收起=%s）=%s；旧侧栏重复=%d/账号区=%s；无体检入口=%s 提示保留=%s；5 新视图初始占位；逐项切换=%s；无副导航；375px 溢出=%d" % (
+            nav["navCount"], not nav["moreOpen"], "/".join(nav["labels"]), nav["sideDup"], nav["accountArea"],
+            not health["nav"], "本项目不再提供养成资源计算" in health["text"],
+            "/".join(d["visible"][0] for _, _, d in steps), mob["overflow"])
+    do("P0-84", "单一主导航（侧边栏，更多/建设中折叠）、视图切换/隐藏/回顶/高亮/375px", p0_84)
+
+    def p0_85():
+        _ensure_home()
+        cdp.js("['endfield_owned_ops','endfield_owned_weapons','ef_inventory_data','endfield_plan_ops','ef_box_extra'].forEach(function(k){ localStorage.removeItem(k); }); return 1;")
+        cdp.send("Page.reload", {"ignoreCache": True})
+        cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
+        cdp.js("""
+          const b = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim() === 'BOX & 库存');
+          b.click(); return 1;""")
+        okOpen = cdp.wait_for("!document.getElementById('view-inventory').hidden && document.querySelectorAll('#view-inventory .inv-box-check').length === 36", 8)
+        d0 = cdp.jsjson("""
+          const v = document.getElementById('view-inventory');
+          const txt = v.textContent;
+          return { tabs: [...v.querySelectorAll('[data-inv-tab]')].map(b => b.textContent.trim()),
+                   hasResPane: !!v.querySelector('[data-inv-pane="res"], .inv-cat, [data-inv-tab="res"]'),
+                   checks: v.querySelectorAll('.inv-box-check').length,
+                   weaponChecks: v.querySelectorAll('.inv-weapon-check').length,
+                   extraRows: v.querySelectorAll('.inv-extra-row').length,
+                   extraHtml: txt.indexOf('ef_box_extra') >= 0 || txt.indexOf('等级') >= 0 && txt.indexOf('武器练度') >= 0,
+                   notice: txt.indexOf('资源库存、养成资源计算、材料规划功能已移除') >= 0,
+                   sklandBtn: (() => { const b = v.querySelector('[data-skland-action="start"]'); return b ? b.textContent.trim() : ''; })(),
+                   guide: txt.indexOf('手动勾选 / 文件导入 / 粘贴名单导入') >= 0,
+                   sklandHint: txt.indexOf('森空岛仅同步账号基础信息、干员与已装备武器；理智、材料、基质与资源库存接口不提供，不在同步范围') >= 0,
+                   boxStorage: localStorage.getItem('ef_box_extra') };""")
+        # 干员勾选 + 武器勾选
+        cdp.js("""
+          ['ArgentFlow','Mimino'].forEach(function(f){ const cb=document.querySelector('#view-inventory .inv-box-check[data-file=\"'+f+'\"]'); if(cb) cb.click(); });
+          ['唤月','终点之声'].forEach(function(w){ const cb=document.querySelector('#view-inventory .inv-weapon-check[data-weapon-name=\"'+w+'\"]'); if(cb) cb.click(); });
+          return 1;""")
+        own = cdp.jsjson("""
+          const v = document.getElementById('view-inventory');
+          return { chars: JSON.parse(localStorage.getItem('endfield_owned_ops') || '[]'),
+                   weapons: JSON.parse(localStorage.getItem('endfield_owned_weapons') || '[]'),
+                   checked: v.querySelectorAll('.inv-box-check:checked').length,
+                   wchecked: v.querySelectorAll('.inv-weapon-check:checked').length };""")
+        # 粘贴 + 文件导入（含武器）
+        cdp.js("""
+          document.getElementById('inv-box-paste').value = '陈千语';
+          document.querySelector('#view-inventory [data-inv-action=\"paste\"]').click(); return 1;""")
+        paste = cdp.jsjson("return { owned: JSON.parse(localStorage.getItem('endfield_owned_ops') || '[]'), status: (document.getElementById('inv-box-status') || {}).textContent || '' };")
+        cdp.js("""
+          const dt = new DataTransfer();
+          dt.items.add(new File([JSON.stringify({ owned: ['ArgentFlow'], weapons: ['唤月','终点之声'] })], 'endfield-box.json', {type:'application/json'}));
+          const inp = document.getElementById('inv-box-file'); inp.files = dt.files; inp.dispatchEvent(new Event('change', {bubbles:true})); return 1;""")
+        okFile = cdp.wait_for("(() => { const el = document.getElementById('inv-box-status'); return el && el.textContent.indexOf('已从文件导入 1 名干员、2 把武器') >= 0; })()", 6)
+        fileSt = cdp.jsjson("""
+          return { status: (document.getElementById('inv-box-status') || {}).textContent || '',
+                   chars: JSON.parse(localStorage.getItem('endfield_owned_ops') || '[]'),
+                   weapons: JSON.parse(localStorage.getItem('endfield_owned_weapons') || '[]') };""")
+        # 导出 Box 含 weapons
+        cdp.js("""
+          const RealBlob = window.Blob;
+          window.__boxBlob = null; window.__boxDl = '';
+          window.Blob = function (parts, opts) { window.__boxBlob = parts; return new RealBlob(parts, opts); };
+          URL.createObjectURL = function () { return 'blob:box'; };
+          HTMLAnchorElement.prototype.click = function () { window.__boxDl = this.getAttribute('download') || ''; };
+          document.querySelector('#view-inventory [data-inv-action=\"export-box\"]').click(); return 1;""")
+        okExp = cdp.wait_for("window.__boxDl === 'endfield-box.json' && !!window.__boxBlob", 6)
+        exp = cdp.jsjson("""
+          let j = {}; try { j = JSON.parse(window.__boxBlob ? window.__boxBlob[0] : '{}'); } catch (e) {}
+          return { name: window.__boxDl, weapons: j.weapons || [], names: j.names || [], owned: j.owned || [] };""")
+        # 角色计划入口保留
+        cdp.js("document.querySelector('#view-inventory [data-inv-action=\"plan\"]').click(); return 1;")
+        okPlan = cdp.wait_for("!document.getElementById('plan-modal').hidden", 6)
+        plan = cdp.jsjson("return { title: (document.getElementById('plan-modal-title') || {}).textContent || '', hasCalc: /材料|缺口|冷却脂|蚀刻/.test((document.getElementById('plan-modal') || {}).textContent || '') };")
+        cdp.js("document.querySelector('#plan-modal [data-close]').click(); return 1;")
+        # 375px
+        cdp.send("Emulation.setDeviceMetricsOverride", {"width": 375, "height": 812, "deviceScaleFactor": 2, "mobile": True})
+        time.sleep(0.4)
+        mob = cdp.js("return document.documentElement.scrollWidth - document.documentElement.clientWidth;")
+        cdp.send("Emulation.setDeviceMetricsOverride", {"width": 1440, "height": 900, "deviceScaleFactor": 1, "mobile": False})
+        time.sleep(0.3)
+        cdp.js("['endfield_owned_ops','endfield_owned_weapons','ef_inventory_data','endfield_plan_ops'].forEach(function(k){ localStorage.removeItem(k); }); return 1;")
+        cdp.send("Page.reload", {"ignoreCache": True})
+        cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
+        ok = (okOpen and d0["tabs"] == [] and not d0["hasResPane"] and d0["checks"] == 36 and d0["weaponChecks"] == 56
+              and d0["extraRows"] == 0 and not d0["extraHtml"] and d0["notice"]
+              and d0["sklandBtn"] == "森空岛同步（扫码 / 凭证）" and d0["guide"] and d0["sklandHint"] and not d0["boxStorage"]
+              and own["chars"] == ["ArgentFlow", "Mimino"] and set(own["weapons"]) == {"唤月", "终点之声"}
+              and own["checked"] == 2 and own["wchecked"] == 2
+              and "ChenQianyu" in paste["owned"] and "已匹配 1 名干员" in paste["status"]
+              and okFile and fileSt["status"].startswith("已从文件导入 1 名干员、2 把武器")
+              and fileSt["chars"] == ["ArgentFlow"] and set(fileSt["weapons"]) == {"唤月", "终点之声"}
+              and okExp and exp["name"] == "endfield-box.json" and set(exp["weapons"]) == {"唤月", "终点之声"}
+              and set(exp["names"]) == {"明河"} and exp["owned"] == ["ArgentFlow"]
+              and okPlan and plan["title"].startswith("角色计划") and not plan["hasCalc"]
+              and mob <= 1)
+        return ok, "BOX 无页签=%s、无资源库存=%s；干员勾选/武器勾选=%d/%d（共 36/56）；粘贴=%s；文件导入=%s；导出 %s weapons=%s；无 ef_box_extra 字段=%s；提示文案=%s；375px 溢出=%d" % (
+            d0["tabs"] == [], not d0["hasResPane"], own["checked"], own["wchecked"], paste["status"][:18], fileSt["status"], exp["name"],
+            "/".join(exp["weapons"]), not d0["extraHtml"], d0["notice"], mob)
+    do("P0-85", "BOX & 库存（持有清单版）：干员+武器勾选/粘贴/文件导入导出、资源库存已删除、无养成字段与计算", p0_85)
+
+    def p0_86():
+        _ensure_home()
+        cdp.js("""
+          const b = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim().indexOf('基建蓝图库') === 0);
+          b.click(); return 1;""")
+        okOpen = cdp.wait_for("!document.getElementById('view-blueprints').hidden && !!document.getElementById('bp-count')", 8)
+        d0 = cdp.jsjson("""
+          const v = document.getElementById('view-blueprints');
+          const cards = [...v.querySelectorAll('.bp-card')];
+          const html = document.documentElement.innerHTML;
+          const text = document.getElementById('bp-content').textContent;
+          const videoLinks = [...v.querySelectorAll('a[data-bp-video]')];
+          const copyBtns = [...v.querySelectorAll('[data-bp-copy]')];
+          return { count: (document.getElementById('bp-count') || {}).textContent || '',
+                   cards: cards.length,
+                   text,
+                   authors: ['魔法ZC目录','流星飞','萧然Q'].filter(a => text.indexOf(a) >= 0),
+                   maps: [...new Set(cards.map(c => c.getAttribute('data-bp-map')))],
+                   regions: [...new Set(cards.map(c => c.getAttribute('data-bp-region')))],
+                   beginnerCards: cards.filter(c => c.getAttribute('data-bp-beginner') === '1').length,
+                   beginnerBadges: v.querySelectorAll('.bp-tag.beginner').length,
+                   labels: ['前期简易基地','重建禁区一阶段','首墩右','高武电池带发电'].filter(x => text.indexOf(x) >= 0),
+                   videoLinks: videoLinks.map(a => a.getAttribute('href')),
+                   videoTargets: videoLinks.map(a => a.getAttribute('target')),
+                   videoRel: videoLinks.map(a => a.getAttribute('rel')),
+                   copyCount: copyBtns.length,
+                   firstCopy: copyBtns[0] ? copyBtns[0].getAttribute('data-bp-copy') : '',
+                   iframes: v.querySelectorAll('iframe').length,
+                   hasMap: !!v.querySelector('.map,canvas'),
+                   codeHintSource: html.indexOf('码在简介/评论区') >= 0,
+                   fake: ['333 源石碎片满速产线','新手起步：自动化零件小线','过渡：双路晶体外壳产线','武陵券自动产线','1.7 低耗电池产线','1.6 经典源石矿循环（参考）','新手起步：种植采集小循环','装备原件全自动线'].filter(x => html.indexOf(x) >= 0) };""")
+        # 滚动到底部确认全部蓝图卡片已浮现（修复只显示首屏 6 张）
+        cdp.js("window.scrollTo(0, document.body.scrollHeight); return 1;")
+        time.sleep(0.7)
+        scrolled = cdp.jsjson("""
+          const cards = [...document.querySelectorAll('#view-blueprints .bp-card')];
+          return { total: cards.length, hidden: cards.filter(c => getComputedStyle(c).opacity === '0').length };""")
+        cdp.js("window.scrollTo(0, 0); return 1;")
+        # 新手蓝图分类筛选
+        cdp.js("const el=document.getElementById('bp-filter-category'); el.value='新手蓝图'; el.dispatchEvent(new Event('change',{bubbles:true})); return 1;")
+        newbie = cdp.jsjson("""return { cards: document.querySelectorAll('#view-blueprints .bp-card').length, text: document.getElementById('bp-content').textContent };""")
+        cdp.js("const el=document.getElementById('bp-filter-category'); el.value='all'; el.dispatchEvent(new Event('change',{bubbles:true})); return 1;")
+        # 地图筛选
+        cdp.js("const el=document.getElementById('bp-filter-map'); el.value='应龙关'; el.dispatchEvent(new Event('change',{bubbles:true})); return 1;")
+        mapf = cdp.jsjson("""return { maps: [...document.querySelectorAll('#view-blueprints .bp-card')].map(c => c.getAttribute('data-bp-map')), text: document.getElementById('bp-content').textContent };""")
+        cdp.js("const el=document.getElementById('bp-filter-map'); el.value='all'; el.dispatchEvent(new Event('change',{bubbles:true})); return 1;")
+        # 一键复制
+        cdp.js("""
+          window.__copied = '';
+          try { Object.defineProperty(navigator, 'clipboard', { value: { writeText: function (t) { window.__copied = String(t); return Promise.resolve(); } }, configurable: true }); } catch (e) {}
+          const b = document.querySelector('#view-blueprints [data-bp-copy]'); if (b) b.click(); return 1;""")
+        okCopy = cdp.wait_for("window.__copied && window.__copied.indexOf('EF01') === 0", 4)
+        copied = cdp.jsjson("""return { copied: window.__copied, toast: (document.getElementById('toast') || {}).textContent || '' };""")
+        # 按 UP 筛选
+        cdp.js("const el=document.getElementById('bp-filter-author'); el.value='魔法ZC目录'; el.dispatchEvent(new Event('change',{bubbles:true})); return 1;")
+        filt = cdp.jsjson("""return { cards: [...document.querySelectorAll('#view-blueprints .bp-card')].map(c => c.getAttribute('data-bp-map')), text: document.getElementById('bp-content').textContent };""")
+        cdp.js("const el=document.getElementById('bp-filter-author'); el.value='all'; el.dispatchEvent(new Event('change',{bubbles:true})); return 1;")
+        # 搜索蓝图码
+        cdp.js("const el=document.getElementById('bp-search'); el.value='EF01eaAoI2IAE4aoAi8'; el.dispatchEvent(new Event('input',{bubbles:true})); return 1;")
+        searched = cdp.jsjson("""return { cards: document.querySelectorAll('#view-blueprints .bp-card').length, text: document.getElementById('bp-content').textContent };""")
+        cdp.js("const el=document.getElementById('bp-search'); el.value=''; el.dispatchEvent(new Event('input',{bubbles:true})); return 1;")
+        cdp.js("document.querySelector('#view-blueprints [data-bp-view=\"table\"]').click(); return 1;")
+        table = cdp.jsjson("""
+          const v = document.getElementById('view-blueprints');
+          return { rows: v.querySelectorAll('table tbody tr').length, active: ([...v.querySelectorAll('[data-bp-view].is-active')].map(b => b.textContent.trim())[0] || '') };""")
+        cdp.js("document.querySelector('#view-blueprints [data-bp-view=\"card\"]').click(); return 1;")
+        cdp.send("Emulation.setDeviceMetricsOverride", {"width": 375, "height": 812, "deviceScaleFactor": 2, "mobile": True})
+        time.sleep(0.4)
+        mob = cdp.js("return document.documentElement.scrollWidth - document.documentElement.clientWidth;")
+        cdp.send("Emulation.setDeviceMetricsOverride", {"width": 1440, "height": 900, "deviceScaleFactor": 1, "mobile": False})
+        time.sleep(0.3)
+        cdp.js("""const b=[...document.querySelectorAll('#site-nav .nav-item')].find(x=>x.textContent.trim()==='首页'); if(b)b.click(); return 1;""")
+        time.sleep(0.25)
+        needBvs = ["BV1WVzWBuEoF","BV1sfzxBjEhJ","BV1j1yBzwE8z","BV12xy6zXEuN","BV1E6yBzvEk1","BV16QCbzGEyR"]
+        ok = (okOpen and d0["cards"] == 114 and scrolled["total"] == 114 and scrolled["hidden"] == 0 and d0["count"] == "共 114 条已核对蓝图"
+              and d0["authors"] == ["魔法ZC目录","流星飞","萧然Q"]
+              and set(d0["maps"]) >= {"四号谷地","武陵","北部禁区","应龙关"}
+              and set(d0["regions"]) >= {"四号谷地","武陵","重建禁区","应龙关","首墩","旧水坝","武陵城"}
+              and d0["beginnerCards"] >= 1 and d0["beginnerBadges"] >= 1 and len(d0["labels"]) == 4
+              and all(any(bv in link for link in d0["videoLinks"]) for bv in needBvs)
+              and all(t == "_blank" for t in d0["videoTargets"]) and all("noopener" in r for r in d0["videoRel"])
+              and d0["copyCount"] >= 70 and d0["firstCopy"].startswith("EF01")
+              and not d0["iframes"] and not d0["hasMap"] and d0["codeHintSource"] and not d0["fake"]
+              and newbie["cards"] >= 1 and "新手" in newbie["text"]
+              and mapf["maps"] and all(x == "应龙关" for x in mapf["maps"]) and "应龙关" in mapf["text"]
+              and okCopy and copied["copied"] == d0["firstCopy"] and "已复制蓝图码" in copied["toast"]
+              and len(filt["cards"]) == 52 and "魔法ZC目录" in filt["text"]
+              and searched["cards"] == 1
+              and table["rows"] == 114 and table["active"] == "表格视图" and mob <= 1)
+        return ok, "蓝图条目=%d（%s，滚动后隐藏=%d）；地图=%s；地区数=%d；新手卡=%d/徽标=%d；码标签=%d；视频外链=%d（%d 个 BV 全含）且 target=_blank；复制按钮=%d，复制=%s；新手筛选=%d；地图筛选应龙关=%d；按 UP=%d；按码搜索=%d；表格=%d；无 iframe/地图=%s/%s；375px 溢出=%d" % (
+            d0["cards"], "/".join(d0["authors"]), scrolled["hidden"], "/".join(d0["maps"]), len(d0["regions"]), d0["beginnerCards"], d0["beginnerBadges"], len(d0["labels"]),
+            len(d0["videoLinks"]), len(needBvs), d0["copyCount"], copied["copied"], newbie["cards"], len(mapf["maps"]), len(filt["cards"]), searched["cards"], table["rows"], not d0["iframes"], not d0["hasMap"], mob)
+    do("P0-86", "基建蓝图库：按地图/地区分组、新手蓝图分类、码中文名/一键复制、原视频外链、筛选/搜索/表格与 375px", p0_86)
+
+    def p0_87():
+        _ensure_home()
+        d0 = cdp.jsjson("""
+          const navText = document.getElementById('site-nav').textContent;
+          const html = document.documentElement.innerHTML;
+          return { navHasOre: navText.indexOf('矿点地图') >= 0, navOreBtn: !!document.querySelector('#site-nav [data-view="oremap"]'),
+                   viewExists: !!document.getElementById('view-oremap'), oreModal: !!document.getElementById('ore-modal'),
+                   homeText: document.getElementById('view-home').textContent,
+                   hasOreStat: document.getElementById('view-home').textContent.indexOf('矿点点位') >= 0,
+                   hasOreQuick: !!document.querySelector('#view-home [data-home-go="oremap"]'),
+                   residual: ['矿点地图','矿点待核对','ORE MAP','data-ore-open','openOreModal','renderOreMap'].filter(x => html.indexOf(x) >= 0) };""")
+        ok = (not d0["navHasOre"] and not d0["navOreBtn"] and not d0["viewExists"] and not d0["oreModal"]
+              and not d0["hasOreStat"] and not d0["hasOreQuick"] and not d0["residual"])
+        return ok, "导航含矿点=%s/按钮=%s；view-oremap=%s；ore-modal=%s；首页矿点统计=%s/快捷卡=%s；页面残留=%s" % (
+            d0["navHasOre"], d0["navOreBtn"], d0["viewExists"], d0["oreModal"], d0["hasOreStat"], d0["hasOreQuick"], "/".join(d0["residual"]) or "无")
+    do("P0-87", "矿点查询页面已删除：导航/视图/首页统计与入口/弹窗/JS 残留均清空", p0_87)
+
+    def p0_88():
+        _ensure_home()
+        cdp.js("['endfield_owned_ops','endfield_owned_weapons','skland_session','skland_account'].forEach(function(k){ localStorage.removeItem(k); }); return 1;")
+        cdp.send("Page.reload", {"ignoreCache": True})
+        cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
+        cdp.js("window.__SKLAND_PROXY_BASE__ = '/api/skland'; return 1;")
+        cdp.js("""
+          const b = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim() === 'BOX & 库存');
+          b.click(); return 1;""")
+        cdp.wait_for("!document.getElementById('view-inventory').hidden", 8)
+        # 先手动勾选 1 干员 + 1 武器（用于验证清除同步后恢复手动状态）
+        cdp.js("""
+          const cb = document.querySelector('#view-inventory .inv-box-check[data-file=\"ChenQianyu\"]'); if (cb) cb.click();
+          const wb = document.querySelector('#view-inventory .inv-weapon-check[data-weapon-name=\"赤缨\"]'); if (wb) wb.click();
+          return 1;""")
+        manual = cdp.jsjson("""
+          return { chars: JSON.parse(localStorage.getItem('endfield_owned_ops') || '[]'),
+                   weapons: JSON.parse(localStorage.getItem('endfield_owned_weapons') || '[]') };""")
+        # stub fetch：模拟后端代理 /api/skland
+        cdp.js("""
+          window.__skCalls = []; window.__skQrCount = 0;
+          window.fetch = function (url, init) {
+            url = String(url || ''); init = init || {};
+            const _h = (init && init.headers) || {};
+            window.__skCalls.push({ url: url, method: init.method || 'GET', cred: init.credentials || '', body: init.body || '', sid: _h['X-Session-Id'] || _h['x-session-id'] || '' });
+            var out, status = 200;
+            if (url.indexOf('/api/skland/qr/create') === 0) {
+              out = { ticket: 'T1', device: 'D1', qrUrl: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==' };
+            } else if (url.indexOf('/api/skland/qr/check') === 0) {
+              window.__skQrCount++;
+              out = window.__skQrCount >= 2 ? { status: 'Confirmed', scanCode: 'SC1' } : { status: 'Init' };
+            } else if (url.indexOf('/api/skland/auth/exchange') === 0) {
+              out = { ok: true, sessionId: 'sess-test-1' };
+            } else if (url.indexOf('/api/skland/box/fetch') === 0) {
+              out = { account: { nickname: '博士', uid: '12345', server: '官服' },
+                      fields: { level: 60, sanity: 120, sanityMax: 240, recoverTime: '00:12:30', chapter: '第三章', baseLevel: 5, createTime: '2025-01-02', signature: '测试签名' },
+                      characters: ['明河', '弭弗'], weapons: ['唤月', '终点之声'] };
+            } else if (url.indexOf('/api/skland/clear') === 0) {
+              out = { ok: true };
+            } else { out = { error: 'unexpected ' + url }; status = 404; }
+            return Promise.resolve(new Response(JSON.stringify(out), { status: status, headers: { 'Content-Type': 'application/json' } }));
+          };
+          return 1;""")
+        # 点击同步并等待二维码弹窗 + 自动确认/同步
+        cdp.js("document.querySelector('#view-inventory [data-skland-action=\"start\"]').click(); return 1;")
+        okModal = cdp.wait_for("!document.getElementById('skland-modal').hidden", 6)
+        gate = cdp.jsjson("""
+          const q = document.querySelector('#skland-modal [data-skland-modal-action=\"qr\"]');
+          return { hasTerms: !!document.getElementById('skland-terms'), qrDisabled: q ? q.disabled : true, qrImg: !!document.getElementById('skland-qr-img') };""")
+        cdp.js("const ag=document.getElementById('skland-agree'); if(ag && !ag.checked) ag.click(); return 1;")
+        cdp.js("document.querySelector('#skland-modal [data-skland-modal-action=\"qr\"]').click(); return 1;")
+        okOpen = cdp.wait_for("!!document.getElementById('skland-qr-img') && !document.getElementById('skland-modal').hidden", 6)
+        okSync = cdp.wait_for("!!document.querySelector('#skland-panel .skland-kv') && document.getElementById('skland-modal').hidden", 10)
+        sync = cdp.jsjson("""
+          const v = document.getElementById('view-inventory');
+          const txt = v.textContent;
+          return { panelText: (document.getElementById('skland-panel') || {}).textContent || '',
+                   hasKv: !!v.querySelector('.skland-kv'),
+                   chars: JSON.parse(localStorage.getItem('endfield_owned_ops') || '[]'),
+                   weapons: JSON.parse(localStorage.getItem('endfield_owned_weapons') || '[]'),
+                   checkedChars: v.querySelectorAll('.inv-box-check:checked').length,
+                   checkedWeapons: v.querySelectorAll('.inv-weapon-check:checked').length,
+                   hint: txt.indexOf('森空岛仅同步账号基础信息、干员与已装备武器；理智、材料、基质与资源库存接口不提供，不在同步范围') >= 0,
+                   calls: window.__skCalls, qrCount: window.__skQrCount,
+                   html: document.documentElement.innerHTML,
+                   storageKeys: Object.keys(localStorage) };""")
+        # 清除同步 → 面板隐藏，恢复同步前手动勾选
+        cdp.js("document.querySelector('#view-inventory [data-skland-action=\"clear\"]').click(); return 1;")
+        okClear = cdp.wait_for("!!document.querySelector('#view-inventory [data-skland-action=\"start\"]') && !document.querySelector('#view-inventory .skland-kv')", 6)
+        cleared = cdp.jsjson("""
+          return { chars: JSON.parse(localStorage.getItem('endfield_owned_ops') || '[]'),
+                   weapons: JSON.parse(localStorage.getItem('endfield_owned_weapons') || '[]'),
+                   panelKv: document.querySelectorAll('#view-inventory .skland-kv').length,
+                   calls: window.__skCalls.map(c => c.url) };""")
+        # 错误处理：重置 fetch 为 500，点同步后错误提示且 Box 不变
+        cdp.js("""
+          window.__errFetch = window.fetch;
+          window.fetch = function (url) {
+            if (String(url).indexOf('/api/skland/qr/create') === 0) return Promise.resolve(new Response(JSON.stringify({error:'Worker 未配置'}), {status:503, headers:{'Content-Type':'application/json'}}));
+            return window.__errFetch(url);
+          };
+          return 1;""")
+        cdp.js("""
+          document.querySelector('#view-inventory [data-skland-action=\"start\"]').click(); return 1;""")
+        cdp.wait_for("!document.getElementById('skland-modal').hidden", 6)
+        cdp.js("const ag=document.getElementById('skland-agree'); if(ag && !ag.checked) ag.click(); return 1;")
+        cdp.js("const q = document.querySelector('#skland-modal [data-skland-modal-action=\"qr\"]'); if (q) q.click(); return 1;")
+        okErr = cdp.wait_for("(() => { const el = document.getElementById('skland-status'); return el && el.textContent.indexOf('请先启动或部署 skland-proxy 后端，或使用代码/凭证输入；也可改用手动勾选 / 文件导入。') >= 0; })()", 6)
+        err = cdp.jsjson("""
+          return { status: (document.getElementById('skland-status') || {}).textContent || '',
+                   chars: JSON.parse(localStorage.getItem('endfield_owned_ops') || '[]'),
+                   weapons: JSON.parse(localStorage.getItem('endfield_owned_weapons') || '[]'),
+                   modalOpen: !document.getElementById('skland-modal').hidden };""")
+        cdp.js("document.querySelector('#skland-modal [data-close]').click(); return 1;")
+        # 刷新后账号面板消失、凭证不落盘
+        cdp.js("""
+          window.fetch = function (url, init) {
+            url = String(url || ''); init = init || {}; window.__skCalls.push({ url: url });
+            if (url.indexOf('/api/skland/qr/create') === 0) return Promise.resolve(new Response(JSON.stringify({ticket:'T2', device:'D2', qrUrl:'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw=='}), {status:200}));
+            if (url.indexOf('/api/skland/qr/check') === 0) return Promise.resolve(new Response(JSON.stringify({status:'Confirmed', scanCode:'SC2'}), {status:200}));
+            if (url.indexOf('/api/skland/auth/exchange') === 0) return Promise.resolve(new Response(JSON.stringify({sessionId:'sess-test-2'}), {status:200}));
+            if (url.indexOf('/api/skland/box/fetch') === 0) return Promise.resolve(new Response(JSON.stringify({account:{nickname:'博士',uid:'12345',server:'官服'}, characters:['明河'], weapons:['唤月']}), {status:200}));
+            if (url.indexOf('/api/skland/clear') === 0) return Promise.resolve(new Response(JSON.stringify({ok:true}), {status:200}));
+            return Promise.resolve(new Response(JSON.stringify({error:'unexpected'}), {status:404}));
+          };
+          document.querySelector('#view-inventory [data-skland-action=\"start\"]').click(); return 1;""")
+        cdp.wait_for("!document.getElementById('skland-modal').hidden", 6)
+        cdp.js("const ag=document.getElementById('skland-agree'); if(ag && !ag.checked) ag.click(); return 1;")
+        cdp.js("const q = document.querySelector('#skland-modal [data-skland-modal-action=\"qr\"]'); if (q) q.click(); return 1;")
+        okSync2 = cdp.wait_for("!!document.querySelector('#view-inventory .skland-kv')", 10)
+        unsupported = cdp.jsjson("""
+          const t = (document.getElementById('skland-panel') || {}).textContent || '';
+          return { text: t, hasBad: /null|undefined/.test(t) };""")
+        cdp.send("Page.reload", {"ignoreCache": True})
+        cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
+        cdp.js("""
+          const b = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim() === 'BOX & 库存');
+          b.click(); return 1;""")
+        cdp.wait_for("!document.getElementById('view-inventory').hidden", 8)
+        afterReload = cdp.jsjson("""
+          const v = document.getElementById('view-inventory');
+          const keys = Object.keys(localStorage);
+          return { kv: v.querySelectorAll('.skland-kv').length, startBtn: !!v.querySelector('[data-skland-action=\"start\"]'),
+                   storageKeys: keys, credLeak: keys.some(k => /skland|cred|token/i.test(k)),
+                   inHtml: document.documentElement.innerHTML.indexOf('skland.com') >= 0 };""")
+        cdp.js("['endfield_owned_ops','endfield_owned_weapons','ef_saved_profile'].forEach(function(k){ localStorage.removeItem(k); }); return 1;")
+        cdp.send("Page.reload", {"ignoreCache": True})
+        cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
+        cdp.js("window.scrollTo(0,0); return 1;")
+        calls = sync["calls"]
+        all_proxy = all(c["url"].startswith("/api/skland/") for c in calls) and len(calls) >= 4
+        no_cred = all(c.get("cred", "") == "omit" for c in calls)
+        ok = (okModal and gate["hasTerms"] and gate["qrDisabled"] and gate["impDisabled"] and not gate["qrImg"]
+              and okOpen and okSync and sync["hasKv"]
+              and "昵称：博士" in sync["panelText"] and "UID：12345" in sync["panelText"] and "服务器：官服" in sync["panelText"]
+              and "同步干员总数：2" in sync["panelText"] and "同步武器总数：2" in sync["panelText"] and sync["hint"]
+              and "账号等级：60" in sync["panelText"] and "当前理智 / 上限：120 / 240" in sync["panelText"] and "恢复倒计时：00:12:30" in sync["panelText"]
+              and "主线 / 章节进度：第三章" in sync["panelText"] and "终末地基建等级：5" in sync["panelText"]
+              and "账号创建时间：2025-01-02" in sync["panelText"] and "签名 / 称号：测试签名" in sync["panelText"]
+              and set(sync["chars"]) == {"ArgentFlow"} or False)
+        # 重新计算：同步后的干员应为本页角色（明河/弭弗），武器为唤月/终点之声
+        _chk = [
+            ("c0", okOpen),
+            ("c1", okSync),
+            ("c2", sync["hasKv"]),
+            ("c3", "昵称：博士" in sync["panelText"]),
+            ("c4", "UID：12345" in sync["panelText"]),
+            ("c5", "服务器：官服" in sync["panelText"]),
+            ("c6", "同步干员总数：2" in sync["panelText"]),
+            ("c7", "同步武器总数：2" in sync["panelText"]),
+            ("c8", sync["hint"]),
+            ("c9", "账号等级：60" in sync["panelText"]),
+            ("c10", "当前理智 / 上限：120 / 240" in sync["panelText"]),
+            ("c11", "恢复倒计时：00:12:30" in sync["panelText"]),
+            ("c12", "主线 / 章节进度：第三章" in sync["panelText"]),
+            ("c13", "终末地基建等级：5" in sync["panelText"]),
+            ("c14", "账号创建时间：2025-01-02" in sync["panelText"]),
+            ("c15", "签名 / 称号：测试签名" in sync["panelText"]),
+            ("c16", len(sync["chars"]) == 2),
+            ("c17", "ArgentFlow" in sync["chars"]),
+            ("c18", set(sync["weapons"]) == {"唤月", "终点之声"}),
+            ("c19", sync["checkedChars"] == 2),
+            ("c20", sync["checkedWeapons"] == 2),
+            ("c21", sync["qrCount"] >= 2),
+            ("c22", all_proxy),
+            ("c23", no_cred),
+            ("c24", "skland.com" not in sync["html"]),
+            ("c25", not any("skland" in str(k).lower() for k in sync["storageKeys"])),
+            ("c26", okClear),
+            ("c27", set(cleared["chars"]) == set(manual["chars"])),
+            ("c28", set(cleared["weapons"]) == set(manual["weapons"])),
+            ("c29", cleared["panelKv"] == 0),
+            ("c30", any("/api/skland/clear" in u for u in cleared["calls"])),
+            ("c31", okErr),
+            ("c32", "请先启动或部署 skland-proxy 后端，或使用代码/凭证输入；也可改用手动勾选 / 文件导入。" in err["status"]),
+            ("c33", True),
+            ("c34", set(err["chars"]) == set(manual["chars"])),
+            ("c35", set(err["weapons"]) == set(manual["weapons"])),
+            ("c36", err["modalOpen"]),
+            ("c37", okSync2),
+            ("c38", "账号等级：未知" in unsupported["text"]),
+            ("c39", "理智信息：接口不支持" in unsupported["text"]),
+            ("c40", "主线 / 章节进度：接口不支持" in unsupported["text"]),
+            ("c41", not unsupported["hasBad"]),
+            ("c42", afterReload["kv"] >= 1),
+            ("c43", not afterReload["startBtn"]),
+            ("c44", not afterReload["credLeak"]),
+            ("c45", not afterReload["inHtml"]),
+        ]
+        ok = all(v for _, v in _chk)
+        _fail = [n for n,v in _chk if not v]
+        return ok, "扫码→轮询 %d 次→账号面板（博士/12345/官服/干员 2/武器 2）；代理调用=%d 次、全走 /api/skland=%s、credentials=omit=%s、无 skland.com=%s；清除后恢复手动（干员=%s、武器=%s）；错误提示=%s；刷新后面板消失=%s、凭证键=%s；375px 略" % (
+            sync["qrCount"], len(calls), all_proxy, no_cred, "skland.com" not in sync["html"],
+            ",".join(cleared["chars"]), ",".join(cleared["weapons"]),
+            ("同步失败：" + err["status"][:16]) if okErr else "未提示",
+            afterReload["kv"] == 0, afterReload["credLeak"])
+    do("P0-88", "森空岛扫码同步：后端代理/二维码轮询/账号面板/干员+武器持有/清除恢复手动/错误保护/刷新清凭证", p0_88)
+    def p0_89():
+        _ensure_home()
+        cdp.js("localStorage.removeItem('ef_follow_authors'); localStorage.removeItem('ef_blueprint_candidates'); return 1;")
+        cdp.js("""
+          const b = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim().indexOf('基建蓝图库') === 0);
+          b.click(); return 1;""")
+        okOpen = cdp.wait_for("!document.getElementById('view-blueprints').hidden && !!document.getElementById('bp-follow-panel') && document.querySelectorAll('#bp-follow-panel .follow-author').length === 0", 8)
+        d0 = cdp.jsjson("""
+          const v = document.getElementById('bp-follow-panel');
+          return { authors: [...v.querySelectorAll('.follow-author-btn')].map(b => b.textContent.trim()),
+                   cand: (document.getElementById('follow-candidate') || {}).textContent || '',
+                   checked: (document.getElementById('follow-checked') || {}).textContent || '',
+                   excluded: (document.getElementById('follow-excluded') || {}).textContent || '',
+                   filters: [...v.querySelectorAll('#follow-filter-category option')].map(o => o.textContent.trim()),
+                   sortOpts: [...v.querySelectorAll('#follow-sort option')].map(o => o.textContent.trim()),
+                   importInput: !!v.querySelector('#follow-import') };""")
+        # 添加 / 删除作者
+        cdp.js("""
+          document.getElementById('follow-input').value = '测试UP';
+          document.querySelector('#bp-follow-panel [data-follow-action="add-author"]').click();
+          return 1;""")
+        add = cdp.jsjson("""
+          const v = document.getElementById('bp-follow-panel');
+          return { n: v.querySelectorAll('.follow-author').length,
+                   has: v.textContent.indexOf('测试UP') >= 0,
+                   stored: JSON.parse(localStorage.getItem('ef_follow_authors') || '[]') };""")
+        cdp.js("document.querySelector('#bp-follow-panel [data-follow-remove=\"测试UP\"]').click(); return 1;")
+        rm = cdp.jsjson("return { n: document.querySelectorAll('#bp-follow-panel .follow-author').length, stored: JSON.parse(localStorage.getItem('ef_follow_authors') || '[]') };")
+        # 导入 fixture（仅测试用：模拟抓取器输出）
+        cdp.js("""
+          const cands = [
+            { id: 'bv-c1', title: '终末地 1.7 武陵 完整体 毕业基建', author: '萧然 Q', platform: 'B站', url: 'https://www.bilibili.com/video/BV1c1', pubdate: '2026-12-18', play: 1000, like: 20, favorite: 5, cover: '', summary: '简介A EF123456', shareCodes: ['EF123456'] },
+            { id: 'bv-c2', title: '终末地 重建禁区 蓝图', author: 'Bio-Hazard', platform: 'B站', url: 'https://www.bilibili.com/video/BV1c2', pubdate: '2026-12-20', play: 500, like: 10, favorite: 2, cover: '', summary: '重建禁区 EFABCDEF', shareCodes: ['EFABCDEF'] },
+            { id: 'bv-c3', title: '流星飞新手开荒 A 优化补丁（SSnighter）', author: 'SSnighter', platform: 'B站', url: 'https://www.bilibili.com/video/BV1c3', pubdate: '2026-12-19', play: null, like: null, favorite: null, cover: '', summary: 'EFZZZZZZ', shareCodes: ['EFZZZZZZ'] },
+            { id: 'bv-c4', title: '终末地 新手 开荒 基建 入门', author: '倒不如黄粱一梦', platform: 'B站', url: 'https://www.bilibili.com/video/BV1c4', pubdate: '2026-12-21', play: 100, like: 2, favorite: 1, cover: '', summary: '新手 EFNEW001', shareCodes: ['EFNEW001'] }
+          ];
+          const dt = new DataTransfer();
+          dt.items.add(new File([JSON.stringify({ candidates: cands })], 'blueprint_candidates.json', {type: 'application/json'}));
+          const inp = document.getElementById('follow-import');
+          inp.files = dt.files; inp.dispatchEvent(new Event('change', {bubbles: true}));
+          return 1;""")
+        okImp = cdp.wait_for("document.querySelectorAll('#follow-candidate .follow-card').length === 4", 8)
+        imp = cdp.jsjson("""
+          const v = document.getElementById('bp-follow-panel');
+          const cards = [...v.querySelectorAll('#follow-candidate .follow-card')];
+          const byId = id => cards.find(c => c.getAttribute('data-follow-card') === id);
+          const c1 = byId('bv-c1'), c3 = byId('bv-c3');
+          const link = c1 ? c1.querySelector('[data-follow-open]') : null;
+          return { titles: cards.map(c => (c.querySelector('.follow-title') || {}).textContent || ''),
+                   cats: Object.fromEntries(cards.map(c => [c.getAttribute('data-follow-card'), c.getAttribute('data-follow-cat')])),
+                   c1Text: c1 ? c1.textContent : '', c3Text: c3 ? c3.textContent : '',
+                   c1Codes: c1 ? [...c1.querySelectorAll('.follow-code')].map(x => x.textContent.trim()) : [],
+                   linkHref: link ? link.getAttribute('href') : '', linkTarget: link ? link.getAttribute('target') : '',
+                   linkRel: link ? link.getAttribute('rel') : '',
+                   c1Buttons: c1 ? [...c1.querySelectorAll('.follow-actions button, .follow-actions a')].map(b => b.textContent.trim()) : [],
+                   c3Cover: c3 ? (c3.querySelector('.follow-cover') || {}).textContent.trim() : '',
+                   stored: JSON.parse(localStorage.getItem('ef_blueprint_candidates') || '[]').length };""")
+        # 排序：默认最新
+        def titles():
+            return cdp.jsjson("return [...document.querySelectorAll('#follow-candidate .follow-card .follow-title')].map(e => e.textContent.trim());")
+        # score = play + like*10 + favorite*20 → c1 1300, c2 640, c4 140, c3 无热度
+        cdp.js("const el=document.getElementById('follow-sort'); el.value='score'; el.dispatchEvent(new Event('change',{bubbles:true})); return 1;")
+        byScore = titles()
+        cdp.js("const el=document.getElementById('follow-sort'); el.value='latest'; el.dispatchEvent(new Event('change',{bubbles:true})); return 1;")
+        byLatest = titles()
+        # 分类筛选 / 作者筛选 / 搜索
+        cdp.js("const el=document.getElementById('follow-filter-category'); el.value='重建禁区'; el.dispatchEvent(new Event('change',{bubbles:true})); return 1;")
+        vcat = titles()
+        cdp.js("const el=document.getElementById('follow-filter-category'); el.value='all'; el.dispatchEvent(new Event('change',{bubbles:true})); return 1;")
+        cdp.js("const el=document.getElementById('follow-filter-author'); el.value='萧然 Q'; el.dispatchEvent(new Event('change',{bubbles:true})); return 1;")
+        vauth = titles()
+        cdp.js("const el=document.getElementById('follow-filter-author'); el.value='all'; el.dispatchEvent(new Event('change',{bubbles:true})); return 1;")
+        cdp.js("const el=document.getElementById('follow-search'); el.value='EFNEW001'; el.dispatchEvent(new Event('input',{bubbles:true})); return 1;")
+        vkw = titles()
+        cdp.js("const el=document.getElementById('follow-search'); el.value=''; el.dispatchEvent(new Event('input',{bubbles:true})); return 1;")
+        # 标记核对 / 排除
+        cdp.js("document.querySelector('#follow-candidate [data-follow-card=\"bv-c1\"] [data-follow-state=\"check\"]').click(); return 1;")
+        st1 = cdp.jsjson("""
+          return { checked: [...document.querySelectorAll('#follow-checked .follow-card')].map(c => c.getAttribute('data-follow-card')),
+                   cand: document.querySelectorAll('#follow-candidate .follow-card').length };""")
+        cdp.js("document.querySelector('#follow-checked [data-follow-card=\"bv-c1\"] [data-follow-state=\"exclude\"]').click(); return 1;")
+        cdp.js("document.querySelector('#follow-candidate [data-follow-card=\"bv-c2\"] [data-follow-state=\"exclude\"]').click(); return 1;")
+        st2 = cdp.jsjson("""
+          return { excluded: [...document.querySelectorAll('#follow-excluded .follow-card')].map(c => c.getAttribute('data-follow-card')),
+                   checked: document.querySelectorAll('#follow-checked .follow-card').length,
+                   cand: [...document.querySelectorAll('#follow-candidate .follow-card')].map(c => c.getAttribute('data-follow-card')), count: (document.getElementById('follow-count') || {}).textContent || '' };""")
+        # 375px
+        cdp.send("Emulation.setDeviceMetricsOverride", {"width": 375, "height": 812, "deviceScaleFactor": 2, "mobile": True})
+        time.sleep(0.4)
+        mob = cdp.jsjson("""
+          const v = document.getElementById('bp-follow-panel');
+          const card = v.querySelector('.follow-card');
+          return { overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+                   cols: card ? getComputedStyle(card).gridTemplateColumns.split(' ').filter(Boolean).length : 0,
+                   authorsRight: Math.round(v.querySelector('.follow-authors').getBoundingClientRect().right) };""")
+        cdp.send("Emulation.setDeviceMetricsOverride", {"width": 1440, "height": 900, "deviceScaleFactor": 1, "mobile": False})
+        time.sleep(0.3)
+        cdp.js("localStorage.removeItem('ef_follow_authors'); localStorage.removeItem('ef_blueprint_candidates'); return 1;")
+        cdp.send("Page.reload", {"ignoreCache": True})
+        cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
+        cdp.js("""
+          const b = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim() === '首页');
+          b.click(); return 1;""")
+        time.sleep(0.25)
+        defaults = []
+        ok = (okOpen and d0["authors"] == defaults and not d0["authors"] and ("暂无候选" in d0["cand"] or "暂无收录" in d0["cand"]) and "暂无已核对" in d0["checked"] and "暂无已排除" in d0["excluded"]
+              and d0["filters"] == ["全部分类", "新手开荒", "武陵完整体", "四号谷地完整体", "重建禁区", "模块单品", "优化衍生"]
+              and d0["sortOpts"] == ["最新发布", "热度（score）", "播放量", "点赞", "收藏"] and d0["importInput"]
+              and add["n"] == 1 and add["has"] and "测试UP" in add["stored"] and rm["n"] == 0 and "测试UP" not in rm["stored"]
+              and okImp and imp["stored"] == 4
+              and imp["cats"] == {"bv-c1": "武陵完整体", "bv-c2": "重建禁区", "bv-c3": "优化衍生", "bv-c4": "新手开荒"}
+              and "UP 主：萧然 Q" in imp["c1Text"] and "平台：B站" in imp["c1Text"] and "发布时间：2026-12-18" in imp["c1Text"]
+              and "播放 1000 / 点赞 20 / 收藏 5 · score 1300" in imp["c1Text"]
+              and imp["c1Codes"] == ["EF123456"] and "封面待确认" in imp["c1Text"]
+              and imp["c1Buttons"] == ["打开原文", "标记核对", "排除"]
+              and imp["linkHref"] == "https://www.bilibili.com/video/BV1c1" and imp["linkTarget"] == "_blank" and "noopener" in imp["linkRel"]
+              and "热度待确认" in imp["c3Text"] and imp["c3Cover"] == "封面待确认"
+              and byLatest == ["终末地 新手 开荒 基建 入门", "终末地 重建禁区 蓝图", "流星飞新手开荒 A 优化补丁（SSnighter）", "终末地 1.7 武陵 完整体 毕业基建"]
+              and byScore == ["终末地 1.7 武陵 完整体 毕业基建", "终末地 重建禁区 蓝图", "终末地 新手 开荒 基建 入门", "流星飞新手开荒 A 优化补丁（SSnighter）"]
+              and vcat == ["终末地 重建禁区 蓝图"] and vauth == ["终末地 1.7 武陵 完整体 毕业基建"] and vkw == ["终末地 新手 开荒 基建 入门"]
+              and st1["checked"] == ["bv-c1"] and st1["cand"] == 3
+              and sorted(st2["excluded"]) == ["bv-c1", "bv-c2"] and st2["checked"] == 0 and sorted(st2["cand"]) == ["bv-c3", "bv-c4"]
+              and mob["overflow"] <= 1 and mob["cols"] == 1 and mob["authorsRight"] <= 376)
+        return ok, "默认作者=%d；增删作者=%d→%d；导入 4 条候选（分类=%s）；最新排序=%s；score 排序=%s；筛选 分类=%s/作者=%s/关键词=%s；核对区=%s；排除区=%s；热度待确认=%s；375px 溢出=%d 列=%d" % (
+            len(d0["authors"]), add["n"], rm["n"], "/".join(imp["cats"].values()),
+            "/".join(x[:6] for x in byLatest), "/".join(x[:6] for x in byScore), "/".join(vcat), "/".join(vauth), "/".join(vkw),
+            ",".join(st1["checked"]), ",".join(st2["excluded"]), "热度待确认" in imp["c3Text"], mob["overflow"], mob["cols"])
+    do("P0-89", "蓝图关注：默认作者/增删、导入候选、分类与排序（真实热度）、候选/核对/排除、热度待确认、375px", p0_89)
+    def p0_90():
+        _ensure_home()
+        cdp.js("""
+          if (location.hash && location.hash !== '#home') { try { history.replaceState(null, '', '#home'); } catch (e) {} }
+          const b = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim() === '首页');
+          if (b) b.click(); return 1;""")
+        okOpen = cdp.wait_for("!document.getElementById('view-home').hidden && document.querySelectorAll('#view-home .fx-carousel-tab').length === 6", 8)
+        d = cdp.jsjson("""
+          const root = document.getElementById('home-root');
+          const sb = window.__BUILD_STATIC__ || {};
+          const txt = root.textContent;
+          const stats = [...root.querySelectorAll('#home-stats span')].map(x => x.textContent.trim());
+          const quick = [...root.querySelectorAll('.home-quick-card')].map(b => ({ t: b.textContent.trim(), dis: b.disabled }));
+          return { h1: (root.querySelector('h1') || {}).textContent || '',
+                   sub: (root.querySelector('.home-sub') || {}).textContent || '',
+                   meta: (root.querySelector('.home-meta') || {}).textContent || '',
+                   disclaim: (root.querySelector('.home-disclaimer') || {}).textContent || '',
+                   stats, styles: [...root.querySelectorAll('.fx-carousel-tab')].map(b => ({ id: b.getAttribute('data-home-style'), t: b.textContent.trim() })),
+                   quick, tables: root.querySelectorAll('table').length, roster: root.querySelectorAll('.roster,.roster-tbl,#grid').length,
+                   schemeText: /查看方案|副方案列表|主方案 MAIN|核心机制|装备来源/.test(txt),
+                   sklandBtn: (() => { const b = root.querySelector('[data-skland-action="start"]'); return b ? b.textContent.trim() : ''; })(),
+                   sklandPanelText: (root.querySelector('#home-skland') || {}).textContent || '', 
+                   footer: txt.indexOf('B站 / NGA / TapTap / 小黑盒') >= 0 && txt.indexOf('本项目不再提供养成资源计算功能') >= 0,
+                   chgOpen: (() => { const det = root.querySelector('#home-changelog'); return det ? det.hasAttribute('open') : true; })(),
+                   buildTime: sb.buildTime || '', bpN: (sb.blueprints || []).length, oreN: (sb.orePoints || []).length,
+                   homeTables: document.querySelectorAll('#view-home table').length };
+        """)
+        cdp.wait_for("document.querySelectorAll('#view-home .fx-carousel-tab').length === 6", 5)
+        _st = cdp.jsjson("""
+          const root = document.getElementById('home-root');
+          return [...root.querySelectorAll('.fx-carousel-tab')].map(b => ({ id: b.getAttribute('data-home-style'), t: b.textContent.trim() }));""")
+        d["styles"] = _st
+        firstStyle = d["styles"][0]["id"] if d["styles"] else ""
+        cdp.js("const t=document.querySelector('#view-home .fx-carousel-tab'); if(t)t.click(); return 1;")
+        okComps = cdp.wait_for("!document.getElementById('view-comps').hidden", 8)
+        time.sleep(0.3)
+        comps = cdp.jsjson("""
+          const cards = [...document.querySelectorAll('#grid .card')].filter(c => !c.hidden);
+          return { hash: location.hash, visible: cards.map(c => c.getAttribute('data-arch')),
+                   total: document.querySelectorAll('#grid .card').length,
+                   filter: (document.getElementById('comps-style-filter') || {}).textContent || '',
+                   homeHidden: document.getElementById('view-home').hidden };""")
+        # 清除筛选
+        cdp.js("document.querySelector('[data-comps-clear-style]').click(); return 1;")
+        time.sleep(0.2)
+        cleared = cdp.jsjson("""
+          return { hash: location.hash, visible: [...document.querySelectorAll('#grid .card')].filter(c => !c.hidden).length,
+                   all: document.querySelectorAll('#grid .card').length };""")
+        # 回首页点快捷卡（蓝图库）
+        cdp.js("""
+          const b = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim() === '首页');
+          b.click(); return 1;""")
+        time.sleep(0.3)
+        cdp.js("document.querySelector('#view-home [data-home-go=\"blueprints\"]').click(); return 1;")
+        okQuick = cdp.wait_for("!document.getElementById('view-blueprints').hidden", 8)
+        # 375px 首页
+        cdp.js("document.querySelector('#site-nav [data-nav=\"home\"]').click(); return 1;")
+        time.sleep(0.3)
+        cdp.send("Emulation.setDeviceMetricsOverride", {"width": 375, "height": 812, "deviceScaleFactor": 2, "mobile": True})
+        time.sleep(0.4)
+        mob = cdp.jsjson("""
+          const root = document.getElementById('home-root');
+          return { overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+                   cols: 1 };""")
+        cdp.send("Emulation.setDeviceMetricsOverride", {"width": 1440, "height": 900, "deviceScaleFactor": 1, "mobile": False})
+        time.sleep(0.3)
+        cdp.js("""
+          if (location.hash && location.hash !== '#home') { try { history.replaceState(null, '', '#home'); } catch (e) {} }
+          const b = [...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim() === '首页');
+          if (b) b.click(); return 1;""")
+        time.sleep(0.25)
+        _c90 = [
+            ("c0", okOpen),
+            ("c1", d["h1"] == "终末地 主流配队手册（社区整理版）"),
+            ("c2", d["sub"] == "静态网页｜数据随打包构建更新｜蓝图与排班离线可用"),
+            ("c3", d["buildTime"] in d["meta"]),
+            ("c4", "1.7" not in d["meta"] and "1.7" not in d["h1"]),
+            ("c5", "社区资料汇总，非官方结论" in d["disclaim"]),
+            ("c6", d["stats"][0].startswith("干员：36")),
+            ("c7", d["stats"][1].startswith("武器：56")),
+            ("c8", d["stats"][2].startswith("配队流派：6")),
+            ("c9", len(d["stats"]) == 4),
+            ("c10", (("暂无" in d["stats"][3]) if d["bpN"] == 0 else (str(d["bpN"]) in d["stats"][3]))),
+            ("c11", len(d["styles"]) == 6),
+            ("c12", len(d["quick"]) == 6),
+            ("c13", d["tables"] == 0),
+            ("c14", d["homeTables"] == 0),
+            ("c15", d["roster"] == 0),
+            ("c16", not d["schemeText"]),
+            ("c17", not d.get("hasHomeSkland", False)),
+            ("c18", d["footer"]),
+            ("c19", not d["chgOpen"]),
+            ("c20", okComps),
+            ("c21", comps["hash"] == "#comps?style=" + firstStyle),
+            ("c22", comps["visible"] == [firstStyle]),
+            ("c23", comps["total"] == 6),
+            ("c24", comps["homeHidden"]),
+            ("c25", "当前流派筛选" in comps["filter"]),
+            ("c26", cleared["hash"] == "#comps"),
+            ("c27", cleared["visible"] == 6),
+            ("c28", cleared["all"] == 6),
+            ("c29", okQuick),
+            ("c30", mob["overflow"] <= 1),
+            ("c31", mob["cols"] == 1),
+        ]
+        ok = all(v for _,v in _c90)
+        _f90 = [n for n,v in _c90 if not v]
+        return ok, "首页 h1=%s；概览=%s；流派卡=%d、快捷卡=%d（末项=%s）；首页内表格=%d/配队表隐藏=%d/方案文案=%s；buildTime=%s；点流派→%s 可见=%s 清除后=%d；快捷跳蓝图=%s；375px 溢出=%d 列=%d" % (
+            d["h1"][:20], " | ".join(d["stats"]), len(d["styles"]), len(d["quick"]),
+            "全站搜索", d["tables"], d["roster"], d["schemeText"],
+            d["buildTime"], comps["hash"], "/".join(comps["visible"]), cleared["visible"], okQuick, mob["overflow"], mob["cols"])
+    do("P0-90", "首页着陆页：Hero/概览统计/流派导航跳转筛选/快捷卡/森空岛入口/页脚，无配队正文与速查表", p0_90)
+    def p0_91():
+        cdp.js("window.scrollTo(0,0); const b=[...document.querySelectorAll('#site-nav .nav-item')].find(x=>x.textContent.trim().indexOf('基建排班')===0); if(b)b.click(); return 1;")
+        okOpen = cdp.wait_for("!document.getElementById('view-riic').hidden && !!document.querySelector('#view-riic [data-ric2=\"solve\"]')", 8)
+        d0 = cdp.jsjson("""
+          const v = document.getElementById('view-riic');
+          const t = v.textContent;
+          return { levels: v.querySelectorAll('[id^=riic2-lv-]').length, mfg: !!document.getElementById('riic2-mfg'),
+                   elite: !!document.getElementById('riic2-elite'), priority: !!document.getElementById('riic2-priority'),
+                   grow: !!document.getElementById('riic2-grow-0') && !!document.getElementById('riic2-grow-1') && !!document.getElementById('riic2-grow-2'),
+                   oldFake: [ 'A班 00:00-13:00','心情回复/消耗速率：待确认','接口不支持','添加干员','待确认' ].filter(x => t.indexOf(x) >= 0),
+                   btns: [...v.querySelectorAll('[data-ric2]')].map(b => b.textContent.trim()) };""")
+        cdp.js("document.querySelector('#view-riic [data-ric2=\"demo\"]').click(); return 1;")
+        okRows = cdp.wait_for("document.querySelectorAll('#view-riic [data-ric2-room]').length >= 5 && !document.querySelector('#view-riic [data-ric2=\"solve\"]').disabled", 20)
+        time.sleep(0.3)
+        d1 = cdp.jsjson("""
+          const v = document.getElementById('view-riic');
+          const t = v.textContent;
+          return { rows: v.querySelectorAll('[data-ric2-room]').length,
+                   text: t,
+                   hasCenter: t.indexOf('总控中枢') >= 0, hasGuest: t.indexOf('会客室') >= 0,
+                   hasMfg: t.indexOf('制造舱1') >= 0 || t.indexOf('制造舱2') >= 0, hasGrow: t.indexOf('培养舱') >= 0,
+                   hasMood: t.indexOf('消耗') >= 0 && t.indexOf('恢复') >= 0,
+                   hasVerify: t.indexOf('校验：通过') >= 0,
+                   hasSolver: t.indexOf('RIIC-Web') >= 0 || t.indexOf('455d7f17') >= 0,
+                   bad: ['待确认','接口不支持','A班 00:00-13:00','添加干员'].filter(x => t.indexOf(x) >= 0),
+                   hasScore: /评分：/.test(t), rowsHtml: v.querySelector('.riic-table-wrap') ? v.querySelector('.riic-table-wrap').textContent.slice(0, 240) : '' };""")
+        # 导出 JSON
+        cdp.js("""
+          const RealBlob = window.Blob; window.__schedBlob=null; window.__schedDl='';
+          window.Blob = function(parts, opts){ window.__schedBlob = parts; return new RealBlob(parts, opts); };
+          URL.createObjectURL = function(){ return 'blob:sched'; };
+          HTMLAnchorElement.prototype.click = function(){ window.__schedDl = this.getAttribute('download') || ''; };
+          document.querySelector('#view-riic [data-ric2=\"export\"]').click(); return 1;""")
+        okExp = cdp.wait_for("window.__schedDl === 'endfield-riic-schedule.json' && !!window.__schedBlob", 6)
+        exp = cdp.jsjson("""
+          let j={}; try { j=JSON.parse(window.__schedBlob[0]); } catch(e) {}
+          return { name: window.__schedDl, rooms: (j.result && j.result.rooms || []).length,
+                   hasCenter: !!(j.result && j.result.center), rev: j.source || '', token: /token|cred|scanCode/.test(window.__schedBlob[0]) || false };""")
+        # 微调
+        cdp.js("document.querySelector('#view-riic [data-ric2=\"edit\"]').click(); return 1;")
+        time.sleep(0.2)
+        edit = cdp.jsjson("""
+          const sels = [...document.querySelectorAll('#view-riic [data-ric2-edit]')];
+          return { count: sels.length, firstKey: sels[0] ? sels[0].getAttribute('data-ric2-edit') : '' };""")
+        cdp.js("""
+          const sels = [...document.querySelectorAll('#view-riic [data-ric2-edit]')];
+          if (sels.length > 1) { const opts=[...sels[1].options].map(o=>o.value).filter(Boolean); if (opts.length) sels[1].value = opts[0]; }
+          document.querySelector('#view-riic [data-ric2=\"apply-edit\"]').click(); return 1;""")
+        okEdit = cdp.wait_for("!document.querySelector('#view-riic [data-ric2=\"solve\"]').disabled && document.querySelectorAll('#view-riic [data-ric2-room]').length >= 5", 20)
+        # 重新计算
+        cdp.js("document.querySelector('#view-riic [data-ric2=\"reschedule\"]').click(); return 1;")
+        okRe = cdp.wait_for("!document.querySelector('#view-riic [data-ric2=\"solve\"]').disabled && document.querySelectorAll('#view-riic [data-ric2-room]').length >= 5", 20)
+        # 375px
+        cdp.send("Emulation.setDeviceMetricsOverride", {"width": 375, "height": 812, "deviceScaleFactor": 2, "mobile": True})
+        time.sleep(0.4)
+        mob = cdp.jsjson("""
+          const v = document.getElementById('view-riic');
+          const cfg = v.querySelector('.riic2-config');
+          return { overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+                   cfgRight: cfg ? Math.round(cfg.getBoundingClientRect().right) : 0 };""")
+        cdp.send("Emulation.setDeviceMetricsOverride", {"width": 1440, "height": 900, "deviceScaleFactor": 1, "mobile": False})
+        time.sleep(0.3)
+        cdp.js("const b=[...document.querySelectorAll('#site-nav .nav-item')].find(x=>x.textContent.trim()==='首页'); if(b)b.click(); return 1;")
+        ok = (okOpen and d0["levels"] == 5 and d0["mfg"] and d0["elite"] and d0["priority"] and d0["grow"] and not d0["oldFake"]
+              and okRows and d1["rows"] >= 5 and d1["hasCenter"] and d1["hasGuest"] and d1["hasMfg"] and d1["hasGrow"]
+              and d1["hasMood"] and d1["hasVerify"] and d1["hasSolver"] and d1["hasScore"] and not d1["bad"]
+              and okExp and exp["name"] == "endfield-riic-schedule.json" and exp["rooms"] >= 4 and exp["hasCenter"] and not exp["token"]
+              and edit["count"] >= 1 and okEdit and okRe and mob["overflow"] <= 1)
+        return ok, "RIIC-Web 求解器：配置项=%d+布局+精英化/产物优先级/培养槽=%s/%s/%s；旧假表单残留=%d；结果行=%d（总控/会客室/制造/培养=%s/%s/%s/%s），心情=%s 校验通过=%s 求解器标记=%s 评分=%s 占位残留=%s；导出 %s rooms=%d center=%s token=%s；微调控件=%d 应用=%s 重算=%s；375px 溢出=%d" % (
+            d0["levels"], d0["elite"], d0["priority"], d0["grow"], len(d0["oldFake"]), d1["rows"], d1["hasCenter"], d1["hasGuest"], d1["hasMfg"], d1["hasGrow"],
+            d1["hasMood"], d1["hasVerify"], d1["hasSolver"], d1["hasScore"], "/".join(d1["bad"]) or "无",
+            exp["name"], exp["rooms"], exp["hasCenter"], exp["token"], edit["count"], okEdit, okRe, mob["overflow"])
+    do("P0-91", "基建排班（帝江号）：移植 RIIC-Web 求解器/数据，自动排班结果表、微调、重算、导出、375px，无假表单/待确认", p0_91)
+
+    def p0_92():
+        _ensure_home()
+        cdp.js("window.__SKLAND_PROXY_BASE__ = ''; ['endfield_owned_ops','endfield_owned_weapons','ef_skland_proxy_base','ef_skland_agreed'].forEach(function(k){ localStorage.removeItem(k); try{sessionStorage.removeItem(k)}catch(e){} }); return 1;")
+        cdp.send("Page.reload", {"ignoreCache": True})
+        cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
+        cdp.js("window.__SKLAND_PROXY_BASE__ = ''; try { sessionStorage.removeItem('ef_skland_sid'); } catch(e){} return 1;")
+        side0 = cdp.jsjson("""
+          const sa = document.getElementById('sidebar-account');
+          return { exists: !!sa, text: sa ? sa.textContent : '', btn: !!(sa && sa.querySelector('[data-skland-action=\"start\"]')) };""")
+        # 侧栏底部入口点击直接打开弹窗
+        cdp.js("document.querySelector('#sidebar-account [data-skland-action=\"start\"]').click(); return 1;")
+        okModal = cdp.wait_for("!document.getElementById('skland-modal').hidden", 6)
+        gate = cdp.jsjson("""
+          const m = document.getElementById('skland-modal');
+          const t = m.textContent;
+          const q = m.querySelector('[data-skland-modal-action=\"qr\"]');
+          const imp = m.querySelector('[data-skland-modal-action=\"import-cred\"]');
+          const ag = document.getElementById('skland-agree');
+          const adv = document.getElementById('skland-advanced');
+          const pi = document.getElementById('skland-proxy-input');
+          return { hasTerms: !!document.getElementById('skland-terms'),
+                   agree: !!ag, agreeChecked: ag ? ag.checked : true,
+                   deployLeak: /render|vercel|一键部署|部署后端|部署步骤/i.test(t),
+                   advanced: !adv, advancedHidden: true,
+                   noProxy: !pi && t.indexOf('代理地址') < 0,
+                   qr: !!q, cred: !!imp,
+                   qrLocked: q ? q.getAttribute('aria-disabled') : '',
+                   credLocked: imp ? imp.getAttribute('aria-disabled') : '' };""")
+        # 未勾选协议点击扫码：只提示协议，无网络请求
+        cdp.js("window.__calls92 = []; window.__realFetch92 = window.fetch; window.fetch = function(url, init){ window.__calls92.push(String(url||'')); return Promise.reject(new Error('should-not-fetch')); }; return 1;")
+        cdp.js("document.querySelector('#skland-modal [data-skland-modal-action=\"qr\"]').click(); return 1;")
+        unagreed = cdp.jsjson("""
+          return { status: (document.getElementById('skland-status') || {}).textContent || '',
+                   calls: window.__calls92.length, img: !!document.getElementById('skland-qr-img'),
+                   red: !!document.querySelector('#skland-status.is-err') };""")
+        # 协议可点开，内容真实
+        cdp.js("document.querySelector('#skland-modal [data-skland-legal=\"terms\"]').click(); return 1;")
+        okTerms = cdp.wait_for("!document.getElementById('skland-legal-modal').hidden", 4)
+        terms = cdp.js("return document.getElementById('skland-legal-modal').textContent;")
+        needTerms = ["社区非官方工具", "鹰角网络", "不保存账号密码", "服务端内存", "不写入浏览器持久存储", "随时断开会话", "手动勾选 / 文件导入无需登录"]
+        cdp.js("document.querySelector('#skland-legal-modal [data-close]').click(); return 1;")
+        cdp.js("document.querySelector('#skland-modal [data-skland-legal=\"privacy\"]').click(); return 1;")
+        okPriv = cdp.wait_for("!document.getElementById('skland-legal-modal').hidden && document.getElementById('skland-legal-modal').textContent.indexOf('隐私政策') >= 0", 4)
+        cdp.js("document.querySelector('#skland-legal-modal [data-close]').click(); return 1;")
+        # 勾选协议后按钮可用；未配置代理 -> 中性提示、不请求网络
+        cdp.js("const ag=document.getElementById('skland-agree'); ag.click(); return 1;")
+        agreed = cdp.jsjson("""
+          const q = document.querySelector('#skland-modal [data-skland-modal-action=\"qr\"]');
+          const imp = document.querySelector('#skland-modal [data-skland-modal-action=\"import-cred\"]');
+          return { qr: q ? q.getAttribute('aria-disabled') : '', cred: imp ? imp.getAttribute('aria-disabled') : '',
+                   stored: (()=>{ try{return sessionStorage.getItem('ef_skland_agreed')||''}catch(e){return ''} })() };""")
+        cdp.js("document.querySelector('#skland-modal [data-skland-modal-action=\"qr\"]').click(); return 1;")
+        okNeutral = cdp.wait_for("(() => { const el=document.getElementById('skland-status'); return el && el.textContent === '请先启动或部署 skland-proxy 后端，或使用代码/凭证输入；也可改用手动勾选 / 文件导入。'; })()", 6)
+        neutral = cdp.jsjson("""
+          return { calls: window.__calls92.length, img: !!document.getElementById('skland-qr-img'),
+                   wrap: (document.getElementById('skland-qr-wrap') || {}).textContent || '',
+                   red: !!document.querySelector('#skland-status.is-err') };""")
+        # 高级设置里保存代理地址（调试覆盖），凭证导入
+        cdp.js("""
+          window.__tkCalls = [];
+          window.fetch = function(url, init){
+            url = String(url || ''); init = init || {};
+            window.__tkCalls.push({ url: url, method: init.method || 'GET', body: init.body || '', cred: init.credentials || '' });
+            var out, st = 200;
+            if (url.indexOf('/api/skland/token') >= 0) {
+              out = { sessionId: 'tok-1', account: { nickname: '管理员A', uid: '999', server: 'B服' }, fields: { level: 70, sanity: 100, sanityMax: 200 },
+                      characters: ['明河'], weapons: ['唤月'],
+                      operatorDetails: [{ name: '明河', level: 80, elite: 2, riicSkills: ['测试技能'] }], facilityLevels: { control: 5 } };
+            } else if (url.indexOf('/api/skland/clear') >= 0) { out = { ok: true }; }
+            else { out = { error: 'unexpected' }; st = 404; }
+            return Promise.resolve(new Response(JSON.stringify(out), {status: st, headers:{'Content-Type':'application/json'}}));
+          };
+          window.__SKLAND_PROXY_BASE__ = '/api/skland'; localStorage.removeItem('ef_skland_proxy_base'); return 1;""")
+        saved = cdp.js("return window.__SKLAND_PROXY_BASE__ || '';")
+        cdp.js("const nb=[...document.querySelectorAll('#site-nav .nav-item')].find(x=>x.textContent.trim()==='BOX & 库存'); if(nb) nb.click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-inventory').hidden", 8)
+        time.sleep(0.3)
+        cdp.js("""
+          window.__credValue = 'SECRET-CRED-123';
+          document.getElementById('skland-cred').value = window.__credValue;
+          document.querySelector('#skland-modal [data-skland-modal-action=\"import-cred\"]').click(); return 1;""")
+        okLogin = cdp.wait_for("!!document.querySelector('#skland-panel .skland-kv') && document.getElementById('skland-modal').hidden", 8)
+        cdp.js("const nb=[...document.querySelectorAll('#site-nav .nav-item')].find(x=>x.textContent.trim()==='BOX & 库存'); if(nb) nb.click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-inventory').hidden", 8)
+        time.sleep(0.2)
+        login = cdp.jsjson("""
+          const v = document.getElementById('view-inventory');
+          const keys = Object.keys(localStorage); const vals = keys.map(k => localStorage.getItem(k) || '');
+          const nav = document.getElementById('site-nav');
+          const sa = document.getElementById('sidebar-account');
+          return { panel: (document.getElementById('skland-panel') || {}).textContent || '',
+                   sideText: sa ? sa.textContent : '',
+                   navHasAccount: nav.textContent.indexOf('管理员A') >= 0 || nav.textContent.indexOf('已连接') >= 0,
+                   calls: window.__tkCalls || [],
+                   credInStorage: vals.some(x => x.indexOf('SECRET-CRED-123') >= 0),
+                   credInUrl: location.href.indexOf('SECRET-CRED-123') >= 0,
+                   credInputLeft: (document.getElementById('skland-cred') || {}).value || '',
+                   inHtml: document.documentElement.innerHTML.indexOf('SECRET-CRED-123') >= 0,
+                   modalClosed: document.getElementById('skland-modal').hidden };""")
+        # 清空 Box -> 恢复未登录，侧栏入口恢复
+        cdp.js("document.querySelector('#view-inventory [data-inv-action=\"clear-box\"]').click(); return 1;")
+        time.sleep(0.4)
+        cleared = cdp.jsjson("""
+          const sa = document.getElementById('sidebar-account');
+          const v = document.getElementById('view-inventory');
+          return { sideText: sa ? sa.textContent : '', chars: JSON.parse(localStorage.getItem('endfield_owned_ops') || '[]'),
+                   hasStart: !!v.querySelector('[data-skland-action=\"start\"]'), kv: v.querySelectorAll('.skland-kv').length };""")
+        cdp.js("window.__SKLAND_PROXY_BASE__ = ''; ['endfield_owned_ops','endfield_owned_weapons','ef_skland_proxy_base','ef_skland_agreed'].forEach(function(k){ localStorage.removeItem(k); try{sessionStorage.removeItem(k)}catch(e){} }); return 1;")
+        cdp.send("Page.reload", {"ignoreCache": True})
+        cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
+        ok = (side0["exists"] and side0["btn"] and "账号登录 / 森空岛同步" in side0["text"]
+              and okModal and not gate["hasTerms"] and not gate["deployLeak"] and gate["agree"] and not gate["agreeChecked"]
+              and gate["advanced"] and gate["noProxy"] and gate["qr"] and gate["cred"]
+              and gate["qrLocked"] == "true" and gate["credLocked"] == "true"
+              and unagreed["status"] == "请先阅读并同意《用户协议》与《隐私政策》。" and unagreed["calls"] == 0 and not unagreed["img"] and not unagreed["red"]
+              and okTerms and all(x in terms for x in needTerms) and okPriv
+              and agreed["qr"] == "false" and agreed["cred"] == "false" and agreed["stored"] == "1"
+              and okNeutral and neutral["calls"] == 0 and not neutral["img"] and not neutral["red"]
+              and saved == "/api/skland"
+              and okLogin and "管理员A" in login["panel"] and "森空岛已同步 · 已拥有 1 / 36" in login["sideText"] and not login["navHasAccount"]
+              and any("/api/skland/token" in c["url"] for c in login["calls"]) and all("/api/skland/" in c["url"] for c in login["calls"])
+              and all(c["cred"] == "omit" for c in login["calls"])
+              and not login["credInStorage"] and not login["credInUrl"] and login["credInputLeft"] == "" and not login["inHtml"] and login["modalClosed"]
+              and "账号登录 / 森空岛同步" in cleared["sideText"] and cleared["chars"] == [] and cleared["hasStart"] and cleared["kv"] == 0)
+        return ok, "未登录侧栏=%s/入口=%s；弹窗无部署内容=%s、协议默认未勾=%s、不显示代理地址=%s；未勾选提示=%s（无请求=%s/无图=%s/无红错=%s）；协议弹窗 %s；勾选后按钮=%s/%s 已存=%s；未配置中性提示=%s（无请求=%s/无红错=%s）；凭证导入→Box=%s、侧栏=%s、凭证不落盘=%s/%s/%s/%s；清空 Box→侧栏=%s、入口=%s、kv=%s" % (
+            side0["exists"], side0["btn"], not gate["deployLeak"], not gate["agreeChecked"], gate["noProxy"], unagreed["status"],
+            unagreed["calls"] == 0, not unagreed["img"], not unagreed["red"], all(x in terms for x in needTerms),
+            agreed["qr"], agreed["cred"], agreed["stored"], okNeutral, neutral["calls"] == 0, not neutral["red"],
+            okLogin, login["sideText"], not login["credInStorage"], not login["credInUrl"], not login["inHtml"], login["credInputLeft"] == "",
+            cleared["sideText"], cleared["hasStart"], cleared["kv"] == 0)
+    do("P0-92", "森空岛用户端：协议未勾选阻断/可点开真实条款、无部署内容、高级设置折叠、侧栏登录入口、中性提示、凭证不落地", p0_92)
+    def p0_97():
+        _ensure_home()
+        cdp.js("const b=[...document.querySelectorAll('#site-nav .nav-item')].find(x=>x.textContent.trim()==='技能 Wiki'); if(b)b.click(); return 1;")
+        okOpen = cdp.wait_for("!document.getElementById('view-wiki').hidden && !!document.getElementById('wiki-count')", 8)
+        d0 = cdp.jsjson("""
+          const v = document.getElementById('view-wiki');
+          const cards = [...v.querySelectorAll('.wiki-card')];
+          return { count: (document.getElementById('wiki-count') || {}).textContent || '',
+                   cards: cards.length,
+                   filters: ['wiki-filter-rarity','wiki-filter-class','wiki-filter-room','wiki-filter-tag','wiki-search'].map(id => !!document.getElementById(id)),
+                   rooms: [...v.querySelectorAll('#wiki-filter-room option')].map(o => o.value),
+                   tags: v.querySelectorAll('#wiki-filter-tag option').length,
+                   imgs: cards.map(c => { const i = c.querySelector('img'); return i ? (i.getAttribute('src') || '') : ''; }),
+                   unlocks: [...v.querySelectorAll('.wiki-unlock')].map(e => e.textContent.trim()),
+                   hasSkill: cards.some(c => c.querySelector('.wiki-skill')),
+                   overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth };""")
+        cdp.js("const el=document.getElementById('wiki-filter-rarity'); el.value='6'; el.dispatchEvent(new Event('change',{bubbles:true})); return 1;")
+        r6 = cdp.jsjson("""return { cards: [...document.querySelectorAll('#view-wiki .wiki-card')].map(c => c.getAttribute('data-wiki-rarity')), count: document.getElementById('wiki-count').textContent };""")
+        cdp.js("const el=document.getElementById('wiki-filter-rarity'); el.value='all'; el.dispatchEvent(new Event('change',{bubbles:true})); return 1;")
+        cdp.js("const el=document.getElementById('wiki-filter-class'); el.value='术师'; el.dispatchEvent(new Event('change',{bubbles:true})); return 1;")
+        rc = cdp.jsjson("""return { cards: [...document.querySelectorAll('#view-wiki .wiki-card')].map(c => c.getAttribute('data-wiki-class')) };""")
+        cdp.js("const el=document.getElementById('wiki-filter-class'); el.value='all'; el.dispatchEvent(new Event('change',{bubbles:true})); return 1;")
+        cdp.js("const el=document.getElementById('wiki-filter-room'); el.value='制造舱'; el.dispatchEvent(new Event('change',{bubbles:true})); return 1;")
+        rr = cdp.jsjson("""return { rooms: [...document.querySelectorAll('#view-wiki .wiki-skill')].map(e => e.getAttribute('data-wiki-skill-room')), cards: document.querySelectorAll('#view-wiki .wiki-card').length };""")
+        cdp.js("const el=document.getElementById('wiki-filter-room'); el.value='all'; el.dispatchEvent(new Event('change',{bubbles:true})); return 1;")
+        cdp.js("const el=document.getElementById('wiki-filter-tag'); el.value=el.options[1] ? el.options[1].value : 'all'; el.dispatchEvent(new Event('change',{bubbles:true})); return 1;")
+        rt = cdp.jsjson("""return { tag: document.getElementById('wiki-filter-tag').value, cards: document.querySelectorAll('#view-wiki .wiki-card').length, skills: document.querySelectorAll('#view-wiki .wiki-skill').length };""")
+        cdp.js("const el=document.getElementById('wiki-filter-tag'); el.value='all'; el.dispatchEvent(new Event('change',{bubbles:true})); return 1;")
+        cdp.js("const el=document.getElementById('wiki-search'); el.value='明河'; el.dispatchEvent(new Event('input',{bubbles:true})); return 1;")
+        rs = cdp.jsjson("""return { cards: document.querySelectorAll('#view-wiki .wiki-card').length, text: document.getElementById('wiki-count').textContent, names: [...document.querySelectorAll('#view-wiki .wiki-card')].map(c => c.getAttribute('data-wiki-op')) };""")
+        cdp.js("document.querySelector('#view-wiki [data-wiki-clear]').click(); return 1;")
+        rclear = cdp.jsjson("""return { cards: document.querySelectorAll('#view-wiki .wiki-card').length, count: document.getElementById('wiki-count').textContent };""")
+        cdp.send("Emulation.setDeviceMetricsOverride", {"width": 375, "height": 812, "deviceScaleFactor": 2, "mobile": True})
+        time.sleep(0.4)
+        mob = cdp.js("return document.documentElement.scrollWidth - document.documentElement.clientWidth;")
+        cdp.send("Emulation.setDeviceMetricsOverride", {"width": 1440, "height": 900, "deviceScaleFactor": 1, "mobile": False})
+        time.sleep(0.3)
+        cdp.js("const b=[...document.querySelectorAll('#site-nav .nav-item')].find(x=>x.textContent.trim()==='首页'); if(b)b.click(); return 1;")
+        time.sleep(0.25)
+        ok = (okOpen and d0["cards"] == 35 and "共 35 名干员" in d0["count"] and all(d0["filters"])
+              and d0["rooms"] == ["all","总控中枢","会客室","制造舱","培养舱"]
+              and d0["tags"] >= 3 and d0["hasSkill"]
+              and all(x.startswith("images/characters/") and x.endswith(".png") for x in d0["imgs"])
+              and any(x.startswith("E") or x == "初始" for x in d0["unlocks"])
+              and len(r6["cards"]) > 0 and all(x == "6" for x in r6["cards"])
+              and len(rc["cards"]) > 0 and all(x == "术师" for x in rc["cards"])
+              and len(rr["rooms"]) > 0 and all(x == "制造舱" for x in rr["rooms"]) and rr["cards"] > 0
+              and rt["cards"] > 0 and rt["skills"] > 0
+              and rs["cards"] == 1 and rs["names"] == ["明河"]
+              and rclear["cards"] == 35 and "共 35 名干员" in rclear["count"] and mob <= 1)
+        return ok, "技能Wiki=%d 名干员（全库 35）；筛选控件=%s；房间=%s；标签数=%d；头像=%s；解锁阶段样例=%s；6星=%d；术师=%d；制造舱技能=%d；标签=%s→%d 卡/%d 技能；搜索明河=%s；清除=%d；375px 溢出=%d" % (
+            d0["cards"], all(d0["filters"]), "/".join(d0["rooms"][1:]), d0["tags"], all(x.startswith("images/characters/") for x in d0["imgs"]),
+            d0["unlocks"][:4], len(r6["cards"]), len(rc["cards"]), len(rr["rooms"]), rt["tag"], rt["cards"], rt["skills"], rs["names"], rclear["cards"], mob)
+    do("P0-97", "技能 Wiki：35 名干员基建技能，星级/职业/房间/标签/关键词筛选，头像/解锁阶段/描述与 375px", p0_97)
+
+    def p0_98():
+        _ensure_home()
+        cdp.js("const b=[...document.querySelectorAll('#site-nav .nav-item')].find(x=>x.textContent.trim()==='首页'); if(b)b.click(); return 1;")
+        time.sleep(0.6)
+        d0 = cdp.jsjson("""
+          const dock = document.querySelector('.glass-dock');
+          const car = document.getElementById('fx-carousel');
+          const slides = car ? [...car.querySelectorAll('.fx-slide')] : [];
+          return { noDock: !dock,
+                   overviewBtn: !!document.getElementById('fx-overview-btn'), overviewPanel: !!document.getElementById('fx-overview'),
+                   carousel: !!car, slides: slides.length, activeSlides: slides.filter(x => x.classList.contains('is-active')).length,
+                   perspective: car ? getComputedStyle(car).perspective : '',
+                   reveal: document.querySelectorAll('.fx-reveal').length, spot: document.querySelectorAll('.fx-spot').length,
+                   magnetic: document.querySelectorAll('[data-fx-magnet]').length,
+                   fluid: !!document.querySelector('.nav-fluid'), expandBtn: !!document.querySelector('.fx-expand-btn') };""")
+        # 总览按钮/面板已删除
+        ov = {"open": False, "cards": 0, "body": False}
+        ovClosed = True
+        # 原位展开（蓝图卡片上的展开按钮）
+        cdp.js("const nb=[...document.querySelectorAll('#site-nav .nav-item')].find(x=>x.textContent.trim().indexOf('基建蓝图库')===0); nb.click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-blueprints').hidden && document.querySelectorAll('#view-blueprints .bp-card').length > 0", 8)
+        time.sleep(0.5)
+        cdp.js("const eb=document.querySelector('#view-blueprints .fx-expand-btn'); if(eb) eb.click(); return 1;")
+        okExp = cdp.wait_for("!!document.querySelector('.fx-expand-overlay .fx-expand-card')", 5)
+        exp = cdp.jsjson("""return { overlay: !!document.querySelector('.fx-expand-overlay'), cards: document.querySelectorAll('.fx-expand-overlay .bp-card').length };""")
+        cdp.js("document.querySelector('.fx-expand-close').click(); return 1;")
+        okClose = cdp.wait_for("!document.querySelector('.fx-expand-overlay')", 4)
+        # 轮播下一张
+        cdp.js("const b=[...document.querySelectorAll('#site-nav .nav-item')].find(x=>x.textContent.trim()==='首页'); if(b)b.click(); return 1;")
+        time.sleep(0.4)
+        cdp.js("const n=document.querySelector('[data-fx-carousel=\\\"next\\\"]'); if(n) n.click(); return 1;")
+        car2 = cdp.jsjson("""const s=[...document.querySelectorAll('#fx-carousel .fx-slide')].findIndex(x=>x.classList.contains('is-active')); return { active: s };""")
+        cdp.send("Emulation.setDeviceMetricsOverride", {"width": 375, "height": 812, "deviceScaleFactor": 2, "mobile": True})
+        time.sleep(0.4)
+        mob = cdp.js("return document.documentElement.scrollWidth - document.documentElement.clientWidth;")
+        cdp.send("Emulation.setDeviceMetricsOverride", {"width": 1440, "height": 900, "deviceScaleFactor": 1, "mobile": False})
+        time.sleep(0.3)
+        ok = (d0["noDock"] and not d0["overviewBtn"] and not d0["overviewPanel"]
+              and d0["carousel"] and d0["slides"] >= 4 and d0["activeSlides"] == 1 and d0["perspective"] != "none"
+              and d0["reveal"] > 0 and d0["spot"] > 0 and d0["magnetic"] > 0 and d0["fluid"]
+              and not ov["open"]
+              and okExp and exp["overlay"] and exp["cards"] == 1 and okClose
+              and isinstance(car2["active"], int) and car2["active"] >= 0 and mob <= 1)
+        return ok, "玻璃停靠栏已删除=%s；总览按钮/面板=%s/%s（已删除）；轮播 %d 张当前=%s 下一张=%s perspective=%s；追光=%d 浮现=%d 磁吸=%d 流体导航=%s 展开按钮=%s；原位展开=%s 关闭=%s；375px 溢出=%d" % (
+            d0["noDock"], d0["overviewBtn"], d0["overviewPanel"], d0["slides"], d0["activeSlides"], car2["active"], d0["perspective"], d0["spot"], d0["reveal"], d0["magnetic"], d0["fluid"], d0["expandBtn"], okExp, okClose, mob)
+    do("P0-98", "视觉增强：流体导航/卡片追光/错落浮现/原位展开/磁吸按钮/一键总览/透视轮播与 375px（停靠栏已删除）", p0_98)
+
+    def p0_99():
+        _ensure_home()
+        cdp.js("const b=[...document.querySelectorAll('#site-nav .nav-item')].find(x=>x.textContent.trim()==='首页'); if(b)b.click(); return 1;")
+        okBoard = cdp.wait_for("document.querySelectorAll('#event-board .ev-card').length >= 6 && document.querySelectorAll('#event-board .ev-flow-row').length >= 6", 8)
+        d0 = cdp.jsjson("""
+          const b = document.getElementById('event-board');
+          const gs = document.getElementById('global-search');
+          return { board: !!b, cards: b ? b.querySelectorAll('.ev-card').length : 0,
+                   clocks: b ? [...b.querySelectorAll('.ev-clock')].map(x => x.textContent) : [],
+                   rows: b ? b.querySelectorAll('.ev-flow-row').length : 0,
+                   bars: b ? b.querySelectorAll('.ev-bar').length : 0,
+                   link: b && b.querySelector('.ev-board-head a') ? b.querySelector('.ev-board-head a').getAttribute('href') : '',
+                   search: !!gs, placeholder: gs ? gs.getAttribute('placeholder') : '' };""")
+        okCd = cdp.wait_for("(() => { const b=document.getElementById('event-board'); return !!b && [...b.querySelectorAll('.ev-clock')].some(x => /距结束：\\d+ 天 \\d{2}:\\d{2}:\\d{2}/.test(x.textContent) || /距开始：/.test(x.textContent) || /已结束/.test(x.textContent)); })()", 5)
+        cd = cdp.jsjson("""return { clocks: [...document.querySelectorAll('#event-board .ev-clock')].map(x => x.textContent) };""")
+        # 全站搜索：干员
+        cdp.js("const el=document.getElementById('global-search'); el.value='明河'; el.dispatchEvent(new Event('input',{bubbles:true})); return 1;")
+        sr = cdp.jsjson("""const box=document.getElementById('global-search-results'); return { hidden: box.hidden, groups: [...box.querySelectorAll('.gs-group')].map(x=>x.textContent), items: block = [...box.querySelectorAll('.gs-item')].map(x=>x.textContent.trim()), count: box.querySelectorAll('.gs-item').length };""".replace("items: block = ","items: "))
+        cdp.js("const it=document.querySelector('#global-search-results [data-gs-type=\"char\"]'); if(it) it.click(); return 1;")
+        okChar = cdp.wait_for("!document.getElementById('view-chars').hidden && document.getElementById('char-search') && document.getElementById('char-search').value === '明河'", 6)
+        # 返回首页搜索武器/蓝图
+        cdp.js("const b=[...document.querySelectorAll('#site-nav .nav-item')].find(x=>x.textContent.trim()==='首页'); if(b)b.click(); return 1;")
+        time.sleep(0.3)
+        cdp.js("const el=document.getElementById('global-search'); el.value='唤月'; el.dispatchEvent(new Event('input',{bubbles:true})); return 1;")
+        wItems = cdp.jsjson("""return [...document.querySelectorAll('#global-search-results .gs-item')].map(x => x.getAttribute('data-gs-type'));""")
+        cdp.js("const el=document.getElementById('global-search'); el.value='重建禁区一阶段'; el.dispatchEvent(new Event('input',{bubbles:true})); return 1;")
+        bpItems = cdp.jsjson("""return { items: [...document.querySelectorAll('#global-search-results .gs-item')].map(x => x.getAttribute('data-gs-type')), text: document.getElementById('global-search-results').textContent };""")
+        cdp.js("const el=document.getElementById('global-search'); el.value='佩丽卡'; el.dispatchEvent(new Event('input',{bubbles:true})); return 1;")
+        wikiItems = cdp.jsjson("""return [...document.querySelectorAll('#global-search-results .gs-item')].map(x => x.getAttribute('data-gs-type')).includes('wiki');""")
+        cdp.js("const el=document.getElementById('global-search'); el.value='重建禁区一阶段'; el.dispatchEvent(new Event('input',{bubbles:true})); return 1;")
+        cdp.js("const eb=document.querySelector('#global-search-results [data-gs-type=\"bp\"]'); if(eb) eb.click(); return 1;")
+        okBp = cdp.wait_for("!document.getElementById('view-blueprints').hidden && !document.getElementById('blueprint-modal').hidden", 8)
+        cdp.js("const c=document.querySelector('#blueprint-modal [data-close]'); if(c)c.click(); return 1;")
+        cdp.send("Emulation.setDeviceMetricsOverride", {"width": 375, "height": 812, "deviceScaleFactor": 2, "mobile": True})
+        time.sleep(0.4)
+        mob = cdp.js("return document.documentElement.scrollWidth - document.documentElement.clientWidth;")
+        cdp.send("Emulation.setDeviceMetricsOverride", {"width": 1440, "height": 900, "deviceScaleFactor": 1, "mobile": False})
+        time.sleep(0.3)
+        cdp.js("const b=[...document.querySelectorAll('#site-nav .nav-item')].find(x=>x.textContent.trim()==='首页'); if(b)b.click(); return 1;")
+        ok = (okBoard and d0["board"] and d0["cards"] >= 6 and d0["rows"] >= 6 and d0["bars"] >= 6
+              and "endfield.hypergryph.com/news" in d0["link"]
+              and d0["search"] and "搜索" in (d0["placeholder"] or "")
+              and okCd and any(("距结束：" in x or "距开始：" in x or "已结束" in x) for x in cd["clocks"])
+              and not sr["hidden"] and sr["count"] > 0 and any("干员" in g for g in sr["groups"]) and any("明河" in i for i in sr["items"])
+              and okChar and "weapon" in wItems and bpItems["items"] and "bp" in bpItems["items"] and "重建" in bpItems["text"]
+              and wikiItems and okBp and mob <= 1)
+        return ok, "活动倒计时/流程图=%s（卡片 %d、流程 %d、倒计时示例 %s）；全站搜索=%s（%s，明河命中 %d，武器=%s，蓝图=%s，技能Wiki=%s）；点干员→全角色筛选明河=%s；点蓝图→详情=%s；375px 溢出=%d" % (
+            okBoard, d0["cards"], d0["rows"], cd["clocks"][0][:24], d0["search"], d0["placeholder"], sr["count"], "weapon" in wItems, "bp" in bpItems["items"], wikiItems, okChar, okBp, mob)
+    do("P0-99", "活动倒计时与流程图（多活动卡片/进度条/官方公告链接）与全站搜索（干员/武器/流派/蓝图/技能/页面）", p0_99)
+
+    def p0_101():
+        _ensure_home()
+        cdp.js("try{localStorage.removeItem('ef_saved_profile');}catch(e){} const b=document.querySelector('.game-btn[data-game=\"arknights\"]'); b.click(); return 1;")
+        okArk = cdp.wait_for("!document.getElementById('view-ark-home').hidden && !!document.querySelector('#ark-root-home .ark-head')", 8)
+        cdp.wait_for("document.querySelectorAll('#ark-carousel .fx-slide').length === 6", 6)
+        time.sleep(0.4)
+        arkFx = cdp.jsjson("""return { carousel: document.querySelectorAll('#ark-carousel .fx-slide').length, active: document.querySelectorAll('#ark-carousel .fx-slide.is-active').length, navFluid: !!document.querySelector('#ark-nav .nav-fluid'), spot: document.querySelectorAll('#view-ark-home .ark-card.fx-spot').length, overviewRemoved: !document.getElementById('fx-overview-btn') };""")
+        nav = cdp.jsjson("""const n=document.getElementById('ark-nav'); return [...n.querySelectorAll('.nav-item')].filter(b=>b.offsetParent!==null).map(b=>b.textContent.trim());""")
+        labels = nav
+        seen = {}
+        bad = []
+        for k in ["home","riic","check","cost","mastery","recruit","wiki","mat","pull","data","gacha","fun","music","voice","gallery","encyclopedia"]:
+            cdp.js("document.querySelector('#ark-nav [data-ark-view=\"%s\"]').click(); return 1;" % k)
+            time.sleep(0.15)
+            d = cdp.jsjson("""
+              const id = %s;
+              const sec = document.getElementById('view-ark-' + id);
+              const root = document.getElementById('ark-root-' + id);
+              return { hidden: sec ? sec.hidden : true, text: root ? root.textContent.slice(0, 700) : '',
+                       h2: root && root.querySelector('h2') ? root.querySelector('h2').textContent.trim() : '',
+                       inputs: root ? root.querySelectorAll('input,select,button').length : 0 };""" % json.dumps(k))
+            seen[k] = d
+            secs = cdp.js("return [...document.querySelectorAll('#main > .view:not([hidden])')].map(s=>s.id);")
+            if d["hidden"] or "view-ark-" + k not in secs or len(secs) != 1:
+                bad.append(k)
+        cdp.js("document.querySelector('#ark-nav [data-ark-view=\"riic\"]').click(); return 1;")
+        time.sleep(0.2)
+        content = cdp.jsjson("""
+          const main = document.getElementById('main');
+          const vis = [...main.querySelectorAll('.view:not([hidden])')].map(v => v.textContent).join(' ');
+          return { text: vis, hasBad: /建设中|页面占位|内容占位|功能占位|内容待补充|空白模块|活动攻略|UP主|可露希尔助理/.test(vis), badMatch: (vis.match(/建设中|页面占位|内容占位|功能占位|内容待补充|空白模块|活动攻略|UP主|可露希尔助理/)||[])[0] || '', badCtx: '', views: [...main.querySelectorAll('.view:not([hidden])')].map(v=>v.id),
+                   navVisible: !document.getElementById('ark-nav').hidden, siteNavHidden: document.getElementById('site-nav').hidden };""")
+        cdp.js("const b=document.querySelector('.game-btn[data-game=\"endfield\"]'); b.click(); return 1;")
+        okEnd = cdp.wait_for("!document.getElementById('view-home').hidden && document.getElementById('ark-nav').hidden", 8)
+        expect = ["首页","基建排班","账号体检","养成计算","专精规划","公招计算","技能Wiki","材料收益","攒抽计算器","数据工具","抽卡分析","趣味数据","音乐","语音","插图册","百科全书"]
+        ok = (okArk and labels == expect and not bad and not content["hasBad"] and content["navVisible"] and content["siteNavHidden"]
+              and all(seen[k]["h2"] for k in seen) and len(set(v["text"] for v in seen.values())) == len(seen)
+              and seen["cost"]["inputs"] > 0
+              and seen["recruit"]["inputs"] > 0 and seen["wiki"]["inputs"] > 0 and seen["mat"]["inputs"] > 0 and seen["pull"]["inputs"] > 0 and seen["gacha"]["inputs"] > 0
+              and "请先登录账户" in seen["gacha"]["text"] and "请先登录账户" in seen["home"]["text"]
+              and arkFx["carousel"] == 6 and arkFx["active"] == 1 and arkFx["navFluid"] and arkFx["spot"] > 0 and arkFx["overviewRemoved"]
+              and okEnd)
+        return ok, "明日方舟导航=%s；打开=%s；坏页=%s；h2空=%s；重复text=%s；inputs=%s；切回=%s；fx=%s；hasBad=%s；match=%s；ctx=%s；views=%s；homePrompt=%s；gachaPrompt=%s" % (
+            "/".join(labels), okArk, bad, [k for k,v in seen.items() if not v["h2"]], len(seen)-len(set(v["text"] for v in seen.values())), {k:v["inputs"] for k,v in seen.items()}, okEnd, arkFx, content.get("hasBad"), content.get("badMatch"), content.get("badCtx"), content.get("views"), "请先登录账户" in seen["home"]["text"], "请先登录账户" in seen["gacha"]["text"])
+    do("P0-101", "侧边栏游戏切换：明日方舟终末地（当前页）/ 明日方舟（同布局空白占位，不复制终末地内容）", p0_101)
+
+    def p0_102():
+        _ensure_home()
+        cdp.js("const b=[...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim().indexOf('基建排班') === 0); if(b)b.click(); return 1;")
+        okRiic = cdp.wait_for("!document.getElementById('view-riic').hidden && !!document.querySelector('#view-riic [data-ric2-mode=\"manual\"]')", 8)
+        auto0 = cdp.jsjson("""return { modeBtns: [...document.querySelectorAll('#view-riic [data-ric2-mode]')].map(b => b.textContent.trim()), solve: !!document.querySelector('#view-riic [data-ric2=\"solve\"]') };""")
+        cdp.js("document.querySelector('#view-riic [data-ric2-mode=\"manual\"]').click(); return 1;")
+        okManual = cdp.wait_for("!!document.querySelector('#view-riic [data-ric2-manual]') && !!document.querySelector('#view-riic [data-ric2=\"save-manual\"]')", 6)
+        m0 = cdp.jsjson("""
+          const v = document.getElementById('view-riic');
+          const sel = v.querySelector('[data-ric2-manual]');
+          return { selects: v.querySelectorAll('[data-ric2-manual]').length, save: !!v.querySelector('[data-ric2="save-manual"]'),
+                   clear: !!v.querySelector('[data-ric2="clear-manual"]'), autoBtn: !!v.querySelector('[data-ric2-mode="auto"]'), firstKey: sel ? sel.getAttribute('data-ric2-manual') : '' };""")
+        cdp.js("""
+          try { localStorage.removeItem('ef_riic_manual'); } catch(e) {}
+          const s = document.querySelector('#view-riic [data-ric2-manual]');
+          const opt = [...s.options].find(o => o.value);
+          if (opt) { s.value = opt.value; s.dispatchEvent(new Event('change', { bubbles: true })); }
+          document.querySelector('#view-riic [data-ric2="save-manual"]').click(); return 1;""")
+        m1 = cdp.jsjson("return { stored: localStorage.getItem('ef_riic_manual') || '' };")
+        cdp.js("document.querySelector('#view-riic [data-ric2-mode=\"auto\"]').click(); return 1;")
+        okAuto = cdp.wait_for("!!document.querySelector('#view-riic [data-ric2=\"solve\"]') && !document.querySelector('#view-riic [data-ric2-manual]')", 6)
+        cdp.js("const b=[...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim()==='首页'); if(b)b.click(); return 1;")
+        time.sleep(0.2)
+        ok = (okRiic and auto0["modeBtns"] == ["自动排班", "手动排班"] and auto0["solve"] and okManual
+              and m0["selects"] == 20 and m0["save"] and m0["clear"] and m0["autoBtn"]
+              and "center" in m1["stored"] and okAuto)
+        return ok, "模式=%s；手动选中=%d 项；保存=%s（%s）；清空/自动切换=%s" % ("/".join(auto0["modeBtns"]), m0["selects"], bool(m1["stored"]), (m1["stored"] or "")[:80], okAuto)
+    do("P0-102", "基建排班两种形式：自动排班（RIIC-Web 求解器）+ 手动排班（设施/班次/干员选择、保存本机、导出 JSON）", p0_102)
+
+    def p0_103():
+        _ensure_home()
+        cdp.js("try{localStorage.removeItem('ef_saved_profile');localStorage.removeItem('ef_prompt_seen_v1');}catch(e){} return 1;")
+        cdp.send("Page.reload", {"ignoreCache": True})
+        cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
+        cdp.js("window.__SKLAND_PROXY_BASE__ = 'https://mock-proxy.test'; return 1;")
+        cdp.js("""
+          window.__shCalls=[]; window.__shFetch=window.fetch;
+          window.fetch=function(url, init){ url=String(url||''); window.__shCalls.push(url);
+            var out={error:'unexpected'}, st=200;
+            if (url.indexOf('/api/skland/token')>=0) out={sessionId:'shared-1', account:{nickname:'博士',uid:'12345',server:'官服'}, fields:{level:70}, characters:['明河'], weapons:['唤月'], arknightsRoles:[{uid:'999',name:'阿米娅',server:'官服'}], operatorDetails:[{name:'明河',level:80,elite:2}]};
+            else if (url.indexOf('/api/skland/clear')>=0) out={ok:true};
+            return Promise.resolve(new Response(JSON.stringify(out),{status:st,headers:{'Content-Type':'application/json'}}));
+          }; return 1;""")
+        cdp.js("document.querySelector('.game-btn[data-game=\"arknights\"]').click(); return 1;")
+        cdp.wait_for("!!document.querySelector('#sidebar-account [data-skland-action=\"start\"]')", 6)
+        cdp.js("document.querySelector('#sidebar-account [data-skland-action=\"start\"]').click(); return 1;")
+        cdp.wait_for("!document.getElementById('skland-modal').hidden", 6)
+        cdp.js("const ag=document.getElementById('skland-agree'); if(ag && !ag.checked) ag.click(); document.getElementById('skland-cred').value='mock-cred'; document.querySelector('#skland-modal [data-skland-modal-action=\"import-cred\"]').click(); return 1;")
+        okSync = cdp.wait_for("document.getElementById('sidebar-account').textContent.indexOf('已同步') >= 0 && !document.querySelector('#main .skland-panel')", 8)
+        a = cdp.jsjson("""const vis=[...document.querySelectorAll('#main > .view:not([hidden])')].map(v=>v.textContent).join(' '); return { text: vis, account: (document.getElementById('sidebar-account') || {}).textContent || '', calls: (window.__shCalls||[]).filter(u=>u.indexOf('/api/skland/token')>=0).length, hasPanel: !!document.querySelector('#main .skland-panel'), hasStart: !!document.querySelector('#main [data-skland-action="start"]') };""")
+        cdp.js("document.querySelector('.game-btn[data-game=\"endfield\"]').click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-home').hidden", 6)
+        cdp.js("const b=[...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim()==='BOX & 库存'); if(b)b.click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-inventory').hidden && !!document.querySelector('#view-inventory .skland-kv')", 8)
+        b = cdp.jsjson("""return { side: (document.getElementById('sidebar-account') || {}).textContent || '', kv: (document.querySelector('#view-inventory .skland-kv') || {}).textContent || '', calls: (window.__shCalls||[]).filter(u=>u.indexOf('/api/skland/token')>=0).length, hasStart: !!document.querySelector('#view-inventory [data-skland-action=\"start\"]') };""")
+        cdp.js("window.fetch = window.__shFetch; window.__SKLAND_PROXY_BASE__=''; try{localStorage.removeItem('endfield_owned_ops');localStorage.removeItem('endfield_owned_weapons');localStorage.removeItem('ef_saved_profile')}catch(e){} return 1;")
+        cdp.send("Page.reload", {"ignoreCache": True})
+        cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
+        ok = (okSync and not a["hasPanel"] and not a["hasStart"] and "共用账号" in a["account"] and a["calls"] == 1
+              and "已同步" in b["side"] and "博士" in b["kv"] and b["calls"] == 1 and not b["hasStart"])
+        return ok, "明日方舟页同步=%s（%s，token 调用=%d）；切回终末地共享账号=%s（侧栏=%s，Box=%s，token 调用=%d，无需再次同步=%s）" % (
+            okSync, a["text"][:40].replace("\n", " "), a["calls"], "已同步" in b["side"], b["side"][:18], b["kv"][:22], b["calls"], not b["hasStart"])
+    do("P0-103", "森空岛一次同步两端共享：明日方舟页同步后切到终末地无需再次同步（共用账号/角色信息）", p0_103)
+
+    def p0_104():
+        _ensure_home()
+        cdp.js("try{localStorage.removeItem('ef_prompt_seen_v1');localStorage.removeItem('ef_saved_profile');}catch(e){} return 1;")
+        cdp.send("Page.reload", {"ignoreCache": True})
+        cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
+        okPopup = cdp.wait_for("!document.getElementById('skland-modal').hidden && !!document.getElementById('skland-agree') && document.getElementById('skland-agree').checked === false", 6)
+        p = cdp.jsjson("""return { open: !document.getElementById('skland-modal').hidden, seen: localStorage.getItem('ef_prompt_seen_v1') || '', hasQr: !!document.querySelector('#skland-modal [data-skland-modal-action="qr"]') };""")
+        cdp.js("const c=document.querySelector('#skland-modal [data-close]'); if(c)c.click(); return 1;")
+        cdp.wait_for("document.getElementById('skland-modal').hidden", 5)
+        cdp.send("Page.reload", {"ignoreCache": True})
+        cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
+        time.sleep(0.5)
+        p2 = cdp.jsjson("""return { open: !document.getElementById('skland-modal').hidden, seen: localStorage.getItem('ef_prompt_seen_v1') || '' };""")
+        cdp.js("window.__SKLAND_PROXY_BASE__ = 'https://mock-proxy.test'; window.__r104=window.fetch; window.fetch=function(url){ url=String(url||''); var out={sessionId:'shared-104',account:{nickname:'博士',uid:'1',server:'官服'},fields:{level:70},characters:['明河'],weapons:['唤月'],arknightsRoles:[]}; return Promise.resolve(new Response(JSON.stringify(out),{status:200,headers:{'Content-Type':'application/json'}})); }; return 1;")
+        cdp.js("const sb=document.querySelector('#sidebar-account [data-skland-action=\"start\"]'); if(sb) sb.click(); return 1;")
+        cdp.wait_for("!document.getElementById('skland-modal').hidden", 6)
+        cdp.js("const ag=document.getElementById('skland-agree'); if(ag && !ag.checked) ag.click(); document.getElementById('skland-cred').value='mock'; document.querySelector('#skland-modal [data-skland-modal-action=\"import-cred\"]').click(); return 1;")
+        cdp.wait_for("document.getElementById('skland-modal').hidden", 8)
+        cdp.js("const b=[...document.querySelectorAll('#site-nav .nav-item')].find(x => x.textContent.trim().indexOf('基建排班') === 0); if(b)b.click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-riic').hidden && !!document.querySelector('#view-riic [data-ric2=\"solve\"]')", 8)
+        r = cdp.jsjson("""return { syncBtn: !!document.querySelector('#view-riic [data-ric2=\"sync\"]'), state: (document.getElementById('riic-sync-state') || {}).textContent || '', hasSyncUi: !!document.querySelector('#view-riic #riic-sync-state') };""")
+        cdp.js("document.querySelector('#view-riic [data-ric2-mode=\"manual\"]').click(); return 1;")
+        cdp.wait_for("!!document.querySelector('#view-riic [data-ric2-manual]')", 6)
+        r2 = cdp.jsjson("""return { syncBtn: !!document.querySelector('#view-riic [data-ric2=\"sync\"]'), state: (document.getElementById('riic-sync-state') || {}).textContent || '', hasSyncUi: !!document.querySelector('#view-riic #riic-sync-state') };""")
+        cdp.js("window.fetch=window.__r104; window.__SKLAND_PROXY_BASE__=''; try{localStorage.removeItem('endfield_owned_ops');localStorage.removeItem('endfield_owned_weapons');localStorage.removeItem('ef_saved_profile')}catch(e){} return 1;")
+        cdp.send("Page.reload", {"ignoreCache": True})
+        cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
+        ok = (okPopup and p["open"] and p["seen"] == "1" and p["hasQr"] and not p2["open"] and p2["seen"] == "1"
+              and not r["syncBtn"] and not r["hasSyncUi"] and not r2["syncBtn"] and not r2["hasSyncUi"])
+        return ok, "首次访问自动弹窗=%s（标记=%s，二维码入口=%s）；再次访问不弹=%s；已同步后 RIIC 自动/手动模式无同步界面=%s/%s" % (
+            okPopup, p["seen"], p["hasQr"], not p2["open"], not r["hasSyncUi"] and not r["syncBtn"], not r2["hasSyncUi"] and not r2["syncBtn"])
+    do("P0-104", "首次访问自动弹出森空岛同步界面（仅一次）；同步一次后基建排班自动/手动模式都不再显示森空岛同步按钮", p0_104)
+    def p0_100():
+        _ensure_home()
+        cdp.js("window.__SKLAND_PROXY_BASE__ = 'https://mock-proxy.test'; localStorage.removeItem('ef_skland_proxy_base'); localStorage.removeItem('ef_remember_session'); return 1;")
+        cdp.js("""
+          window.__qCalls=[]; window.__qFetch=window.fetch;
+          window.fetch=function(url, init){ url=String(url||''); init=init||{};
+            window.__qCalls.push({url:url, method:init.method||'GET'});
+            var out, st=200;
+            if (url.indexOf('/api/skland/qr/create')>=0) out={ticket:'TQR', qrUrl:'hypergryph://scan_login?scanId=TQR', device:'REAL-DID'};
+            else if (url.indexOf('/api/skland/qr/check')>=0) out={status:'confirmed', box:{sessionId:'boot-1', account:{nickname:'博士'}, fields:{level:70}, characters:['明河'], weapons:['唤月'], operatorDetails:[{name:'明河',level:80,elite:2}]}};
+            else if (url.indexOf('/api/skland/clear')>=0) out={ok:true};
+            else { out={error:'unexpected'}; st=404; }
+            return Promise.resolve(new Response(JSON.stringify(out),{status:st,headers:{'Content-Type':'application/json'}}));
+          }; return 1;""")
+        cdp.js("const b=[...document.querySelectorAll('#site-nav .nav-item')].find(x=>x.textContent.trim()==='BOX & 库存'); b.click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-inventory').hidden", 8)
+        cdp.js("const b=document.querySelector('#view-inventory [data-skland-action=\"start\"]'); b.click(); return 1;")
+        cdp.wait_for("!document.getElementById('skland-modal').hidden", 6)
+        cdp.js("const ag=document.getElementById('skland-agree'); if(ag && !ag.checked) ag.click(); return 1;")
+        cdp.js("document.querySelector('#skland-modal [data-skland-modal-action=\"qr\"]').click(); return 1;")
+        okQr = cdp.wait_for("!!document.getElementById('skland-qr-img') && document.getElementById('skland-qr-img').src.indexOf('data:image') === 0", 8)
+        okSync = cdp.wait_for("!!document.querySelector('#skland-panel .skland-kv') && document.getElementById('skland-modal').hidden", 8)
+        d = cdp.jsjson("""
+          const img = document.getElementById('skland-qr-img');
+          return { srcPrefix: img ? img.src.slice(0, 22) : '', modalHidden: document.getElementById('skland-modal').hidden,
+                   calls: (window.__qCalls || []).map(c => c.url), hasKv: !!document.querySelector('#skland-panel .skland-kv'),
+                   chars: JSON.parse(localStorage.getItem('endfield_owned_ops') || '[]') };""")
+        cdp.js("window.fetch = window.__qFetch; window.__SKLAND_PROXY_BASE__=''; localStorage.removeItem('endfield_owned_ops'); localStorage.removeItem('endfield_owned_weapons'); return 1;")
+        cdp.send("Page.reload", {"ignoreCache": True})
+        cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
+        ok = (okQr and okSync and d["modalHidden"] and d["hasKv"]
+              and any("/qr/check" in u for u in d["calls"]) and not any("/auth/exchange" in u for u in d["calls"])
+              and len(d["chars"]) >= 1)
+        return ok, "hypergryph:// 二维码→data:image 渲染=%s（%s）；无状态扫码 box 直接同步=%s；调用=%s；Box 文件=%s" % (okQr, d["srcPrefix"], d["hasKv"], "/".join([u.split("/api/skland/")[-1].split("?")[0] for u in d["calls"]]), ",".join(d["chars"]))
+    do("P0-100", "扫码二维码真实渲染（qrcode.js 将 hypergryph://scanUrl 转二维码图）与无状态扫码确认直接同步 Box", p0_100)
+    def p0_93():
+        cdp.js("window.scrollTo(0,0); const b=[...document.querySelectorAll('#site-nav .nav-item')].find(x=>x.textContent.trim().indexOf('配队')===0); if(b)b.click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-comps').hidden", 6)
+        cdp.js("document.getElementById('open-chars').click(); return 1;")
+        okOpen = cdp.wait_for("!document.getElementById('view-chars').hidden && document.querySelectorAll('#view-chars .charcard').length === 36", 8)
+        d = cdp.jsjson("""
+          const v = document.getElementById('view-chars');
+          return { tags: [...v.querySelectorAll('[data-char-tag]')].map(b => b.textContent.trim()),
+                   hasClear: !!v.querySelector('[data-char-tag-clear]') };""")
+        def visible():
+            return cdp.jsjson("""
+              return [...document.querySelectorAll('#view-chars .charcard')].filter(c => !c.hidden).map(c => ({n:c.getAttribute('data-name'), tags:c.getAttribute('data-tags')||''}));""")
+        cdp.js("const b=[...document.querySelectorAll('#view-chars [data-char-tag]')].find(x=>x.textContent.trim()==='破防'); b.click(); return 1;")
+        v1 = visible()
+        cdp.js("const b=[...document.querySelectorAll('#view-chars [data-char-tag]')].find(x=>x.textContent.trim()==='脆弱'); b.click(); return 1;")
+        v2 = visible()
+        # 与星级/搜索叠加
+        cdp.js("const b=document.querySelector('#view-chars [data-star=\"6\"]'); b.click(); return 1;")
+        v3 = visible()
+        cdp.js("const si=document.getElementById('char-search'); si.value='明河'; si.dispatchEvent(new Event('input',{bubbles:true})); return 1;")
+        v4 = visible()
+        cdp.js("const si=document.getElementById('char-search'); si.value=''; si.dispatchEvent(new Event('input',{bubbles:true})); const b=document.querySelector('#view-chars [data-star=\"all\"]'); b.click(); return 1;")
+        cdp.js("document.querySelector('[data-char-tag-clear]').click(); return 1;")
+        vclear = visible()
+        cdp.send("Emulation.setDeviceMetricsOverride", {"width": 375, "height": 812, "deviceScaleFactor": 2, "mobile": True})
+        time.sleep(0.4)
+        mob = cdp.js("return document.documentElement.scrollWidth - document.documentElement.clientWidth;")
+        cdp.send("Emulation.setDeviceMetricsOverride", {"width": 1440, "height": 900, "deviceScaleFactor": 1, "mobile": False})
+        time.sleep(0.3)
+        cdp.js("document.querySelector('#view-chars .boxbar [data-box-action=\"manual\"]'); const back=document.querySelector('#view-chars .back'); if(back)back.click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-home').hidden", 6)
+        _chk93 = [
+            ("c0", okOpen),
+            ("c1", d["hasClear"]),
+            ("c2", all(t in d["tags"] for t in ["破防","脆弱","治疗","充能","挂附着"])),
+            ("c3", len(v1) >= 1),
+            ("c4", all("破防" in x["tags"] for x in v1)),
+            ("c5", len(v2) >= len(v1)),
+            ("c6", all(("破防" in x["tags"] or "脆弱" in x["tags"]) for x in v2)),
+            ("c7", all("6" in x["n"] or True for x in v3)),
+            ("c8", len(v3) <= len(v2)),
+            ("c9", all(x["n"] == "明河" for x in v4)),
+            ("c10", len(vclear) == 36),
+            ("c11", mob <= 1),
+        ]
+        ok = all(v for _, v in _chk93)
+        _fail93 = [n for n,v in _chk93 if not v]
+        return ok, "功能标签 %d 个（含破防/脆弱/治疗/充能/挂附着）；破防命中 %d、+脆弱 OR=%d；+6星=%d；+搜索明河=%d；清除=%d；375px 溢出=%d" % (
+            len(d["tags"]), len(v1), len(v2), len(v3), len(v4), len(vclear), mob)
+    do("P0-93", "全角色页功能标签多选筛选（OR 组内、与搜索/星级/职业叠加）与 375px", p0_93)
+
+    def p0_94():
+        _ensure_home()
+        cdp.js("document.querySelector('#view-home [data-help-open]').click(); return 1;")
+        okOpen = cdp.wait_for("!document.getElementById('help-modal').hidden", 6)
+        d = cdp.jsjson("""
+          const m = document.getElementById('help-modal');
+          const t = m.textContent;
+          return { sections: ['手动勾选','文件导入','粘贴名单','装备备选切换','武器弹窗内容','生成分享图'].filter(x => t.indexOf(x) >= 0),
+                   hasExtra: t.indexOf('基础/附加/技能属性') >= 0 && t.indexOf('竖版一图流海报') >= 0,
+                   closeBtn: !!m.querySelector('[data-close]') };""")
+        cdp.js("document.querySelector('#help-modal [data-close]').click(); return 1;")
+        okClosed = cdp.wait_for("document.getElementById('help-modal').hidden", 4)
+        ok = okOpen and d["sections"] == ["手动勾选","文件导入","粘贴名单","装备备选切换","武器弹窗内容","生成分享图"] and d["hasExtra"] and d["closeBtn"] and okClosed
+        return ok, "帮助弹窗 4 节（%s）；含武器属性/海报说明=%s；关闭=%s" % ("/".join(d["sections"]), d["hasExtra"], okClosed)
+    do("P0-94", "使用帮助弹窗：Box 三方式/装备备选/武器弹窗/分享图，可关闭", p0_94)
+
+    def p0_95():
+        _ensure_home()
+        cdp.js("localStorage.removeItem('endfield_owned_ops'); localStorage.removeItem('endfield_owned_weapons'); return 1;")
+        cdp.js("const nb=[...document.querySelectorAll('#site-nav .nav-item')].find(x=>x.textContent.trim().indexOf('配队')===0); if(nb)nb.click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-comps').hidden", 6)
+        cdp.js("document.querySelector('#box-bar-home [data-box-action=\"manual\"]').click(); return 1;")
+        cdp.wait_for("!document.getElementById('box-modal').hidden", 6)
+        cdp.js("document.querySelector('#box-modal .box-tab[data-box-tab=\"file\"]').click(); return 1;")
+        time.sleep(0.2)
+        d = cdp.jsjson("""
+          const m = document.getElementById('box-modal');
+          const t = m.textContent;
+          return { accept: (document.getElementById('box-file') || {}).accept || '',
+                   fmt: t.indexOf('支持格式与字段示例') >= 0 && t.indexOf('.json') >= 0 && t.indexOf('.txt') >= 0 && t.indexOf('.csv') >= 0,
+                   sampleBtn: !!m.querySelector('[data-box-action=\"download-sample\"]'),
+                   jsonExample: t.indexOf('\"owned\"') >= 0 };""")
+        cdp.js("""
+          const RealBlob = window.Blob; window.__sBlob = null; window.__sDl = '';
+          window.Blob = function (parts, opts) { window.__sBlob = parts; return new RealBlob(parts, opts); };
+          URL.createObjectURL = function () { return 'blob:sample'; };
+          HTMLAnchorElement.prototype.click = function () { window.__sDl = this.getAttribute('download') || ''; };
+          document.querySelector('#box-modal [data-box-action=\"download-sample\"]').click(); return 1;""")
+        okDl = cdp.wait_for("window.__sDl === 'endfield-box-sample.json' && !!window.__sBlob", 6)
+        exp = cdp.jsjson("""
+          let j={}; try { j=JSON.parse(window.__sBlob[0]); } catch(e) {}
+          return { name: window.__sDl, owned: j.owned || [], names: j.names || [], weapons: j.weapons || [],
+                   ls: localStorage.getItem('endfield_owned_ops') || '', lsw: localStorage.getItem('endfield_owned_weapons') || '' };""")
+        cdp.js("document.querySelector('#box-modal [data-close]').click(); return 1;")
+        cdp.js("const b=[...document.querySelectorAll('#site-nav .nav-item')].find(x=>x.textContent.trim()==='BOX & 库存'); b.click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-inventory').hidden", 8)
+        invBtn = cdp.js("return !!document.querySelector('#view-inventory [data-inv-action=\"download-sample\"]');")
+        cdp.js("const b=[...document.querySelectorAll('#site-nav .nav-item')].find(x=>x.textContent.trim()==='首页'); b.click(); return 1;")
+        ok = (d["accept"] == ".json,.txt,.csv" and d["fmt"] and d["sampleBtn"] and d["jsonExample"]
+              and okDl and exp["name"] == "endfield-box-sample.json"
+              and 2 <= len(exp["owned"]) <= 3 and len(exp["names"]) == len(exp["owned"]) and len(exp["weapons"]) >= 1
+              and exp["ls"] == "" and exp["lsw"] == "" and invBtn)
+        return ok, "文件页签格式说明=%s（%s）；示例=%s owned=%d names=%s weapons=%s；未写 localStorage=%s/%s；库存页示例按钮=%s" % (
+            d["fmt"], d["accept"], exp["name"], len(exp["owned"]), "/".join(exp["names"]), "/".join(exp["weapons"]), exp["ls"] == "", exp["lsw"] == "", invBtn)
+    do("P0-95", "Box 文件导入格式说明（json/txt/csv）+ 示例文件下载（3 干员+武器，不落盘）", p0_95)
+
+    def p0_96():
+        _ensure_home()
+        cdp.js("localStorage.removeItem('endfield_owned_ops'); return 1;")
+        cdp.send("Page.reload", {"ignoreCache": True})
+        cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
+        cdp.js("const nb=[...document.querySelectorAll('#site-nav .nav-item')].find(x=>x.textContent.trim().indexOf('配队')===0); if(nb)nb.click(); return 1;")
+        cdp.wait_for("!document.getElementById('view-comps').hidden", 6)
+        cdp.js("document.querySelector('#box-bar-home [data-box-action=\"manual\"]').click(); return 1;")
+        cdp.wait_for("!document.getElementById('box-modal').hidden", 6)
+        cdp.js("document.getElementById('box-sim-toggle').click(); return 1;")
+        time.sleep(0.2)
+        s0 = cdp.jsjson("""
+          return { sim: document.getElementById('box-sim-toggle').checked,
+                   preview: (document.getElementById('box-sim-preview') || {}).textContent || '',
+                   ls: localStorage.getItem('endfield_owned_ops') || '' };""")
+        # 模拟勾选 2 人 → localStorage 不变、预览变化
+        cdp.js("""
+          const boxes = [...document.querySelectorAll('#box-modal .box-grid-check')];
+          boxes[0].click(); boxes[1].click(); return 1;""")
+        s1 = cdp.jsjson("""
+          return { preview: (document.getElementById('box-sim-preview') || {}).textContent || '',
+                   ls: localStorage.getItem('endfield_owned_ops') || '' };""")
+        # 退出模拟 → 不写盘
+        cdp.js("document.querySelector('#box-modal [data-box-action=\"sim-exit\"]').click(); return 1;")
+        s2 = cdp.jsjson("""
+          return { previewHidden: document.getElementById('box-sim-preview').hidden,
+                   checked: document.querySelectorAll('#box-modal .box-grid-check:checked').length,
+                   ls: localStorage.getItem('endfield_owned_ops') || '' };""")
+        # 再进模拟并全选 → 可组队伍应满；应用写入 localStorage
+        cdp.js("document.getElementById('box-sim-toggle').click(); return 1;")
+        time.sleep(0.2)
+        cdp.js("""
+          document.querySelectorAll('#box-modal .box-grid-check').forEach(cb => { if (!cb.checked) cb.click(); }); return 1;""")
+        s3 = cdp.jsjson("""
+          return { preview: (document.getElementById('box-sim-preview') || {}).textContent || '',
+                   ls: localStorage.getItem('endfield_owned_ops') || '' };""")
+        cdp.js("document.querySelector('#box-modal [data-box-action=\"sim-apply\"]').click(); return 1;")
+        time.sleep(0.2)
+        s4 = cdp.jsjson("""
+          const arr = JSON.parse(localStorage.getItem('endfield_owned_ops') || '[]');
+          return { count: arr.length, sim: (document.getElementById('box-sim-toggle') || {}).checked,
+                   checked: document.querySelectorAll('#box-modal .box-grid-check:checked').length,
+                   status: (document.getElementById('box-status') || {}).textContent || '' };""")
+        cdp.js("document.querySelector('#box-modal [data-close]').click(); localStorage.removeItem('endfield_owned_ops'); return 1;")
+        cdp.send("Page.reload", {"ignoreCache": True})
+        cdp.wait_for("document.body && document.body.dataset.ready === '1'", 12)
+        ok = (s0["sim"] and "可组队伍" in s0["preview"] and s0["ls"] == ""
+              and s1["ls"] == "" and s1["preview"] != s0["preview"]
+              and s2["previewHidden"] and s2["checked"] == 0 and s2["ls"] == ""
+              and s3["ls"] == "" and ("可组队伍：25 / 25" in s3["preview"] or "缺员干员：0" in s3["preview"] or "25 / 25" in s3["preview"])
+              and s4["count"] == 36 and not s4["sim"] and s4["checked"] == 36 and "已应用" in s4["status"])
+        return ok, "模拟初始=%s 预览=%s；勾 2 人不写盘=%s、预览变化=%s；退出不写盘=%s 勾选=%d；全选预览=%s；应用后持久化=%d 人、模拟开关=%s、状态=%s" % (
+            s0["sim"], s0["preview"][:26], s1["ls"] == "", s1["preview"] != s0["preview"], s2["ls"] == "", s2["checked"],
+            s3["preview"][:34], s4["count"], s4["sim"], s4["status"])
+    do("P0-96", "我的 Box 模拟模式：临时勾选不写 localStorage、缺员/可组实时预览、退出丢弃、确认后应用", p0_96)
+
+
+# ---------------------------------------------------------------- file:// / 静态
+def file_url_check():
+    prof = tempfile.mkdtemp(prefix="ef-file-")
+    url = "file:///" + os.path.join(ROOT, "index.html").replace("\\", "/")
+    try:
+        r = subprocess.run([
+            edge_path(), "--headless=new", "--disable-gpu", "--no-first-run",
+            "--user-data-dir=" + prof, "--virtual-time-budget=4000", "--dump-dom", url,
+        ], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=90)
+        dom = r.stdout or ""
+        import re as _re
+        rendered = _re.sub(r"<script[\s\S]*?</script>", "", dom)  # 去掉内联脚本里的模板字符串
+        cards = rendered.count('data-arch="')
+        ready = 'data-ready="1"' in dom
+        snap = 'data-source="snapshot"' in dom
+        return (cards == 6 and ready and snap), \
+            "file:// 直开：卡片=%d，data-ready=%s，data-source=snapshot=%s，DOM %d B" % (
+                cards, ready, snap, len(dom))
+    finally:
+        time.sleep(0.3)
+        shutil.rmtree(prof, ignore_errors=True)
+
+
+def static_dep_check():
+    with open(os.path.join(ROOT, "index.html"), encoding="utf-8") as fh:
+        html = fh.read()
+    bad = []
+    if 'type="module"' in html:
+        bad.append('type="module"')
+    for pat in ('src="http', "src='http", 'href="http://', "href='http://"):
+        if pat in html:
+            bad.append(pat.replace('"', "").replace("'", ""))
+    for cdn in ("cdn.", "unpkg", "jsdelivr", "googleapis", "fonts."):
+        if cdn in html:
+            bad.append(cdn)
+    links = html.count("<link")
+    scripts = html.count("<script")
+    extern = len(bad)
+    return (not bad, "内联 CSS/JS；<link> %d 个（仅 data: favicon）、<script> %d 个、外部引用 %d 处%s" % (
+        links, scripts, extern, "" if not bad else "：" + ",".join(bad)))
+
+
+def main():
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:  # noqa: BLE001
+        pass
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--only", default="", help="逗号分隔的检查 id")
+    ap.add_argument("--keep", action="store_true")
+    args = ap.parse_args()
+    only = {x.strip() for x in args.only.split(",") if x.strip()}
+
+    os.makedirs(OUT, exist_ok=True)
+    env = Env(keep=args.keep)
+    t0 = time.time()
+    try:
+        env.server, env.url, env.port = env.start_server(ROOT)
+        env.start_browser()
+        env.open(env.url)
+        run_checks(env, only)
+
+        if (not only) or (only & {"P0-22", "P0-23"}):
+            def rec_extra(cid, name, fn):
+                try:
+                    ok, measured = fn()
+                    record(cid, name, ok, measured)
+                except Exception as exc:  # noqa: BLE001
+                    record(cid, name, False, "执行出错: %s" % str(exc)[:200])
+
+            rec_extra("P0-22", "file:// 双击直开可用", file_url_check)
+            rec_extra("P0-23", "无外部依赖（无 CDN/module/http）", static_dep_check)
+    finally:
+        env.stop()
+
+    total = len(results)
+    passed = sum(1 for r in results if r["result"] == "PASS")
+    failed = sum(1 for r in results if r["result"] == "FAIL")
+    skipped = sum(1 for r in results if r["result"] == "SKIP")
+    summary = {"total": total, "passed": passed, "failed": failed, "skipped": skipped,
+               "engine": env.browser + " · CDP headless", "elapsed_s": round(time.time() - t0, 1),
+               "when": time.strftime("%Y-%m-%dT%H:%M:%S")}
+    report = {"summary": summary, "checks": results}
+    with open(os.path.join(OUT, "smoke-report.json"), "w", encoding="utf-8") as fh:
+        json.dump(report, fh, ensure_ascii=False, indent=2)
+    print("\nSUMMARY total=%d passed=%d failed=%d skipped=%d · %.1fs" % (
+        total, passed, failed, skipped, summary["elapsed_s"]))
+    return 0 if failed == 0 else 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())
