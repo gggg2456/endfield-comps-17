@@ -1095,7 +1095,7 @@
         '<div class="fun-block"><h4>干员（' + (r.chessSquad || []).length + '）</h4><div class="fun-ops">' + (squad || '<span class="fun-note">无</span>') + '</div></div>' +
         (bonds ? '<div class="fun-block"><h4>盟约</h4><div class="fun-tags">' + bonds + '</div></div>' : '') +
         '<div class="fun-block"><h4>其他</h4><div class="fun-kv-grid"><span class="fun-kv"><em>消耗金币</em><b>' + funSafe(r.coinCost != null ? r.coinCost : "—") + '</b></span><span class="fun-kv"><em>同步次数</em><b>' + funSafe(r.syncCnt != null ? r.syncCnt : "—") + '</b></span><span class="fun-kv"><em>版本</em><b>' + funSafe(r.versionId || "—") + '</b></span><span class="fun-kv"><em>赛季</em><b>' + funSafe(r.activityId || p.seasonId || "—") + '</b></span></div></div>' +
-        '<details class="fun-raw"><summary>查看本条原始 JSON</summary><pre>' + funSafe(JSON.stringify(r, null, 2)) + '</pre></details></div></details>';
+        '</div></details>';
     }).join("");
     return '<div class="fun-personal"><div class="ark-card fun-personal-head"><div><b>我的卫戍协议数据</b><span>' + funSafe(p.name || p.uid || "") + ' · UID ' + funSafe(p.uid || "") + ' · 赛季 ' + funSafe(p.seasonId || "act3autochess") + '</span></div><div class="ark-toolbar"><button class="btn-ghost" type="button" data-ark-act="fun-personal-refresh">刷新</button></div></div>' +
       '<div class="ark-mastery-summary"><div class="ark-card"><span>对战记录</span><b>' + recs.length + ' 场</b><em>成功 ' + success + ' · 中断 ' + (recs.length - success) + '</em></div>' +
@@ -1103,7 +1103,7 @@
       '<div class="ark-card"><span>累计击杀</span><b>' + kills + '</b><em>记录内合计</em></div>' +
       '<div class="ark-card"><span>称号 / 徽章</span><b>' + (Array.isArray(career.normalTitles) ? career.normalTitles.length : 0) + ' / ' + (career.bandBadges || []).length + '</b><em>来自森空岛生涯数据</em></div></div>' +
       '<div class="fun-personal-grid"><div class="ark-card"><h3 class="home-sec">生涯徽章</h3><div class="fun-personal-badges">' + (badges || '<span class="fun-note">暂无徽章数据</span>') + '</div><div class="fun-title-stats">' + titleStats + '</div>' + titlesHtml + '</div>' +
-      '<div class="ark-card"><h3 class="home-sec">生涯其他字段</h3><div class="fun-kv-grid">' + (scalar || '<span class="fun-note">暂无</span>') + '</div><details class="fun-raw"><summary>查看生涯原始 JSON</summary><pre>' + funSafe(JSON.stringify(career, null, 2)) + '</pre></details></div></div>' +
+      '<div class="ark-card"><h3 class="home-sec">生涯其他字段</h3><div class="fun-kv-grid">' + (scalar || '<span class="fun-note">暂无</span>') + '</div></div></div>' +
       '<h3 class="home-sec">对战记录（' + recs.length + '）</h3>' + (cards || '<div class="ark-card">暂无对战记录</div>') + '</div>';
   }
   var funCharReturn = null, funCurrentDetail = null;
@@ -1159,7 +1159,7 @@
     m.innerHTML = '<div class="modal-box fun-char-modal-box"><button class="modal-close" type="button" data-ark-fun-char-close="1" aria-label="关闭">关闭</button>' +
       '<div class="fun-detail-top">' + (ico ? funImg(ico, "fun-detail-ico") : '') + '<div><h3>' + funSafe(title) + '</h3><p class="fun-note">' + funSafe(meta) + '</p></div></div>' +
       '<div class="fun-card-body fun-detail-body">' + body + '</div>' +
-      (raw ? '<details class="fun-raw"><summary>查看原始 JSON</summary><pre>' + funSafe(JSON.stringify(raw, null, 2)) + '</pre></details>' : '') + '</div>';
+      '</div>';
     m.hidden = false;
   }
 

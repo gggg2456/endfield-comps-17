@@ -1685,11 +1685,6 @@
   html[data-theme="light"] .outpost-fast{color:#fff}
   @media (max-width:800px){.outpost-grid{grid-template-columns:1fr}.outpost-summary{grid-template-columns:1fr}}
 
-  .skland-info-box{max-width:820px!important;width:94vw;max-height:88vh;overflow:auto}
-  .skland-info-sec{border:1px solid var(--line);background:var(--panel2);padding:8px 10px;margin:6px 0;font-size:11px;line-height:1.7}
-  .skland-info-sec b{color:var(--accent)}
-  .skland-info-list{margin:4px 0 0 18px;padding:0;font-size:11px;line-height:1.75}
-  .skland-raw{background:#0E1012;border:1px solid var(--line);padding:8px;font:10px/1.5 var(--mono);max-height:240px;overflow:auto;white-space:pre-wrap;word-break:break-all}
 
   /* ---------- reduced motion ---------- */
   @media (prefers-reduced-motion:reduce){
@@ -10616,7 +10611,7 @@
     if (cb) efArkCbs.push(cb);
     if (efArkLoading) return;
     efArkLoading = true;
-    loadEfScript("arknights-data.js?v=20261225f").then(function () { return loadEfScript("arknights.js?v=20261226a"); }).then(function () {
+    loadEfScript("arknights-data.js?v=20261225f").then(function () { return loadEfScript("arknights.js?v=20261226b"); }).then(function () {
       efArkLoading = false; var cbs = efArkCbs.slice(); efArkCbs = [];
       cbs.forEach(function (f) { try { f(); } catch (e) {} });
     }).catch(function () {
@@ -10848,53 +10843,6 @@
     if (t.closest("[data-greet-close]")) { hideGreeting(); return; }
     if (t.closest("[data-greet-speak]")) { speakGreeting(); return; }
   }, true);
-  function sklandInfoData() {
-    var acc = sklandState && sklandState.account ? sklandState.account : null;
-    var fields = sklandState && sklandState.fields ? sklandState.fields : {};
-    return {
-      loggedIn: !!acc,
-      game: currentGame,
-      account: acc,
-      fields: fields,
-      fieldsKeys: Object.keys(fields),
-      summary: {
-        endfieldCharacters: (sklandState && sklandState.chars || []).length,
-        endfieldWeapons: (sklandState && sklandState.weapons || []).length,
-        ownedFiles: ownedFiles.slice(),
-        ownedWeapons: ownedWeapons.slice(),
-        operatorDetailsSaved: Object.keys(riicMeta || {}).length,
-        facilityLevels: riicFacilityLevels || {},
-        arknightsRoles: (sklandState && sklandState.arknightsRoles || [])
-      }
-    };
-  }
-  function openSklandInfoModal() {
-    var m = document.getElementById("skland-info-modal");
-    if (!m) { m = document.createElement("div"); m.id = "skland-info-modal"; m.className = "modal"; document.body.appendChild(m); }
-    var d = sklandInfoData();
-    var raw = { account: d.account, fields: d.fields, summary: d.summary };
-    var fieldsHtml = d.fieldsKeys.length ? d.fieldsKeys.map(function (k) { var v = d.fields[k]; return '<div><span>' + esc(k) + '：</span>' + esc(typeof v === "object" ? JSON.stringify(v) : String(v)) + '</div>'; }).join("") : '<div class="ark-muted">当前账号 fields 为空（森空岛接口未返回附加字段，或尚未同步）</div>';
-    var roles = (d.summary.arknightsRoles || []).map(function (r) { return '<li>' + esc(JSON.stringify(r)) + '</li>'; }).join("") || '<li class="ark-muted">未返回明日方舟角色（arknightsRoles 为空）</li>';
-    m.innerHTML = '<div class="modal-box skland-info-box"><button class="modal-close" type="button" data-close="skland-info-modal">关闭</button>' +
-      '<h3>森空岛同步 · 全部抓取信息</h3>' +
-      '<p class="plan-note">当前游戏：' + esc(currentGame) + ' · 登录状态：' + (d.loggedIn ? "已同步" : "未登录/无账号资料") + '</p>' +
-      '<h4>一、已抓取并保存在本机的数据</h4>' +
-      '<div class="skland-info-sec"><b>账号 account</b><div class="skland-kv">' + (d.account ? ['nickname','uid','server','charactersTotal','weaponsTotal'].map(function (k) { return '<div><span>' + esc(k) + '：</span>' + esc(d.account[k] == null ? "—" : String(d.account[k])) + '</div>'; }).join("") : '<div class="ark-muted">暂无账号资料</div>') + '</div></div>' +
-      '<div class="skland-info-sec"><b>附加字段 fields</b><div class="skland-kv">' + fieldsHtml + '</div></div>' +
-      '<div class="skland-info-sec"><b>终末地 Box / 武器 / 基建</b><div class="skland-kv"><div><span>已拥有干员：</span>' + d.summary.endfieldCharacters + ' 名（ownedFiles ' + d.summary.ownedFiles.length + '）</div><div><span>已拥有武器：</span>' + d.summary.endfieldWeapons + ' 件（ownedWeapons ' + d.summary.ownedWeapons.length + '）</div><div><span>干员详情：</span>等级 / 精英阶段 / 技能专精 / 基建技能 / 心情 / 设施等级（已存 ' + d.summary.operatorDetailsSaved + ' 名，含 latestSpaceshipSkillNodes / riicSkills / moodBase / facilityLevel）</div><div><span>设施等级：</span>' + esc(JSON.stringify(d.summary.facilityLevels || {})) + '</div></div></div>' +
-      '<div class="skland-info-sec"><b>明日方舟角色 arknightsRoles</b><ul class="skland-info-list">' + roles + '</ul></div>' +
-      '<h4>二、不同接口可抓取的内容</h4><div class="skland-info-sec"><ul class="skland-info-list">' +
-        '<li><b>/box/fetch 或 /session/restore（同步）：</b>森空岛账号基础信息、fields 附加字段、终末地干员列表、武器列表、operatorDetails（等级/精英化/技能节点/基建技能/心情/设施等级）、facilityLevels、arknightsRoles（明日方舟角色绑定信息）。</li>' +
-        '<li><b>/ark-info（明日方舟个人面板）：</b>角色名/等级/理智（当前/上限/恢复倒计时）、干员数量、基建各设施（控制中枢/发电站/制造站/贸易站/宿舍/办公室等）等级与进驻干员、干员列表（稀有度/等级/精英化/技能等级/专精/装备）、训练/剿灭等 routine、剿灭 reward。</li>' +
-        '<li><b>/gacha（抽卡记录）：</b>游戏类型、总抽数、6★ 数、6★ 出率、平均抽数、保底计数、各卡池分布、6★ 卡池分布、记录条数。</li>' +
-        '<li><b>/ark-garrison（卫戍协议个人数据）：</b>UID、昵称、角色列表、赛季 ID、职级/生涯、卫戍记录。</li>' +
-        '<li><b>/endfield-war-echoes（终末地战争回响）：</b>角色/区服、角色列表、用户 ID、战争回响赛季与轮换战绩。</li>' +
-      '</ul></div>' +
-      '<h4>三、接口不提供 / 抓取不到的内容</h4><div class="skland-info-sec"><p class="ark-note">森空岛接口不提供：/ 仅本地计算的 Box 勾选、终末地材料/基质/资源库存、抽卡 UP 标记（接口记录不含 UP 字段）、部分加密/敏感字段。凭证、token、sessionId 只用于本机/后端同步，不在面板展示、也不会上传第三方。</p></div>' +
-      '<h4>四、当前本机原始数据（不含 token / 凭证）</h4><pre class="skland-raw" id="skland-raw-pre">' + esc(JSON.stringify(raw, null, 2)) + '</pre>' +
-      '<div class="ark-toolbar"><button class="btn-ghost" type="button" data-skland-copy="1">复制 JS 数据</button><button class="btn-ghost" type="button" data-skland-download="1">下载 JSON</button></div></div>';
-    m.hidden = false;
-  }
   function setGame(game) {
     if (game === "arknights") {
       captureEndfieldShell();
@@ -11662,7 +11610,7 @@
     var el = document.getElementById("sidebar-account");
     if (!el) return;
     var mode = sklandAccountMode();
-    var modeBtn = '<button class="side-account-btn sa-mode-btn" type="button" data-skland-mode="' + (mode === "shared" ? "separate" : "shared") + '">账户模式：' + (mode === "shared" ? "结合共用" : "分开登录") + ' · 点此切换</button>' + '<button class="side-account-btn" type="button" data-skland-info="1">查看森空岛抓取信息</button>';
+    var modeBtn = '<button class="side-account-btn sa-mode-btn" type="button" data-skland-mode="' + (mode === "shared" ? "separate" : "shared") + '">账户模式：' + (mode === "shared" ? "结合共用" : "分开登录") + ' · 点此切换</button>' + '';
     if (currentGame === "arknights") {
       if (sklandState.account) {
         el.innerHTML = '<div class="sa-state">已同步（明日方舟 · ' + (mode === "shared" ? "共用" : "独立") + '账号）</div><button class="side-account-btn" type="button" data-skland-action="start">森空岛已同步 · 无需重复同步</button>' + modeBtn;
@@ -12204,7 +12152,6 @@
       (week ? '<div class="fun-kv-grid" style="margin-top:6px"><span class="fun-kv"><em>当前轮换</em><b>' + esc(week.name || week.id) + '</b></span><span class="fun-kv"><em>轮换周期</em><b>' + esc(efWarTime(week.startTs)) + ' → ' + esc(efWarTime(week.endTs)) + '</b></span><span class="fun-kv"><em>轮换评级</em><b>' + esc(efWarRating(week.stars, week.allPlusTasks)) + '</b></span></div>' : '') +
       (ach ? '<div class="fun-block"><h4>荣誉</h4><div class="fun-tags">' + ach + '</div></div>' : '') +
       '<div class="fun-war-groups">' + (groupsHtml || '<p class="fun-note">该轮换暂无通关记录或数据</p>') + '</div>' +
-      '<details class="fun-raw"><summary>查看战争回响原始 JSON</summary><pre>' + funSafe(JSON.stringify(we, null, 2)) + '</pre></details>' +
       (efWar.roleName ? '<p class="fun-note">角色：' + esc(efWar.roleName) + (efWar.roleId ? " · " + esc(efWar.roleId) : "") + '</p>' : '') + '</div>';
   }
   var OFFICIAL_MUSIC = {
@@ -12312,23 +12259,22 @@
   function outpostRegion(c) { return c.domain === "domain_2" ? "武陵" : "四号谷地"; }
   function outpostCostLabel(r) { return r >= 4 ? "高" : r >= 3 ? "中" : "低"; }
   function outpostIconSVG(name) {
-    var bat = /电池/.test(name); var tier = /高/.test(name) ? 3 : (/低|真/.test(name) ? 1 : 2);
-    var col = tier === 3 ? "#FFD54A" : tier === 2 ? "#B9C4D0" : "#D08A5A";
-    var col2 = tier === 3 ? "#C9961A" : tier === 2 ? "#7C8A99" : "#9A5E36";
+    var bat = /电池/.test(name); var tier = /高/.test(name) ? 3 : /低/.test(name) ? 1 : 2;
+    var wl = /武陵/.test(name); var col = wl ? (tier === 3 ? "#7FE3D4" : tier === 2 ? "#5BB8AD" : "#3E8C84") : (tier === 3 ? "#FFD54A" : tier === 2 ? "#B9C4D0" : "#D08A5A");
     var inner;
     if (bat) {
-      inner = '<rect x="8" y="14" width="28" height="22" rx="4" fill="#1B2026" stroke="' + col + '" stroke-width="3"/><rect x="36" y="20" width="5" height="10" rx="1.5" fill="' + col + '"/>' +
-        '<rect x="12" y="18" width="6" height="14" rx="1.5" fill="' + col + '"/>' + (tier >= 2 ? '<rect x="20" y="18" width="6" height="14" rx="1.5" fill="' + col + '"/>' : '') + (tier >= 3 ? '<rect x="28" y="18" width="5" height="14" rx="1.5" fill="' + col + '"/>' : '');
+      inner = '<rect x="8" y="13" width="29" height="23" rx="4" fill="#1B2026" stroke="' + col + '" stroke-width="3"/><rect x="37" y="20" width="5" height="9" rx="1.5" fill="' + col + '"/>' +
+        '<rect x="12" y="18" width="6" height="13" rx="1.5" fill="' + col + '"/>' + (tier >= 2 ? '<rect x="20" y="18" width="6" height="13" rx="1.5" fill="' + col + '"/>' : '') + (tier >= 3 ? '<rect x="28" y="18" width="5" height="13" rx="1.5" fill="' + col + '"/>' : '');
     } else {
-      inner = '<rect x="10" y="10" width="28" height="30" rx="5" fill="#1B2026" stroke="' + col + '" stroke-width="3"/><rect x="15" y="7" width="18" height="5" rx="2" fill="' + col2 + '"/>' +
-        '<path d="M16 22h16M16 27h16M16 32h10" stroke="' + col + '" stroke-width="2.4" stroke-linecap="round"/>' + (tier >= 3 ? '<circle cx="33" cy="34" r="4" fill="' + col + '"/>' : '');
+      inner = '<path d="M24 7l14 8v16l-14 9-14-9V15z" fill="#1B2026" stroke="' + col + '" stroke-width="3"/><path d="M24 14l8 5v10l-8 5-8-5V19z" fill="' + col + '" opacity=".75"/>';
     }
     return '<svg class="outpost-ico" viewBox="0 0 48 48" aria-hidden="true"><title>' + esc(name) + '</title>' + inner + '</svg>';
   }
-  function outpostFastPick(level) {
-    if (level === 1) return [["真空包装食品（食品药品合同）", "20 发展值/件 · 4★ · 高成本"], ["低容电池（生产工具合同）", "20 发展值/件 · 4★ · 高成本"]];
-    if (level === 2) return [["低温罐装食品（食品药品合同）", "10 发展值/件 · 5★ · 高成本"], ["中容电池（生产工具合同）", "10 发展值/件 · 5★ · 高成本"]];
-    if (level === 3) return [["高温罐装食品（食品药品合同）", "10 发展值/件 · 6★ · 高成本"], ["高容电池（生产工具合同）", "10 发展值/件 · 6★ · 高成本"]];
+  function outpostFastPick(level, region) {
+    var wl = region === "武陵";
+    if (level === 1) return wl ? [["低容武陵电池", "低阶电池 · 低容 · 高成本产线"], ["赤铜零件", "赤铜加工件 · 中成本"]] : [["低容谷地电池", "低阶电池 · 低容 · 高成本产线"]];
+    if (level === 2) return wl ? [["中容武陵电池", "中阶电池 · 中容 · 成本高"], ["赫铜零件", "赫铜加工件 · 成本高"]] : [["中容谷地电池", "中阶电池 · 中容 · 成本高"]];
+    if (level === 3) return wl ? [["高容武陵电池", "高阶电池 · 高容 · 成本最高"], ["重息壤", "高纯息壤 · 顶级产线 · 成本最高"]] : [["高容谷地电池", "高阶电池 · 高容 · 成本最高"]];
     return [];
   }
   function renderOutpostView() {
@@ -12340,16 +12286,16 @@
       st.levels.forEach(function (L) {
         if (L.level >= 4 || !L.levelUpExp) return;
         if (lv !== "all" && String(L.level) !== String(lv)) return;
-        var picks = outpostFastPick(L.level);
+        var picks = outpostFastPick(L.level, st.region);
         var rows = picks.map(function (x, i) { return '<tr' + (i === 0 ? ' class="outpost-best-row"' : '') + '><td><span class="outpost-item">' + outpostIconSVG(x[0]) + '<b>' + esc(x[0]) + '</b></span> ' + (i === 0 ? '<span class="outpost-fast">最快</span>' : '') + '</td><td>' + esc(x[1]) + '</td></tr>'; }).join("");
         cards.push('<div class="outpost-card"><div class="outpost-head"><div><span class="outpost-lv">' + esc(st.region) + ' · ' + esc(st.name) + '</span><h3>' + L.level + ' 级 → ' + (L.level + 1) + ' 级</h3><span class="outpost-type">升级所需据点经验：' + L.levelUpExp.toLocaleString("en-US") + '</span></div><div class="outpost-pick">升级最快且成本高：<b>' + (picks[0] ? outpostIconSVG(picks[0][0]) + esc(picks[0][0]) : "—") + '</b><em>' + esc(picks[0] ? picks[0][1] : "") + '</em></div></div>' +
           '<div class="ark-table-wrap"><table class="ark-table"><thead><tr><th>推荐兑换货物</th><th>发展值 / 成本</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
-          '<p class="ark-note">当前版本订单由游戏内动态刷新；升级时优先提交本等级高发展值、高阶产线的货物，单件发展值越高升级越快，但材料与产线成本也越高。</p></div>');
+          '<p class="ark-note">当前版本订单由游戏内动态刷新；这里只列当前版本实际存在的可交易高阶材料（四号谷地：谷地电池系；武陵：武陵电池 / 赤铜零件 / 赫铜零件 / 重息壤），高阶货物升级更快但产线成本更高，具体订单数量以游戏内为准。</p></div>');
       });
     });
     var settleBtns = '<button class="btn-ghost' + (sid === "all" ? " is-active" : "") + '" type="button" data-outpost-settle="all">全部据点（6）</button>' + OUTPOST_SETTLEMENTS.map(function (c) { return '<button class="btn-ghost' + (sid === c.id ? " is-active" : "") + '" type="button" data-outpost-settle="' + esc(c.id) + '">' + esc(c.name) + '</button>'; }).join("");
     root.innerHTML = '<div class="ark-head"><h2>据点升级</h2><span class="arch-en">OUTPOST TRADING</span></div>' +
-      '<p class="plan-note">当前版本共 <b>6 个据点</b>：四号谷地 3 个（难民暂居处 / 基建前站 / 灾后恢复前哨），武陵 3 个（联合科考基地 / 心脏修缮站 / 盈天台建设站）。每个据点分 1→2、2→3、3→4 级，升级所需经验来自最新游戏表；兑换推荐优先单件发展值最高、成本最高的高阶货物。</p>' +
+      '<p class="plan-note">当前版本共 <b>6 个据点</b>：四号谷地 3 个（难民暂居处 / 基建前站 / 灾后恢复前哨），武陵 3 个（联合科考基地 / 心脏修缮站 / 盈天台建设站）。每个据点分 1→2、2→3、3→4 级，升级所需经验来自最新游戏表；兑换推荐只列当前版本实际存在的高阶材料：四号谷地优先谷地电池，武陵优先武陵电池 / 赤铜·赫铜零件 / 重息壤。</p>' +
       '<div class="ark-toolbar"><span class="ark-muted">据点</span>' + settleBtns + '</div>' +
       '<div class="ark-toolbar"><span class="ark-muted">等级</span><button class="btn-ghost' + (lv === "all" ? " is-active" : "") + '" type="button" data-outpost-lv="all">全部</button><button class="btn-ghost' + (lv === "1" ? " is-active" : "") + '" type="button" data-outpost-lv="1">1→2 级</button><button class="btn-ghost' + (lv === "2" ? " is-active" : "") + '" type="button" data-outpost-lv="2">2→3 级</button><button class="btn-ghost' + (lv === "3" ? " is-active" : "") + '" type="button" data-outpost-lv="3">3→4 级</button></div>' +
       '<div class="outpost-grid">' + (cards.length ? cards.join("") : '<div class="ark-card">当前筛选没有可升级的据点（4 级为满级）。</div>') + '</div>' +
@@ -13137,9 +13083,7 @@
       showToast(nm === "shared" ? "已切换为结合共用：两个游戏共用同一森空岛账号" : "已切换为分开登录：两个游戏分别保存账号");
       return;
     }
-    if (t.closest("[data-skland-info]")) { openSklandInfoModal(); return; }
-    if (t.closest("[data-skland-copy]")) { var pre = document.getElementById("skland-raw-pre"); if (pre) { try { navigator.clipboard.writeText(pre.textContent); showToast("已复制森空岛抓取信息"); } catch (e) { showToast("复制失败"); } } return; }
-    if (t.closest("[data-skland-download]")) { var pre2 = document.getElementById("skland-raw-pre"); if (pre2) { var blob = new Blob([pre2.textContent], { type: "application/json" }); var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "skland-sync-info.json"; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000); } return; }
+
     var sklandAct = t.closest("[data-skland-action]");
     if (sklandAct) {
       var sa = sklandAct.getAttribute("data-skland-action");
