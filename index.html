@@ -1888,6 +1888,14 @@
   .sponsor-qr-placeholder span{font:11px var(--mono);color:var(--dim);line-height:1.7}
   .sponsor-tip{font:10px var(--mono);color:var(--dim);line-height:1.6;margin:6px 0 0}
 
+
+  .settings-box{max-width:600px!important;width:94vw;max-height:88vh;overflow:auto}
+  .settings-sec{border-top:1px solid var(--line);padding:10px 0}
+  .settings-sec h4{margin:0 0 6px;font-size:12px;color:var(--accent)}
+  .settings-opts{display:flex;flex-wrap:wrap;gap:6px}
+  .settings-opts .btn-ghost.is-active{border-color:var(--accent);color:var(--accent)}
+  .settings-danger h4{color:#ff8a7a}
+
   /* ---------- reduced motion ---------- */
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.001ms !important;animation-delay:0ms !important;transition-duration:.001ms !important}
@@ -1950,6 +1958,7 @@
     <button class="side-bottom-link" type="button" data-changelog-open="1">更新日志</button>
     <button class="side-bottom-link" type="button" data-side-invite="1">邀请好友</button>
     <button class="side-bottom-link" type="button" data-onboarding-open="1">入门任务</button>
+    <button class="side-bottom-link" type="button" data-settings-open="1">设置</button>
   </div>
 </aside>
 <header class="site-head">
@@ -11196,6 +11205,21 @@
     { date: "2026-09-06", text: "站点上线：终末地 / 明日方舟配队、基建排班、蓝图、地图、公开资料与本地工具。" }
   ];
   function openChangelogModal() { var m = document.getElementById("changelog-modal"); if (!m) { m = document.createElement("div"); m.id = "changelog-modal"; m.className = "modal"; document.body.appendChild(m); } m.innerHTML = '<div class="modal-box changelog-modal-box"><button class="modal-close" type="button" data-changelog-close="1">关闭</button><h3>更新日志</h3><p class="plan-note">本站近期更新记录（站内维护，不跳转外部仓库）。</p>' + CHANGELOG_DATA.map(function (c) { return '<div class="changelog-item"><span>' + esc(c.date) + '</span><p>' + esc(c.text) + '</p></div>'; }).join("") + '</div>'; m.hidden = false; }
+  function openSettingsModal() {
+    var m = document.getElementById("settings-modal"); if (!m) { m = document.createElement("div"); m.id = "settings-modal"; m.className = "modal"; document.body.appendChild(m); }
+    var pref = (function () { try { return localStorage.getItem("ef_theme") || "auto"; } catch (e) { return "auto"; } })();
+    var lang = docLang();
+    var dismissed = !!onboardState.dismissed, doneN = Object.keys(onboardState.done || {}).filter(function (k) { return onboardState.done[k]; }).length;
+    var themes = [["auto", "跟随系统"], ["light", "白光 / 明亮"], ["dark", "夜光 / 暗色"]];
+    m.innerHTML = '<div class="modal-box settings-box"><button class="modal-close" type="button" data-settings-close="1">关闭</button><h3>设置</h3>' +
+      '<div class="settings-sec"><h4>外观主题</h4><div class="settings-opts">' + themes.map(function (x) { return '<button class="btn-ghost' + (pref === x[0] ? " is-active" : "") + '" type="button" data-settings-theme="' + x[0] + '">' + x[1] + '</button>'; }).join("") + '</div><p class="ark-note">切换后立即生效，并保存在本机浏览器。</p></div>' +
+      '<div class="settings-sec"><h4>文档语言（服务条款 / 隐私政策 / 使用文档）</h4><div class="settings-opts"><button class="btn-ghost' + (lang === "zh" ? " is-active" : "") + '" type="button" data-settings-lang="zh">中文</button><button class="btn-ghost' + (lang === "en" ? " is-active" : "") + '" type="button" data-settings-lang="en">English</button></div></div>' +
+      '<div class="settings-sec"><h4>入门任务</h4><p class="ark-note">当前：' + (dismissed ? "已永久关闭" : "进行中，已完成 " + doneN + " 步") + '</p><div class="settings-opts"><button class="btn-ghost" type="button" data-settings-onboard="open">打开入门任务</button><button class="btn-ghost" type="button" data-settings-onboard="reset">重新开始</button></div></div>' +
+      '<div class="settings-sec"><h4>快捷入口</h4><div class="settings-opts"><button class="btn-ghost" type="button" data-settings-link="docs">使用文档</button><button class="btn-ghost" type="button" data-settings-link="sponsor">赞助网站</button><button class="btn-ghost" type="button" data-settings-link="changelog">更新日志</button><button class="btn-ghost" type="button" data-settings-link="terms">服务条款</button><button class="btn-ghost" type="button" data-settings-link="privacy">隐私政策</button></div></div>' +
+      '<div class="settings-sec settings-danger"><h4>本地数据</h4><p class="ark-note">清除主题、Box 勾选、排班、收藏、入门进度、音乐列表等本机数据，并刷新页面。不会影响游戏官方账号；森空岛云端数据需在账号区另行清除。</p><div class="settings-opts"><button class="btn-ghost" type="button" data-settings-clear="1">清除本地数据</button></div></div>' +
+      '</div>';
+    m.hidden = false;
+  }
   var SPONSOR_HTML_ZH = '<div class="modal-box sponsor-modal-box"><button class="modal-close" type="button" data-sponsor-close="1">关闭</button><h3>赞助网站</h3><p class="plan-note">本站是非官方、非商业的社区工具，服务器、域名与资料维护都需要成本。赞助完全自愿，不影响任何功能使用，也不代表任何官方授权或服务承诺。</p>' +
     '<div class="sponsor-block"><h4>支付宝</h4><div class="sponsor-qr-placeholder"><img id="sponsor-alipay-qr" src="images/sponsor/alipay-qr.png" alt="支付宝收款码" onerror="this.style.display=\'none\'"><span>支付宝付款码待上传<br><small>上传后将直接显示在这里，当前暂不跳转任何第三方网站</small></span></div><p class="sponsor-tip">使用支付宝扫码或转账时，请自行核对收款方信息；本站不会索取你的账号、密码或短信验证码。</p></div>' +
     '<div class="sponsor-block"><h4>赞助说明</h4><ul><li>赞助用于站点维护、数据更新与服务器费用；</li><li>赞助后如需要署名或反馈，可通过底部「反馈中心」留言（请勿提交账号凭证）；</li><li>未满 18 周岁请在监护人同意后再考虑赞助；</li><li>本站不会以任何理由要求你提供森空岛凭证、验证码或支付密码。</li></ul></div></div>';
@@ -13675,6 +13699,13 @@
     }
     var homeStyle = t.closest("[data-home-style]");
     if (homeStyle) { openComps(homeStyle.getAttribute("data-home-style")); return; }
+    if (t.closest("[data-settings-open]")) { openSettingsModal(); return; }
+    if (t.closest("[data-settings-close]")) { var stm = document.getElementById("settings-modal"); if (stm) stm.hidden = true; return; }
+    var stTheme = t.closest("[data-settings-theme]"); if (stTheme) { try { localStorage.setItem("ef_theme", stTheme.getAttribute("data-settings-theme")); } catch (e) {} if (typeof applyTheme === "function") applyTheme(); openSettingsModal(); return; }
+    var stLang = t.closest("[data-settings-lang]"); if (stLang) { try { localStorage.setItem("ef_doc_lang_v1", stLang.getAttribute("data-settings-lang") === "en" ? "en" : "zh"); } catch (e) {} openSettingsModal(); return; }
+    var stOb = t.closest("[data-settings-onboard]"); if (stOb) { var act = stOb.getAttribute("data-settings-onboard"); var stm2 = document.getElementById("settings-modal"); if (stm2) stm2.hidden = true; if (act === "reset") { onboardState.dismissed = false; onboardState.done = {}; onboardState.docsRead = false; onboardSave(); } openOnboarding(); return; }
+    var stLink = t.closest("[data-settings-link]"); if (stLink) { var lk = stLink.getAttribute("data-settings-link"); var stm3 = document.getElementById("settings-modal"); if (stm3) stm3.hidden = true; if (lk === "docs") openDocsPage(); else if (lk === "sponsor") openSponsorModal(); else if (lk === "changelog") openChangelogModal(); else openLegalModal(lk); return; }
+    if (t.closest("[data-settings-clear]")) { if (!confirm("确定清除本机站点数据并刷新吗？此操作不可撤销。")) return; try { localStorage.clear(); sessionStorage.clear(); } catch (e) {} try { if (window.indexedDB && indexedDB.deleteDatabase) indexedDB.deleteDatabase("ef_music_db"); } catch (e) {} location.reload(); return; }
     if (t.closest("[data-sponsor-open]")) { openSponsorModal(); return; }
     if (t.closest("[data-sponsor-close]")) { var spm = document.getElementById("sponsor-modal"); if (spm) spm.hidden = true; return; }
     if (t.closest("[data-onboarding-open]")) { openOnboarding(); return; }
