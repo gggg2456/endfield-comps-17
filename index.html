@@ -1877,6 +1877,17 @@
   .changelog-item span{font:10px var(--mono);color:var(--accent)}
   .changelog-item p{margin:4px 0 0;font-size:11px;line-height:1.7;color:var(--text2)}
 
+
+  .sponsor-modal-box{max-width:560px!important;width:94vw;max-height:88vh;overflow:auto}
+  .sponsor-block{margin-top:12px}
+  .sponsor-block h4{margin:0 0 6px;font-size:12px;color:var(--accent)}
+  .sponsor-block ul{margin:4px 0;padding-left:18px}
+  .sponsor-block li{font-size:11px;line-height:1.8;color:var(--text2)}
+  .sponsor-qr-placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:190px;border:1px dashed var(--line-strong);background:var(--panel2);padding:14px;text-align:center}
+  .sponsor-qr-placeholder img{max-width:220px;max-height:320px;display:block}
+  .sponsor-qr-placeholder span{font:11px var(--mono);color:var(--dim);line-height:1.7}
+  .sponsor-tip{font:10px var(--mono);color:var(--dim);line-height:1.6;margin:6px 0 0}
+
   /* ---------- reduced motion ---------- */
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.001ms !important;animation-delay:0ms !important;transition-duration:.001ms !important}
@@ -1935,7 +1946,7 @@
   <button id="feedback-open" class="nav-item feedback-open" type="button" data-feedback-open>反馈中心</button>
   <div id="sidebar-account" class="side-account"></div>
   <div class="side-bottom-links" aria-label="站点链接">
-    <a class="side-bottom-link" href="https://afdian.com/" target="_blank" rel="noopener noreferrer" data-side-link="sponsor">赞助网站</a>
+    <button class="side-bottom-link" type="button" data-sponsor-open="1">赞助网站</button>
     <button class="side-bottom-link" type="button" data-changelog-open="1">更新日志</button>
     <button class="side-bottom-link" type="button" data-side-invite="1">邀请好友</button>
     <button class="side-bottom-link" type="button" data-onboarding-open="1">入门任务</button>
@@ -11185,6 +11196,16 @@
     { date: "2026-09-06", text: "站点上线：终末地 / 明日方舟配队、基建排班、蓝图、地图、公开资料与本地工具。" }
   ];
   function openChangelogModal() { var m = document.getElementById("changelog-modal"); if (!m) { m = document.createElement("div"); m.id = "changelog-modal"; m.className = "modal"; document.body.appendChild(m); } m.innerHTML = '<div class="modal-box changelog-modal-box"><button class="modal-close" type="button" data-changelog-close="1">关闭</button><h3>更新日志</h3><p class="plan-note">本站近期更新记录（站内维护，不跳转外部仓库）。</p>' + CHANGELOG_DATA.map(function (c) { return '<div class="changelog-item"><span>' + esc(c.date) + '</span><p>' + esc(c.text) + '</p></div>'; }).join("") + '</div>'; m.hidden = false; }
+  var SPONSOR_HTML_ZH = '<div class="modal-box sponsor-modal-box"><button class="modal-close" type="button" data-sponsor-close="1">关闭</button><h3>赞助网站</h3><p class="plan-note">本站是非官方、非商业的社区工具，服务器、域名与资料维护都需要成本。赞助完全自愿，不影响任何功能使用，也不代表任何官方授权或服务承诺。</p>' +
+    '<div class="sponsor-block"><h4>支付宝</h4><div class="sponsor-qr-placeholder"><img id="sponsor-alipay-qr" src="images/sponsor/alipay-qr.png" alt="支付宝收款码" onerror="this.style.display=\'none\'"><span>支付宝付款码待上传<br><small>上传后将直接显示在这里，当前暂不跳转任何第三方网站</small></span></div><p class="sponsor-tip">使用支付宝扫码或转账时，请自行核对收款方信息；本站不会索取你的账号、密码或短信验证码。</p></div>' +
+    '<div class="sponsor-block"><h4>赞助说明</h4><ul><li>赞助用于站点维护、数据更新与服务器费用；</li><li>赞助后如需要署名或反馈，可通过底部「反馈中心」留言（请勿提交账号凭证）；</li><li>未满 18 周岁请在监护人同意后再考虑赞助；</li><li>本站不会以任何理由要求你提供森空岛凭证、验证码或支付密码。</li></ul></div></div>';
+  function openSponsorModal() {
+    var m = document.getElementById("sponsor-modal"); if (!m) { m = document.createElement("div"); m.id = "sponsor-modal"; m.className = "modal"; document.body.appendChild(m); }
+    var img = document.getElementById("sponsor-alipay-qr");
+    m.innerHTML = SPONSOR_HTML_ZH; m.hidden = false;
+    var im = document.getElementById("sponsor-alipay-qr");
+    if (im) { im.onerror = function () { im.style.display = "none"; var sp = im.parentNode.querySelector("span"); if (sp) sp.style.display = "block"; }; im.onload = function () { var sp = im.parentNode.querySelector("span"); if (sp) sp.style.display = "none"; }; }
+  }
   var DOC_LANG_KEY = "ef_doc_lang_v1";
   function docLang() { try { return localStorage.getItem(DOC_LANG_KEY) === "en" ? "en" : "zh"; } catch (e) { return "zh"; } }
   function docLangTabs(kind) { return '<div class="doc-lang-tabs"><button class="btn-ghost' + (docLang() === "zh" ? " is-active" : "") + '" type="button" data-doc-lang="zh" data-doc-kind="' + kind + '">中文</button><button class="btn-ghost' + (docLang() === "en" ? " is-active" : "") + '" type="button" data-doc-lang="en" data-doc-kind="' + kind + '">English</button></div>'; }
@@ -13654,6 +13675,8 @@
     }
     var homeStyle = t.closest("[data-home-style]");
     if (homeStyle) { openComps(homeStyle.getAttribute("data-home-style")); return; }
+    if (t.closest("[data-sponsor-open]")) { openSponsorModal(); return; }
+    if (t.closest("[data-sponsor-close]")) { var spm = document.getElementById("sponsor-modal"); if (spm) spm.hidden = true; return; }
     if (t.closest("[data-onboarding-open]")) { openOnboarding(); return; }
     if (t.closest("[data-onboard-close]")) { var om = document.getElementById("onboarding-modal"); if (om) om.hidden = true; return; }
     if (t.closest("[data-onboard-confirm]")) { onboardConfirm(); return; }
