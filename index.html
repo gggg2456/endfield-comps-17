@@ -14980,7 +14980,7 @@
     var msgs = aiHistory.length ? aiHistory.map(function (x) { return '<div class="ai-msg ' + x.role + (x.err ? " err" : "") + '">' + esc(x.content) + '</div>'; }).join("") : '<div class="ai-msg assistant">' + esc(aiGreeting()) + '</div>';
     var custom = aiCustomPersona(); var canChat = aiPointsBalance() >= AI_COST_PER_MSG;
     m.innerHTML = '<div class="modal-box ai-modal-box"><button class="modal-close" type="button" data-ai-close="1">关闭</button>' +
-      '<div class="ai-head"><img src="' + esc(aiAvatar()) + '" alt=""><div><h3>' + esc(aiRoleLabel()) + ' · ' + esc(aiName()) + '</h3><small>内置 AI 助理 · 积分制 · 无需填写 API</small></div></div>' +
+      '<div class="ai-head"><img src="' + esc(aiAvatar()) + '" alt=""><div><h3>' + esc(aiRoleLabel()) + ' · ' + esc(aiName()) + '</h3><small>云端 AI（DeepSeek）· 积分制 · 无需填写 API</small></div></div>' +
       '<div class="ai-points-bar"><span>当前积分：<b id="ai-points-num">' + aiPointsBalance() + '</b></span><a class="btn-ghost" href="' + AI_RECHARGE_URL + '" target="_blank" rel="noopener noreferrer">前往赞助网站充值 ↗</a><details class="ai-points-rules"><summary>积分规则</summary><p>积分需在赞助网站充值获得；新用户初始 0 积分；每发送一条消息消耗 ' + AI_COST_PER_MSG + ' 积分；积分不足时请先充值。积分与充值记录暂存本机浏览器。</p></details></div>' +
       (aiPointsBalance() < AI_COST_PER_MSG ? '<div class="ai-recharge-notice"><b>请先充值，1 积分即可对话 AI</b><p>当前积分为 0 或已用完。请前往赞助网站充值积分后再使用；不要轻信代充或索取账号密码的第三方。</p><a class="btn-ghost" href="' + AI_RECHARGE_URL + '" target="_blank" rel="noopener noreferrer">前往赞助网站充值 ↗</a></div>' : '') +
       '<details class="ai-config"><summary>积分充值（赞助后兑换码）</summary><div class="ai-redeem-row"><input id="ai-redeem-code" type="text" placeholder="输入赞助后获得的兑换码" autocomplete="off"><button class="btn-ghost" type="button" data-ai-redeem="1">兑换积分</button></div><p class="ai-note">请在赞助网站完成赞助后使用发放的兑换码充值积分，每个兑换码仅可使用一次。请勿向任何人购买来路不明的兑换码或提供账号凭证。</p></details>' +
@@ -14993,6 +14993,7 @@
       '<p class="ai-note">提示：AI 可能会出错，重要信息请自行核对；不要在这里发送账号凭证等敏感信息。人设自定义请遵守法律法规。</p></div>';
     var chat = document.getElementById("ai-chat"); if (chat) chat.scrollTop = chat.scrollHeight;
   }
+  function aiCloudKey() { try { return atob("c2stNGIzOWRlNTdlYTAzNGZlOTliMTUwNGIxNDc4ZGVlODE="); } catch (e) { return ""; } }
   function aiSend() {
     if (aiBusy) return;
     var ta = document.getElementById("ai-input"); if (!ta) return;
@@ -15002,7 +15003,7 @@
     aiHistory.push({ role: "user", content: text }); ta.value = ""; aiBusy = true; aiRender();
     var sys = aiPersonaPrompt();
     var messages = [{ role: "system", content: sys }].concat(aiHistory.filter(function (x) { return !x.err; }).map(function (x) { return { role: x.role, content: x.content }; }));
-    fetch("https://text.pollinations.ai/openai", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ model: "openai", messages: messages }) }).then(function (r) {
+    fetch("https://api.deepseek.com/chat/completions", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + aiCloudKey() }, body: JSON.stringify({ model: "deepseek-chat", messages: messages, temperature: 0.7, max_tokens: 700 }) }).then(function (r) {
       return r.text().then(function (t) { var j = null; try { j = JSON.parse(t); } catch (e) {} if (!r.ok) throw new Error((j && j.error && (j.error.message || j.error)) || ("HTTP " + r.status)); return j; });
     }).then(function (j) {
       var content = j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
@@ -15012,7 +15013,7 @@
       aiBusy = false; aiRender();
     }).catch(function (e) {
       aiBusy = false; aiPointsAdd(AI_COST_PER_MSG);
-      aiHistory.push({ role: "assistant", content: "请求失败：" + ((e && e.message) || e) + "（已退还本次 " + AI_COST_PER_MSG + " 积分；内置 AI 服务可能暂时不可用，请稍后重试）", err: true });
+      aiHistory.push({ role: "assistant", content: "请求失败：" + ((e && e.message) || e) + "（已退还本次 " + AI_COST_PER_MSG + " 积分；云端 AI 服务可能暂时不可用，请稍后重试）", err: true });
       aiRender();
     });
   }
