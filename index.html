@@ -1839,7 +1839,6 @@
     <button class="nav-item" type="button" data-nav="riic" data-view="riic">基建排班（帝江号）</button>
     <button class="nav-item" type="button" data-nav="map" data-view="map">地图</button>
     <button class="nav-item" type="button" data-nav="music" data-view="music">音乐</button>
-    <button class="nav-item" type="button" data-nav="voice" data-view="voice">语音</button>
     <button class="nav-item" type="button" data-nav="outpost" data-view="outpost">据点升级</button>
     <button class="nav-item" type="button" data-nav="charskills" data-view="charskills">角色技能</button>
     <button class="nav-item" type="button" data-nav="encyclopedia" data-view="encyclopedia">百科全书</button>
@@ -10730,7 +10729,7 @@
     if (cb) efArkCbs.push(cb);
     if (efArkLoading) return;
     efArkLoading = true;
-    loadEfScript("arknights-data.js?v=20261225f").then(function () { return loadEfScript("arknights.js?v=20261226g"); }).then(function () {
+    loadEfScript("arknights-data.js?v=20261225f").then(function () { return loadEfScript("arknights.js?v=20261226h"); }).then(function () {
       efArkLoading = false; var cbs = efArkCbs.slice(); efArkCbs = [];
       cbs.forEach(function (f) { try { f(); } catch (e) {} });
     }).catch(function () {
@@ -13060,6 +13059,7 @@
     var t = ev.target;
     if (!t || !t.closest) return;
     if (t.closest("[data-ai-open]")) { aiOpen(); return; }
+    if (t.closest("[data-ai-voice]")) { var aimV = document.getElementById("ai-modal"); if (aimV) aimV.hidden = true; if (aiIsArk()) { if (window.__ARK_APP__) window.__ARK_APP__.show("voice"); } else { switchView("voice", function () { renderVoicePage(document.getElementById("voice-root"), "endfield"); document.title = "语音 · 终末地"; }, "voice"); } return; }
     if (t.closest("[data-ai-close]")) { var aim0 = document.getElementById("ai-modal"); if (aim0) aim0.hidden = true; return; }
     if (t.closest("[data-ai-save]")) { var b0 = document.getElementById("ai-base"), k0 = document.getElementById("ai-key"), m0 = document.getElementById("ai-model"); var cfg0 = { base: (b0 ? b0.value : "").trim(), key: (k0 ? k0.value : "").trim(), model: (m0 ? m0.value : "").trim() }; aiSaveConfig(cfg0); var st0 = document.getElementById("ai-cfg-status"); if (st0) st0.textContent = cfg0.key ? "已配置" : "未配置"; return; }
     if (t.closest("[data-ai-send]")) { aiSend(); return; }
@@ -14388,7 +14388,7 @@
       '</div><div class="ark-toolbar"><button class="btn-ghost" type="button" data-ai-save="1">保存 API 设置</button><span class="ark-muted" id="ai-cfg-status">' + (hasKey ? '已配置' : '未配置') + '</span></div><p class="ai-note">支持 OpenAI 兼容的 /chat/completions 接口；API Key 仅保存在本机 localStorage，请求直接从浏览器发送到你填写的 Base URL。</p></details>' +
       '<div class="ai-chat" id="ai-chat">' + msgs + '</div>' +
       '<div class="ai-input"><textarea id="ai-input" placeholder="问' + esc(aiName()) + '…（Ctrl+Enter 发送）"></textarea><button class="btn-ghost" type="button" data-ai-send="1"' + (aiBusy ? ' disabled' : '') + '>' + (aiBusy ? '思考中…' : '发送') + '</button></div>' +
-      '<div class="ark-toolbar"><button class="btn-ghost" type="button" data-ai-clear="1">清空对话</button></div>' +
+      '<div class="ark-toolbar"><button class="btn-ghost" type="button" data-ai-voice="1">角色语音</button><button class="btn-ghost" type="button" data-ai-clear="1">清空对话</button></div>' +
       '<p class="ai-note">提示：AI 可能会出错，重要信息请自行核对；不要在这里发送账号凭证等敏感信息。</p></div>';
     var chat = document.getElementById("ai-chat"); if (chat) chat.scrollTop = chat.scrollHeight;
   }
