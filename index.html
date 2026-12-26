@@ -9517,7 +9517,7 @@
 <script src="vendor/html2canvas.min.js" defer></script>
 <script src="vendor/qrcode.js"></script>
 
-<script src="home-banner-data.js?v=20261226c"></script>
+<script src="home-banner-data.js?v=20261226d"></script>
 <script>
 (function () {
   "use strict";
@@ -10702,7 +10702,7 @@
     if (cb) efArkCbs.push(cb);
     if (efArkLoading) return;
     efArkLoading = true;
-    loadEfScript("arknights-data.js?v=20261225f").then(function () { return loadEfScript("arknights.js?v=20261226b"); }).then(function () {
+    loadEfScript("arknights-data.js?v=20261225f").then(function () { return loadEfScript("arknights.js?v=20261226c"); }).then(function () {
       efArkLoading = false; var cbs = efArkCbs.slice(); efArkCbs = [];
       cbs.forEach(function (f) { try { f(); } catch (e) {} });
     }).catch(function () {
