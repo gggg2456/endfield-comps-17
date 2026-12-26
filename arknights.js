@@ -238,6 +238,13 @@
   R.home = function () {
     setTimeout(function () { if (typeof window.__EF_GREET__ === "function") window.__EF_GREET__("arknights"); }, 380);
     var br = window.__SKLAND_BRIDGE__; var logged = !!(br && br.loggedIn());
+    if (!window.__ARK_STAGES__) loadArkStageData(); if (!window.__ARK_SKINS__) loadArkSkinData();
+    var latestStages = ((window.__ARK_STAGES__ && window.__ARK_STAGES__.stages) || []).filter(function (x) { return x.group === "活动剧情"; }).slice(0, 6);
+    var latestSkins = ((window.__ARK_SKINS__ && window.__ARK_SKINS__.items) || []).slice(0, 6);
+    var latestHtml = '<div class="ark-card home-latest-event"><h3 class="home-sec">最新活动 · 关卡与皮肤</h3>' +
+      '<div class="home-latest-sub">最新活动关卡</div><div class="home-stage-strip">' + (latestStages.length ? latestStages.map(function (x) { return '<button class="stage-chip" type="button" data-ark-view="stages"><b>' + esc(x.code) + '</b><span>' + esc(x.name) + '</span></button>'; }).join("") : '<span class="ark-muted">正在加载关卡…</span>') + '</div>' +
+      '<div class="home-latest-sub">最新皮肤</div><div class="home-skin-strip">' + (latestSkins.length ? latestSkins.map(function (x) { return '<button class="mini-skin" type="button" data-ark-view="skins"><img loading="lazy" src="' + esc(x.img) + '" alt="' + esc(x.skin) + '" onerror="this.style.display=\'none\'"><span>' + esc(x.skin) + '</span></button>'; }).join("") : '<span class="ark-muted">正在加载皮肤…</span>') + '</div>' +
+      '<div class="ark-toolbar"><button class="btn-ghost" type="button" data-ark-view="stages">查看全部关卡 →</button><button class="btn-ghost" type="button" data-ark-view="skins">查看皮肤专区 →</button></div></div>';
     var head = '<div class="ark-head"><h2>明日方舟 · 首页</h2><span class="arch-en">ARKNIGHTS HOME</span></div><p class="plan-note">森空岛同步账号的理智信息与基建信息（来自 player.getInfo）；下方为常用模块入口。</p>';
     var carousel = '<div id="ark-carousel" class="fx-carousel ark-carousel" aria-label="明日方舟模块透视轮播"><div class="fx-carousel-bg"></div><div class="fx-carousel-stage"></div><div class="fx-carousel-tabs"></div><div class="fx-carousel-nav"><button type="button" data-ark-carousel="prev">‹</button><button type="button" data-ark-carousel="next">›</button></div></div>';
     var info = logged ? '<div class="ark-toolbar"><button class="btn-ghost" type="button" data-ark-act="ark-home-refresh">刷新森空岛信息</button></div><div id="ark-home-info" class="ark-card">正在从森空岛读取理智与基建信息…</div>' : '<div class="ark-card">请先登录账户</div><div class="ark-toolbar"><button class="btn-ghost" type="button" data-ark-login>账号登录 / 森空岛同步</button></div>';
@@ -245,7 +252,7 @@
     if (logged) setTimeout(loadArkHomeInfo, 0);
     var live = (window.__LIVE_WIDGET__ && window.__LIVE_WIDGET__.html) ? window.__LIVE_WIDGET__.html("arknights") : "";
     var hb = (typeof window.__EF_HOME_BANNER__ === "function") ? window.__EF_HOME_BANNER__("arknights") : "";
-    return hb + head + '<div id="ark-live">' + live + '</div>' + carousel + info + mods;
+    return hb + head + latestHtml + '<div id="ark-live">' + live + '</div>' + carousel + info + mods;
   };
   function loadArkHomeInfo() {
     var box = document.getElementById("ark-home-info"); if (!box) return;
@@ -1419,6 +1426,31 @@
     return '<div class="ark-head"><h2>剧情</h2><span class="arch-en">STORY</span></div><p class="plan-note">动画模式：按游戏对话逐句播放（打字机 + 干员头像）；点击「下一句」或「自动播放」继续。文字来自公开剧情脚本，头像取已收录干员资源。</p>' + tabs + modeTabs +
       '<div class="story-box"><div class="ink-meta">' + esc(st.group + " · " + st.title) + '</div><div class="story-stage"><div class="story-ava">' + ava + '</div><div class="story-main"><div class="story-speaker">' + esc(cur.n || "旁白") + '</div><div class="story-line" id="ark-story-line">' + esc(typed || cur.t) + '</div><div class="story-controls"><button class="btn-ghost" type="button" data-ark-story-prev="1">‹ 上一句</button><button class="btn-ghost" type="button" data-ark-story-next="1">下一句 ›</button><button class="btn-ghost" type="button" data-ark-story-auto="1">自动播放</button><button class="btn-ghost" type="button" data-ark-story-skip="1">显示整句</button><span class="story-progress">' + (idx + 1) + ' / ' + lines.length + '</span></div></div></div></div>';
   };
+  var arkSkinLoading = false;
+  function loadArkSkinData(cb) {
+    if (window.__ARK_SKINS__) { if (cb) cb(); return; }
+    if (arkSkinLoading) return; arkSkinLoading = true;
+    var sc = document.createElement("script"); sc.src = "arknights-skin-data.js?v=20261226d";
+    sc.onload = function () { arkSkinLoading = false; if (cb) cb(); else if (A.view === "skins") render("skins"); else if (A.view === "home") render("home"); };
+    sc.onerror = function () { arkSkinLoading = false; if (A.view === "skins") render("skins"); };
+    document.body.appendChild(sc);
+  }
+  R.skins = function () {
+    if (!window.__ARK_SKINS__) { loadArkSkinData(); return '<div class="ark-head"><h2>皮肤</h2><span class="arch-en">SKINS</span></div><div class="ark-card">正在加载皮肤数据…</div>'; }
+    var all = window.__ARK_SKINS__.items || []; var q = (A.skinQ || "").trim().toLowerCase(); var limit = Number(A.skinLimit) || 60;
+    var list = all.filter(function (x) { return !q || (x.skin + " " + x.char + " " + x.group).toLowerCase().indexOf(q) >= 0; }); var shown = list.slice(0, limit);
+    var cards = shown.map(function (x, i) { return '<button class="skin-card" type="button" data-ark-skin="' + i + '"><div class="skin-img"><img loading="lazy" src="' + esc(x.img) + '" alt="' + esc(x.skin) + '" onerror="this.style.display=\'none\'"></div><div class="skin-body"><b>' + esc(x.skin) + '</b><span>' + esc(x.char) + ' · ' + esc(x.group || "时装") + '</span></div></button>'; }).join("");
+    return '<div class="ark-head"><h2>皮肤</h2><span class="arch-en">SKINS</span></div><p class="plan-note">明日方舟皮肤专区：收录最新皮肤立绘与所属干员，支持搜索，点击查看大图与说明。</p>' +
+      '<div class="ark-toolbar"><input type="search" data-ark-skin-q placeholder="搜索皮肤 / 干员 / 系列…" value="' + esc(A.skinQ || "") + '"><span class="ark-muted">显示 ' + Math.min(limit, list.length) + ' / ' + list.length + ' · 共 ' + all.length + ' 款</span></div>' +
+      '<div class="skin-grid">' + (cards || '<div class="ark-card">没有匹配的皮肤</div>') + '</div>' + (list.length > limit ? '<div class="ark-toolbar"><button class="btn-ghost" type="button" data-ark-skin-more="1">加载更多（剩余 ' + (list.length - limit) + '）</button></div>' : '') +
+      '<p class="ark-note">来源：' + esc(window.__ARK_SKINS__.source || "") + ' · 更新 ' + esc(window.__ARK_SKINS__.generated || "") + '；图片版权归鹰角网络所有。</p>';
+  };
+  function openArkSkinModal(idx) {
+    var all = window.__ARK_SKINS__.items || []; var x = all[Number(idx)]; if (!x) return;
+    var m = document.getElementById("ark-skin-modal"); if (!m) { m = document.createElement("div"); m.id = "ark-skin-modal"; m.className = "modal"; document.body.appendChild(m); }
+    m.innerHTML = '<div class="modal-box ency-modal-box"><button class="modal-close" type="button" data-ark-skin-close="1">关闭</button><h3>' + esc(x.skin) + ' · ' + esc(x.char) + '</h3><div class="ency-big"><img src="' + esc(x.img) + '" alt="' + esc(x.skin) + '" onerror="this.style.display=\'none\'"></div><div class="ency-desc">' + esc(x.group || "") + (x.desc ? '\n\n' + x.desc : "") + '</div></div>';
+    m.hidden = false;
+  }
   var ARK_MUSIC_ITEMS = [
     { title: "《明日方舟》EP - December Will Shine", bv: "BV1T6S4zeEfK", date: "2026-12-24", tag: "官方 EP" },
     { title: "《明日方舟》EP - 午夜钟敲十三下", bv: "BV16f1izBEZq", date: "2026-12-02", tag: "官方 EP" },
@@ -1531,7 +1563,7 @@
   var VIEWS = [
     ["home", "首页"], ["riic", "基建排班"],
     ["check", "账号体检"], ["cost", "养成计算"], ["mastery", "专精规划"],
-    ["recruit", "公招计算"], ["wiki", "技能Wiki"], ["mat", "材料收益"], ["pull", "攒抽计算器"], ["data", "数据工具"], ["gacha", "抽卡分析"], ["fun", "趣味数据"], ["music", "音乐"], ["voice", "语音"], ["gallery", "插图册"], ["encyclopedia", "百科全书"], ["stages", "关卡"], ["story", "剧情"]
+    ["recruit", "公招计算"], ["wiki", "技能Wiki"], ["mat", "材料收益"], ["pull", "攒抽计算器"], ["data", "数据工具"], ["gacha", "抽卡分析"], ["fun", "趣味数据"], ["music", "音乐"], ["voice", "语音"], ["gallery", "插图册"], ["encyclopedia", "百科全书"], ["stages", "关卡"], ["story", "剧情"], ["skins", "皮肤"]
   ];
   function ensure() {
     var main = document.getElementById("main"); if (!main) return;
@@ -1540,7 +1572,7 @@
       nav = document.createElement("nav"); nav.id = "ark-nav"; nav.className = "site-nav ark-nav"; nav.hidden = true; nav.setAttribute("aria-label", "明日方舟导航");
       nav.innerHTML = '<button class="nav-item" type="button" data-ark-view="home">首页</button><div class="ark-nav-group">基建</div>' + ["riic"].map(function (k) { return '<button class="nav-item" type="button" data-ark-view="' + k + '">' + labelOf(k) + '</button>'; }).join("") +
         '<div class="ark-nav-group">养成</div>' + ["check", "cost", "mastery"].map(function (k) { return '<button class="nav-item" type="button" data-ark-view="' + k + '">' + labelOf(k) + '</button>'; }).join("") +
-        '<div class="ark-nav-group">工具</div>' + ["recruit", "wiki", "mat", "pull", "data", "gacha", "fun", "music", "voice", "gallery", "encyclopedia", "stages", "story"].map(function (k) { return '<button class="nav-item" type="button" data-ark-view="' + k + '">' + labelOf(k) + '</button>'; }).join("");
+        '<div class="ark-nav-group">工具</div>' + ["recruit", "wiki", "mat", "pull", "data", "gacha", "fun", "music", "voice", "gallery", "encyclopedia", "stages", "story", "skins"].map(function (k) { return '<button class="nav-item" type="button" data-ark-view="' + k + '">' + labelOf(k) + '</button>'; }).join("");
       var siteNav = document.getElementById("site-nav"); if (siteNav && siteNav.parentNode) siteNav.parentNode.insertBefore(nav, siteNav.nextSibling); else (document.getElementById("admin-sidebar") || document.body).appendChild(nav);
     }
     VIEWS.forEach(function (v) {
@@ -1621,6 +1653,9 @@
     var sbp = t.closest("[data-ark-story-prev]"); if (sbp) { A.storyLine = Math.max(0, (Number(A.storyLine) || 0) - 1); A.storyTyped = ""; render("story"); return; }
     var sbs = t.closest("[data-ark-story-skip]"); if (sbs) { A.storyTyped = ""; var stt = window.__ARK_STORY__ && (window.__ARK_STORY__.stories || []).filter(function (x) { return x.id === A.storyId; })[0]; var ln = stt && stt.lines[Number(A.storyLine) || 0]; if (ln) { var le = document.getElementById("ark-story-line"); if (le) le.textContent = ln.t; } return; }
     var sba = t.closest("[data-ark-story-auto]"); if (sba) { A.storyAuto = !A.storyAuto; if (A.storyAuto) { if (!window.__arkStoryAutoTimer) window.__arkStoryAutoTimer = setInterval(function () { if (A.view !== "story" || !A.storyAuto) { clearInterval(window.__arkStoryAutoTimer); window.__arkStoryAutoTimer = null; return; } A.storyLine = (Number(A.storyLine) || 0) + 1; A.storyTyped = ""; render("story"); }, 2400); } else if (window.__arkStoryAutoTimer) { clearInterval(window.__arkStoryAutoTimer); window.__arkStoryAutoTimer = null; } render("story"); return; }
+    var skCard = t.closest("[data-ark-skin]"); if (skCard) { openArkSkinModal(skCard.getAttribute("data-ark-skin")); return; }
+    if (t.closest("[data-ark-skin-close]")) { var skm = document.getElementById("ark-skin-modal"); if (skm) skm.hidden = true; return; }
+    if (t.closest("[data-ark-skin-more]")) { A.skinLimit = (Number(A.skinLimit) || 60) + 60; render("skins"); return; }
     var amEncy = t.closest("[data-ark-ency]"); if (amEncy) { openArkEnemyModal(amEncy.getAttribute("data-ark-ency")); return; }
     if (t.closest("[data-ark-ency-close]")) { var aem = document.getElementById("ark-ency-modal"); if (aem) aem.hidden = true; return; }
     if (t.closest("[data-ark-ency-more]")) { A.encyLimit = (Number(A.encyLimit) || 60) + 60; render("encyclopedia"); return; }
@@ -1696,6 +1731,7 @@
       render(A.view); return;
     }
     if (t.matches && t.matches("[data-ark-cost-op]")) { A.costOp = t.value; render(A.view); return; }
+    if (t.matches && t.matches("[data-ark-skin-q]")) { clearTimeout(A.skinT); var sq = t.value; A.skinT = setTimeout(function () { A.skinQ = sq; A.skinLimit = 60; render("skins"); }, 220); return; }
     if (t.matches && t.matches("[data-ark-ency-level]")) { A.encyLevel = t.value || "all"; A.encyLimit = 60; render("encyclopedia"); return; }
     if (t.matches && t.matches("[data-ark-ency-q]")) { clearTimeout(arkEncyTimer); var eq = t.value; arkEncyTimer = setTimeout(function () { A.encyQ = eq; A.encyLimit = 60; render("encyclopedia"); }, 220); return; }
     if (t.matches && t.matches("[data-ark-gallery-group]")) { A.galleryGroup = t.value || "all"; A.galleryLimit = 48; render("gallery"); return; }

@@ -1752,6 +1752,24 @@
   .story-progress{font:10px var(--mono);color:var(--dim);margin-left:auto}
   @media (max-width:679px){.story-ava{flex:0 0 64px;width:64px;height:64px}}
 
+
+  .skin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin:8px 0}
+  .skin-card{border:1px solid var(--line);background:var(--panel);padding:0;cursor:pointer;text-align:left;color:var(--text);overflow:hidden;display:flex;flex-direction:column}
+  .skin-card:hover{border-color:var(--accent)}
+  .skin-img{height:190px;background:var(--panel2);display:flex;align-items:center;justify-content:center;overflow:hidden;border-bottom:1px solid var(--line)}
+  .skin-img img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+  .skin-body{padding:7px 9px;display:flex;flex-direction:column;gap:2px}
+  .skin-body b{font-size:12px}.skin-body span{font:10px var(--mono);color:var(--dim)}
+  .home-latest-event{margin:0 0 12px}
+  .home-latest-sub{font:10px var(--mono);color:var(--dim);margin:8px 0 4px}
+  .home-stage-strip,.home-skin-strip{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+  .stage-chip{display:flex;flex-direction:column;gap:2px;min-width:120px;border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:7px 9px;text-align:left;cursor:pointer}
+  .stage-chip b{font:700 11px var(--mono);color:var(--accent)}.stage-chip span{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mini-skin{flex:0 0 100px;border:1px solid var(--line);background:var(--panel2);padding:3px;cursor:pointer;display:flex;flex-direction:column;gap:2px;color:var(--text)}
+  .mini-skin img{width:100%;height:100px;object-fit:cover;display:block}
+  .mini-skin span{font:9px var(--mono);color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  @media (max-width:679px){.skin-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.skin-img{height:150px}}
+
   /* ---------- reduced motion ---------- */
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.001ms !important;animation-delay:0ms !important;transition-duration:.001ms !important}
@@ -10509,7 +10527,9 @@
     try { ownWeaponsN = (JSON.parse(localStorage.getItem("endfield_owned_weapons") || "[]") || []).length; } catch (e) {}
     var candN = 0;
     try { candN = (JSON.parse(localStorage.getItem("ef_blueprint_candidates") || "[]") || []).length; } catch (e) {}
-    var html = homeBannerHTML("endfield") + '<div class="home-hero">' +
+    var latestEv = (typeof ENDFIELD_EVENTS !== "undefined" && ENDFIELD_EVENTS.length) ? ENDFIELD_EVENTS[0] : null;
+    var evCard = latestEv ? '<div class="home-latest-event ark-card"><h3 class="home-sec">最新活动</h3><b>' + esc(latestEv.name || "") + '</b><p class="ark-muted">' + esc(latestEv.type || "") + ' · 开始 ' + esc((latestEv.start || "").slice(0, 10)) + (latestEv.end ? ' · 结束 ' + esc(String(latestEv.end).slice(0, 10)) : ' · 结束时间待公布') + '</p><p class="ark-note">' + esc(latestEv.note || "") + '</p><a class="btn-ghost" href="https://endfield.hypergryph.com/news" target="_blank" rel="noopener noreferrer">官方公告 ↗</a></div>' : "";
+    var html = homeBannerHTML("endfield") + evCard + '<div class="home-hero">' +
       '<h1>终末地 配队与基建工具（社区整理版）</h1>' +
       '<p class="home-sub">静态网页｜数据随打包构建更新｜蓝图与排班离线可用</p>' +
       '<p class="home-meta">社区整理 · 数据更新时间：<code>' + esc(buildTime) + '</code></p>' +
