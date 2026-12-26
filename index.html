@@ -1932,6 +1932,16 @@
   .ai-points-rules summary{cursor:pointer;color:var(--dim);font-size:10px}
   .ai-points-rules p{margin:4px 0 0;font-size:10px;line-height:1.6;color:var(--dim)}
 
+
+  .ai-recharge-notice{border:1px solid var(--accent);background:var(--panel2);padding:9px 10px;margin:0 0 8px;display:flex;flex-direction:column;gap:4px}
+  .ai-recharge-notice b{font-size:12px;color:var(--accent)}
+  .ai-recharge-notice p{margin:0;font-size:10px;line-height:1.6;color:var(--dim)}
+  .ai-recharge-notice .btn-ghost{align-self:flex-start;text-decoration:none}
+
+
+  .ai-redeem-row{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+  .ai-redeem-row input{flex:1 1 180px;background:var(--input-bg);border:1px solid var(--line);color:var(--text);font:11px var(--mono);padding:6px 8px;outline:none}
+
   /* ---------- reduced motion ---------- */
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.001ms !important;animation-delay:0ms !important;transition-duration:.001ms !important}
@@ -1969,7 +1979,7 @@
     <button class="game-btn is-active" type="button" role="tab" aria-selected="true" data-game="endfield"><img class="game-icon" src="images/game-endfield.png?v=3" alt="" width="16" height="16"><span>明日方舟终末地</span></button>
     <button class="game-btn" type="button" role="tab" aria-selected="false" data-game="arknights"><img class="game-icon" src="images/game-arknights.png?v=3" alt="" width="16" height="16"><span>明日方舟</span></button>
   </div>
-  <button id="ai-side-entry" class="nav-item ai-side-entry" type="button" data-ai-open="1" title="打开 AI 助理"><img id="ai-side-img" src="images/assistant/perlica.png" alt=""><span id="ai-side-label">佩丽卡助理</span><em id="ai-side-points" class="ai-side-points">积分 100</em></button>
+  <button id="ai-side-entry" class="nav-item ai-side-entry" type="button" data-ai-open="1" title="打开 AI 助理"><img id="ai-side-img" src="images/assistant/perlica.png" alt=""><span id="ai-side-label">佩丽卡助理</span><em id="ai-side-points" class="ai-side-points">积分 0</em></button>
   <button id="docs-entry" class="nav-item docs-entry" type="button" data-docs-page="1" data-nav="docs"><span class="docs-entry-text">使用文档</span></button>
   <button id="theme-toggle" class="theme-toggle" type="button" data-theme-toggle="1" title="切换白光/夜光/跟随系统">🖥 跟随系统</button>
   <div class="global-search"><input id="global-search" type="search" placeholder="搜索干员 / 武器 / 流派 / 蓝图 / 技能…" aria-label="全站搜索" autocomplete="off"><div id="global-search-results" class="gs-results" hidden></div></div>
@@ -2127,7 +2137,7 @@
     </div>
     <div class="ark-toolbar"><a class="btn-ghost" href="https://afdian.com/" target="_blank" rel="noopener noreferrer">前往爱发电赞助 ↗</a></div>
     <ul>
-      <li>赞助完全自愿，不影响任何功能使用；</li>
+      <li>赞助完全自愿，不影响任何功能使用；赞助后获得的积分兑换码请在 AI 助理面板「积分充值」中兑换；</li>
       <li>本站不会索取账号、密码、短信验证码或森空岛凭证；</li>
       <li>未满 18 周岁请在监护人同意后再考虑赞助；</li>
       <li>赞助后如需署名或反馈，可通过「反馈中心」留言（请勿提交账号凭证）。</li>
@@ -13558,6 +13568,7 @@
     if (t.closest("[data-ai-close]")) { var aim0 = document.getElementById("ai-modal"); if (aim0) aim0.hidden = true; return; }
     if (t.closest("[data-ai-save]")) { var b0 = document.getElementById("ai-base"), k0 = document.getElementById("ai-key"), m0 = document.getElementById("ai-model"); var cfg0 = { base: (b0 ? b0.value : "").trim(), key: (k0 ? k0.value : "").trim(), model: (m0 ? m0.value : "").trim() }; aiSaveConfig(cfg0); var st0 = document.getElementById("ai-cfg-status"); if (st0) st0.textContent = cfg0.key ? "已配置" : "未配置"; return; }
     if (t.closest("[data-ai-send]")) { aiSend(); return; }
+    if (t.closest("[data-ai-redeem]")) { var rc = document.getElementById("ai-redeem-code"); aiRedeem(rc ? rc.value : ""); return; }
     if (t.closest("[data-ai-checkin]")) { aiPointsCheckin(); return; }
     if (t.closest("[data-ai-persona-save]")) { var pa = document.getElementById("ai-persona"); aiSaveCustomPersona(pa ? pa.value : ""); showToast("助理人设已保存"); aiRender(); return; }
     if (t.closest("[data-ai-persona-reset]")) { aiSaveCustomPersona(""); showToast("已恢复默认人设"); aiRender(); return; }
@@ -14883,12 +14894,24 @@
   }
   var AI_CONFIG_KEY = "ef_ai_config_v1";
   var AI_POINTS_KEY = "ef_ai_points_v1";
-  var AI_COST_PER_MSG = 5, AI_DAILY_CHECKIN = 20, AI_INIT_POINTS = 100;
+  var AI_COST_PER_MSG = 1, AI_INIT_POINTS = 0, AI_RECHARGE_URL = "https://afdian.com/";
+  var AI_REDEEM_CODES = {
+    "EFAI-10-7K2M9Q": 10, "EFAI-10-P4X8T2": 10, "EFAI-10-R6N3V7": 10, "EFAI-10-B9C2L5": 10, "EFAI-10-W5F8D3": 10,
+    "EFAI-50-H2J7S4": 50, "EFAI-50-M6Q3Z9": 50, "EFAI-50-V8T5K1": 50, "EFAI-50-C4L9P2": 50, "EFAI-50-D7X2N6": 50
+  };
+  function aiRedeemed() { try { return JSON.parse(localStorage.getItem("ef_ai_redeemed_v1") || "[]") || []; } catch (e) { return []; } }
+  function aiRedeem(code) {
+    code = String(code || "").trim().toUpperCase(); if (!code) { showToast("请输入兑换码"); return; }
+    var pts = AI_REDEEM_CODES[code]; if (!pts) { showToast("兑换码无效或已过期"); return; }
+    var used = aiRedeemed(); if (used.indexOf(code) >= 0) { showToast("该兑换码已使用"); return; }
+    used.push(code); try { localStorage.setItem("ef_ai_redeemed_v1", JSON.stringify(used)); } catch (e) {}
+    var p = aiPointsLoad(); p.balance += pts; p.paid = true; aiPointsSave(p); aiPointsRefreshUI(); showToast("兑换成功，积分 +" + pts); aiRender();
+  }
   function aiPointsDate() { var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
   function aiPointsLoad() { var v = null; try { v = JSON.parse(localStorage.getItem(AI_POINTS_KEY) || "null"); } catch (e) {} if (!v || typeof v.balance !== "number") v = { balance: AI_INIT_POINTS, lastCheckin: "", totalUsed: 0, createdAt: Date.now() }; return v; }
   function aiPointsSave(v) { try { localStorage.setItem(AI_POINTS_KEY, JSON.stringify(v)); } catch (e) {} }
   function aiPointsBalance() { return aiPointsLoad().balance; }
-  function aiPointsRefreshUI() { var el = document.getElementById("ai-side-points"); if (el) el.textContent = "积分 " + aiPointsBalance(); var el2 = document.getElementById("ai-points-num"); if (el2) el2.textContent = String(aiPointsBalance()); var ck = document.getElementById("ai-points-checkin"); if (ck) { var p = aiPointsLoad(); ck.disabled = p.lastCheckin === aiPointsDate(); ck.textContent = p.lastCheckin === aiPointsDate() ? "今日已签到" : "每日签到 +" + AI_DAILY_CHECKIN; } }
+  function aiPointsRefreshUI() { var el = document.getElementById("ai-side-points"); if (el) el.textContent = "积分 " + aiPointsBalance(); var el2 = document.getElementById("ai-points-num"); if (el2) el2.textContent = String(aiPointsBalance()); }
   function aiPointsCheckin() { var p = aiPointsLoad(); if (p.lastCheckin === aiPointsDate()) { showToast("今天已经签到过了"); return; } p.lastCheckin = aiPointsDate(); p.balance += AI_DAILY_CHECKIN; aiPointsSave(p); aiPointsRefreshUI(); showToast("签到成功，积分 +" + AI_DAILY_CHECKIN); if (typeof aiRender === "function") aiRender(); }
   function aiPointsAdd(delta) { var p = aiPointsLoad(); p.balance = Math.max(0, p.balance + delta); if (delta < 0) p.totalUsed = (p.totalUsed || 0) - delta; aiPointsSave(p); aiPointsRefreshUI(); return p.balance; }
   function aiPointsAutoDaily() { var p = aiPointsLoad(); if (p.lastCheckin !== aiPointsDate()) { /* 不自动签到，由用户点击领取，避免静默改变积分 */ } }
@@ -14933,7 +14956,9 @@
     var custom = aiCustomPersona();
     m.innerHTML = '<div class="modal-box ai-modal-box"><button class="modal-close" type="button" data-ai-close="1">关闭</button>' +
       '<div class="ai-head"><img src="' + esc(aiAvatar()) + '" alt=""><div><h3>' + esc(aiRoleLabel()) + ' · ' + esc(aiName()) + '</h3><small>内置 AI 助理 · 积分制 · 无需填写 API</small></div></div>' +
-      '<div class="ai-points-bar"><span>当前积分：<b id="ai-points-num">' + aiPointsBalance() + '</b></span><button class="btn-ghost" type="button" id="ai-points-checkin" data-ai-checkin="1">每日签到 +' + AI_DAILY_CHECKIN + '</button><details class="ai-points-rules"><summary>积分规则</summary><p>新用户初始 ' + AI_INIT_POINTS + ' 积分；每日签到 +' + AI_DAILY_CHECKIN + ' 积分；每发送一条消息消耗 ' + AI_COST_PER_MSG + ' 积分；AI 请求失败时自动退还本次积分。积分保存在本机浏览器。</p></details></div>' +
+      '<div class="ai-points-bar"><span>当前积分：<b id="ai-points-num">' + aiPointsBalance() + '</b></span><a class="btn-ghost" href="' + AI_RECHARGE_URL + '" target="_blank" rel="noopener noreferrer">前往赞助网站充值 ↗</a><details class="ai-points-rules"><summary>积分规则</summary><p>积分需在赞助网站充值获得；新用户初始 0 积分；每发送一条消息消耗 ' + AI_COST_PER_MSG + ' 积分；积分不足时请先充值。积分与充值记录暂存本机浏览器。</p></details></div>' +
+      (aiPointsBalance() < AI_COST_PER_MSG ? '<div class="ai-recharge-notice"><b>请先充值，1 积分即可对话 AI</b><p>当前积分为 0 或已用完。请前往赞助网站充值积分后再使用；不要轻信代充或索取账号密码的第三方。</p><a class="btn-ghost" href="' + AI_RECHARGE_URL + '" target="_blank" rel="noopener noreferrer">前往赞助网站充值 ↗</a></div>' : '') +
+      '<details class="ai-config"><summary>积分充值（赞助后兑换码）</summary><div class="ai-redeem-row"><input id="ai-redeem-code" type="text" placeholder="输入赞助后获得的兑换码" autocomplete="off"><button class="btn-ghost" type="button" data-ai-redeem="1">兑换积分</button></div><p class="ai-note">请在赞助网站完成赞助后使用发放的兑换码充值积分，每个兑换码仅可使用一次。请勿向任何人购买来路不明的兑换码或提供账号凭证。</p></details>' +
       '<details class="ai-config"><summary>助理人设（可自定义，默认' + esc(aiName()) + '）</summary><textarea id="ai-persona" class="ai-persona-input" placeholder="输入你想让助理采用的人设 / 说话风格 / 称呼与规则；留空则使用默认人设。请勿填写违法或侵权内容。">' + esc(custom) + '</textarea>' +
         '<div class="ark-toolbar"><button class="btn-ghost" type="button" data-ai-persona-save="1">保存人设</button><button class="btn-ghost" type="button" data-ai-persona-reset="1">恢复默认</button><span class="ark-muted">仅保存在本机浏览器</span></div>' +
         '<p class="ai-note">人设仅影响助理的说话方式与角色设定，不会绕过内置安全限制；不支持填写第三方 API Key。</p></details>' +
@@ -14947,7 +14972,7 @@
     if (aiBusy) return;
     var ta = document.getElementById("ai-input"); if (!ta) return;
     var text = (ta.value || "").trim(); if (!text) return;
-    if (aiPointsBalance() < AI_COST_PER_MSG) { aiHistory.push({ role: "assistant", content: "积分不足：当前积分 " + aiPointsBalance() + "，发送一条消息需要 " + AI_COST_PER_MSG + " 积分。请点击上方「每日签到 +" + AI_DAILY_CHECKIN + "」领取积分后再试。", err: true }); aiRender(); return; }
+    if (aiPointsBalance() < AI_COST_PER_MSG) { aiHistory.push({ role: "assistant", content: "积分不足：当前积分 " + aiPointsBalance() + "，发送一条消息需要 " + AI_COST_PER_MSG + " 积分。请先前往赞助网站充值 1 积分后再对话。", err: true }); aiRender(); showToast("积分不足，请先到赞助网站充值"); return; }
     aiPointsAdd(-AI_COST_PER_MSG);
     aiHistory.push({ role: "user", content: text }); ta.value = ""; aiBusy = true; aiRender();
     var sys = aiPersonaPrompt();
