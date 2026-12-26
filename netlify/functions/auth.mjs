@@ -100,3 +100,5 @@ export default async (request) => {
   }
   return json(404, { error: "接口不存在" }, origin);
 };
+
+export const config = { path: ["/api/auth/*"] };

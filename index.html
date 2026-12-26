@@ -12001,7 +12001,7 @@
   function siteClearSession() { try { localStorage.removeItem(SITE_SESSION_KEY); } catch (e) {} }
   function siteApi(path, opts) {
     opts = opts || {}; var headers = { "Content-Type": "application/json", "Accept": "application/json" }; var s = siteSession(); if (s && s.token) headers["Authorization"] = "Bearer " + s.token;
-    return fetch(sklandApiBase() + path, { method: opts.method || "POST", headers: headers, body: opts.body ? JSON.stringify(opts.body) : undefined }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, status: r.status, j: j || {} }; }); });
+    return fetch(sklandProxyBase() + "/api/auth" + path, { method: opts.method || "POST", headers: headers, body: opts.body ? JSON.stringify(opts.body) : undefined }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, status: r.status, j: j || {} }; }); });
   }
   function siteAccountBarHTML() {
     var acc = siteCurrentAccount();
