@@ -1557,6 +1557,14 @@
       '<div class="ark-toolbar"><input type="search" data-ark-fun-search placeholder="搜索' + (tab === "chars" ? "干员名 / 职业 / 技能 / 盟约" : tab === "items" ? "道具名 / 效果" : tab === "strategies" ? "策略名 / 发起人 / 效果" : "盟约名 / 效果 / 干员") + '" value="' + funSafe(A.funQ || "") + '"></div>' + body +
       '<p class="ark-note">数据来源：森空岛公开资料接口（' + funSafe(F.generated || "") + ' 抓取），展示卫戍协议全部干员/道具/策略/盟约数据；点击卡片在弹窗查看完整效果与成员，列表卡片固定高度不撑开同行。</p>';
   };
+  R.skland = function () {
+    var br = window.__SKLAND_BRIDGE__; var logged = !!(br && br.loggedIn());
+    var acc = br && br.account ? br.account() : null;
+    var body = logged
+      ? '<div class="ark-card"><b>森空岛已同步</b><p class="ark-note">当前账号：' + esc((acc && (acc.nickname || acc.name)) || "已同步") + '。可在侧边栏 / 首页刷新森空岛信息、抽卡记录与基建数据。</p><div class="ark-toolbar"><button class="btn-ghost" type="button" data-ark-act="ark-home-refresh">刷新森空岛信息</button><button class="btn-ghost" type="button" data-ark-login>重新同步森空岛</button></div></div>'
+      : '<div class="ark-card"><b>尚未同步森空岛</b><p class="ark-note">同步后可读取账号基础信息、干员与武器 Box、基建设施、抽卡记录等数据；也可继续使用本地 Box / 文件导入。本站不会要求鹰角账号密码或短信验证码。</p><div class="ark-toolbar"><button class="btn-ghost" type="button" data-ark-login>账号登录 / 森空岛同步</button></div></div>';
+    return '<div class="ark-head"><h2>森空岛同步</h2><span class="arch-en">SKLAND SYNC</span></div><p class="plan-note">森空岛扫码或凭证授权入口：凭证仅用于同步和展示你的游戏数据，请勿通过聊天、Issue 或公开渠道发送。</p>' + body;
+  };
   R.gacha = function () {
     var br = window.__SKLAND_BRIDGE__; var logged = !!(br && br.loggedIn());
     var head = '<div class="ark-head"><h2>抽卡分析</h2><span class="arch-en">GACHA ANALYSIS</span></div><p class="plan-note">数据来自森空岛同步：统计六星数、出率、各卡池分布与当前保底进度；未登录时只显示登录提示。</p>';
@@ -1587,9 +1595,11 @@
     arkCarTimer = setInterval(function () { if (document.getElementById("ark-carousel") && !document.getElementById("view-ark-home").hidden) { arkCarIdx++; arkCarUpdate(); } }, 4200);
   }
   var VIEWS = [
-    ["home", "首页"], ["riic", "基建排班"],
-    ["check", "账号体检"], ["cost", "养成计算"], ["mastery", "专精规划"],
-    ["recruit", "公招计算"], ["wiki", "技能Wiki"], ["charskills", "角色技能"], ["mat", "材料收益"], ["pull", "攒抽计算器"], ["data", "数据工具"], ["gacha", "抽卡分析"], ["fun", "趣味数据"], ["music", "音乐"], ["gallery", "插图册"], ["encyclopedia", "百科全书"], ["stages", "关卡"], ["story", "剧情"], ["skins", "皮肤"]
+    ["home", "首页"],
+    ["riic", "基建计算器"], ["manual", "手动排班"], ["grow", "练卡建议"],
+    ["check", "账号体检"], ["cost", "养成计算"], ["mastery", "专精规划"], ["recruit", "公招计算"],
+    ["wiki", "技能Wiki"], ["charskills", "角色技能"], ["stages", "关卡"], ["story", "剧情"], ["gallery", "插图册"], ["skins", "皮肤"], ["encyclopedia", "百科全书"], ["music", "音乐"], ["fun", "趣味数据"],
+    ["skland", "森空岛同步"], ["gacha", "抽卡分析"], ["pull", "攒抽计算器"], ["mat", "材料收益"], ["data", "数据工具"]
   ];
   function ensure() {
     var main = document.getElementById("main"); if (!main) return;
@@ -1597,9 +1607,13 @@
     if (!nav) {
       nav = document.createElement("nav"); nav.id = "ark-nav"; nav.className = "site-nav ark-nav"; nav.hidden = true; nav.setAttribute("aria-label", "明日方舟导航");
       var nico = (typeof window.__EF_NAV_ICON__ === "function") ? window.__EF_NAV_ICON__ : function (k) { return ""; };
-      nav.innerHTML = '<button class="nav-item" type="button" data-ark-view="home">' + nico("home") + '首页</button><div class="ark-nav-group">基建</div>' + ["riic"].map(function (k) { return '<button class="nav-item" type="button" data-ark-view="' + k + '">' + nico(k) + labelOf(k) + '</button>'; }).join("") +
-        '<div class="ark-nav-group">养成</div>' + ["check", "cost", "mastery"].map(function (k) { return '<button class="nav-item" type="button" data-ark-view="' + k + '">' + nico(k) + labelOf(k) + '</button>'; }).join("") +
-        '<div class="ark-nav-group">工具</div>' + ["recruit", "wiki", "mat", "pull", "data", "gacha", "fun", "music", "gallery", "encyclopedia", "stages", "story", "skins", "charskills"].map(function (k) { return '<button class="nav-item" type="button" data-ark-view="' + k + '">' + nico(k) + labelOf(k) + '</button>'; }).join("");
+      function navBtn(k) { return '<button class="nav-item" type="button" data-ark-view="' + k + '">' + nico(k) + labelOf(k) + '</button>'; }
+      nav.innerHTML = navBtn("home") +
+        '<div class="ark-nav-group">基建排班</div>' + ["riic", "manual", "grow"].map(navBtn).join("") +
+        '<div class="ark-nav-group">养成规划</div>' + ["check", "cost", "mastery", "recruit"].map(navBtn).join("") +
+        '<div class="ark-nav-group">技能Wiki</div>' + ["wiki", "charskills", "stages", "story", "gallery", "skins", "encyclopedia", "music", "fun"].map(navBtn).join("") +
+        '<div class="ark-nav-group">智能助理</div><button class="nav-item" type="button" data-ai-open="1">' + nico("voice") + '阿米娅助理</button>' +
+        '<div class="ark-nav-group">我的账号</div>' + ["skland", "gacha", "pull", "mat", "data"].map(navBtn).join("");
       var siteNav = document.getElementById("site-nav"); if (siteNav && siteNav.parentNode) siteNav.parentNode.insertBefore(nav, siteNav.nextSibling); else (document.getElementById("admin-sidebar") || document.body).appendChild(nav);
     }
     VIEWS.forEach(function (v) {
