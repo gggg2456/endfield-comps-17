@@ -1451,6 +1451,31 @@
     m.innerHTML = '<div class="modal-box ency-modal-box"><button class="modal-close" type="button" data-ark-skin-close="1">关闭</button><h3>' + esc(x.skin) + ' · ' + esc(x.char) + '</h3><div class="ency-big"><img src="' + esc(x.img) + '" alt="' + esc(x.skin) + '" onerror="this.style.display=\'none\'"></div><div class="ency-desc">' + esc(x.group || "") + (x.desc ? '\n\n' + x.desc : "") + '</div></div>';
     m.hidden = false;
   }
+  var arkAcquireLoading = false;
+  function loadArkAcquireData() {
+    if (window.__ARK_ACQUIRE__ || arkAcquireLoading) { if (window.__ARK_ACQUIRE__ && A.view === "acquire") render("acquire"); return; }
+    arkAcquireLoading = true;
+    var sc = document.createElement("script"); sc.src = "arknights-acquire-data.js?v=20261226c";
+    sc.onload = function () { arkAcquireLoading = false; if (A.view === "acquire") render("acquire"); };
+    sc.onerror = function () { arkAcquireLoading = false; if (A.view === "acquire") render("acquire"); };
+    document.body.appendChild(sc);
+  }
+  R.acquire = function () {
+    if (!window.__ARK_ACQUIRE__) { loadArkAcquireData(); return '<div class="ark-head"><h2>角色获取</h2><span class="arch-en">OPERATORS</span></div><div class="ark-card">正在加载角色获取数据…</div>'; }
+    var D = window.__ARK_ACQUIRE__; var all = D.items || []; var q = (A.acqQ || "").trim().toLowerCase(); var rar = A.acqRar || "all";
+    var list = all.filter(function (x) { if (rar !== "all" && x.rar !== rar) return false; if (q && ((x.name || "") + " " + (x.obtain || "") + " " + (x.cls || "")).toLowerCase().indexOf(q) < 0) return false; return true; });
+    var limit = Number(A.acqLimit) || 60; var shown = list.slice(0, limit);
+    var cards = shown.map(function (x) {
+      var img = "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/" + x.id + ".png";
+      return '<article class="acq-card"><div class="acq-img"><img loading="lazy" src="' + esc(img) + '" alt="' + esc(x.name) + '" onerror="this.style.display=\'none\'"></div><div class="acq-body"><div class="acq-name"><b>' + esc(x.name) + '</b><span>' + esc(x.rar) + ' · ' + esc(x.cls) + '</span></div><div class="acq-obtain' + (x.notObtainable ? ' is-off' : '') + '">获取：' + esc(x.obtain || "—") + '</div></div></article>';
+    }).join("");
+    var rars = ["all","6★","5★","4★","3★","2★","1★"];
+    return '<div class="ark-head"><h2>角色获取</h2><span class="arch-en">OPERATORS & ACQUISITION</span></div>' +
+      '<p class="plan-note">明日方舟全部干员及获取方式：数据来自 PRTS character_table，覆盖最新干员；显示稀有度、职业与获取途径（招募寻访 / 活动赠送 / 限定寻访等），不可获取干员单独标记。</p>' +
+      '<div class="ark-toolbar">' + rars.map(function (r) { return '<button class="btn-ghost' + (rar === r ? " is-active" : "") + '" type="button" data-ark-acq-rar="' + r + '">' + (r === "all" ? "全部" : r) + '</button>'; }).join("") + '<input type="search" data-ark-acq-q placeholder="搜索干员 / 获取方式 / 职业…" value="' + esc(A.acqQ || "") + '"><span class="ark-muted">显示 ' + Math.min(limit, list.length) + ' / ' + list.length + ' · 共 ' + all.length + ' 名</span></div>' +
+      '<div class="acq-grid">' + (cards || '<div class="ark-card">没有匹配的干员</div>') + '</div>' + (list.length > limit ? '<div class="ark-toolbar"><button class="btn-ghost" type="button" data-ark-acq-more="1">加载更多（剩余 ' + (list.length - limit) + '）</button></div>' : '') +
+      '<p class="ark-note">来源：' + esc(D.source || "PRTS character_table") + ' · 更新 ' + esc(D.generated || "") + '；部分新干员获取方式以游戏内公告为准。</p>';
+  };
   var ARK_MUSIC_ITEMS = [
     { title: "《明日方舟》EP - December Will Shine", bv: "BV1T6S4zeEfK", date: "2026-12-24", tag: "官方 EP" },
     { title: "《明日方舟》EP - 午夜钟敲十三下", bv: "BV16f1izBEZq", date: "2026-12-02", tag: "官方 EP" },
@@ -1563,7 +1588,7 @@
   var VIEWS = [
     ["home", "首页"], ["riic", "基建排班"],
     ["check", "账号体检"], ["cost", "养成计算"], ["mastery", "专精规划"],
-    ["recruit", "公招计算"], ["wiki", "技能Wiki"], ["mat", "材料收益"], ["pull", "攒抽计算器"], ["data", "数据工具"], ["gacha", "抽卡分析"], ["fun", "趣味数据"], ["music", "音乐"], ["voice", "语音"], ["gallery", "插图册"], ["encyclopedia", "百科全书"], ["stages", "关卡"], ["story", "剧情"], ["skins", "皮肤"]
+    ["recruit", "公招计算"], ["wiki", "技能Wiki"], ["mat", "材料收益"], ["pull", "攒抽计算器"], ["data", "数据工具"], ["gacha", "抽卡分析"], ["fun", "趣味数据"], ["music", "音乐"], ["voice", "语音"], ["gallery", "插图册"], ["encyclopedia", "百科全书"], ["stages", "关卡"], ["story", "剧情"], ["skins", "皮肤"], ["acquire", "角色获取"]
   ];
   function ensure() {
     var main = document.getElementById("main"); if (!main) return;
@@ -1572,7 +1597,7 @@
       nav = document.createElement("nav"); nav.id = "ark-nav"; nav.className = "site-nav ark-nav"; nav.hidden = true; nav.setAttribute("aria-label", "明日方舟导航");
       nav.innerHTML = '<button class="nav-item" type="button" data-ark-view="home">首页</button><div class="ark-nav-group">基建</div>' + ["riic"].map(function (k) { return '<button class="nav-item" type="button" data-ark-view="' + k + '">' + labelOf(k) + '</button>'; }).join("") +
         '<div class="ark-nav-group">养成</div>' + ["check", "cost", "mastery"].map(function (k) { return '<button class="nav-item" type="button" data-ark-view="' + k + '">' + labelOf(k) + '</button>'; }).join("") +
-        '<div class="ark-nav-group">工具</div>' + ["recruit", "wiki", "mat", "pull", "data", "gacha", "fun", "music", "voice", "gallery", "encyclopedia", "stages", "story", "skins"].map(function (k) { return '<button class="nav-item" type="button" data-ark-view="' + k + '">' + labelOf(k) + '</button>'; }).join("");
+        '<div class="ark-nav-group">工具</div>' + ["recruit", "wiki", "mat", "pull", "data", "gacha", "fun", "music", "voice", "gallery", "encyclopedia", "stages", "story", "skins", "acquire"].map(function (k) { return '<button class="nav-item" type="button" data-ark-view="' + k + '">' + labelOf(k) + '</button>'; }).join("");
       var siteNav = document.getElementById("site-nav"); if (siteNav && siteNav.parentNode) siteNav.parentNode.insertBefore(nav, siteNav.nextSibling); else (document.getElementById("admin-sidebar") || document.body).appendChild(nav);
     }
     VIEWS.forEach(function (v) {
@@ -1653,6 +1678,8 @@
     var sbp = t.closest("[data-ark-story-prev]"); if (sbp) { A.storyLine = Math.max(0, (Number(A.storyLine) || 0) - 1); A.storyTyped = ""; render("story"); return; }
     var sbs = t.closest("[data-ark-story-skip]"); if (sbs) { A.storyTyped = ""; var stt = window.__ARK_STORY__ && (window.__ARK_STORY__.stories || []).filter(function (x) { return x.id === A.storyId; })[0]; var ln = stt && stt.lines[Number(A.storyLine) || 0]; if (ln) { var le = document.getElementById("ark-story-line"); if (le) le.textContent = ln.t; } return; }
     var sba = t.closest("[data-ark-story-auto]"); if (sba) { A.storyAuto = !A.storyAuto; if (A.storyAuto) { if (!window.__arkStoryAutoTimer) window.__arkStoryAutoTimer = setInterval(function () { if (A.view !== "story" || !A.storyAuto) { clearInterval(window.__arkStoryAutoTimer); window.__arkStoryAutoTimer = null; return; } A.storyLine = (Number(A.storyLine) || 0) + 1; A.storyTyped = ""; render("story"); }, 2400); } else if (window.__arkStoryAutoTimer) { clearInterval(window.__arkStoryAutoTimer); window.__arkStoryAutoTimer = null; } render("story"); return; }
+    var acqRar = t.closest("[data-ark-acq-rar]"); if (acqRar) { A.acqRar = acqRar.getAttribute("data-ark-acq-rar") || "all"; A.acqLimit = 60; render("acquire"); return; }
+    if (t.closest("[data-ark-acq-more]")) { A.acqLimit = (Number(A.acqLimit) || 60) + 60; render("acquire"); return; }
     var skCard = t.closest("[data-ark-skin]"); if (skCard) { openArkSkinModal(skCard.getAttribute("data-ark-skin")); return; }
     if (t.closest("[data-ark-skin-close]")) { var skm = document.getElementById("ark-skin-modal"); if (skm) skm.hidden = true; return; }
     if (t.closest("[data-ark-skin-more]")) { A.skinLimit = (Number(A.skinLimit) || 60) + 60; render("skins"); return; }
@@ -1731,6 +1758,7 @@
       render(A.view); return;
     }
     if (t.matches && t.matches("[data-ark-cost-op]")) { A.costOp = t.value; render(A.view); return; }
+    if (t.matches && t.matches("[data-ark-acq-q]")) { clearTimeout(A.acqT); var aq = t.value; A.acqT = setTimeout(function () { A.acqQ = aq; A.acqLimit = 60; render("acquire"); }, 220); return; }
     if (t.matches && t.matches("[data-ark-skin-q]")) { clearTimeout(A.skinT); var sq = t.value; A.skinT = setTimeout(function () { A.skinQ = sq; A.skinLimit = 60; render("skins"); }, 220); return; }
     if (t.matches && t.matches("[data-ark-ency-level]")) { A.encyLevel = t.value || "all"; A.encyLimit = 60; render("encyclopedia"); return; }
     if (t.matches && t.matches("[data-ark-ency-q]")) { clearTimeout(arkEncyTimer); var eq = t.value; arkEncyTimer = setTimeout(function () { A.encyQ = eq; A.encyLimit = 60; render("encyclopedia"); }, 220); return; }

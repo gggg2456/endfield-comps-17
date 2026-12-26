@@ -24,7 +24,29 @@ def fetch_page(title):
     if not j or "parse" not in j: return None
     return j["parse"]["text"]["*"]
 
+def update_acquire():
+    raw = None
+    for i in range(4):
+        try:
+            req = urllib.request.Request("https://torappu.prts.wiki/gamedata/latest/excel/character_table.json", headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=40) as r: raw = r.read().decode("utf-8", errors="replace"); break
+        except Exception as e: print("retry char", i, e); time.sleep(2)
+    if not raw: return
+    j = json.loads(raw)
+    prof = {"PIONEER": "先锋", "WARRIOR": "近卫", "SNIPER": "狙击", "TANK": "重装", "MEDIC": "医疗", "SUPPORT": "辅助", "CASTER": "术师", "SPECIALIST": "特种"}
+    rar = {"TIER_1": "1★", "TIER_2": "2★", "TIER_3": "3★", "TIER_4": "4★", "TIER_5": "5★", "TIER_6": "6★"}
+    items = []
+    for k, v in j.items():
+        if v.get("profession") in ("TRAP", "TOKEN"): continue
+        items.append({"id": k, "name": v.get("name") or k, "rar": rar.get(v.get("rarity"), v.get("rarity")), "cls": prof.get(v.get("profession"), v.get("profession")), "obtain": re.sub("<[^>]+>", "", v.get("itemObtainApproach") or "") or ("不可获取" if v.get("isNotObtainable") else "见 PRTS 干员页"), "notObtainable": bool(v.get("isNotObtainable"))})
+    order = {"6★": 6, "5★": 5, "4★": 4, "3★": 3, "2★": 2, "1★": 1}
+    items.sort(key=lambda x: (-order.get(x["rar"], 0), x["name"]))
+    data = {"source": "PRTS character_table（prts.wiki 游戏数据）", "url": "https://prts.wiki/w/%E5%B9%B2%E5%91%98%E4%B8%80%E8%A7%88", "generated": datetime.datetime.now().strftime("%Y-%m-%d %H:%M"), "items": items}
+    (ROOT / "arknights-acquire-data.js").write_text("window.__ARK_ACQUIRE__ = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
+    print("acquire", len(items))
+
 def main():
+    update_acquire()
     # 剧情：从 PRTS「剧情一览」取入口，记录来源与最近更新时间；详细文本由剧情记录页面提供
     story_page = fetch_page("剧情一览")
     if story_page:
