@@ -2132,20 +2132,6 @@
   <p>图标：<a href="https://github.com/Moonholder/JASM-GameAssets" target="_blank" rel="noopener noreferrer">Moonholder/JASM-GameAssets</a>（社区提取，非官方素材）。配队资料：当前版本实战笔记整理，非官方结论，欢迎按自己 box 调整。</p>
   <p>配队来源：B站 / NGA / TapTap / 小黑盒 社区攻略（逐条见各配队 source 与日期）· 社区汇总，非官方结论。</p>
   <p>静态页面 · 数据在 <code>comps.json</code>；森空岛自动同步使用可选的代理后端。装备只收录资料或社区攻略明确给出的内容，其余标「待补」，不做推测。</p>
-  <section id="sponsor-section" class="sponsor-section" aria-label="赞助网站">
-    <h4>赞助网站</h4>
-    <p>本站是非官方、非商业的社区工具，服务器、域名与资料维护都需要成本。赞助完全自愿，不影响任何功能使用，也不代表任何官方授权或服务承诺。</p>
-    <div class="sponsor-photos">
-      <a class="sponsor-photo" href="https://afdian.com/" target="_blank" rel="noopener noreferrer" title="前往爱发电"><img src="images/sponsor/sponsor-1.jpg" alt="爱发电赞助页面" loading="lazy"></a>
-    </div>
-    <div class="ark-toolbar"><a class="btn-ghost" href="https://afdian.com/" target="_blank" rel="noopener noreferrer">前往爱发电赞助 ↗</a></div>
-    <ul>
-      <li>赞助完全自愿，不影响任何功能使用；赞助后获得的积分兑换码请在 AI 助理面板「积分充值」中兑换；</li>
-      <li>本站不会索取账号、密码、短信验证码或森空岛凭证；</li>
-      <li>未满 18 周岁请在监护人同意后再考虑赞助；</li>
-      <li>赞助后如需署名或反馈，可通过「反馈中心」留言（请勿提交账号凭证）。</li>
-    </ul>
-  </section>
   <p class="site-foot-legal"><button type="button" class="legal-link" data-legal-open="terms">服务条款</button> · <button type="button" class="legal-link" data-legal-open="privacy">隐私政策</button></p>
 </footer>
 
@@ -11299,7 +11285,7 @@
       '<div class="settings-sec"><h4>AI 助理</h4><p class="ark-note">右下角 AI 助理悬浮按钮，默认开启；也可从左侧栏的「阿米娅助理 / 佩丽卡助理」进入。</p><div class="settings-opts"><button class="btn-ghost' + (aiFabEnabled() ? " is-active" : "") + '" type="button" data-settings-ai-fab="on">开启</button><button class="btn-ghost' + (!aiFabEnabled() ? " is-active" : "") + '" type="button" data-settings-ai-fab="off">关闭</button></div></div>' +
       '<div class="settings-sec"><h4>文档语言（服务条款 / 隐私政策 / 使用文档）</h4><div class="settings-opts"><button class="btn-ghost' + (lang === "zh" ? " is-active" : "") + '" type="button" data-settings-lang="zh">中文</button><button class="btn-ghost' + (lang === "en" ? " is-active" : "") + '" type="button" data-settings-lang="en">English</button></div></div>' +
       '<div class="settings-sec"><h4>入门任务</h4><p class="ark-note">当前：' + (dismissed ? "已永久关闭" : "进行中，已完成 " + doneN + " 步") + '</p><div class="settings-opts"><button class="btn-ghost" type="button" data-settings-onboard="open">打开入门任务</button><button class="btn-ghost" type="button" data-settings-onboard="reset">重新开始</button></div></div>' +
-      '<div class="settings-sec"><h4>快捷入口</h4><div class="settings-opts"><button class="btn-ghost" type="button" data-settings-link="docs">使用文档</button><button class="btn-ghost" type="button" data-settings-link="sponsor">赞助网站</button><button class="btn-ghost" type="button" data-settings-link="changelog">更新日志</button><button class="btn-ghost" type="button" data-settings-link="terms">服务条款</button><button class="btn-ghost" type="button" data-settings-link="privacy">隐私政策</button></div></div>' +
+      '<div class="settings-sec"><h4>快捷入口</h4><div class="settings-opts"><button class="btn-ghost" type="button" data-settings-link="docs">使用文档</button><button class="btn-ghost" type="button" data-settings-link="changelog">更新日志</button><button class="btn-ghost" type="button" data-settings-link="terms">服务条款</button><button class="btn-ghost" type="button" data-settings-link="privacy">隐私政策</button></div></div>' +
       '<div class="settings-sec"><h4>邀请好友</h4><p class="ark-note">好友注册时填写你的邀请码，邀请人可获得 ' + INVITE_REWARD + ' 积分奖励（好友需用邮箱验证并注册成功）。</p><div class="ai-redeem-row"><input id="settings-invite-code" type="text" readonly value="' + esc(inviteMyCode()) + '"><button class="btn-ghost" type="button" data-settings-copy-invite="1">复制邀请码</button><button class="btn-ghost" type="button" data-settings-invite-link="1">复制邀请链接</button></div><p class="ark-note">可领取的邀请奖励积分：<b id="settings-invite-reward">' + ((inviteState().rewards[inviteMyCode()] || 0)) + '</b> <button class="btn-ghost" type="button" data-settings-invite-claim="1">领取到 AI 积分</button></p></div>' +
       '<div class="settings-sec settings-danger"><h4>本地数据</h4><p class="ark-note">清除主题、Box 勾选、排班、收藏、入门进度、音乐列表等本机数据，并刷新页面。不会影响游戏官方账号；森空岛云端数据需在账号区另行清除。</p><div class="settings-opts"><button class="btn-ghost" type="button" data-settings-clear="1">清除本地数据</button></div></div>' +
       '</div>';
