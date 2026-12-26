@@ -619,26 +619,47 @@
       '<p class="ark-note">当前本地公招库 ' + REC.length + ' 名（5★/6★，来自 PRTS 公开招募页面）；4★及以下待补。</p>';
   };
   R.wiki = function () {
-    var q = A.wikiQ || ""; var rar = A.wikiRar || "all"; var cls = A.wikiCls || "all"; var room = A.wikiRoom || "all"; var tag = A.wikiTag || "all";
+    var q = A.wikiQ || ""; var rar = A.wikiRar || "all"; var cls = A.wikiCls || "all"; var room = A.wikiRoom || "all"; var tag = A.wikiTag || "all"; var unlock = A.wikiUnlock || "all";
     var rooms = []; OPS.forEach(function (o) { (o.base || []).forEach(function (b) { if (rooms.indexOf(b.room) < 0) rooms.push(b.room); }); });
     var tags = []; OPS.forEach(function (o) { wikiTags(o).forEach(function (t) { if (tags.indexOf(t) < 0) tags.push(t); }); });
-    var list = OPS.filter(function (o) {
-      if (!o.base || !o.base.length) return false;
-      if (rar !== "all" && String(o.rarity) !== String(rar)) return false;
-      if (cls !== "all" && o.profession !== cls) return false;
-      if (q && (o.name + " " + o.profession + " " + o.base.map(function (b) { return b.name + " " + b.desc + " " + b.room; }).join(" ")).toLowerCase().indexOf(q.toLowerCase()) < 0) return false;
-      if (room !== "all" && !o.base.some(function (b) { return b.room === room; })) return false;
-      if (tag !== "all" && wikiTags(o).indexOf(tag) < 0) return false;
+    function unlockKind(u) { u = String(u || ""); if (/初始/.test(u)) return "initial"; if (/精英|精[一二12]/.test(u)) return "elite"; return "other"; }
+    function skillTagsOf(b) { var out = []; if (b.room) out.push(b.room); var t = b.desc || ""; [["效率提升", /效率|生产力|速度/], ["心情", /心情/], ["线索", /线索/], ["订单", /订单/], ["贸易", /贸易/], ["制造", /制造/], ["发电", /发电/], ["会客", /会客/], ["训练", /训练/], ["宿舍", /宿舍/], ["加工", /加工/], ["回收", /回收/], ["副产物", /副产品|副产物/], ["专精", /专精/]].forEach(function (y) { if (y[1].test(t) && out.indexOf(y[0]) < 0) out.push(y[0]); }); return out; }
+    function skillMatches(o, b) {
+      if (room !== "all" && b.room !== room) return false;
+      if (unlock !== "all" && unlockKind(b.unlock) !== unlock) return false;
+      if (tag !== "all" && skillTagsOf(b).indexOf(tag) < 0) return false;
+      if (q) {
+        var ql = q.toLowerCase(); var inOp = (o.name + " " + o.profession).toLowerCase().indexOf(ql) >= 0;
+        if (!inOp && (b.name + " " + (b.desc || "") + " " + (b.room || "") + " " + (b.unlock || "")).toLowerCase().indexOf(ql) < 0) return false;
+      }
       return true;
+    }
+    var list = [];
+    OPS.forEach(function (o) {
+      if (!o.base || !o.base.length) return;
+      if (rar !== "all" && String(o.rarity) !== String(rar)) return;
+      if (cls !== "all" && o.profession !== cls) return;
+      var skills = o.base.filter(function (b) { return skillMatches(o, b); });
+      if (skills.length) list.push({ o: o, skills: skills });
     });
-    var rows = list.map(function (o) { return ['<span class="ark-wiki-name"><img class="ark-wiki-avatar" src="' + esc(o.avatar || "") + '" alt="" loading="lazy" onerror="this.style.display=\'none\'"><span>' + o.rarity + '★ ' + esc(o.name) + '</span></span>', esc(o.profession), o.base.map(function (b) { return '<div class="ark-skill"><b>' + esc(b.name) + '</b> <span>' + esc(b.room) + ' · ' + esc(b.unlock) + '</span><div>' + esc(b.desc) + '</div></div>'; }).join("")]; });
-    return '<div class="ark-head"><h2>基建技能</h2><span class="arch-en">ARKNIGHTS BASE SKILLS</span></div><p class="plan-note">沿用基建技能筛选：星级 / 职业 / 房间 / 技能标签 / 关键词搜索；数据来自 PRTS 最新 gamedata（2026-12-24 拉取），缺失标“待补”。</p>' +
+    var cards = list.map(function (it) {
+      var o = it.o;
+      var skHtml = it.skills.map(function (sk) {
+        var kind = unlockKind(sk.unlock); var stags = skillTagsOf(sk);
+        return '<div class="bs-skill"><div class="bs-skill-head"><b>' + esc(sk.name) + '</b><span class="bs-unlock bs-' + kind + '">' + esc(sk.unlock || "初始解锁") + '</span><span class="bs-room">' + esc(sk.room || "") + '</span></div><p>' + esc(sk.desc || "") + '</p>' + (stags.length ? '<div class="bs-tags">' + stags.map(function (t) { return '<span class="wiki-tag">#' + esc(t) + '</span>'; }).join("") + '</div>' : '') + '</div>';
+      }).join("");
+      return '<article class="bs-card"><div class="bs-head"><img loading="lazy" src="' + esc(o.avatar || "") + '" alt="" onerror="this.style.display=\'none\'"><div><b>' + esc(o.name) + '</b><span>' + o.rarity + '★ · ' + esc(o.profession) + '</span></div></div>' + skHtml + '</article>';
+    }).join("");
+    var skillCount = list.reduce(function (n, it) { return n + it.skills.length; }, 0);
+    return '<div class="ark-head"><h2>基建技能</h2><span class="arch-en">ARKNIGHTS BASE SKILLS</span></div><p class="plan-note">基建技能筛选与展示：星级 / 职业 / 工作房间 / 技能标签 / 解锁条件 / 关键词搜索；选择房间或条件后只显示匹配的技能。数据来自 PRTS 最新 gamedata。</p>' +
       '<div class="ark-toolbar"><select data-ark-wiki="rar"><option value="all">全部星级</option>' + [6, 5, 4, 3, 2, 1].map(function (n) { return '<option value="' + n + '"' + (String(rar) === String(n) ? " selected" : "") + '>' + n + '★</option>'; }).join("") + '</select>' +
       '<select data-ark-wiki="cls"><option value="all">全部职业</option>' + (D.professions || []).map(function (p) { return '<option value="' + esc(p) + '"' + (cls === p ? " selected" : "") + '>' + esc(p) + '</option>'; }).join("") + '</select>' +
-      '<select data-ark-wiki="room"><option value="all">全部房间</option>' + rooms.map(function (x) { return '<option value="' + esc(x) + '"' + (room === x ? " selected" : "") + '>' + esc(x) + '</option>'; }).join("") + '</select>' +
+      '<select data-ark-wiki="room"><option value="all">全部工作房间</option>' + rooms.map(function (x) { return '<option value="' + esc(x) + '"' + (room === x ? " selected" : "") + '>' + esc(x) + '</option>'; }).join("") + '</select>' +
       '<select data-ark-wiki="tag"><option value="all">全部技能标签</option>' + tags.map(function (x) { return '<option value="' + esc(x) + '"' + (tag === x ? " selected" : "") + '>' + esc(x) + '</option>'; }).join("") + '</select>' +
-      '<input type="search" data-ark-wiki-q placeholder="搜索干员 / 技能名 / 效果…" value="' + esc(q) + '"></div><p class="ark-muted">共 ' + list.length + ' 名干员（数据来自 PRTS，' + OPS.length + ' 名干员中 ' + OPS.filter(function (o) { return o.base && o.base.length; }).length + ' 名有基建技能）</p>' +
-      (rows.length ? table(["干员", "职业", "基建技能（房间 / 解锁 / 效果）"], rows) : '<div class="ark-card">没有符合筛选的干员（该条件数据待补）。</div>');
+      '<select data-ark-wiki="unlock"><option value="all">全部解锁条件</option><option value="initial"' + (unlock === "initial" ? " selected" : "") + '>初始解锁</option><option value="elite"' + (unlock === "elite" ? " selected" : "") + '>精英化提升 / 解锁</option></select>' +
+      '<input type="search" data-ark-wiki-q placeholder="搜索干员 / 技能名 / 效果…" value="' + esc(q) + '"><button class="btn-ghost" type="button" data-ark-wiki-clear="1">清除选择</button></div>' +
+      '<p class="ark-muted">共 ' + list.length + ' 名干员 · ' + skillCount + ' 条技能（数据来自 PRTS，' + OPS.length + ' 名干员中 ' + OPS.filter(function (o) { return o.base && o.base.length; }).length + ' 名有基建技能）</p>' +
+      (cards ? '<div class="bs-grid">' + cards + '</div>' : '<div class="ark-card">没有符合筛选的干员（该条件数据待补）。</div>');
   };
   function wikiTags(o) { var out = []; (o.base || []).forEach(function (b) { if (b.room) out.push(b.room); var t = b.desc || ""; [["效率", /效率|生产力|速度/, "效率提升"], ["心情", /心情/, "心情"], ["线索", /线索/, "线索"], ["订单", /订单/, "订单"], ["贸易", /贸易/, "贸易"], ["制造", /制造/, "制造"], ["发电", /发电/, "发电"], ["会客", /会客/, "会客"], ["训练", /训练/, "训练"], ["宿舍", /宿舍/, "宿舍"]].forEach(function (x) { if (x[1].test(t) && out.indexOf(x[2]) < 0) out.push(x[2]); }); }); return out; }
   function assistantReply(q, style) {
@@ -1703,6 +1724,7 @@
     if (t.closest("[data-ark-login]")) { if (window.__EF_SITE_ACCOUNT_ENABLED__ !== false && typeof window.__EF_SITE_LOGGED_IN__ === "function" && !window.__EF_SITE_LOGGED_IN__()) { if (typeof window.__EF_OPEN_SITE_AUTH__ === "function") window.__EF_OPEN_SITE_AUTH__("register"); showToast("请先注册并登录站内账号，再同步森空岛"); return; } var br0 = window.__SKLAND_BRIDGE__; if (br0 && br0.openLogin) br0.openLogin(); return; }
     if (t.closest('[data-ark-act="gacha-refresh"]')) { render("gacha"); return; }
     if (t.closest('[data-ark-act="ark-home-refresh"]')) { loadArkHomeInfo(); return; }
+    if (t.closest("[data-ark-wiki-clear]")) { A.wikiRar = "all"; A.wikiCls = "all"; A.wikiRoom = "all"; A.wikiTag = "all"; A.wikiUnlock = "all"; A.wikiQ = ""; render("wiki"); return; }
     var q = t.closest("[data-ark-quick]"); if (q) { A.chatQ = q.getAttribute("data-ark-quick"); A.chat = assistantReply(A.chatQ, "assistant"); render(A.view); return; }
     var kq = t.closest("[data-ark-krooster-quick]"); if (kq) { A.kroosterQ = kq.getAttribute("data-ark-krooster-quick"); A.krooster = assistantReply(A.kroosterQ, "krooster"); render(A.view); return; }
     var gitem = t.closest("[data-ark-gallery-img]");
@@ -1847,7 +1869,7 @@
     if (t.matches && t.matches("[data-ark-mastery-skill]")) { A.masterySkill = t.value; render(A.view); return; }
     if (t.matches && t.matches("[data-ark-mastery-target]")) { A.masteryTarget = t.value; render(A.view); return; }
     if (t.matches && t.matches("[data-ark-mastery-bonus]")) { A.masteryBonus = Number(t.value) || 0; render(A.view); return; }
-    if (t.matches && t.matches("[data-ark-wiki]")) { var wk = t.getAttribute("data-ark-wiki"); if (wk === "rar") A.wikiRar = t.value; if (wk === "cls") A.wikiCls = t.value; if (wk === "room") A.wikiRoom = t.value; if (wk === "tag") A.wikiTag = t.value; render(A.view); return; }
+    if (t.matches && t.matches("[data-ark-wiki]")) { var wk = t.getAttribute("data-ark-wiki"); if (wk === "rar") A.wikiRar = t.value; if (wk === "cls") A.wikiCls = t.value; if (wk === "room") A.wikiRoom = t.value; if (wk === "tag") A.wikiTag = t.value; if (wk === "unlock") A.wikiUnlock = t.value; render(A.view); return; }
     if (t.matches && t.matches("[data-ark-recruit-tag]")) { var tg = t.getAttribute("data-ark-recruit-tag"); A.recruitSel = A.recruitSel || []; if (t.checked) { if (A.recruitSel.indexOf(tg) < 0) A.recruitSel.push(tg); } else A.recruitSel = A.recruitSel.filter(function (x) { return x !== tg; }); render(A.view); return; }
   });
   document.addEventListener("input", function (ev) {
